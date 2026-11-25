@@ -62,7 +62,7 @@ export function ConicLaboratory() {
   return <section className="evidence-module glass-panel" style={{overflowWrap:'anywhere'}} aria-label={zh?'圆锥轨道实验':'Conic orbit laboratory'}>
     <div className="module-heading"><span>{zh?'圆锥轨道实验':'Conic orbit laboratory'}</span><em>ECLIPJ2000 · TDB</em></div>
     <p>{zh?'比较椭圆、抛物线和双曲线的日心二体传播。导入的轨道仅为瞬时密切根数；这里不复现 JPL 完整拟合力模型。':'Explore heliocentric elliptic, parabolic and hyperbolic two-body propagation. Imported osculating elements do not reproduce the complete JPL fitted force model here.'}</p>
-    <button className="secondary-button" onClick={()=>void load(async()=>new TextEncoder().encode((await import('../../../tests/fixtures/sbdb-borisov-20260923/response.json?raw')).default))}>{zh?'载入 Borisov 真实来源示例':'Load real Borisov source'}</button>
+    <button className="secondary-button" onClick={()=>void load(async()=>new TextEncoder().encode((await import('../../../resources/scientific-reference/sbdb-borisov-20260923/response.json?raw')).default))}>{zh?'载入 Borisov 真实来源示例':'Load real Borisov source'}</button>
     <label className="field"><span>{zh?'SBDB 原始 JSON':'Original SBDB JSON'}</span><input type="file" accept=".json,application/json" onChange={event=>{
       const file=event.target.files?.[0];event.target.value=''
       if(file) void load(async signal=>new Uint8Array(await readScientificSourceFile(file,signal,1024*1024)))

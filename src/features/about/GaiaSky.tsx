@@ -218,8 +218,8 @@ export function GaiaSky() {
     clear(); const token = generation.current
     try {
       const [m,c] = await Promise.all(extended
-        ? [import('../../../tests/fixtures/gaia-six-20260923/manifest.json?raw'), import('../../../tests/fixtures/gaia-six-20260923/r11-d22.json?raw')]
-        : [import('../../../tests/fixtures/gaia-pleiades-20260923/manifest.json?raw'), import('../../../tests/fixtures/gaia-pleiades-20260923/r11-d22.json?raw')])
+        ? [import('../../../resources/scientific-reference/gaia-six-20260923/manifest.json?raw'), import('../../../resources/scientific-reference/gaia-six-20260923/r11-d22.json?raw')]
+        : [import('../../../resources/scientific-reference/gaia-pleiades-20260923/manifest.json?raw'), import('../../../resources/scientific-reference/gaia-pleiades-20260923/r11-d22.json?raw')])
       if (generation.current === token) run({ files:[new File([m.default],'manifest.json'),new File([c.default],'r11-d22.json')] })
     } catch (error) { if (generation.current === token) fail(String(error)) }
   }

@@ -6,7 +6,7 @@ import { cropSpk } from './crop-spk.mjs'
 import { reconcileBorisovFit } from './lib/borisov-fit-reconciliation.mjs'
 
 const output = 'public/data/ephemerides'
-const fixture = 'tests/fixtures/horizons-borisov-spk-20260929'
+const fixture = 'resources/scientific-reference/horizons-borisov-spk-20260929'
 const batch = 'horizons-comet-borisov-jpl54-20260929'
 const target = 1003639
 const sourceRecord = '90004568'
@@ -40,7 +40,7 @@ for (const marker of [
   'JPL#54, data arc: 2019-02-24 to 2020-09-30', "ID= '1003639'",
 ]) if (!solution.includes(marker)) throw new Error(`Horizons solution does not match pinned Borisov source: ${marker}`)
 
-const sbdbBytes = await readFile('tests/fixtures/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json')
+const sbdbBytes = await readFile('resources/scientific-reference/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json')
 const sbdbSourceSha256 = 'c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987'
 if (digest(sbdbBytes) !== sbdbSourceSha256) throw new Error('Frozen SBDB Borisov covariance response hash mismatch')
 const sbdb = JSON.parse(sbdbBytes.toString('utf8'))

@@ -6,7 +6,7 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const output = join(root, 'tests/fixtures/horizons-borisov-uncertainty-20260929')
+const output = join(root, 'resources/scientific-reference/horizons-borisov-uncertainty-20260929')
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const parameters = {
   format: 'json', COMMAND: "'DES=1003639;'", EPHEM_TYPE: 'VECTORS', CENTER: "'@10'",

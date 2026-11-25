@@ -485,7 +485,7 @@ performed.
 
 ## Capacity evidence
 
-The optional [`tests/e2e/gaia-capacity.spec.ts`](../tests/e2e/gaia-capacity.spec.ts)
+The optional [`tests/e2e/gaia-capacity.spec.ts`](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/tests/e2e/gaia-capacity.spec.ts)
 measures three source loads and 120 zoom frames per load. Set
 `SOLAR_GAIA_CAPACITY_DIR` to measure a local capture, or set
 `SOLAR_GAIA_CAPACITY_COLLECTION=pleiades-praesepe-orion` to measure the bundled
@@ -658,7 +658,7 @@ validate the exact column set selected by schemaVersion (1: 28, 2: 35 fields).
 Schema 2 preserves nulls, including absent pseudocolour for five-parameter
 solutions. Units for pseudocolour and its error are inverse micrometres.
 
-A real schema-2 capture is retained at tests/fixtures/gaia-six-20260923: the
+A real schema-2 capture is retained at resources/scientific-reference/gaia-six-20260923: the
 same Pleiades-area cone with G <= 18 returned 94 rows and a matching count,
 including 15 six-parameter, 78 five-parameter and one position-only solution.
 Original CSV bytes, query URLs/timestamps and all chunk hashes are retained.
@@ -967,7 +967,7 @@ The offline entry point reads original CSV directly and exports the entire
 original manifest and CSV as base64, their SHA-256 hashes, the selected source
 row, build identity, explicit adopted RV policy and model result:
 
-    rtk proxy go run ./cmd/gaia-motion --manifest tests/fixtures/gaia-six-20260923/manifest.json --rows tests/fixtures/gaia-six-20260923/rows.csv --source-id 65212004581252736 --epoch-tcb 2026 --rv-policy spectroscopic-as-astrometric --output .cache/new-gaia-motion.json
+    rtk proxy go run ./cmd/gaia-motion --manifest resources/scientific-reference/gaia-six-20260923/manifest.json --rows resources/scientific-reference/gaia-six-20260923/rows.csv --source-id 65212004581252736 --epoch-tcb 2026 --rv-policy spectroscopic-as-astrometric --output .cache/new-gaia-motion.json
 
 The manifest is limited to 1 MiB and CSV to 16 MiB / 30,000 rows. Exact schema
 columns, frame/epoch, CSV header, ordered unique 64-bit source IDs, declared row
@@ -1271,7 +1271,7 @@ epoch, coordinate labels/units, policy and assumptions. Original manifest/CSV
 bytes and the selected source remain in the same experiment. Cancellation,
 request/compute admission and source budgets are preserved.
 
-    rtk proxy go run ./cmd/gaia-motion --manifest tests/fixtures/gaia-six-20260923/manifest.json --rows tests/fixtures/gaia-six-20260923/rows.csv --source-id 65212004581252736 --epoch-tcb 2026 --rv-policy spectroscopic-as-astrometric --covariance-policy independent-spectroscopic-rv --output .cache/new-gaia-motion-covariance.json
+    rtk proxy go run ./cmd/gaia-motion --manifest resources/scientific-reference/gaia-six-20260923/manifest.json --rows resources/scientific-reference/gaia-six-20260923/rows.csv --source-id 65212004581252736 --epoch-tcb 2026 --rv-policy spectroscopic-as-astrometric --covariance-policy independent-spectroscopic-rv --output .cache/new-gaia-motion-covariance.json
 
 The actual CLI export for this source and year was checked against original
 bytes and the independent ERFA covariance (maximum normalized difference

@@ -51,6 +51,7 @@ import { uiActions } from '../../state/ui-store'
 import { catalogFramingRadius } from '../../lib/catalogScenePresentation'
 import { julianDayToDate } from '../../lib/julianDate'
 import { buildCurrentPositions } from '../../lib/trajectory'
+import { gasSurfaceRecipe } from '../../lib/gasSurfaceRecipes'
 
 const TrajectoryCanvas3D = lazy(async () => {
   const module = await import('../../components/TrajectoryCanvas3D')
@@ -151,6 +152,10 @@ function FrameView({
     return julianDay < firstJulianDay || julianDay > lastJulianDay
   })
   const referencePosition = useMemo(() => bodyPositionOrNull(resolveCurrentPosition, referenceBody.id), [resolveCurrentPosition, referenceBody.id])
+  const sunPosition = useMemo(() => {
+    const sun = bodyPositionOrNull(resolveCurrentPosition, 'sun')
+    return sun && referencePosition ? subtractVector3(sun, referencePosition) : null
+  }, [referencePosition, resolveCurrentPosition])
   const catalogOrigin = useMemo(() => {
     if (!referencePosition) return null
     // Without a catalog overlay this only gates reference-dependent layers.
@@ -204,6 +209,12 @@ function FrameView({
     const positions = buildCurrentPositions({ bodies: selectedBodies, bodiesById, referenceId: referenceBody.id, julianDay: epoch }).currentPositions
     return simulation.showSpacecraft ? concatCurrentPositions(positions, buildSpacecraftFrame(SPACECRAFT, referenceBody.id, bodiesById, epoch).currentPositions) : positions
   } : undefined, [selectedBodies, bodiesById, referenceBody.id, simulation.showSpacecraft, simulation.showCatalogCloud])
+  const liveSunPosition = useMemo(() => livePositions ? (epoch: number) => {
+    const resolve = createBodyPositionResolver(bodiesById, epoch)
+    const sun = bodyPositionOrNull(resolve, 'sun')
+    const reference = bodyPositionOrNull(resolve, referenceBody.id)
+    return sun && reference ? subtractVector3(sun, reference) : null
+  } : undefined, [bodiesById, livePositions, referenceBody.id])
   useEffect(() => onFrame(frame), [frame, onFrame])
   const focusSuggested = useMemo(() => getSuggestedViewRadius(
     selectedBodies.map((body) => body.id), referenceBody.id, bodiesById, baseFrame.maxDistance,
@@ -313,6 +324,9 @@ function FrameView({
             trajectories={frame.trajectories}
             currentPositions={displayPositions}
             livePositions={isPlaying ? livePositions : undefined}
+            julianDay={julianDay}
+            sunPosition={sunPosition}
+            liveSunPosition={isPlaying ? liveSunPosition : undefined}
             stateFitToken={stateFitToken}
             stateFitRadius={backendFrame ? baseFrame.maxDistance : focusSuggested}
             detailBodyIds={detailBodyIds}
@@ -429,7 +443,8 @@ export function ExplorerWorkspace() {
     epochUtcJd: streamEnabled && catalogStream.snapshot ? catalogStream.snapshot.julianDay : requestedJulianDay,
     isPlaying: clock.isPlaying,
     seekRevision: clock.seekRevision,
-    includeSunDependency: simulation.showCatalogCloud,
+    includeSunDependency: simulation.showCatalogCloud ||
+      (simulation.viewMode === '3d' && simulation.planetSurface === 'orbcraft' && trajectoryBodies.some(gasSurfaceRecipe)),
     sourcePin,
   })
   const stateEvidence = currentStates.frames.get(simulation.referenceId)?.evidence ?? null

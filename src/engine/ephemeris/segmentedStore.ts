@@ -1,4 +1,5 @@
 import { readBoundedStream } from '../../data/cache/boundedStream'
+import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { fetchImmutableArrayBuffer, parseMaybeGzipJson } from '../../data/cache/indexedDb'
 import { evaluateApproximation, segmentAt, type ApproximationSegment } from './segmentedApproximation'
 import { utcJulianDayToEt } from './timeScales'
@@ -79,7 +80,7 @@ async function responseBytes(path: string, limit: number) {
   // Handle both gzip files and hosts that already applied Content-Encoding.
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes
   if (typeof DecompressionStream === 'undefined') throw new Error('This browser does not support streamed gzip approximation delivery')
-  return new Uint8Array(await readBoundedStream(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')), limit))
+  return new Uint8Array(await decodeGzipBytes(bytes, limit))
 }
 function awaitConsumer<T>(operation: Promise<T>, signal?: AbortSignal): Promise<T> {
   if (!signal) return operation
@@ -256,7 +257,7 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
           }
           let raw = new Uint8Array(bytes)
           if (raw[0] === 0x1f && raw[1] === 0x8b) {
-            raw = new Uint8Array(await readBoundedStream(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip')), descriptor.bytes))
+            raw = new Uint8Array(await decodeGzipBytes(raw, descriptor.bytes))
           }
           const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].map(byte => byte.toString(16).padStart(2, '0')).join('')
           if (raw.byteLength !== descriptor.bytes || hash !== descriptor.sha256) throw new Error('Approximation binary SHA-256 mismatch')

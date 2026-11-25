@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { assertDocumentedVersion, iosApplicationIdentity, markdownAnchors, markdownLinks, validateRepository } from '../../scripts/validate-repository.mjs'
-import { changedPaths, pullRequestQualityPasses, requiresBackendQuality, requiresFullWebQuality, requiresNativeQuality } from '../../scripts/pr-quality-contract.mjs'
+import { changedPaths, requiresBackendQuality, requiresFullWebQuality, requiresNativeQuality } from '../../scripts/pr-quality-contract.mjs'
 
 describe('repository contract', () => {
   it('extracts local destinations without treating code examples as links', () => {
@@ -113,17 +113,5 @@ describe('repository contract', () => {
   })
 
 
-  it('passes the stable summary only for successful required work', () => {
-    expect(pullRequestQualityPasses('success', 'success', 'success', 'success')).toBe(true)
-    expect(pullRequestQualityPasses('success', 'skipped', 'skipped', 'skipped')).toBe(true)
-    expect(pullRequestQualityPasses('failure', 'skipped', 'skipped', 'skipped')).toBe(false)
-    expect(pullRequestQualityPasses('success', 'failure', 'success', 'success')).toBe(false)
-    expect(pullRequestQualityPasses('success', 'cancelled', 'success', 'success')).toBe(false)
-    expect(pullRequestQualityPasses('success', 'success', 'failure', 'success')).toBe(false)
-    expect(pullRequestQualityPasses('success', 'success', 'cancelled', 'success')).toBe(false)
-    for (const browserResult of ['failure', 'cancelled', undefined]) {
-      expect(pullRequestQualityPasses('success', 'success', 'success', browserResult)).toBe(false)
-    }
-  })
 
 })

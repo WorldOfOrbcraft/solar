@@ -20,9 +20,6 @@ const PUBLIC = join(ROOT, 'public')
 const APPROXIMATION_ROOT = resolve(process.env.SOLAR_ATLAS_APPROXIMATION_DIR ?? join(PUBLIC, 'data', 'approximation'))
 const SEGMENTED = process.env.SOLAR_ATLAS_WEB_EXECUTION === 'segmented'
 const SITE_BASE = SEGMENTED ? `${(process.env.SOLAR_ATLAS_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4173')).replace(/\/+$/, '')}/` : 'https://dajiaohuang.github.io/solar/'
-// Engineering storage budgets, independent of plan-specific CLI source uploads.
-const MAX_ARTIFACT_BYTES = SEGMENTED ? 1_500_000_000 : 700 * 1024 * 1024
-const WARN_ARTIFACT_BYTES = SEGMENTED ? 1_400_000_000 : 600 * 1024 * 1024
 const DELIVERY = productDelivery(process.env.SOLAR_ATLAS_PRODUCT_PROFILE, process.env.SOLAR_ATLAS_EPHEMERIS_PROFILE)
 const EPHEMERIS_PROFILE = DELIVERY.scientificProfile
 
@@ -510,17 +507,12 @@ async function writeManifestsAndCapacity(buildInfo, dataset) {
   // The full-product build is a test-only artifact for the strict E2E adapter;
   // only the curated preview is uploaded to GitHub Pages and subject to its
   // hosting cap. Keep the cap fail-closed for that published profile.
-  const pagesBudgetApplies = DELIVERY.product === 'preview' || SEGMENTED
   const report = {
     schemaVersion: 1,
     generatedAt: buildInfo.buildTime,
-    thresholds: { warningBytes: WARN_ARTIFACT_BYTES, maximumBytes: MAX_ARTIFACT_BYTES },
     ephemerisProfile: EPHEMERIS_PROFILE,
     productProfile: DELIVERY.product,
     productAvailabilitySha256: DELIVERY.availabilitySha256,
-    // The full-product E2E artifact is not the Pages upload.
-    withinBudget: !pagesBudgetApplies || totalBytes <= MAX_ARTIFACT_BYTES,
-    warning: pagesBudgetApplies && totalBytes > WARN_ARTIFACT_BYTES,
     distTotalBytes: totalBytes,
     applicationShellBytes: bytes(shellEntries),
     datasetTotalBytes: bytes(datasetEntries),

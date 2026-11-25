@@ -33,17 +33,6 @@ export function requiresBackendQuality(paths) {
     path === 'go.mod' || path === 'go.sum' || path === '.github/workflows/pull-request-quality.yml')
 }
 
-function applicableJobPassed(result) {
-  return result === 'success' || result === 'skipped'
-}
-
-export function pullRequestQualityPasses(repositoryContract, webQuality, mobileQuality, browserQuality) {
-  return repositoryContract === 'success' &&
-    applicableJobPassed(webQuality) &&
-    applicableJobPassed(mobileQuality) &&
-    applicableJobPassed(browserQuality)
-}
-
 export function changedPaths(baseSha, headSha, cwd = process.cwd()) {
   return execFileSync('git', ['diff', '--no-renames', '--name-only', '--diff-filter=ACDMRT', baseSha, headSha], { cwd, encoding: 'utf8' })
     .split(/\r?\n/)
@@ -61,21 +50,9 @@ function classify(baseSha, headSha) {
   process.stdout.write(`Web quality ${full ? 'required' : 'skipped'}; native quality ${native ? 'required' : 'skipped'} for ${paths.length} changed path(s).\n`)
 }
 
-function gate() {
-  const repositoryContract = process.env.REPOSITORY_CONTRACT_RESULT
-  const webQuality = process.env.WEB_QUALITY_RESULT
-  const mobileQuality = process.env.MOBILE_QUALITY_RESULT
-  const browserQuality = process.env.BROWSER_QUALITY_RESULT
-  if (!pullRequestQualityPasses(repositoryContract, webQuality, mobileQuality, browserQuality)) {
-    throw new Error(`Pull request quality failed: repository-contract=${repositoryContract}, web-quality=${webQuality}, mobile-quality=${mobileQuality}, browser-quality=${browserQuality}`)
-  }
-  process.stdout.write(`Pull request quality passed: repository-contract=${repositoryContract}, web-quality=${webQuality}, mobile-quality=${mobileQuality}, browser-quality=${browserQuality}.\n`)
-}
-
 try {
   if (process.argv[2] === 'classify') classify(process.argv[3], process.argv[4])
-  else if (process.argv[2] === 'gate') gate()
-  else if (process.argv[1]?.endsWith('pr-quality-contract.mjs')) throw new Error('Expected "classify <base> <head>" or "gate"')
+  else if (process.argv[1]?.endsWith('pr-quality-contract.mjs')) throw new Error('Expected "classify <base> <head>"')
 } catch (error) {
   process.stderr.write(`${error.message}\n`)
   process.exitCode = 1

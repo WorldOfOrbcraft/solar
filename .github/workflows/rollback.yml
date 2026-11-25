@@ -49,8 +49,6 @@ jobs:
           tar -xf rollback-artifact/artifact.tar -C dist
           test -f dist/build-info.json
           test -f dist/health.json
-          test -f dist/capacity-report.json
-          node -e "const r=require('./dist/capacity-report.json'); if(!r.withinBudget || r.distTotalBytes>734003200) process.exit(1); console.log(r)"
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

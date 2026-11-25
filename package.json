@@ -29,7 +29,6 @@
     "benchmark:runtime-json": "node ./scripts/benchmark-runtime-json.mjs",
     "benchmark:spk": "node --experimental-strip-types ./scripts/benchmark-spk.mjs",
     "audit:scientific-assets": "node --experimental-strip-types ./scripts/audit-scientific-assets.mjs",
-    "check:capacity": "node ./scripts/check-capacity.mjs",
     "check:repository": "node ./scripts/validate-yaml.mjs && node ./scripts/validate-repository.mjs",
     "build:vercel": "node ./scripts/build-vercel.mjs",
     "precompute:vercel": "node ./scripts/precompute-vercel.mjs",

@@ -20,7 +20,7 @@ Visitors load a small immutable root manifest, then descriptor indices and coeff
 
 History defaults to 30 days, the default catalog sample is 8,000 rows, and catalog clouds stay off. Explicit controls still permit larger histories, samples and populations. Name search uses buckets rather than the full filter index. Large scenes, full scans and Gaia layers can consume substantial traffic. Stored archive size is not a first-visit transfer.
 
-The artifact budget is **1,500,000,000 bytes**, an engineering guard rather than a Vercel plan allowance. Main/worker realms each retain at most 128 MiB of decoded coefficient source bytes; this does not measure total JS/GPU memory. [Vercel limits](https://vercel.com/docs/limits) distinguish Hobby's 100 MB CLI source upload limit from files produced during a Git-connected build. Do not upload this complete scientific repository/artifact as Hobby CLI source.
+The generated capacity report records artifact bytes for inspection. Main/worker realms each retain at most 128 MiB of decoded coefficient source bytes; this does not measure total JS/GPU memory. [Vercel limits](https://vercel.com/docs/limits) distinguish Hobby's 100 MB CLI source upload limit from files produced during a Git-connected build. Do not upload this complete scientific repository/artifact as Hobby CLI source.
 
 ## Local preparation
 

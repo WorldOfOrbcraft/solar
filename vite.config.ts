@@ -81,7 +81,6 @@ export default defineConfig(({ command }) => {
       __SOLAR_DATA_ROOT__: JSON.stringify(segmented ? process.env.SOLAR_ATLAS_CATALOG_URL ?? '' : delivery.product === 'preview' ? `${base}${delivery.catalogDirectory}` : ''),
     },
     build: {
-      chunkSizeWarningLimit: 600,
       rolldownOptions: { output: { codeSplitting: { groups: [{
         // Keep the gas shader library independently cacheable in the lazy 3D view.
         name: 'procedural-planets',

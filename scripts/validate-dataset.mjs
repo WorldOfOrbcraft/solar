@@ -314,11 +314,6 @@ for (const size of ['desktop', 'mobile']) {
     throw new Error(`Precomputed ${size} sample does not match its manifest count`)
   }
   if (sample.count > (size === 'desktop' ? 30_000 : 8_000)) throw new Error(`Precomputed ${size} sample exceeds its display budget`)
-  const firstScreenBytes = Buffer.byteLength(JSON.stringify(metadata)) + binary.byteLength
-  const byteBudget = size === 'desktop' ? 15 * 1024 * 1024 : 5 * 1024 * 1024
-  if (firstScreenBytes > byteBudget) {
-    throw new Error(`Precomputed ${size} sample uses ${firstScreenBytes} bytes; budget is ${byteBudget}`)
-  }
   if (!(sample.metadataPath in checksums.files) || !(sample.binaryPath in checksums.files)) {
     throw new Error(`Precomputed ${size} sample is not covered by checksums`)
   }

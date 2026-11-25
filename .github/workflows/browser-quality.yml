@@ -1,12 +1,6 @@
 name: Browser quality matrix
 
 on:
-  workflow_call:
-    inputs:
-      checkout_ref:
-        description: Exact commit validated by the calling quality workflow
-        required: false
-        type: string
   schedule:
     - cron: '17 4 * * 2'
   workflow_dispatch:
@@ -22,17 +16,12 @@ jobs:
   browser-matrix:
     name: Browser quality / ${{ matrix.browser }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        # PRs exercise both Chromium viewports in one installation/build.
-        # Weekly/manual runs add the two independent browser engines.
-        browser: ${{ fromJSON(inputs.checkout_ref != '' && '["chromium"]' || '["chromium","firefox","webkit"]') }}
+        browser: [chromium, firefox, webkit]
     steps:
       - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.checkout_ref || github.sha }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22

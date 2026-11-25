@@ -1,6 +1,6 @@
 # Solar Atlas
 
-> **Development direction:** three independent Web, Android and iOS frontend projects sharing one backend. GitHub Pages is the curated Web preview. Native work is still a first vertical-slice prototype: Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md), and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). No native client release is claimed. See [product direction and acceptance criteria](./docs/product-direction.md).
+> **Development direction:** three independent Web, Android and iOS frontend projects sharing one backend. The public Vercel build runs with browser-side segmented ephemerides. The GitHub Pages profile builds a curated Web preview. Native work is still a first vertical-slice prototype: Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md), and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). No native client release is claimed. See [product direction and acceptance criteria](./docs/product-direction.md).
 
 A standalone Vercel edition using precomputed segmented orbit approximations is available locally: see [build, coverage and deployment instructions](./docs/vercel-delivery.md).
 The independent [Go backend implementation](./backend/README.md) is available for local execution. Full Web exact positions use its audited manifest → plan → binary state-tile transport only when the deployer supplies `VITE_SOLAR_API_BASE_URL`; Pages remains curated and static when that variable is absent. One plan currently covers up to 32,768 identities without the former 510-row Web truncation. There is currently no official public full-Web backend URL.
@@ -9,11 +9,11 @@ The independent [Go backend implementation](./backend/README.md) is available fo
 
 [![Production deployment](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml)
 
-[Open Solar Atlas](https://dajiaohuang.github.io/solar/) · [中文文档](./README-CN.md) · [Mobile builds](./MOBILE.md) · [Privacy](./PRIVACY.md) · [Scientific contract](#scientific-contract) · [Contributing](#contributing)
+[Open Solar Atlas](https://solar-five-woad.vercel.app/) · [中文文档](./README-CN.md) · [Mobile builds](./MOBILE.md) · [Privacy](./PRIVACY.md) · [Scientific contract](#scientific-contract) · [Contributing](#contributing)
 
-Application version: **v0.11.0** · [Live build identity](https://dajiaohuang.github.io/solar/health.json) · [Changelog](./CHANGELOG.md) · [Roadmap](./ROADMAP.md) · [Performance budgets](./PERFORMANCE.md)
+Application version: **v0.11.0** · [Live build identity](https://solar-five-woad.vercel.app/health.json) · [Changelog](./CHANGELOG.md) · [Roadmap](./ROADMAP.md) · [Performance budgets](./PERFORMANCE.md)
 
-> **Start here:** [open the Observation Deck](https://dajiaohuang.github.io/solar/). The root URL is the application—there is no marketing page or account gate in front of it.
+> **Start here:** [open the Observation Deck](https://solar-five-woad.vercel.app/). The root URL is the application—there is no marketing page or account gate in front of it.
 
 ![The Solar Atlas Observation Deck with its 3D scene and preset switchboard](./docs/screenshots/observation-deck.png)
 
@@ -36,9 +36,9 @@ resolver; heavy analyses and full native feature parity are still pending.
 
 | Goal | Fastest path |
 | --- | --- |
-| Explore immediately | [Open the Observation Deck](https://dajiaohuang.github.io/solar/) and choose **Explore independently** |
+| Explore immediately | [Open the Observation Deck](https://solar-five-woad.vercel.app/) and choose **Explore independently** |
 | Learn the controls | Open the same URL and choose **Start tutorial**; the four-tip guide can be reopened from the preset panel |
-| Try a reproducible lesson | [Explain Mars retrograde motion](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=en) or choose another link under [Reproducible scenes](#reproducible-scenes) |
+| Try a reproducible lesson | [Explain Mars retrograde motion](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=en) or choose another link under [Reproducible scenes](#reproducible-scenes) |
 | Run the web app locally | Use `npm ci`, then `npm run dev`; no asteroid dataset is required for the curated core |
 | Inspect native validation | Follow the platform commands in [MOBILE.md](./MOBILE.md); no native build result is claimed here |
 
@@ -108,12 +108,12 @@ Catalog workspaces and dataset-backed presets pin `catalogSample=mobile|desktop`
 
 Try a reproducible entry point:
 
-- [Core course: geocentrism vs. the geocentric frame](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=geocentric-model&view=3d&lang=en)
-- [Explain Mars retrograde motion](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=en)
-- [Read the Kirkwood gaps in element space](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=kirkwood-gaps&step=1&view=3d&lang=en)
-- [Compare the four NEO orbit classes](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=neo-types&view=3d&lang=en)
-- [Inspect Pluto and Neptune's 3:2 geometry](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=pluto-resonance&step=1&view=3d&lang=en)
-- [Open an Earth-to-Mars mission setup](https://dajiaohuang.github.io/solar/?v=4&page=mission&from=earth&to=mars&depart=2026-11-15&arrive=2027-08-01&view=3d&lang=en)
+- [Core course: geocentrism vs. the geocentric frame](https://solar-five-woad.vercel.app/?v=4&page=stories&story=geocentric-model&view=3d&lang=en)
+- [Explain Mars retrograde motion](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=en)
+- [Read the Kirkwood gaps in element space](https://solar-five-woad.vercel.app/?v=4&page=stories&story=kirkwood-gaps&step=1&view=3d&lang=en)
+- [Compare the four NEO orbit classes](https://solar-five-woad.vercel.app/?v=4&page=stories&story=neo-types&view=3d&lang=en)
+- [Inspect Pluto and Neptune's 3:2 geometry](https://solar-five-woad.vercel.app/?v=4&page=stories&story=pluto-resonance&step=1&view=3d&lang=en)
+- [Open an Earth-to-Mars mission setup](https://solar-five-woad.vercel.app/?v=4&page=mission&from=earth&to=mars&depart=2026-11-15&arrive=2027-08-01&view=3d&lang=en)
 
 ## Rendering and device policy
 
@@ -213,7 +213,7 @@ The publisher refuses to overwrite an immutable version, verifies a reused Relea
 
 ## Local development
 
-Requirements: Node.js 22+ and npm 10+.
+Use Node.js 22.13 or newer in the 22.x series, or Node.js 24+, and npm 10+.
 
 ```bash
 npm ci
@@ -238,7 +238,7 @@ npm run check:capacity
 
 ### Curated preview build
 
-Full-Web current positions consume the audited backend only when the deployer supplies `VITE_SOLAR_API_BASE_URL`; Pages remains curated and static without it. The currently published Pages build at commit `2d2b99ca17b9a287024cb661a658c5922127e9fc` reports `productProfile=preview`, `ephemerisProfile=pages`, 36 SPK files / 90,800,128 SPK bytes and 93.2 MiB total capacity. There is currently no official public full-Web backend URL.
+The public Vercel build uses segmented ephemerides in the browser. The backend-connected Web profile consumes exact current-state tiles when the deployer supplies `VITE_SOLAR_API_BASE_URL`. The Pages build profile produces a curated static preview. See [Vercel delivery and verification](./docs/vercel-delivery.md).
 
 `npm run build:preview` builds the **same Web frontend** with a curated product profile; it requires the audited dataset pinned in `.github/asteroid-dataset.json` to be installed locally. It retains the 3D Observation Deck, selected presets and lessons, source evidence and an 8,000-record display sample. Full-only entries remain visible with accessible explanations, and denied scene links retain their original intent. This is not full catalog/state coverage.
 
@@ -309,13 +309,13 @@ npm run benchmark:catalog
 npm run check:capacity
 ```
 
-`npm run ci` combines lint, unit, scientific, and build checks. Unit coverage includes Julian dates, Kepler propagation, reference frames, render-budget hysteresis, Hohmann/Lambert math, Moon phase, Hill/SOI definitions, satellite evidence, current scene round trips, state-tile protocol validation, MPCORB parsing, cache isolation, and bounded million-row scans. Playwright covers first-run UX, default 3D and 2D fallback, explicit catalog-cloud loading, desktop/mobile samples, URL recovery, browser history, stories, missions, Web offline shell behavior, WebGL/Worker failures, and serious/critical automated accessibility findings.
+`npm run ci` runs lint, the full unit suite, and the production build. Run `npm run test:scientific` to generate the focused scientific validation report. Unit coverage includes Julian dates, Kepler propagation, reference frames, render-budget hysteresis, Hohmann/Lambert math, Moon phase, Hill/SOI definitions, satellite evidence, current scene round trips, state-tile protocol validation, MPCORB parsing, cache isolation, and bounded million-row scans. Playwright covers first-run UX, default 3D and 2D fallback, explicit catalog-cloud loading, desktop/mobile samples, URL recovery, browser history, stories, missions, Web offline shell behavior, WebGL/Worker failures, and serious/critical automated accessibility findings.
 
 `.github/workflows/pull-request-quality.yml` is the pre-merge gate. Every pull request receives a read-only repository parser/link/identity check; code, configuration, workflow, and production-asset changes also receive lint, unit/scientific, production build/capacity, Chromium interaction/accessibility, and Lighthouse checks. Documentation-only changes skip the expensive browser job, not the repository contract. Branch protection requires the stable `Pull request quality gate` summary from GitHub Actions for every merge, including administrator merges; it succeeds only when the repository contract and every applicable full-quality job succeed.
 
-`.github/workflows/deploy.yml` remains the single production gate after merge: it validates the pin, builds compressed delivery assets, enforces Pages/browser budgets, runs tests and Lighthouse, archives evidence, deploys, and executes a production smoke test. `.github/workflows/data-refresh.yml` publishes monthly/manual immutable datasets. `.github/workflows/rollback.yml` restores the exact tested Pages artifact from a successful retained run.
+`.github/workflows/deploy.yml` validates and publishes the Pages preview. It checks the dataset pin, builds compressed assets, enforces the Pages and browser budgets, runs tests and Lighthouse, archives evidence, and runs a deployed smoke test. `.github/workflows/data-refresh.yml` publishes monthly/manual immutable datasets. `.github/workflows/rollback.yml` restores the tested Pages artifact from a successful retained run. [Vercel has its own build and verification steps](./docs/vercel-delivery.md).
 
-The [health endpoint](https://dajiaohuang.github.io/solar/health.json) reports the currently deployed commit, build time, dataset, delivery manifest, and scientific-validation status. Native validation is documented separately and is not represented as a passed build by this README.
+The [health endpoint](https://solar-five-woad.vercel.app/health.json) reports the currently deployed commit, build time, dataset, delivery manifest, and scientific-validation status. Native validation is documented separately and is not represented as a passed build by this README.
 
 ## Installable app and offline boundary
 

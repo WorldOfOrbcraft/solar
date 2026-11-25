@@ -1855,6 +1855,17 @@ test('loads and selects the complete filtered catalog separately from focus mode
   await expect(page.locator('.catalog-results .section-heading small')).toContainText('3')
 })
 
+test('Evidence opens the packaged privacy policy in the selected language', async ({ page }) => {
+  for (const [lang, label, path] of [['en', 'Privacy policy', 'privacy/'], ['zh', '隐私政策', 'zh/privacy/']]) {
+    await page.goto(`./?v=4&page=about&lang=${lang}`)
+    const policy = page.getByRole('link', { name: label })
+    await expect(policy).toHaveAttribute('href', new URL(path, page.url()).pathname)
+    const response = await page.request.get(new URL(path, page.url()).href)
+    expect(response.ok()).toBe(true)
+    expect(await response.text()).toContain(`<title>${label} — Solar Atlas</title>`)
+  }
+})
+
 test('reflows Evidence and exposes independent body and catalog actions', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 900 })
   await page.addInitScript(() => localStorage.setItem('solar-atlas-first-run-v1', 'complete'))

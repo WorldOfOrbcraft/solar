@@ -436,7 +436,11 @@ export function TrajectoryCanvas3D({
       for (const line of resources.trailBatches ?? []) disposeObject(line)
       for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.bodyGeometry.dispose()
-      if (resources.bodyInstances) (resources.bodyInstances.material as THREE.Material).dispose()
+      if (resources.bodyInstances) {
+        const material = resources.bodyInstances.material as THREE.Material
+        resources.bodyInstances.dispose()
+        material.dispose()
+      }
       for (const mesh of resources.lagrangeMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.lagrangeGeometry.dispose()
       disposeObject(resources.saturnRing)

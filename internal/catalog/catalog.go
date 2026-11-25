@@ -89,6 +89,7 @@ type State struct {
 type Catalog struct {
 	evaluations       evaluationCache
 	bodies            []Body
+	bodySearchKeys    []string
 	byID              map[string]Body
 	version           string
 	manifestHash      string
@@ -585,6 +586,10 @@ func (c *Catalog) rebuild() {
 		c.bodies = append(c.bodies, x)
 	}
 	sort.Slice(c.bodies, func(i, j int) bool { return c.bodies[i].ID < c.bodies[j].ID })
+	c.bodySearchKeys = make([]string, len(c.bodies))
+	for i, body := range c.bodies {
+		c.bodySearchKeys[i] = strings.ToLower(body.ID + " " + body.Name + " " + body.Source)
+	}
 }
 func (c *Catalog) Len() int                 { return len(c.bodies) }
 func (c *Catalog) Version() string          { return c.version }
@@ -815,8 +820,8 @@ func (c *Catalog) OperationalProvenance(id string, jd float64) (OperationalProve
 func (c *Catalog) Page(query string, offset, limit int) []Body {
 	q := strings.ToLower(strings.TrimSpace(query))
 	out := make([]Body, 0, limit)
-	for _, b := range c.bodies {
-		if q != "" && !strings.Contains(strings.ToLower(b.ID+" "+b.Name+" "+b.Source), q) {
+	for i, b := range c.bodies {
+		if q != "" && !strings.Contains(c.bodySearchKeys[i], q) {
 			continue
 		}
 		if offset > 0 {

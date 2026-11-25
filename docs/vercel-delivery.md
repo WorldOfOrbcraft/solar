@@ -32,9 +32,9 @@ The artifact budget is **1,500,000,000 bytes**, an engineering guard rather than
 
 An unchanged validated prefix can resume with `--resume-from <first-unfinished-body-id>` in a dedicated output directory. Source/configuration mismatches fail closed. Optional `--body-file` shards merge through `scripts/merge-segmented-archives.mjs`, which checks bytes, source identity, duplicate identities and the full registry. No CI jobs were added.
 
-## Git-connected deployment
+## Manual production deployment
 
-`vercel.json` selects `npm run build:vercel`, `dist` and immutable caching. Set `SOLAR_ATLAS_SITE_URL` to the canonical origin; otherwise `VERCEL_PROJECT_PRODUCTION_URL` is used. Inherited backend URLs are cleared.
+`vercel.json` disables automatic Git deployments and selects `npm run build:vercel`, `dist` and immutable caching. Start a manual production build for the intended `main` commit. Set `SOLAR_ATLAS_SITE_URL` to the canonical origin; otherwise `VERCEL_PROJECT_PRODUCTION_URL` is used. Inherited backend URLs are cleared. GitHub Pages deployment and rollback workflows are inactive.
 
 Ignored fits are absent from remote checkouts. Package the verified original JSON fit archive:
 

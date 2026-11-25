@@ -313,7 +313,7 @@ npm run check:capacity
 
 `.github/workflows/pull-request-quality.yml` is the pre-merge gate. Every pull request receives a read-only repository parser/link/identity check; code, configuration, workflow, and production-asset changes also receive lint, unit/scientific, production build/capacity, Chromium interaction/accessibility, and Lighthouse checks. Documentation-only changes skip the expensive browser job, not the repository contract. Branch protection requires the stable `Pull request quality gate` summary from GitHub Actions for every merge, including administrator merges; it succeeds only when the repository contract and every applicable full-quality job succeed.
 
-`.github/workflows/deploy.yml` validates and publishes the Pages preview. It checks the dataset pin, builds compressed assets, enforces the Pages and browser budgets, runs tests and Lighthouse, archives evidence, and runs a deployed smoke test. `.github/workflows/data-refresh.yml` publishes monthly/manual immutable datasets. `.github/workflows/rollback.yml` restores the tested Pages artifact from a successful retained run. [Vercel has its own build and verification steps](./docs/vercel-delivery.md).
+The public Web edition uses [manual Vercel deployment](./docs/vercel-delivery.md). The historical Pages preview, rollback and dataset-refresh workflows are inactive.
 
 The [health endpoint](https://solar-five-woad.vercel.app/health.json) reports the currently deployed commit, build time, dataset, delivery manifest, and scientific-validation status. Native validation is documented separately and is not represented as a passed build by this README.
 

@@ -244,7 +244,7 @@ function fetchArtifact(url: string, maximumBytes: number, expectedHash: string |
       if (gzip) {
         // The release checksums bind source JSON. Cap the compressed and decoded bodies independently.
         const compressed = new ReadableStream<BufferSource>({start(stream) {
-          stream.enqueue(buffer)
+          stream.enqueue(new Uint8Array(buffer))
           stream.close()
         }})
         sourceBytes = await readBoundedStream(compressed.pipeThrough(new DecompressionStream('gzip')), maximumBytes, artifactSignal)

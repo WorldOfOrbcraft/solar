@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream, existsSync } from 'node:fs'
 import { mkdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { dirname, extname, isAbsolute, relative, resolve } from 'node:path'
@@ -211,11 +211,18 @@ async function downloadFile(url, outputPath) {
   const response = await fetch(url, { headers: { 'User-Agent': 'solar-atlas-data-pipeline/2.0' } })
   if (!response.ok || !response.body) throw new Error(`Failed to download ${url}: ${response.status}`)
   await mkdir(dirname(outputPath), { recursive: true })
-  await pipeline(response.body, createWriteStream(outputPath))
-  const lastModified = response.headers.get('last-modified')
-  if (lastModified) {
-    const sourceTimestamp = new Date(lastModified)
-    if (Number.isFinite(sourceTimestamp.getTime())) await utimes(outputPath, sourceTimestamp, sourceTimestamp)
+  const temporaryPath = `${outputPath}.${randomUUID()}.part`
+  try {
+    await pipeline(response.body, createWriteStream(temporaryPath))
+    const lastModified = response.headers.get('last-modified')
+    if (lastModified) {
+      const sourceTimestamp = new Date(lastModified)
+      if (Number.isFinite(sourceTimestamp.getTime())) await utimes(temporaryPath, sourceTimestamp, sourceTimestamp)
+    }
+    await rename(temporaryPath, outputPath)
+  } catch (error) {
+    await rm(temporaryPath, { force: true })
+    throw error
   }
 }
 

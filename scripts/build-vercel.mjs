@@ -6,7 +6,13 @@ import { installBuildDataset } from './lib/install-build-dataset.mjs'
 const env = { ...process.env, SOLAR_ATLAS_WEB_EXECUTION: 'segmented', SOLAR_ATLAS_PRODUCT_PROFILE: 'full',
   SOLAR_ATLAS_EPHEMERIS_PROFILE: 'full', SOLAR_ATLAS_BUILD_ENV: 'vercel',
   SOLAR_ATLAS_INCLUDE_DATASET: process.env.SOLAR_ATLAS_CATALOG_URL ? '0' : '1' }
-if (env.SOLAR_ATLAS_CATALOG_URL && !/^https:\/\//.test(env.SOLAR_ATLAS_CATALOG_URL)) throw new Error('SOLAR_ATLAS_CATALOG_URL must be an HTTPS dataset root')
+if (env.SOLAR_ATLAS_CATALOG_URL) {
+  const catalogUrl = URL.canParse(env.SOLAR_ATLAS_CATALOG_URL) ? new URL(env.SOLAR_ATLAS_CATALOG_URL) : null
+  if (!catalogUrl || catalogUrl.protocol !== 'https:' || catalogUrl.username || catalogUrl.password || /[?#]/.test(catalogUrl.href)) {
+    throw new Error('SOLAR_ATLAS_CATALOG_URL must be an HTTPS dataset directory URL without credentials, a query, or a fragment')
+  }
+  env.SOLAR_ATLAS_CATALOG_URL = catalogUrl.href.replace(/\/+$/, '')
+}
 if (!env.SOLAR_ATLAS_CATALOG_URL && !existsSync('public/data/asteroids/dataset-version.json')) {
   const pin = JSON.parse(readFileSync('.github/asteroid-dataset.json', 'utf8'))
   await installBuildDataset(pin)

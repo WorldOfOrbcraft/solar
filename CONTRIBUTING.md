@@ -6,6 +6,9 @@ Solar Atlas welcomes focused fixes, scientific corrections, accessibility improv
 
 Use Node.js 22.13 or newer in the 22.x series, or Node.js 24+, and npm 10+.
 
+This branch links the unpublished Orbcraft package from `../orbcraft`.
+Build that sibling checkout with its `npm ci` and `npm run build` before installing Solar.
+
 ```bash
 npm ci
 npm run dev

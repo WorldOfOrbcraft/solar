@@ -62,6 +62,7 @@ export default defineConfig(({ command }) => {
 
   return {
     plugins: [manifestPlugin(), react()],
+    resolve: { dedupe: ['three'] },
     worker: { plugins: () => [manifestPlugin()] },
     base,
     publicDir: command === 'serve' ? 'public' : false,

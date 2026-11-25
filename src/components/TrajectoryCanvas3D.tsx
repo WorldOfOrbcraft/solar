@@ -11,12 +11,13 @@ import { cameraDistanceForFit, cameraRangeForFit, clamp3dZoom, sceneFramingForRa
 import type { LagrangePoint } from '../lib/lagrange'
 import { createCatalogPointMaterial, createTrajectoryScene, updateTrajectoryLineGeometry } from '../lib/trajectoryScene3d'
 import { updateCurrentPointGeometry, updateCatalogPointGeometry } from '../lib/pointGeometry3d'
-import type { AsteroidRecord, CelestialBody, RenderedBodyPosition, TrajectorySample, Vector3 } from '../types'
+import type { AsteroidRecord, CelestialBody, RenderedBodyPosition, RenderQuality, TrajectorySample, Vector3 } from '../types'
 import type { CurrentPositions } from '../lib/currentPositions'
 import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
 import { updateBodyMarkerInstances } from '../lib/bodyMarkerInstances3d'
 import { updateTrailBatch } from '../lib/trailBatches3d'
+import { createPlanetSurface, setPlanetSurfaceQuality, type PlanetSurfaceMode } from '../lib/planetSurface3d'
 
 type Props = {
   referenceBody: CelestialBody
@@ -45,6 +46,8 @@ type Props = {
   catalogFitKey?: string
   continuous?: boolean
   pixelRatioLimit?: number
+  planetSurface?: PlanetSurfaceMode
+  renderQuality?: RenderQuality
   onFrameDuration?: (durationMs: number) => void
   zoomLevel?: number
   resetViewKey?: number
@@ -58,6 +61,7 @@ type SceneResources = {
   controls: OrbitControls
   bodyGeometry: THREE.SphereGeometry
   bodyMeshes: Map<string, THREE.Mesh>
+  bodySurfaces: Map<string, NonNullable<ReturnType<typeof createPlanetSurface>>>
   bodyInstances: THREE.InstancedMesh | null
   trajectoryLines: Map<string, THREE.LineSegments>
   trailBatches: [THREE.LineSegments, THREE.LineSegments] | null
@@ -104,7 +108,9 @@ function updateCameraData(container: HTMLDivElement, resources: SceneResources, 
   if (!Number.isFinite(markers)) markers = 0
   for (const mesh of resources.bodyMeshes.values()) if (mesh.visible) markers++
   container.dataset.visibleMarkerCount = String(markers)
-  container.dataset.markerDrawCalls = String(resources.bodyInstances ? Number(resources.bodyInstances.visible) : markers)
+  const visibleSurfaces = [...resources.bodySurfaces.keys()].filter(id => resources.bodyMeshes.get(id)?.visible).length
+  container.dataset.planetSurfaceCount = String(visibleSurfaces)
+  container.dataset.markerDrawCalls = String(resources.bodyInstances ? Number(resources.bodyInstances.visible) + visibleSurfaces : markers)
   container.dataset.cameraDistance = resources.camera.position.distanceTo(resources.controls.target).toPrecision(12)
   container.dataset.cameraPosition = resources.camera.position.toArray().map((value) => value.toPrecision(12)).join(',')
   container.dataset.sceneRadius = String(resources.contentRadius)
@@ -190,6 +196,8 @@ export function TrajectoryCanvas3D({
   catalogFitKey = '',
   continuous = false,
   pixelRatioLimit = 1.75,
+  planetSurface = 'marker',
+  renderQuality = 'auto',
   onFrameDuration,
   zoomLevel = 1,
   resetViewKey = 0,
@@ -355,6 +363,7 @@ export function TrajectoryCanvas3D({
       controls,
       bodyGeometry: new THREE.SphereGeometry(1, 16, 12),
       bodyMeshes: new Map(),
+      bodySurfaces: new Map(),
       bodyInstances: null,
       trajectoryLines: new Map(),
       trailBatches: null,
@@ -434,7 +443,8 @@ export function TrajectoryCanvas3D({
       controls.dispose()
       for (const line of resources.trajectoryLines.values()) disposeObject(line)
       for (const line of resources.trailBatches ?? []) disposeObject(line)
-      for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
+    for (const surface of resources.bodySurfaces.values()) surface.dispose()
+    for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.bodyGeometry.dispose()
       if (resources.bodyInstances) {
         const material = resources.bodyInstances.material as THREE.Material
@@ -590,10 +600,32 @@ export function TrajectoryCanvas3D({
       mesh.userData.positionOrdinal = bodyPositionOrdinals.get(id) ?? -1
       mesh.scale.setScalar(mesh.userData.markerRadius * resources.bodyScale)
       if (item.position3D) mesh.position.copy(toThree(item.position3D))
+      const currentSurface = resources.bodySurfaces.get(id)
+      if (currentSurface && planetSurface === 'marker') {
+        mesh.remove(currentSurface)
+        currentSurface.dispose()
+        resources.bodySurfaces.delete(id)
+        ;(mesh.material as THREE.Material).visible = true
+        if (resources.bodyInstances) resources.scene.remove(mesh)
+      } else if (planetSurface === 'orbcraft') {
+        if (currentSurface) {
+          setPlanetSurfaceQuality(currentSurface, renderQuality)
+        } else {
+          const surface = createPlanetSurface(item.body, renderQuality)
+          if (surface) {
+            resources.bodySurfaces.set(id, surface)
+            mesh.add(surface)
+            ;(mesh.material as THREE.Material).visible = false
+            if (resources.bodyInstances) resources.scene.add(mesh)
+          }
+        }
+      }
     }
     for (const [id, mesh] of resources.bodyMeshes) {
       if (!bodyPositions.has(id) || !detailedIds.has(id)) {
         resources.scene.remove(mesh)
+        resources.bodySurfaces.get(id)?.dispose()
+        resources.bodySurfaces.delete(id)
         ;(mesh.material as THREE.Material).dispose()
         resources.bodyMeshes.delete(id)
       }
@@ -672,7 +704,7 @@ export function TrajectoryCanvas3D({
     const container = containerRef.current
     if (container) updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
     resources.invalidate()
-  }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, lagrangePoints, livePositions, pointColorKey, pointPositionKey, referenceBody, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, trajectories, zoomLevel])
+  }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, lagrangePoints, livePositions, planetSurface, pointColorKey, pointPositionKey, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, trajectories, zoomLevel])
 
   useEffect(() => {
     const resources = resourcesRef.current

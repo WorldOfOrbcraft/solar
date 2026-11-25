@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { createFrameInvalidator } from '../lib/frameInvalidation'
+import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
 import { catalogFramingRadius } from '../lib/catalogScenePresentation'
@@ -62,6 +62,7 @@ type SceneResources = {
   scene: THREE.Scene
   renderer: THREE.WebGLRenderer
   camera: THREE.PerspectiveCamera
+  viewport: ReturnType<typeof mountViewport> | null
   controls: OrbitControls
   bodyGeometry: THREE.SphereGeometry
   bodyMeshes: Map<string, THREE.Mesh>
@@ -224,6 +225,7 @@ export function TrajectoryCanvas3D({
 }: Props) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const resourcesRef = useRef<SceneResources | null>(null)
+  const pixelRatioLimitRef = useRef(pixelRatioLimit)
   // The visible bulk-point membership and style depend on scene identity,
   // detail exclusions and count, not on the positions' epoch identity.
   const pointColorKey = useMemo(() => ({ stateFitToken, detailBodyIds, count: currentPositions.length, referenceBody }),
@@ -323,12 +325,10 @@ export function TrajectoryCanvas3D({
     renderer.setSize(container.clientWidth, container.clientHeight)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     container.appendChild(renderer.domElement)
-    const handleContextLost = (event: Event) => {
-      event.preventDefault()
+    const stopObservingContext = observeContextLoss(renderer.domElement, { lost: () => {
       setUnavailable(fallbackLabelRef.current)
       onUnavailableRef.current?.()
-    }
-    renderer.domElement.addEventListener('webglcontextlost', handleContextLost)
+    }, restored: () => {} })
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = false
     controls.minDistance = 0.08
@@ -389,6 +389,7 @@ export function TrajectoryCanvas3D({
       bodyGeometry: new THREE.SphereGeometry(1, 16, 12),
       bodyMeshes: new Map(),
       bodySurfaces: new Map(),
+      viewport: null,
       gasRenderer: null,
       visibleGas: [],
       sunPosition: null,
@@ -431,7 +432,7 @@ export function TrajectoryCanvas3D({
       resources.trailBatches = [trailBatch(0.68), trailBatch(0.3)]
       scene.add(...resources.trailBatches)
     }
-    const invalidator = createFrameInvalidator(() => {
+    const viewport = mountViewport(container, { render: () => {
       if (resources.bodyInstances) updateBodyMarkerInstances(resources.bodyInstances, resources.bodyMeshes, controls.target)
       if (resources.trailBatches) {
         updateTrailBatch(resources.trailBatches[0], resources.trailSources, false, controls.target)
@@ -458,15 +459,8 @@ export function TrajectoryCanvas3D({
       }
       container.dataset.gasSurfaceCount = String(gas.length)
       container.dataset.gasSurfacePending = String(gas.length ? resources.gasRenderer?.pending ?? 0 : 0)
-    })
-    const render = invalidator.invalidate
-    resources.invalidate = render
-    controls.addEventListener('change', render)
-    renderer.domElement.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, invalidator.flush)
-    render()
-    const observer = new ResizeObserver(() => {
-      const width = Math.max(container.clientWidth, 1)
-      const height = Math.max(container.clientHeight, 1)
+    }, pixelRatio: () => Math.min(window.devicePixelRatio || 1, pixelRatioLimitRef.current),
+    onResize: ({ viewport: { width, height }, pixelRatio }) => {
       camera.aspect = width / height
       if (resources.contentRadius > 0 && resources.contentRadius < 0.1) {
         const previousFit = resources.fitDistance
@@ -476,16 +470,20 @@ export function TrajectoryCanvas3D({
         controls.update()
       }
       camera.updateProjectionMatrix()
+      if (renderer.getPixelRatio() !== pixelRatio) renderer.setPixelRatio(pixelRatio)
       renderer.setSize(width, height)
-      render()
-    })
-    observer.observe(container)
+    } })
+    const render = viewport.invalidate
+    resources.viewport = viewport
+    resources.invalidate = render
+    controls.addEventListener('change', render)
+    renderer.domElement.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
+    render()
 
     return () => {
-      invalidator.dispose()
-      observer.disconnect()
-      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost)
-      renderer.domElement.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, invalidator.flush)
+      viewport.dispose()
+      stopObservingContext()
+      renderer.domElement.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
       controls.removeEventListener('change', render)
       controls.dispose()
       for (const line of resources.trajectoryLines.values()) disposeObject(line)
@@ -515,12 +513,8 @@ export function TrajectoryCanvas3D({
   }, [])
 
   useEffect(() => {
-    const resources = resourcesRef.current
-    const container = containerRef.current
-    if (!resources || !container) return
-    resources.renderer.setPixelRatio(Math.min(window.devicePixelRatio, pixelRatioLimit))
-    resources.renderer.setSize(Math.max(container.clientWidth, 1), Math.max(container.clientHeight, 1))
-    resources.invalidate()
+    pixelRatioLimitRef.current = pixelRatioLimit
+    resourcesRef.current?.viewport?.invalidate()
   }, [pixelRatioLimit])
 
   useEffect(() => {

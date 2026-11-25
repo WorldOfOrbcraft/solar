@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
 import { TrajectoryCanvas3D } from '../../components/TrajectoryCanvas3D'
+import { createViewportContext, mountViewport, resizeViewportCanvas, type ViewportFrame } from '@dajiaohuang/orbcraft/view'
 import { majorBodiesWithPhysicalData, useBodyRegistry } from '../../app/bodyRegistry'
 import { useSimulationClock } from '../../engine/clock/useSimulationClock'
 import { useI18n } from '../../i18n/context'
@@ -59,6 +60,8 @@ type ScatterProps = {
 
 function ElementScatter({ data, mode, selectedIds, onSelect, onFocus, ariaLabel }: ScatterProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const viewRef = useRef<ReturnType<typeof mountViewport> | null>(null)
+  const drawRef = useRef<(frame: ViewportFrame) => void>(() => {})
   const containerRef = useRef<HTMLDivElement | null>(null)
   const [brush, setBrush] = useState<{ startX: number; startY: number; x: number; y: number } | null>(null)
   const [keyboardIndex, setKeyboardIndex] = useState(0)
@@ -75,52 +78,66 @@ function ElementScatter({ data, mode, selectedIds, onSelect, onFocus, ariaLabel 
     const canvas = canvasRef.current
     const container = containerRef.current
     if (!canvas || !container) return
-    const ratio = Math.min(window.devicePixelRatio, 2)
-    const width = Math.max(container.clientWidth, 1), height = Math.max(container.clientHeight, 1)
-    canvas.width = width * ratio; canvas.height = height * ratio; canvas.style.width = `${width}px`; canvas.style.height = `${height}px`
-    const context = canvas.getContext('2d')
+    const viewport = mountViewport(container, { render: frame => drawRef.current(frame), pixelRatio: () => Math.min(window.devicePixelRatio, 2) })
+    viewRef.current = viewport
+    return () => { viewRef.current = null; viewport.dispose() }
+  }, [])
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    const context = createViewportContext(canvas, '2d')
     if (!context) return
-    context.scale(ratio, ratio)
-    context.clearRect(0, 0, width, height)
-    const pad = { left: 56, right: 24, top: 26, bottom: 48 }
-    const px = (value: number) => pad.left + (value - bounds.minX) / (bounds.maxX - bounds.minX) * (width - pad.left - pad.right)
-    const py = (value: number) => height - pad.bottom - (value - bounds.minY) / (bounds.maxY - bounds.minY) * (height - pad.top - pad.bottom)
-    context.strokeStyle = 'rgba(126,163,184,.16)'; context.fillStyle = '#7890a0'; context.font = '11px ui-monospace, monospace'
-    for (let index = 0; index <= 5; index += 1) {
-      const x = pad.left + index / 5 * (width - pad.left - pad.right)
-      const y = pad.top + index / 5 * (height - pad.top - pad.bottom)
-      context.beginPath(); context.moveTo(x, pad.top); context.lineTo(x, height - pad.bottom); context.stroke()
-      context.beginPath(); context.moveTo(pad.left, y); context.lineTo(width - pad.right, y); context.stroke()
-      context.fillText((bounds.minX + index / 5 * (bounds.maxX - bounds.minX)).toFixed(2), x - 10, height - 20)
-      context.fillText((bounds.maxY - index / 5 * (bounds.maxY - bounds.minY)).toFixed(2), 6, y + 4)
-    }
-    if (mode.startsWith('a-')) {
-      context.setLineDash([3, 4])
-      for (const resonance of RESONANCE_BANDS) {
-        if (resonance.a < bounds.minX || resonance.a > bounds.maxX) continue
-        const x = px(resonance.a)
-        context.strokeStyle = 'rgba(244,196,102,.48)'; context.beginPath(); context.moveTo(x, pad.top); context.lineTo(x, height - pad.bottom); context.stroke()
-        context.fillStyle = '#d7b86c'; context.fillText(resonance.label, x + 3, pad.top + 12)
-      }
+    drawRef.current = (frame) => {
+      const { width, height } = frame.viewport
+      resizeViewportCanvas(canvas, frame)
+      canvas.style.width = `${width}px`; canvas.style.height = `${height}px`
+      context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
+      context.globalAlpha = 1
+      context.lineWidth = 1
       context.setLineDash([])
+      context.clearRect(0, 0, width, height)
+      const pad = { left: 56, right: 24, top: 26, bottom: 48 }
+      const px = (value: number) => pad.left + (value - bounds.minX) / (bounds.maxX - bounds.minX) * (width - pad.left - pad.right)
+      const py = (value: number) => height - pad.bottom - (value - bounds.minY) / (bounds.maxY - bounds.minY) * (height - pad.top - pad.bottom)
+      context.strokeStyle = 'rgba(126,163,184,.16)'; context.fillStyle = '#7890a0'; context.font = '11px ui-monospace, monospace'
+      for (let index = 0; index <= 5; index += 1) {
+        const x = pad.left + index / 5 * (width - pad.left - pad.right)
+        const y = pad.top + index / 5 * (height - pad.top - pad.bottom)
+        context.beginPath(); context.moveTo(x, pad.top); context.lineTo(x, height - pad.bottom); context.stroke()
+        context.beginPath(); context.moveTo(pad.left, y); context.lineTo(width - pad.right, y); context.stroke()
+        context.fillText((bounds.minX + index / 5 * (bounds.maxX - bounds.minX)).toFixed(2), x - 10, height - 20)
+        context.fillText((bounds.maxY - index / 5 * (bounds.maxY - bounds.minY)).toFixed(2), 6, y + 4)
+      }
+      if (mode.startsWith('a-')) {
+        context.setLineDash([3, 4])
+        for (const resonance of RESONANCE_BANDS) {
+          if (resonance.a < bounds.minX || resonance.a > bounds.maxX) continue
+          const x = px(resonance.a)
+          context.strokeStyle = 'rgba(244,196,102,.48)'; context.beginPath(); context.moveTo(x, pad.top); context.lineTo(x, height - pad.bottom); context.stroke()
+          context.fillStyle = '#d7b86c'; context.fillText(resonance.label, x + 3, pad.top + 12)
+        }
+        context.setLineDash([])
+      }
+      for (const point of data) {
+        const selected = selectedIds.has(point.record.id)
+        context.beginPath(); context.arc(px(point.x), py(point.y), selected ? 4.4 : 2.2, 0, Math.PI * 2)
+        context.fillStyle = selected ? '#fff2bd' : CLASS_COLORS[point.record.orbitClassCode] ?? CLASS_COLORS.OTHER
+        context.globalAlpha = selected ? 1 : 0.62; context.fill()
+      }
+      const keyboardPoint = data[activeKeyboardIndex]
+      if (keyboardPoint) {
+        context.beginPath(); context.arc(px(keyboardPoint.x), py(keyboardPoint.y), 7, 0, Math.PI * 2)
+        context.strokeStyle = '#fff2bd'; context.lineWidth = 1.5; context.stroke()
+      }
+      context.globalAlpha = 1
+      if (brush) {
+        context.fillStyle = 'rgba(97,210,184,.13)'; context.strokeStyle = '#61d2b8'; context.setLineDash([5, 4])
+        context.fillRect(brush.startX, brush.startY, brush.x - brush.startX, brush.y - brush.startY)
+        context.strokeRect(brush.startX, brush.startY, brush.x - brush.startX, brush.y - brush.startY)
+      }
     }
-    for (const point of data) {
-      const selected = selectedIds.has(point.record.id)
-      context.beginPath(); context.arc(px(point.x), py(point.y), selected ? 4.4 : 2.2, 0, Math.PI * 2)
-      context.fillStyle = selected ? '#fff2bd' : CLASS_COLORS[point.record.orbitClassCode] ?? CLASS_COLORS.OTHER
-      context.globalAlpha = selected ? 1 : 0.62; context.fill()
-    }
-    const keyboardPoint = data[activeKeyboardIndex]
-    if (keyboardPoint) {
-      context.beginPath(); context.arc(px(keyboardPoint.x), py(keyboardPoint.y), 7, 0, Math.PI * 2)
-      context.strokeStyle = '#fff2bd'; context.lineWidth = 1.5; context.stroke()
-    }
-    context.globalAlpha = 1
-    if (brush) {
-      context.fillStyle = 'rgba(97,210,184,.13)'; context.strokeStyle = '#61d2b8'; context.setLineDash([5, 4])
-      context.fillRect(brush.startX, brush.startY, brush.x - brush.startX, brush.y - brush.startY)
-      context.strokeRect(brush.startX, brush.startY, brush.x - brush.startX, brush.y - brush.startY)
-    }
+    viewRef.current?.invalidate()
   }, [activeKeyboardIndex, bounds, brush, data, mode, selectedIds])
 
   function coordinates(event: React.MouseEvent) {

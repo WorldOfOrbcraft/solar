@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { createCatalogPointRenderer, type CatalogPointFrame } from '../lib/catalogPointRenderer'
 import { catalogPointColor, catalogPointSize } from '../lib/catalogPointAppearance'
 import type { AsteroidRecord } from '../types'
@@ -46,18 +47,16 @@ export function CatalogPointCanvas({ records, positions, viewRadiusAU, opacity =
     const report = (failed: boolean) => queueMicrotask(() => { if (active) setUnavailable(failed) })
     const draw = () => {
       if (!renderer || !frameRef.current) return false
-      const bounds = canvas.getBoundingClientRect()
-      const ratio = Math.min(window.devicePixelRatio, 2)
-      const width = Math.max(1, Math.round(bounds.width * ratio)), height = Math.max(1, Math.round(bounds.height * ratio))
-      if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-      try { renderer.draw(frameRef.current, width, height, ratio); return true }
+      const frame = viewport.measure()
+      resizeViewportCanvas(canvas, frame)
+      try { renderer.draw(frameRef.current, canvas.width, canvas.height, frame.pixelRatio); return true }
       catch { renderer.dispose(); renderer = null; report(true); return false }
     }
     const initialize = () => {
       renderer?.dispose()
       renderer = null
       try {
-        const gl = canvas.getContext('webgl', { antialias: false, alpha: false })
+        const gl = createViewportContext(canvas, 'webgl', { antialias: false, alpha: false })
         if (!gl) throw new Error('WebGL unavailable')
         renderer = createCatalogPointRenderer(gl)
         if (draw()) report(false)
@@ -66,22 +65,19 @@ export function CatalogPointCanvas({ records, positions, viewRadiusAU, opacity =
         report(true)
       }
     }
-    const onLost = (event: Event) => {
-      event.preventDefault()
+    const onLost = () => {
       renderer?.dispose(); renderer = null
       report(true)
     }
-    canvas.addEventListener('webglcontextlost', onLost)
-    canvas.addEventListener('webglcontextrestored', initialize)
+    const viewport = mountViewport(canvas, { render: draw, pixelRatio: () => Math.min(window.devicePixelRatio, 2) })
+    const stopObservingContext = observeContextLoss(canvas, { lost: onLost, restored: initialize })
     retryRef.current = initialize
     drawRef.current = draw
     initialize()
-    const observer = new ResizeObserver(draw); observer.observe(canvas)
     return () => {
       active = false
-      observer.disconnect()
-      canvas.removeEventListener('webglcontextlost', onLost)
-      canvas.removeEventListener('webglcontextrestored', initialize)
+      viewport.dispose()
+      stopObservingContext()
       retryRef.current = null
       drawRef.current = null
       renderer?.dispose()

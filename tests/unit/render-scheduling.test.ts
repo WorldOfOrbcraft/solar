@@ -1,19 +1,29 @@
-import { describe, expect, it } from 'vitest'
-import { createFrameInvalidator } from '../../src/lib/frameInvalidation'
+import { describe, expect, it, vi } from 'vitest'
+import { mountViewport } from '@dajiaohuang/orbcraft/view'
 import { ScreenPointIndex } from '../../src/lib/screenPointIndex'
 
 describe('render scheduling and indexed pixel picking', () => {
   it('coalesces scene changes, flushes captures and cancels disposed draws', () => {
     const callbacks = new Map<number, FrameRequestCallback>(); let next = 0, draws = 0
-    const renderer = createFrameInvalidator(() => draws++, callback => { callbacks.set(++next, callback); return next }, id => { callbacks.delete(id) })
-    for (let n = 0; n < 100; n++) renderer.invalidate()
-    expect(callbacks.size).toBe(1)
-    const callback = callbacks.get(next)!; callbacks.delete(next); callback(0)
-    expect(draws).toBe(1)
-    renderer.invalidate(); renderer.flush()
-    expect(draws).toBe(2); expect(callbacks.size).toBe(0)
-    renderer.invalidate(); renderer.dispose(); renderer.invalidate()
-    expect(callbacks.size).toBe(0); expect(draws).toBe(2)
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => { callbacks.set(++next, callback); return next })
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => { callbacks.delete(id) })
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} })
+    vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: () => ({ addEventListener() {}, removeEventListener() {} }) })
+    const host = { getBoundingClientRect: () => ({ width: 32, height: 32 }), clientWidth: 32, clientHeight: 32 } as HTMLElement
+    const renderer = mountViewport(host, { render: () => draws++, pixelRatio: () => 1 })
+    try {
+      for (let n = 0; n < 100; n++) renderer.invalidate()
+      expect(callbacks.size).toBe(1)
+      const callback = callbacks.get(next)!; callbacks.delete(next); callback(0)
+      expect(draws).toBe(1)
+      renderer.invalidate(); renderer.flush()
+      expect(draws).toBe(2); expect(callbacks.size).toBe(0)
+      renderer.invalidate(); renderer.dispose(); renderer.invalidate()
+      expect(callbacks.size).toBe(0); expect(draws).toBe(2)
+    } finally {
+      renderer.dispose()
+      vi.unstubAllGlobals()
+    }
   })
   it('matches a brute-force nearest point including cell edges and overlaps', () => {
     const points = Array.from({ length: 10000 }, (_, n) => [((n * 7919) % 1040) - 10, ((n * 3571) % 800) - 10])

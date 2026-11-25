@@ -12,18 +12,3 @@ export function catalogFramingRadius(positions: Float64Array, dimensions: 2 | 3,
   radii.sort((a, b) => a - b)
   return radii.length ? radii[Math.floor((radii.length - 1) * .95)] * 1.08 : 0
 }
-
-export type SceneLabel = { id: string; x: number; y: number; width: number }
-/** Priority order is supplied by the caller; crowded/offscreen labels hide. */
-export function placeSceneLabels(labels: SceneLabel[], width: number, height: number) {
-  const placed: SceneLabel[] = []
-  for (const label of labels) {
-    for (const [dx, dy] of [[7, -8], [7, 10], [-label.width - 7, -8], [-label.width - 7, 10]]) {
-      const candidate = { ...label, x: label.x + dx, y: label.y + dy }
-      if (candidate.x < 2 || candidate.y < 2 || candidate.x + candidate.width > width - 2 || candidate.y + 14 > height - 2) continue
-      if (placed.some(other => candidate.x < other.x + other.width + 4 && candidate.x + candidate.width + 4 > other.x && candidate.y < other.y + 18 && candidate.y + 18 > other.y)) continue
-      placed.push(candidate); break
-    }
-  }
-  return placed
-}

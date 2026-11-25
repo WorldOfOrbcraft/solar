@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createViewportContext, mountViewport, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { majorBodiesWithPhysicalData, useBodyRegistry } from '../../app/bodyRegistry'
 import { computeHohmann, type HohmannResult } from '../../engine/mission/hohmann'
 import { SOLAR_GM_AU3_PER_DAY2 } from '../../engine/units'
@@ -85,17 +86,13 @@ function PorkchopCanvas({ points, columns, rows, ariaLabel, selectedIndex, onSel
   useEffect(() => {
     const canvas = canvasRef.current
     if (!canvas || !points.length) return
-    let pendingFrame: number | null = null
-    const draw = () => {
-      pendingFrame = null
-      const width = canvas.clientWidth, height = canvas.clientHeight
-      if (width <= 0 || height <= 0) return
+    const context = createViewportContext(canvas, '2d')
+    if (!context) return
+    const viewport = mountViewport(canvas, { render: ({ viewport: { width, height }, pixelRatio }) => {
       // At most 4M pixels and 4096 per edge; browser backing overhead is separate.
-      const ratio = Math.min(window.devicePixelRatio || 1, 2, 4096 / width, 4096 / height, Math.sqrt(4_194_304 / (width * height)))
+      const ratio = Math.min(pixelRatio, 2, 4096 / width, 4096 / height, Math.sqrt(4_194_304 / (width * height)))
       const pixelWidth = Math.max(1, Math.floor(width * ratio)), pixelHeight = Math.max(1, Math.floor(height * ratio))
-      if (canvas.width !== pixelWidth) canvas.width = pixelWidth
-      if (canvas.height !== pixelHeight) canvas.height = pixelHeight
-      const context = canvas.getContext('2d'); if (!context) return
+      resizeViewportCanvas(canvas, { viewport: { width: pixelWidth, height: pixelHeight }, pixelRatio: 1 })
       context.setTransform(canvas.width / width, 0, 0, canvas.height / height, 0, 0)
       context.clearRect(0, 0, width, height)
       const cellWidth = width / columns, cellHeight = height / rows
@@ -113,17 +110,8 @@ function PorkchopCanvas({ points, columns, rows, ariaLabel, selectedIndex, onSel
         context.fillStyle = 'rgba(5,8,12,.78)'; context.fillRect(12, 12, 176, 26)
         context.fillStyle = '#d8e4e8'; context.font = '12px ui-monospace, monospace'; context.fillText(`Σv∞ ${palette.low.toFixed(1)} — ${palette.high.toFixed(1)} km/s`, 22, 29)
       }
-    }
-    const scheduleDraw = () => { if (pendingFrame === null) pendingFrame = requestAnimationFrame(draw) }
-    const observer = new ResizeObserver(scheduleDraw)
-    observer.observe(canvas)
-    window.addEventListener('resize', scheduleDraw)
-    scheduleDraw()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', scheduleDraw)
-      if (pendingFrame !== null) cancelAnimationFrame(pendingFrame)
-    }
+    } })
+    return viewport.dispose
   }, [columns, palette, points.length, rows, selectedIndex])
   return <canvas ref={canvasRef} className="porkchop-canvas" role="img" tabIndex={0} aria-label={ariaLabel} onClick={(event) => {
     const rect = event.currentTarget.getBoundingClientRect()

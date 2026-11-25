@@ -37,7 +37,7 @@
     "test:vercel": "playwright test --config playwright.vercel.config.ts"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "file:vendor/dajiaohuang-orbcraft-0.3.1.tgz",
+    "@dajiaohuang/orbcraft": "file:vendor/dajiaohuang-orbcraft-0.4.0.tgz",
     "@types/three": "^0.184.0",
     "procedural-planets": "0.5.1",
     "react": "^19.2.5",

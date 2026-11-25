@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { useI18n } from '../i18n/context'
 import { createCatalogPointStyleTable } from '../lib/catalogPointAppearance'
 import { createCatalogPointRenderer, type CatalogPointAppend } from '../lib/catalogPointRenderer'
@@ -62,9 +63,8 @@ function drawCatalogScreenCountOverlay(canvas: HTMLCanvasElement, overlay: NonNu
       !Number.isSafeInteger(maximumCount) || maximumCount < 0 || maximumCount > sourceRows) {
     throw new Error('Invalid catalog screen-count overlay')
   }
-  if (canvas.width !== columns) canvas.width = columns
-  if (canvas.height !== rows) canvas.height = rows
-  const context = canvas.getContext('2d')
+  resizeViewportCanvas(canvas, { viewport: { width: columns, height: rows }, pixelRatio: 1 })
+  const context = createViewportContext(canvas, '2d')
   if (!context) throw new Error('Catalog screen-count overlay canvas is unavailable')
   const pixels = context.createImageData(columns, rows)
   let total = 0, occupied = 0, observedMaximum = 0
@@ -420,9 +420,9 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           else if (gl?.isContextLost()) throw new Error('Catalog WebGL context is lost')
           return true
         }
-        const rect = canvas.getBoundingClientRect(), ratio = Math.min(window.devicePixelRatio, 2)
-        const width = Math.max(1, Math.round(rect.width * ratio)), height = Math.max(1, Math.round(rect.height * ratio))
-        if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
+        const frame = viewport.measure(), ratio = frame.pixelRatio
+        resizeViewportCanvas(canvas, frame)
+        const { width, height } = canvas
         const detail = detailRef.current
         const maximumDrawPoints = Math.min(plan.capacity, detail.displayLimit)
         if (!coherent) {
@@ -707,7 +707,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       stopRestoration(); invalidatePresentation(); viewRequestId++
       renderer?.dispose(); renderer = null
       try {
-        gl = canvas.getContext('webgl', { antialias: false, alpha: false })
+        gl = createViewportContext(canvas, 'webgl', { antialias: false, alpha: false })
         if (!gl) throw new Error('WebGL unavailable')
         renderer = createCatalogPointRenderer(gl, plan.capacity, dimensions, true)
         const ownedRenderer = renderer, generation = restorationGeneration
@@ -760,8 +760,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
         return false
       }
     }
-    const lost = (event: Event) => {
-      event.preventDefault()
+    const lost = () => {
       // A selection already posted by the worker belongs to the lost context.
       // Restoration requests fresh indices after rebuilding the attributes.
       viewRequestId++
@@ -773,12 +772,11 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       setUnavailable(true)
       if (worker && (loading || epochBusy || appendPending)) cancel()
     }
-    canvas.addEventListener('webglcontextlost', lost)
-    canvas.addEventListener('webglcontextrestored', initialize)
+    const stopObservingContext = observeContextLoss(canvas, { lost, restored: initialize })
     const prepareCapture = () => { draw(true) }
     canvas.addEventListener('solar-atlas-prepare-canvas-capture', prepareCapture)
     drawRef.current = draw
-    const resize = new ResizeObserver(() => { draw() }); resize.observe(canvas)
+    const viewport = mountViewport(canvas, { render: () => { draw() }, pixelRatio: () => Math.min(window.devicePixelRatio, 2) })
     const startWorker = () => {
       worker = new Worker(new URL('../workers/catalog-stream.worker.ts', import.meta.url), { type: 'module' })
       const ownedWorker = worker
@@ -1127,9 +1125,8 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       if (frameId) cancelAnimationFrame(frameId)
       if (renderObservationFrame) cancelAnimationFrame(renderObservationFrame)
       terminateWorker()
-      resize.disconnect()
-      canvas.removeEventListener('webglcontextlost', lost)
-      canvas.removeEventListener('webglcontextrestored', initialize)
+      viewport.dispose()
+      stopObservingContext()
       canvas.removeEventListener('solar-atlas-prepare-canvas-capture', prepareCapture)
       renderer?.dispose()
       pendingTiles.length = 0; pendingTileOffset = 0

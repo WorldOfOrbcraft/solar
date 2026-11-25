@@ -310,7 +310,7 @@ npm run check:capacity
 
 `.github/workflows/pull-request-quality.yml` 是合并前门禁。所有 PR 都会运行只读的仓库解析器、本地链接和身份一致性检查；代码、配置、工作流与生产资产变更还会运行 lint、单元/科学验证、生产构建/容量、Chromium 交互/可访问性与 Lighthouse 检查。纯文档变更只跳过昂贵的浏览器任务，不会跳过仓库契约。分支保护要求每次合并（包括管理员合并）都必须取得 GitHub Actions 提供的稳定汇总检查 `Pull request quality gate`；仅当仓库契约与所有适用的完整质量任务都成功时，它才会通过。
 
-`.github/workflows/deploy.yml` 负责构建和验证 Pages 预览，包括数据 pin 校验、压缩产物、Pages 和浏览器预算、测试与 Lighthouse、证据归档和部署冒烟。`.github/workflows/data-refresh.yml` 按月或手动发布不可变数据集。`.github/workflows/rollback.yml` 可从保留期内的成功运行恢复已测试的 Pages 产物。[Vercel 使用自己的构建与验证步骤](./docs/vercel-delivery.md)。
+公开 Web 版采用 [Vercel 手动部署](./docs/vercel-delivery.md)。历史 Pages 预览、回滚及数据刷新工作流已停用。
 
 [健康端点](https://solar-five-woad.vercel.app/health.json) 会报告当前线上提交、构建时间、数据集、交付 manifest 与科学验证状态。原生验证另见移动契约，本文不把原生构建表示为已通过。
 

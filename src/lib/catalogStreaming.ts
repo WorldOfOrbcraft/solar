@@ -1,4 +1,4 @@
-import { createShardWindow, readBoundedStream, readStreamArtifact, type ShardWindowDiagnostics } from '@dajiaohuang/orbcraft/data/stream'
+import { createShardWindow, readStreamArtifact, type ShardWindowDiagnostics } from '@dajiaohuang/orbcraft/data/stream'
 import { catalogAdmission } from '../data/cache/catalogAdmission'
 import { createCatalogPointWorkspace, prepareCatalogSourceRowsRange, PREPARED_CATALOG_STRIDE, propagatePreparedCatalogPositions, type CatalogPointWorkspace, type PreparedCatalogElements } from '../engine/ephemeris/catalogPoints'
 import { utcJulianDayToTt } from '../engine/ephemeris/timeScales'
@@ -236,27 +236,16 @@ async function sha256(buffer: ArrayBuffer) {
 /** HTTP caching remains available; this path avoids unbounded asynchronous
  * IndexedDB writes. */
 function fetchArtifact(url: string, maximumBytes: number, expectedHash: string | undefined, signal: AbortSignal, gzip = false) {
-  let sourceBytes: ArrayBuffer | undefined
-  const bytes = readStreamArtifact(gzip ? `${url}.gz` : url, {
+  return readStreamArtifact(gzip ? `${url}.gz` : url, {
     maximumBytes, signal, timeoutMs: CATALOG_STREAM_ARTIFACT_TIMEOUT_MS,
+    gzip: gzip ? {maximumEncodedBytes: maximumBytes} : undefined,
     acquire: artifactSignal => catalogAdmission.acquire(artifactSignal),
-    verify: !gzip && expectedHash === undefined ? undefined : async (buffer, artifactSignal) => {
-      if (gzip) {
-        // The release checksums bind source JSON. Cap the compressed and decoded bodies independently.
-        const compressed = new ReadableStream<BufferSource>({start(stream) {
-          stream.enqueue(new Uint8Array(buffer))
-          stream.close()
-        }})
-        sourceBytes = await readBoundedStream(compressed.pipeThrough(new DecompressionStream('gzip')), maximumBytes, artifactSignal)
-      }
-      if (expectedHash !== undefined) {
-        const actualHash = await sha256(sourceBytes ?? buffer)
-        artifactSignal.throwIfAborted()
-        if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
-      }
+    verify: expectedHash === undefined ? undefined : async (buffer, artifactSignal) => {
+      const actualHash = await sha256(buffer)
+      artifactSignal.throwIfAborted()
+      if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
     },
   })
-  return gzip ? bytes.then(() => sourceBytes!) : bytes
 }
 
 async function loadStreamMetadata(root: string, chunk: number, count: number, classes: string[], query: string, expectedHash: string, maximumBytes: number, gzip: boolean, signal: AbortSignal, read = fetchArtifact, performanceReceipt?: CatalogStreamPerformanceReceipt, yieldControl: () => Promise<void> = () => new Promise<void>(resolve => setTimeout(resolve, 0))) {

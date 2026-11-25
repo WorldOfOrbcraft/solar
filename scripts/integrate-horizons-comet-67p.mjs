@@ -36,7 +36,7 @@ const solution = source.solution ?? ''
 for (const marker of ['Rec #:90000703', 'JPL#K284/1', 'Soln.date: 2026-Sep-04', 'data arc: 2008-06-01 to 2025-06-21', "ID= '1000012'"]) {
   if (!solution.includes(marker)) throw new Error(`Horizons 67P solution does not match required source marker: ${marker}`)
 }
-const sbdb = JSON.parse(await readFile('tests/fixtures/sbdb-67p-covariance.json', 'utf8'))
+const sbdb = JSON.parse(await readFile('resources/scientific-reference/sbdb-67p-covariance.json', 'utf8'))
 if (sbdb.object?.spkid !== String(target) || sbdb.orbit?.orbit_id !== 'K284/1'
   || sbdb.orbit?.soln_date !== '2026-09-04 10:25:07'
   || sbdb.orbit?.first_obs !== '2008-06-01' || sbdb.orbit?.last_obs !== '2025-06-21') {

@@ -53,7 +53,7 @@ fails startup; no older report is used as a fallback. Coverage is reported as
 audit evidence at one TDB epoch plus dependency-window atoms, not as a live
 display count or whole-window numerical-accuracy certification.
 
-The current binary state-tile benchmark defaults to TDB `epochJd=2461287.5`,
+The recorded binary state-tile benchmark defaulted to TDB `epochJd=2461287.5`,
 the reproducible audited epoch. At that epoch the full-profile evidence used
 552 catalog entries (510 packaged files) and source workloads containing both
 exact-capable and missing inventory rows at 16,384 and 32,768 IDs. Successful

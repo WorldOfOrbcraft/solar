@@ -13,10 +13,6 @@ dist-ssr
 .cache
 *.local
 public/data/asteroids
-test-results
-test-results-preview
-playwright-report
-.dataset-test-*
 __pycache__/
 
 # Editor directories and files
@@ -32,5 +28,4 @@ __pycache__/
 
 # Reproducible precomputed Vercel assets
 public/data/approximation
-test-results-vercel
 .vercel/

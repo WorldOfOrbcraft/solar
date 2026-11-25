@@ -293,31 +293,14 @@ src/
   data/                curated bodies, loaders, IndexedDB cache
   workers/             cancellable catalog, trajectory, event, porkchop jobs
   i18n/                one English/Chinese translation system
-scripts/               dataset, build-evidence, benchmark, capacity tooling
+scripts/               dataset and build tooling
 ```
 
 The simulation clock is external to React and publishes throttled snapshots. Trajectory, catalog-point, event, and porkchop work runs in cancellable workers; large numeric payloads use transferable typed arrays. The 3D renderer keeps a persistent scene graph and renders on state/control changes unless active catalog animation requires continuous frames.
 
-## Verification and deployment
+## Build and deployment
 
-Run the focused and release-relevant checks:
-
-```bash
-npm run lint
-npm run test:unit
-npm run test:scientific
-npm run build
-npm run test:e2e
-npm run benchmark:catalog
-```
-
-`npm run ci` runs lint, the full unit suite, and the production build. Run `npm run test:scientific` to generate the focused scientific validation report. Unit coverage includes Julian dates, Kepler propagation, reference frames, render-budget hysteresis, Hohmann/Lambert math, Moon phase, Hill/SOI definitions, satellite evidence, current scene round trips, state-tile protocol validation, MPCORB parsing, cache isolation, and bounded million-row scans. Playwright covers first-run UX, default 3D and 2D fallback, explicit catalog-cloud loading, desktop/mobile samples, URL recovery, browser history, stories, missions, Web offline shell behavior, WebGL/Worker failures, and serious/critical automated accessibility findings.
-
-`.github/workflows/pull-request-quality.yml` is the pre-merge gate. Every pull request receives a read-only repository parser/link/identity check; code, configuration, workflow, and production-asset changes also receive lint, unit/scientific, production build and desktop/mobile Chromium interaction and accessibility checks. Documentation-only changes skip the expensive browser job, not the repository contract. Branch protection requires the stable `Pull request quality gate` summary from GitHub Actions for every merge, including administrator merges; it succeeds only when the repository contract and every applicable full-quality job succeed.
-
-The public Web edition uses [manual Vercel deployment](./docs/vercel-delivery.md). The historical Pages preview, rollback and dataset-refresh workflows are inactive.
-
-The [health endpoint](https://solar-five-woad.vercel.app/health.json) reports the currently deployed commit, build time, dataset, delivery manifest, and scientific-validation status. Native validation is documented separately and is not represented as a passed build by this README.
+Run `npm run lint` for local linting and `npm run build` for the standard Web build. For the production segmented Web edition, follow the [Vercel build guide](./docs/vercel-delivery.md) to prepare the pinned scientific data and run `npm run build:vercel`. Production deployments are started manually.
 
 ## Installable app and offline boundary
 

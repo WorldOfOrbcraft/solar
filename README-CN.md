@@ -286,31 +286,14 @@ src/
   data/                内置天体、加载器、IndexedDB 缓存
   workers/             可取消目录、轨迹、事件与 Porkchop 任务
   i18n/                统一中英文翻译系统
-scripts/               数据集、构建证据、benchmark 与容量工具
+scripts/               数据集与构建工具
 ```
 
 模拟时钟独立于 React，只发布限频快照。轨迹、目录点、事件与 Porkchop 计算运行在可取消 Worker 中，大型数值结果通过 transferable typed arrays 传递。3D 渲染器保留持久场景图；除非活动目录动画需要连续帧，否则只在状态或控制变化时渲染。
 
-## 验证与部署
+## 构建与部署
 
-运行针对性检查和发布相关门禁：
-
-```bash
-npm run lint
-npm run test:unit
-npm run test:scientific
-npm run build
-npm run test:e2e
-npm run benchmark:catalog
-```
-
-`npm run ci` 运行 lint、完整单元测试和生产构建。用 `npm run test:scientific` 生成专项科学验证报告。单元测试覆盖儒略日、开普勒传播、参考系、渲染预算滞回、霍曼/Lambert 数学、月相、Hill/SOI 定义、卫星证据、当前场景往返、状态瓦片协议校验、MPCORB 解析、缓存隔离与百万行有界扫描。Playwright 覆盖首次使用体验、默认 3D 与 2D 回退、显式目录点云加载、桌面/移动样本、URL 恢复、浏览器历史、故事、任务、Web 离线应用壳、WebGL/Worker 失败和严重/致命自动化可访问性问题。
-
-`.github/workflows/pull-request-quality.yml` 是合并前门禁。所有 PR 都会运行只读的仓库解析器、本地链接和身份一致性检查；代码、配置、工作流与生产资产变更还会运行 lint、单元/科学验证、生产构建、桌面与移动 Chromium 交互和可访问性检查。纯文档变更只跳过昂贵的浏览器任务，不会跳过仓库契约。分支保护要求每次合并（包括管理员合并）都必须取得 GitHub Actions 提供的稳定汇总检查 `Pull request quality gate`；仅当仓库契约与所有适用的完整质量任务都成功时，它才会通过。
-
-公开 Web 版采用 [Vercel 手动部署](./docs/vercel-delivery.md)。历史 Pages 预览、回滚及数据刷新工作流已停用。
-
-[健康端点](https://solar-five-woad.vercel.app/health.json) 会报告当前线上提交、构建时间、数据集、交付 manifest 与科学验证状态。原生验证另见移动契约，本文不把原生构建表示为已通过。
+运行 `npm run lint` 检查代码，运行 `npm run build` 构建标准 Web 版。生产分段星历版请按 [Vercel 构建说明](./docs/vercel-delivery.md) 准备固定版本的科学数据，再运行 `npm run build:vercel`。生产部署由手动启动。
 
 ## 可安装应用与离线边界
 

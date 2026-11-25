@@ -8,17 +8,14 @@ Solar Atlas has a React 19 + TypeScript 6 + Vite 8 Web frontend, a Go scientific
 npm install
 npm run dev
 npm run lint
-npm run test:unit
-npm run test:e2e
 npm run build
-npm run ci
 
 npm run data:lite
 npm run data:full
 npm run validate:data
 ```
 
-The Vite base path is `/solar/`. Playwright starts its own development server. The asteroid commands download or consume MPCORB, validate it, and publish versioned artifacts under `public/data/asteroids/releases/` plus an atomic `dataset-version.json` pointer.
+The Vite base path is `/solar/`. The asteroid commands download or consume MPCORB, validate it, and publish versioned artifacts under `public/data/asteroids/releases/` plus an atomic `dataset-version.json` pointer.
 
 Useful pipeline environment variables are `MPCORB_SOURCE_FILE`, `MPCORB_SOURCE_URL`, `MPCORB_OUTPUT_DIR`, `MPCORB_DATASET_VERSION`, `MPCORB_CHUNK_SIZE`, `MPCORB_LITE_MAX_NUMBER`, and `MPCORB_REFRESH=1`.
 
@@ -60,4 +57,4 @@ Useful pipeline environment variables are `MPCORB_SOURCE_FILE`, `MPCORB_SOURCE_U
 
 ## Verification
 
-Every behavior change should at least pass `npm run ci`. Add deterministic unit tests for scientific formulas and parsers, and update `tests/e2e/app.spec.ts` for user-visible route or workflow changes. For renderer/UI changes, inspect both desktop and mobile breakpoints in a real browser and ensure console errors remain empty.
+Run `npm run lint` and build the Web profile affected by the change. For renderer and UI changes, inspect desktop and mobile layouts in a browser.

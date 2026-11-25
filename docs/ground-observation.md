@@ -120,7 +120,7 @@ serialized as one Float64 JD. The reception station's `epochJdTdbParts` remains
 the corresponding split SOFA date. This numerical precision does not reduce
 the separately excluded physical effects or supply an uncertainty estimate.
 
-Six [independent vector cases](../tests/fixtures/ground-vectors-reference.json)
+Six [independent vector cases](../resources/scientific-reference/ground-vectors-reference.json)
 use ERFA's terrestrial PV rotated by the transpose CIRS matrix plus the original
 jplephem Earth state, without reading Apco's stored observer position/velocity.
 They verify station components within 1e-6 km and 1e-10 km/s, simultaneous target
@@ -131,7 +131,7 @@ callback, so they do not independently accept the production seconds-past-J2000
 path yet. The ET path needs a separate regression and reference-vector update
 before its tighter contract is test-verified. These are numerical thresholds
 for the pinned cases, not physical uncertainties. The
-[generator](../scripts/reference-ground-vectors.py) retains source and
+[generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-ground-vectors.py) retains source and
 implementation hashes and refuses to overwrite an output.
 The model follows [ERFA Apco](https://github.com/liberfa/erfa/blob/master/src/apco.c)
 and excludes station motion/tides and an exact relativistic terrestrial/BCRS
@@ -179,13 +179,13 @@ source-identity session. A kernel change aborts the job. Work has a limit of
 the trajectory compute class. Cancellation, budget exhaustion and source
 changes return errors instead of a partially completed success.
 
-The [independent window fixture](../tests/fixtures/visibility-erfa-reference.json)
+The [independent window fixture](../resources/scientific-reference/visibility-erfa-reference.json)
 uses ERFA/jplephem with a separate 120-second grid and 0.001-second root
 brackets. Five 24-hour cases cover Singapore Sun crossings, Moon altitude plus
 darkness, Greenwich Venus, an Arctic empty window and contradictory solar
 constraints. All returned boundaries lie within the Go numerical brackets
 (plus the oracle's 0.001-second tolerance). Reproduce with
-[verify-visibility-erfa.py](../scripts/verify-visibility-erfa.py). This comparison
+[verify-visibility-erfa.py](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-visibility-erfa.py). This comparison
 does not propagate physical uncertainty or resolve the Horizons model-chain
 difference below. Additional tests exercise leap seconds, gaps, source changes,
 unresolved short events, cancellation and evaluation budgets.
@@ -203,7 +203,7 @@ The September 23 sample is **predicted**, not measured. The seven-row test
 excerpt has its own checksum and does not represent full operational coverage.
 
 Six cases cover Moon/Sun at Singapore and Venus at Greenwich. The pinned
-[Horizons responses](../tests/fixtures/observer-moon-singapore.json) retain
+[Horizons responses](../resources/scientific-reference/observer-moon-singapore.json) retain
 request parameters, original response bytes and response SHA-256. Direct
 Horizons angular separations are 0.36–0.51 arcseconds; range residuals are below
 0.3 meters in these cases. Azimuth alone differs by up to 1.54 arcseconds near
@@ -230,12 +230,12 @@ still use their original IERS snapshot. Horizons documents corrected IAU76/80
 and ITRF93 conventions in its [manual](https://ssd.jpl.nasa.gov/horizons/manual.html);
 attribution of the remaining full model-chain difference is still open.
 
-The separate [ERFA reference](../tests/fixtures/observer-erfa-reference.json)
+The separate [ERFA reference](../resources/scientific-reference/observer-erfa-reference.json)
 uses ERFA's C implementation, jplephem's independent SPK reader, the same pinned
 inputs, and a direct celestial-to-terrestrial matrix followed by east/north/up
 projection (without `Atioq`). All six Go results agree to below 0.000001
 arcsecond locally. The portable regression bound is 0.00036 arcsecond per
-coordinate. Reproduce with [verify-observer-erfa.py](../scripts/verify-observer-erfa.py);
+coordinate. Reproduce with [verify-observer-erfa.py](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-observer-erfa.py);
 its docstring pins the optional Python packages. Fixture generation is explicit
 and requires no network after the packages and scientific sources are present.
 

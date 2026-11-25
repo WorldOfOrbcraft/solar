@@ -4,23 +4,22 @@ The preview is a build-time product profile of the same Web frontend, not a sepa
 
 ## Build and verify / 构建与验证
 
-GitHub Pages delivers static files and a fixed data snapshot. Positions and trajectories are computed in the browser. The preview build clears `VITE_SOLAR_API_BASE_URL`, including values inherited from `.env`; it cannot be turned into a backend-dependent client by deployment configuration. Every desktop/mobile preview test rejects live scientific API requests. / GitHub Pages 交付静态文件和固定数据快照，位置与轨迹在浏览器内计算。预览构建会清除 `VITE_SOLAR_API_BASE_URL`（包括 `.env` 中的值），部署配置不会将它变成依赖后端的客户端。所有桌面／手机预览测试均检查没有在线科学 API 请求。
+GitHub Pages delivers static files and a fixed data snapshot. Positions and trajectories are computed in the browser. The preview build clears `VITE_SOLAR_API_BASE_URL`, including values inherited from `.env`; it cannot be turned into a backend-dependent client by deployment configuration. / GitHub Pages 交付静态文件和固定数据快照，位置与轨迹在浏览器内计算。预览构建会清除 `VITE_SOLAR_API_BASE_URL`（包括 `.env` 中的值），部署配置不会将它变成依赖后端的客户端。
 
-Install dependencies with `npm ci`. Install the exact immutable dataset archive referenced by `.github/asteroid-dataset.json`, verify its `assetSha256` before extraction into `public/data/asteroids`, and run `npm run validate:data`. Do not substitute a newly generated dataset with a different identity. The existing deploy workflow and pull-request preview check perform this download and verification. / 先运行 `npm ci`。获取 `.github/asteroid-dataset.json` 指定的不可变数据归档，解压到 `public/data/asteroids` 前核对 `assetSha256`，然后运行 `npm run validate:data`。不要替换成身份不同的新生成数据。现有部署流程和 PR 预览检查会执行下载及校验。
+Install dependencies with `npm ci`. Install the exact immutable dataset archive referenced by `.github/asteroid-dataset.json`, verify its `assetSha256` before extraction into `public/data/asteroids`, and run `npm run validate:data`. Do not substitute a newly generated dataset with a different identity. / 先运行 `npm ci`。获取 `.github/asteroid-dataset.json` 指定的不可变数据归档，解压到 `public/data/asteroids` 前核对 `assetSha256`，然后运行 `npm run validate:data`。不要替换成身份不同的新生成数据。
 
 ```bash
 npm run build:preview
 npm run preview -- --host 127.0.0.1
 ```
 
-Open the displayed local `/solar/` URL. For automated desktop/mobile coverage, run `npm run test:preview`; this builds its own production preview and owns a server on port 4197. Chromium must be installed with `npx playwright install chromium`, or select installed Chrome with `PLAYWRIGHT_BROWSER_CHANNEL=chrome`. Do not run Web builds concurrently: all Web profiles currently write `dist`; native projects are independent. / 打开终端显示的本地 `/solar/` 地址。运行 `npm run test:preview` 会自动构建生产预览包，在 4197 端口启动服务器并验证桌面/手机。先用 `npx playwright install chromium` 安装浏览器，或通过 `PLAYWRIGHT_BROWSER_CHANNEL=chrome` 使用已安装的 Chrome。不要并行运行 Web 构建：当前 Web 配置共用 `dist`；原生项目独立构建。
+Open the displayed local `/solar/` URL. Do not run Web builds concurrently: all Web profiles currently write `dist`; native projects are independent. / 打开终端显示的本地 `/solar/` 地址。不要并行运行 Web 构建：当前 Web 配置共用 `dist`；原生项目独立构建。
 
 | Command / 命令 | Product / 产品 | Data boundary / 数据边界 |
 | --- | --- | --- |
 | `npm run build` | Full Web / 完整 Web | Default Pages-window SPKs; catalog omitted by default / 默认 Pages 时间窗口 SPK，默认不复制目录 |
 | `npm run build:deploy` | Full Web artifact / 完整 Web 产物 | Full catalog for full-product validation; not the Pages upload / 完整目录用于完整版验证，不作为 Pages 上传产物 |
 | `npm run build:preview` | Curated Web preview / 精选 Web 预览 | Allowed SPK dependency closure and mobile display sample only / 仅允许天体的 SPK 依赖闭包与手机展示样本 |
-| `npm run native:check` | Native project static check / 原生项目静态检查 | Checks native project structure only; no Web shell or SPK packaging / 仅检查原生项目结构，不构建 Web 壳或打包 SPK |
 
 Product availability and scientific time coverage are different dimensions. A full product does not automatically mean full-window SPKs; a visible body does not imply a valid state at every epoch. / 产品可用性与科学时间覆盖是不同维度。完整产品不自动表示完整时间窗口 SPK；可见天体也不表示任意历元都有有效状态。
 
@@ -50,4 +49,4 @@ Local validation on 2026-09-10 installed the exact pinned archive (SHA-256 `bcf6
 
 Full-Web current positions require the deployer-provided `VITE_SOLAR_API_BASE_URL`. Pages intentionally has no backend configuration and remains a curated static preview; no official public full-Web backend URL is claimed.
 
-The Pages workflow builds and tests the pinned curated preview before publication. The preview is a Web product profile, not the native backend. Native source projects are independent first-slice prototypes using the state-tile protocol; Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md), and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). Their manifest/plan loading remains online and no public full-native backend or complete all-body coverage is claimed. Deployment smoke verifies product identity, curated delivery checksums, permitted samples and blocked full-only actions. Only a successful deployment and live check prove publication. / Pages 流程构建并测试固定数据版本的精选预览，再发布该产物。预览是 Web 产品配置，不是原生后端。原生源码项目是使用状态瓦片协议的独立第一竖切原型；Android 的 GLES 点渲染器已有本地真实 SPK HTTPS 模拟器交互/缓存证据（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md）。manifest/plan 仍需在线，不声称公开的原生完整版后端或完整全天体覆盖。线上冒烟验证产品身份、精选交付校验、允许样本和受限操作拦截；只有部署成功且线上验证通过才算发布。
+Current production Web releases use the [Vercel build](./vercel-delivery.md). / 当前 Web 生产发布使用 [Vercel 构建](./vercel-delivery.md)。

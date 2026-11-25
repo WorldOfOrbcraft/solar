@@ -391,11 +391,11 @@ universal-variable branch covers larger nonnegative eccentricity, including
 parabolic and hyperbolic cases, within its stated dimensionless-time domain;
 that extension awaits independent numerical/reference acceptance.
 
-The independent [reference generator](../scripts/reference-orbit-covariance.py)
+The independent [reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-orbit-covariance.py)
 uses mpmath 1.3.0 at 80 decimal digits, differentiating a true-anomaly state
 formulation. CSPICE N0067 via SpiceyPy 8.2.0 independently evaluates nominal
 states with [conics](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/conics_c.html).
-The [pinned reference](../tests/fixtures/orbit-covariance-reference-20260926.json) covers
+The [pinned reference](../resources/scientific-reference/orbit-covariance-reference-20260926.json) covers
 Eros, Bennu, circular/equatorial/retrograde cases, high eccentricity, inbound and
 outbound motion, multiple complete revolutions and a distant orbit. It records
 original fixture hashes and the adopted GM source. Reference inputs deliberately
@@ -434,7 +434,7 @@ sample offsets. It refuses to overwrite an output file and makes no network or
 publication request:
 
 ```sh
-rtk proxy node --experimental-strip-types scripts/convert-sbdb-covariance.mjs tests/fixtures/sbdb-bennu-covariance.json .cache/bennu-joint-new.json --adopt-de440-gm --samples 1000 --seed 42
+rtk proxy node --experimental-strip-types scripts/convert-sbdb-covariance.mjs resources/scientific-reference/sbdb-bennu-covariance.json .cache/bennu-joint-new.json --adopt-de440-gm --samples 1000 --seed 42
 ```
 
 Forty targeted ingestion/conversion/sampling/export checks passed. Fixed-seed
@@ -542,7 +542,7 @@ orbital elements as estimated dynamical model parameters in the [SBDB API
 contract](https://ssd-api.jpl.nasa.gov/doc/sbdb.html).
 
 The pinned 67P source in
-[`sbdb-67p-covariance.json`](../tests/fixtures/sbdb-67p-covariance.json) makes
+[`sbdb-67p-covariance.json`](../resources/scientific-reference/sbdb-67p-covariance.json) makes
 the gap concrete: solution `K284/1` has ten covariance axes, with `A1`, `A2`,
 `A3` and `DT` after the six orbital elements. Its provenance names `DE441` and
 `SB441-N16`; this package instead integrates a restricted DE440s point-mass
@@ -575,7 +575,7 @@ beside the adopted integration kernel; this is a visible provenance comparison,
 not evidence that the source fit was reproduced.
 
 ```sh
-rtk proxy node --experimental-strip-types scripts/propagate-sbdb-covariance.mjs tests/fixtures/sbdb-eros-covariance.json .cache/eros-propagated-new.json --adopt-conditional-de440-model --duration-seconds 2592000 --exclusion-km 0 --adopt-solar-1pn
+rtk proxy node --experimental-strip-types scripts/propagate-sbdb-covariance.mjs resources/scientific-reference/sbdb-eros-covariance.json .cache/eros-propagated-new.json --adopt-conditional-de440-model --duration-seconds 2592000 --exclusion-km 0 --adopt-solar-1pn
 ```
 
 Positive duration advances time; negative duration goes backward. The duration
@@ -586,7 +586,7 @@ It exports original payload/hash, implementation hashes, adopted force sources,
 integration settings, split epoch, complete covariance and its units/limitations.
 Cancellation produces no result file.
 
-The [independent generator](../scripts/reference-dynamics-covariance.py) combines
+The [independent generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics-covariance.py) combines
 an 80-digit coordinate Jacobian, CSPICE states/frame transformations and SciPy
 DOP853 **direct covariance evolution**, `dC/dt = A C + C A^T`, rather than the
 application's square-root pushforward. Six pinned Eros cases cover -10, 0 and
@@ -657,7 +657,7 @@ intervals, sampling convergence evidence, event probabilities or physical errors
 The same calculation is available offline; choose a new output filename:
 
 ```sh
-rtk proxy node --experimental-strip-types scripts/propagate-sbdb-ensemble.mjs tests/fixtures/sbdb-eros-covariance.json .cache/eros-ensemble-new.json --adopt-conditional-de440-model --duration-seconds 2592000 --exclusion-km 1 --count 8 --seed 42 --adopt-solar-1pn
+rtk proxy node --experimental-strip-types scripts/propagate-sbdb-ensemble.mjs resources/scientific-reference/sbdb-eros-covariance.json .cache/eros-ensemble-new.json --adopt-conditional-de440-model --duration-seconds 2592000 --exclusion-km 1 --count 8 --seed 42 --adopt-solar-1pn
 ```
 
 The CLI records implementation hashes, caps original-source reads at 2 MiB,
@@ -665,7 +665,7 @@ supports SIGINT cancellation and never overwrites existing output. An actual
 eight-draw Eros run with these settings produced eight valid endpoints using
 2,024 force evaluations. This is numerical execution evidence only.
 
-The [independent generator](../scripts/reference-nonlinear-ensemble.py) combines
+The [independent generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-nonlinear-ensemble.py) combines
 80-digit classical-anomaly coordinates with CSPICE frame/states and SciPy
 DOP853 integration. Twelve cases cover three hand-selected joint offsets,
 -10/+30 days and both force choices. Application comparisons passed within

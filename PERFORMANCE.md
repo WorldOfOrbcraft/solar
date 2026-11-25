@@ -269,7 +269,7 @@ separate gates from physical thermal-stress and 12/16/32 GB target-load evidence
 | Initial application shell transfer | reported, regression-reviewed | generated `dist/capacity-report.json` |
 | Typical Catalog session transfer | reported, regression-reviewed | shell + compact index + desktop sample + manifest/provenance |
 
-Run the repeatable checks with:
+The historical catalog benchmark used:
 
 ```bash
 npm run benchmark:catalog
@@ -499,7 +499,7 @@ loopback HTTP checks with
 
 ## Isolated single-tile memory probe
 
-Use a fresh process for each case:
+The historical memory probe used a fresh process for each case:
 
 ```text
 go run ./cmd/bench -tile-memory-only -concurrency 1 -data-dir <full-data-dir> -inventory-dir <inventory-dir>
@@ -556,8 +556,7 @@ reference below. No source data or benchmark executable is committed.
 
 ## Backend cold-process startup
 
-Run `go run ./cmd/bench -startup-only -data-dir <full-data-dir> -inventory-dir <inventory-dir>`
-to measure catalog and inventory loading without starting the HTTP workload.
+The historical `startup-only` benchmark measured catalog and inventory loading without starting the HTTP workload.
 The report's `mode` is `startup-only`; zero request-workload fields in this mode
 mean **not run**, not a measured zero cost. `startup` separates resident/heap
 boundary samples from an OS process high-water mark. The latter is currently

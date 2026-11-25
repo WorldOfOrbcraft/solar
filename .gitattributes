@@ -14,16 +14,14 @@ public/data/gaia/**/*.csv text eol=lf
 # Imported CLI shebangs and checksum-pinned fixtures must survive Windows checkout.
 *.mjs text eol=lf
 scripts/reference-*.py text eol=lf
-scripts/verify-observer-erfa.py text eol=lf
-tests/fixtures/*.json text eol=lf
+resources/scientific-reference/*.json text eol=lf
 # IERS records are fixed-width originals; trailing blanks and byte hashes matter.
-tests/fixtures/iers-finals2000a-sample.txt -text -whitespace
-tests/fixtures/observer-iers-sample.txt -text -whitespace
-tests/fixtures/eclipse-iers-sample.txt -text -whitespace
-tests/fixtures/gaia-*/*.csv -text
-tests/fixtures/gaia-*/*.json text eol=lf
+resources/scientific-reference/iers-finals2000a-sample.txt -text -whitespace
+resources/scientific-reference/observer-iers-sample.txt -text -whitespace
+resources/scientific-reference/eclipse-iers-sample.txt -text -whitespace
+resources/scientific-reference/gaia-*/*.csv -text
+resources/scientific-reference/gaia-*/*.json text eol=lf
 third-party/*.txt -text
-scripts/reference/*-oracle.c text eol=lf
 
-tests/fixtures/sbdb-borisov-20260923/response.json -text
-tests/fixtures/sbdb-borisov-20260923/receipt.json text eol=lf
+resources/scientific-reference/sbdb-borisov-20260923/response.json -text
+resources/scientific-reference/sbdb-borisov-20260923/receipt.json text eol=lf

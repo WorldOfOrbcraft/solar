@@ -50,7 +50,7 @@ These are numerical implementation differences against the same source, **not**
 physical orbit uncertainties or accuracy guarantees.
 
 Full source, API response and fixture hashes are recorded in
-[the provenance manifest](../tests/fixtures/spk21-provenance.json).
+[the provenance manifest](../resources/scientific-reference/spk21-provenance.json).
 The API solution headers are retained there; a later request may return a new
 solution and must produce a new validation record rather than silently replacing it.
 
@@ -80,7 +80,7 @@ remains part of the all-body backlog.
 ## Makemake primary-center availability audit
 
 The public-source search was repeated on 2026-09-04 and is retained in
-[`makemake-primary-availability.json`](../tests/fixtures/makemake-primary-availability.json),
+[`makemake-primary-availability.json`](../resources/scientific-reference/makemake-primary-availability.json),
 including retrieval timestamps, response sizes and SHA-256 digests. The NAIF
 [TNO directory](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/tno/),
 its [`aa_summaries.txt`](https://naif.jpl.nasa.gov/pub/naif/generic_kernels/spk/tno/aa_summaries.txt),
@@ -126,8 +126,8 @@ To regenerate oracle output, download the official
 [Linux GCC 64-bit CSPICE package](https://naif.jpl.nasa.gov/pub/naif/toolkit/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z)
 into a developer directory and extract it there. N0067 package SHA-256:
 `60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce`.
-With an existing C compiler, compile the two [reference generators](../scripts/reference/spk21-oracle.c)
-and [real-source generator](../scripts/reference/spk-state-oracle.c):
+With an existing C compiler, compile the two [reference generators](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk21-oracle.c)
+and [real-source generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk-state-oracle.c):
 
 ```sh
 cc -O2 -I CSPICE_DIR/include scripts/reference/spk21-oracle.c CSPICE_DIR/lib/cspice.a -lm -o spk21-oracle
@@ -145,4 +145,4 @@ and [bounded retrieval helper](../scripts/lib/horizons-spk.mjs), serialize reque
 retain raw sources/responses, then crop via [crop-spk](../scripts/crop-spk.mjs).
 Use targets 20136199, 20136108 and 20136472 and ET bounds 631108800–978264000
 with the real-source generator. The source cache can be captured with
-[record-spk21-provenance](../scripts/reference/record-spk21-provenance.mjs).
+[record-spk21-provenance](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/record-spk21-provenance.mjs).

@@ -7,11 +7,11 @@ import { fileURLToPath } from 'node:url'
 import { reconcileBorisovFit } from './lib/borisov-fit-reconciliation.mjs'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
-const fixture = 'tests/fixtures/horizons-borisov-uncertainty-20260929'
+const fixture = 'resources/scientific-reference/horizons-borisov-uncertainty-20260929'
 const responsePath = join(root, fixture, 'response.json')
 const receiptPath = join(root, fixture, 'receipt.json')
-const orbitReceiptPath = join(root, 'tests/fixtures/horizons-borisov-spk-20260929/receipt.json')
-const sbdbPath = join(root, 'tests/fixtures/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json')
+const orbitReceiptPath = join(root, 'resources/scientific-reference/horizons-borisov-spk-20260929/receipt.json')
+const sbdbPath = join(root, 'resources/scientific-reference/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json')
 const outputPath = join(root, 'src/data/borisovHorizonsUncertainty.json')
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 const orbitBinarySha256 = '8e2931d03595c01ab5c50d9d268376ee0024ebf881846dc1def6f2c1559e1705'

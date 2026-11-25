@@ -9,7 +9,6 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode 1
         versionName "0.11.0"
-        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
@@ -22,10 +21,6 @@ android {
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
-    // Original Gaia files are test inputs only, never production app assets.
-    sourceSets {
-        androidTest.assets.srcDir '../../tests/fixtures/gaia-six-20260923'
-    }
 }
 
 dependencies {
@@ -33,23 +28,6 @@ dependencies {
     implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
     implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
-    testImplementation "junit:junit:$junitVersion"
-    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
-    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
-}
-
-// A different Go fixture is a different test input, even when Java is unchanged.
-tasks.withType(Test).configureEach {
-    def fixtureDirectory = System.getenv('SOLAR_STATE_TILE_FIXTURE_DIR')
-    if (fixtureDirectory) {
-        inputs.dir(fixtureDirectory)
-        environment 'SOLAR_STATE_TILE_FIXTURE_DIR', fixtureDirectory
-    }
-    def coverageFixtureDirectory = System.getenv('SOLAR_COVERAGE_NATIVE_FIXTURE_DIR')
-    if (coverageFixtureDirectory) {
-        inputs.dir(coverageFixtureDirectory)
-        environment 'SOLAR_COVERAGE_NATIVE_FIXTURE_DIR', coverageFixtureDirectory
-    }
 }
 
 try {

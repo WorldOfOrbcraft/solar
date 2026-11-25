@@ -1,4 +1,5 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
+import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { CatalogAdmission, catalogAdmission } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
 
@@ -510,8 +511,7 @@ export async function parseMaybeGzipJson<T>(buffer: ArrayBuffer, maximumBytes = 
   if (typeof DecompressionStream === 'undefined') {
     throw new Error('This browser does not support streamed gzip dataset delivery.')
   }
-  const stream = new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const decompressed = await readBoundedStream(stream, maximumBytes, signal)
+  const decompressed = await decodeGzipBytes(buffer, maximumBytes, signal)
   return decodeSourceJson<T>(decompressed, signal, expectedSha256)
 }
 

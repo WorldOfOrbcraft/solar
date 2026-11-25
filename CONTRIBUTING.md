@@ -4,7 +4,7 @@ Solar Atlas welcomes focused fixes, scientific corrections, accessibility improv
 
 ## Local setup
 
-Use Node.js 22+ and npm 10+.
+Use Node.js 22.13 or newer in the 22.x series, or Node.js 24+, and npm 10+.
 
 ```bash
 npm ci
@@ -46,7 +46,7 @@ Real-source capacity measurements remain opt-in rather than routine CI gates.
 
 ## Native applications
 
-Use Go 1.26.9 or a newer supported patched release, as required by `go.mod`.
+Use Go 1.26.11 or a newer supported patched release, as required by `go.mod`.
 Validate the shared Go backend with `go vet ./cmd/... ./internal/...` and
 `go test ./cmd/... ./internal/...`. The Linux backend quality job also runs
 `go test -race ./cmd/... ./internal/...`; local race detection requires a

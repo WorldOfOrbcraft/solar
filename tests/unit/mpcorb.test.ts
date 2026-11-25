@@ -1,4 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { execFile } from 'node:child_process'
+import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { createServer } from 'node:http'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { promisify } from 'node:util'
 import {
   buildBodyId,
   classifyOrbit,
@@ -96,4 +103,34 @@ describe('MPCORB pipeline parser', () => {
     '1.0758000'.split('').forEach((character, index) => { chars[70 + index] = character })
     expect(parseMpcorbLine(chars.join('')).error).toBe('non-elliptic')
   })
+})
+
+it('preserves the cached MPCORB source when a refresh body is truncated', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'solar-mpcorb-'))
+  const cache = join(root, '.cache', 'asteroids')
+  const source = join(cache, 'MPCORB.DAT.gz')
+  const script = join(root, 'scripts', 'preprocess-asteroids.mjs')
+  const oldBytes = Buffer.from('previous cached snapshot')
+  const server = createServer((_request, response) => {
+    response.writeHead(200, { 'Content-Length': '128', Connection: 'close' })
+    response.end('partial snapshot')
+  })
+  try {
+    await mkdir(join(root, 'scripts'))
+    await mkdir(cache, { recursive: true })
+    await copyFile(fileURLToPath(new URL('../../scripts/preprocess-asteroids.mjs', import.meta.url)), script)
+    await writeFile(source, oldBytes)
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const address = server.address()
+    if (!address || typeof address === 'string') throw new Error('Expected a TCP listener')
+    await expect(promisify(execFile)(process.execPath, [script], {
+      env: { ...process.env, MPCORB_SOURCE_FILE: '', MPCORB_OUTPUT_DIR: join(root, 'public', 'data', 'asteroids'), MPCORB_REFRESH: '1', MPCORB_SOURCE_URL: `http://127.0.0.1:${address.port}` },
+      timeout: 4000,
+    })).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('terminated') })
+    expect(await readFile(source)).toEqual(oldBytes)
+    expect(await readdir(cache)).toEqual(['MPCORB.DAT.gz'])
+  } finally {
+    server.close()
+    await rm(root, { recursive: true, force: true })
+  }
 })

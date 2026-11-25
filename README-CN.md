@@ -1,18 +1,20 @@
 # Solar Atlas / 太阳系图谱
 
-> **开发定位：** Web、Android、iOS 三个独立前端项目，共用统一后端。GitHub Pages 是精选 Web 预览。原生目前仍是精确当前位置状态瓦片的第一竖切原型：Android 的 GLES 点渲染器已通过本地真实 SPK HTTPS 模拟器交互/缓存测试（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md），不宣称原生客户端已发布。详见[产品定位与验收标准](./docs/product-direction.md)。
+> **开发定位：** Web、Android、iOS 三个独立前端项目，共用统一后端。GitHub Pages 构建配置生成精选 Web 预览。原生目前仍是精确当前位置状态瓦片的第一竖切原型：Android 的 GLES 点渲染器已通过本地真实 SPK HTTPS 模拟器交互/缓存测试（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md），不宣称原生客户端已发布。详见[产品定位与验收标准](./docs/product-direction.md)。
 
 独立的 [Go 后端实现](./backend/README.md)已有可本地运行的源码。完整版 Web 只有在部署方提供 `VITE_SOLAR_API_BASE_URL` 时，才接入经过审计的“清单 → 计划 → 二进制状态瓦片”链路；单个计划当前最多覆盖 32,768 个身份，不再沿用 Web 端 510 行截断。未提供后端时 Pages 继续使用精选静态内容。目前没有官方公开的完整版 Web 后端地址。
+
+公开的 Vercel 版本在浏览器内使用分段星历，详见 [Vercel 交付与验证](./docs/vercel-delivery.md)。
 
 **浏览器原生的太阳系动力学与小天体图谱：场景可复现、数据可追溯、模型边界明确。**
 
 [![生产部署](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml)
 
-[打开 Solar Atlas](https://dajiaohuang.github.io/solar/) · [English](./README.md) · [移动端构建](./MOBILE-CN.md) · [隐私说明](./PRIVACY-CN.md) · [科学模型与边界](#科学模型与边界) · [参与贡献](#参与贡献)
+[打开 Solar Atlas](https://solar-five-woad.vercel.app/) · [English](./README.md) · [移动端构建](./MOBILE-CN.md) · [隐私说明](./PRIVACY-CN.md) · [科学模型与边界](#科学模型与边界) · [参与贡献](#参与贡献)
 
-应用版本：**v0.11.0** · [线上构建身份](https://dajiaohuang.github.io/solar/health.json) · [更新日志](./CHANGELOG.md) · [路线图](./ROADMAP.md) · [性能预算](./PERFORMANCE.md)
+应用版本：**v0.11.0** · [线上构建身份](https://solar-five-woad.vercel.app/health.json) · [更新日志](./CHANGELOG.md) · [路线图](./ROADMAP.md) · [性能预算](./PERFORMANCE.md)
 
-> **从这里开始：** [直接打开综合观测台](https://dajiaohuang.github.io/solar/)。根网址就是应用本身，前面没有宣传页，也无需账号登录。
+> **从这里开始：** [直接打开综合观测台](https://solar-five-woad.vercel.app/)。根网址就是应用本身，前面没有宣传页，也无需账号登录。
 
 ![带三维场景和预设列表的 Solar Atlas 综合观测台](./docs/screenshots/observation-deck.png)
 
@@ -32,9 +34,9 @@ Solar Atlas 把空间工作台、轨道元素空间、事件分析、任务几�
 
 | 目标 | 最短路径 |
 | --- | --- |
-| 立即探索 | [打开综合观测台](https://dajiaohuang.github.io/solar/)，选择“**直接探索**” |
+| 立即探索 | [打开综合观测台](https://solar-five-woad.vercel.app/)，选择“**直接探索**” |
 | 学习操作 | 打开同一网址，选择“**进入教程**”；四步教程之后可从预设面板再次打开 |
-| 体验可复现课程 | [解释火星逆行](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=zh)，或在[可复现场景](#可复现场景)中选择其他入口 |
+| 体验可复现课程 | [解释火星逆行](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=zh)，或在[可复现场景](#可复现场景)中选择其他入口 |
 | 本地运行 Web 应用 | 依次运行 `npm ci` 与 `npm run dev`；内置核心不要求下载小行星数据集 |
 | 查看原生验证 | 查看 [MOBILE-CN.md](./MOBILE-CN.md) 的逐提交验证证据与平台复现命令 |
 
@@ -104,12 +106,12 @@ Solar Atlas 当前提供三十个一键预设，包括围绕十六个母天体�
 
 可直接打开的可复现入口：
 
-- [核心课程：地心说与地心参考系](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=geocentric-model&view=3d&lang=zh)
-- [解释火星逆行](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=zh)
-- [在元素空间观察柯克伍德空隙](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=kirkwood-gaps&step=1&view=3d&lang=zh)
-- [比较四类 NEO 轨道](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=neo-types&view=3d&lang=zh)
-- [检查冥王星—海王星 3:2 几何](https://dajiaohuang.github.io/solar/?v=4&page=stories&story=pluto-resonance&step=1&view=3d&lang=zh)
-- [打开地球到火星任务设置](https://dajiaohuang.github.io/solar/?v=4&page=mission&from=earth&to=mars&depart=2026-11-15&arrive=2027-08-01&view=3d&lang=zh)
+- [核心课程：地心说与地心参考系](https://solar-five-woad.vercel.app/?v=4&page=stories&story=geocentric-model&view=3d&lang=zh)
+- [解释火星逆行](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=zh)
+- [在元素空间观察柯克伍德空隙](https://solar-five-woad.vercel.app/?v=4&page=stories&story=kirkwood-gaps&step=1&view=3d&lang=zh)
+- [比较四类 NEO 轨道](https://solar-five-woad.vercel.app/?v=4&page=stories&story=neo-types&view=3d&lang=zh)
+- [检查冥王星—海王星 3:2 几何](https://solar-five-woad.vercel.app/?v=4&page=stories&story=pluto-resonance&step=1&view=3d&lang=zh)
+- [打开地球到火星任务设置](https://solar-five-woad.vercel.app/?v=4&page=mission&from=earth&to=mars&depart=2026-11-15&arrive=2027-08-01&view=3d&lang=zh)
 
 ## 渲染与设备策略
 
@@ -209,7 +211,7 @@ catalog-sample-*.bin    catalog-sample-*.json    catalog-summary.json
 
 ## 本地开发
 
-需要 Node.js 22+ 和 npm 10+。
+使用 Node.js 22.x（22.13 或更新）或 Node.js 24+，以及 npm 10+。
 
 ```bash
 npm ci
@@ -304,13 +306,13 @@ npm run benchmark:catalog
 npm run check:capacity
 ```
 
-`npm run ci` 合并 lint、单元、科学与构建检查。单元测试覆盖儒略日、开普勒传播、参考系、渲染预算滞回、霍曼/Lambert 数学、月相、Hill/SOI 定义、卫星证据、当前场景往返、状态瓦片协议校验、MPCORB 解析、缓存隔离与百万行有界扫描。Playwright 覆盖首次使用体验、默认 3D 与 2D 回退、显式目录点云加载、桌面/移动样本、URL 恢复、浏览器历史、故事、任务、Web 离线应用壳、WebGL/Worker 失败和严重/致命自动化可访问性问题。
+`npm run ci` 运行 lint、完整单元测试和生产构建。用 `npm run test:scientific` 生成专项科学验证报告。单元测试覆盖儒略日、开普勒传播、参考系、渲染预算滞回、霍曼/Lambert 数学、月相、Hill/SOI 定义、卫星证据、当前场景往返、状态瓦片协议校验、MPCORB 解析、缓存隔离与百万行有界扫描。Playwright 覆盖首次使用体验、默认 3D 与 2D 回退、显式目录点云加载、桌面/移动样本、URL 恢复、浏览器历史、故事、任务、Web 离线应用壳、WebGL/Worker 失败和严重/致命自动化可访问性问题。
 
 `.github/workflows/pull-request-quality.yml` 是合并前门禁。所有 PR 都会运行只读的仓库解析器、本地链接和身份一致性检查；代码、配置、工作流与生产资产变更还会运行 lint、单元/科学验证、生产构建/容量、Chromium 交互/可访问性与 Lighthouse 检查。纯文档变更只跳过昂贵的浏览器任务，不会跳过仓库契约。分支保护要求每次合并（包括管理员合并）都必须取得 GitHub Actions 提供的稳定汇总检查 `Pull request quality gate`；仅当仓库契约与所有适用的完整质量任务都成功时，它才会通过。
 
-`.github/workflows/deploy.yml` 仍是合并后的唯一生产门禁：校验数据 pin、构建压缩交付产物、执行 Pages/浏览器预算、测试与 Lighthouse、归档证据、部署并运行生产冒烟。`.github/workflows/data-refresh.yml` 按月或手动发布不可变数据集。`.github/workflows/rollback.yml` 可从保留期内的成功运行恢复准确测试过的 Pages 产物。
+`.github/workflows/deploy.yml` 负责构建和验证 Pages 预览，包括数据 pin 校验、压缩产物、Pages 和浏览器预算、测试与 Lighthouse、证据归档和部署冒烟。`.github/workflows/data-refresh.yml` 按月或手动发布不可变数据集。`.github/workflows/rollback.yml` 可从保留期内的成功运行恢复已测试的 Pages 产物。[Vercel 使用自己的构建与验证步骤](./docs/vercel-delivery.md)。
 
-[健康端点](https://dajiaohuang.github.io/solar/health.json) 会报告当前线上提交、构建时间、数据集、交付 manifest 与科学验证状态。原生验证另见移动契约，本文不把原生构建表示为已通过。
+[健康端点](https://solar-five-woad.vercel.app/health.json) 会报告当前线上提交、构建时间、数据集、交付 manifest 与科学验证状态。原生验证另见移动契约，本文不把原生构建表示为已通过。
 
 ## 可安装应用与离线边界
 

@@ -100,6 +100,9 @@ func EncodeLimited(tile Tile, maxBytes int64) ([]byte, error) {
 		return nil, fmt.Errorf("invalid tile state length")
 	}
 	epochET := (tile.EpochJD - 2451545.0) * 86400.0
+	catalogHash, inventoryHash := HashHex(tile.CatalogManifestHash), HashHex(tile.InventoryManifestHash)
+	hasCatalogHash := tile.CatalogManifestHash != ([32]byte{})
+	hasInventoryHash := tile.InventoryManifestHash != ([32]byte{})
 	for row := 0; row < n; row++ {
 		if tile.Exact[row] && tile.Missing[row] || tile.Exact[row] && tile.Approximate[row] || tile.Approximate[row] && tile.Missing[row] {
 			return nil, fmt.Errorf("tile status bitmaps overlap at row %d", row)
@@ -124,14 +127,14 @@ func EncodeLimited(tile Tile, maxBytes int64) ([]byte, error) {
 			return nil, fmt.Errorf("tile row %d has no identity", row)
 		}
 		if tile.Exact[row] {
-			if strings.TrimSpace(metadata.Source) == "" || strings.TrimSpace(metadata.DatasetVersion) == "" || !validHash(metadata.DatasetSHA256) || !validHash(metadata.SourceChainSHA256) || strings.TrimSpace(metadata.StateEvidence) == "" || metadata.CenterID != "naif:0" || (metadata.Model != "spk-original" && metadata.Model != "source-kernel-state-at-audit-epoch") {
+			if strings.TrimSpace(metadata.Source) == "" || strings.TrimSpace(metadata.DatasetVersion) == "" || !validHash(metadata.DatasetSHA256) || metadata.SourceChainSHA256 == "" || strings.TrimSpace(metadata.StateEvidence) == "" || metadata.CenterID != "naif:0" || (metadata.Model != "spk-original" && metadata.Model != "source-kernel-state-at-audit-epoch") {
 				return nil, fmt.Errorf("tile row %d exact provenance is invalid", row)
 			}
-			expectedDatasetHash := tile.CatalogManifestHash
+			expectedDatasetHash, hasExpectedHash := catalogHash, hasCatalogHash
 			if metadata.SourceRecord {
-				expectedDatasetHash = tile.InventoryManifestHash
+				expectedDatasetHash, hasExpectedHash = inventoryHash, hasInventoryHash
 			}
-			if expectedDatasetHash == ([32]byte{}) || metadata.DatasetSHA256 != HashHex(expectedDatasetHash) {
+			if !hasExpectedHash || metadata.DatasetSHA256 != expectedDatasetHash {
 				return nil, fmt.Errorf("tile row %d dataset provenance is not bound to its manifest", row)
 			}
 			if !validHash(metadata.KernelSHA256) {
@@ -370,11 +373,16 @@ func ParseHash(value string) ([32]byte, error) {
 }
 
 func validHash(value string) bool {
-	if len(value) != sha256.Size*2 || value != strings.ToLower(value) {
+	if len(value) != sha256.Size*2 {
 		return false
 	}
-	_, err := hex.DecodeString(value)
-	return err == nil
+	for i := 0; i < len(value); i++ {
+		c := value[i]
+		if (c < '0' || c > '9') && (c < 'a' || c > 'f') {
+			return false
+		}
+	}
+	return true
 }
 
 func writeBitmap(dst []byte, values []bool) {

@@ -2,20 +2,27 @@ import * as THREE from 'three'
 import type { TrajectorySample } from '../types'
 
 type Source = { id: string; color: string; coordinates: Float64Array; breaks?: Uint8Array }
-type Receipt = { sources: Source[]; x: number; y: number; z: number }
+type Receipt = { trajectories: readonly TrajectorySample[]; smallBodies: boolean; sources: Source[]; x: number; y: number; z: number }
 
 /** Two opacity groups preserve per-body colors and disconnected source edges.
  * Coordinates remain Float64 until subtracting the camera target for the GPU. */
 export function updateTrailBatch(line: THREE.LineSegments, trajectories: readonly TrajectorySample[],
   smallBodies: boolean, origin: THREE.Vector3) {
+  const previous = line.userData.trailReceipt as Receipt | undefined
+  const sameOrigin = previous?.x === origin.x && previous.y === origin.y && previous.z === origin.z
+  // The renderer installs a new snapshot when its trajectory inputs change.
+  if (sameOrigin && previous.trajectories === trajectories && previous.smallBodies === smallBodies) return
   const sources = trajectories.filter(item => item.coordinates.length >= 6 &&
     (item.body.kind === 'asteroid' || item.body.kind === 'comet') === smallBodies)
-  const previous = line.userData.trailReceipt as Receipt | undefined
   const changed = !previous || previous.sources.length !== sources.length || sources.some((source, index) => {
     const old = previous.sources[index]
     return old.id !== source.body.id || old.color !== source.body.color || old.coordinates !== source.coordinates || old.breaks !== source.breakBefore
   })
-  if (!changed && previous.x === origin.x && previous.y === origin.y && previous.z === origin.z) return
+  if (!changed && sameOrigin) {
+    previous.trajectories = trajectories
+    previous.smallBodies = smallBodies
+    return
+  }
   const vertices = sources.reduce((sum, source) => sum + source.coordinates.length / 3, 0)
   let geometry = line.geometry
   if ((geometry.getAttribute('position')?.count ?? 0) < vertices) {
@@ -50,5 +57,5 @@ export function updateTrailBatch(line: THREE.LineSegments, trajectories: readonl
   line.position.copy(origin)
   line.visible = geometry.drawRange.count > 0 && sources.length > 0
   if (vertices) geometry.computeBoundingSphere()
-  line.userData.trailReceipt = { sources: sources.map(source => ({ id: source.body.id, color: source.body.color, coordinates: source.coordinates, breaks: source.breakBefore })), x: origin.x, y: origin.y, z: origin.z } satisfies Receipt
+  line.userData.trailReceipt = { trajectories, smallBodies, sources: sources.map(source => ({ id: source.body.id, color: source.body.color, coordinates: source.coordinates, breaks: source.breakBefore })), x: origin.x, y: origin.y, z: origin.z } satisfies Receipt
 }

@@ -5,8 +5,12 @@ src/data/pck00011.tpc -text -whitespace
 src/data/pck00011.source.json text eol=lf
 src/data/ephemeris-manifest.json text eol=lf
 src/data/ephemeris-manifest-full.json text eol=lf
+src/data/ephemeris-manifest-vercel-wide.json text eol=lf
 src/data/ephemerisBodies.json text eol=lf
 src/data/satelliteCatalog.json text eol=lf
+# Gaia manifests pin the byte lengths and SHA-256 digests of their exported data.
+public/data/gaia/**/*.json text eol=lf
+public/data/gaia/**/*.csv text eol=lf
 # Imported CLI shebangs and checksum-pinned fixtures must survive Windows checkout.
 *.mjs text eol=lf
 scripts/reference-*.py text eol=lf

@@ -79,8 +79,14 @@ export default defineConfig(({ command }) => {
       __SOLAR_EPHEMERIS_PROFILE__: JSON.stringify(ephemerisProfile(process.env.SOLAR_ATLAS_EPHEMERIS_PROFILE)),
       __SOLAR_DATA_ROOT__: JSON.stringify(segmented ? process.env.SOLAR_ATLAS_CATALOG_URL ?? '' : delivery.product === 'preview' ? `${base}${delivery.catalogDirectory}` : ''),
     },
-    // Three.js is isolated in a lazy renderer chunk; 600 kB keeps the build
-    // warning meaningful without flagging that deliberate route boundary.
-    build: { chunkSizeWarningLimit: 600 },
+    build: {
+      chunkSizeWarningLimit: 600,
+      rolldownOptions: { output: { codeSplitting: { groups: [{
+        // Keep scientific registries cacheable across unrelated changes to the app shell.
+        name: 'ephemeris-registry',
+        test: (id) => id.replace(/\\/g, '/') === manifestModule || compactModules.has(id.replace(/\\/g, '/')),
+        includeDependenciesRecursively: false,
+      }] } } },
+    },
   }
 })

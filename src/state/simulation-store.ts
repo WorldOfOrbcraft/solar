@@ -5,6 +5,7 @@ import type { RenderQuality } from '../types'
 import { sceneAvailability } from '../lib/productAvailability'
 import { availabilityActions } from './availability-store'
 import { SEGMENTED_WEB } from '../lib/webExecution'
+import type { PlanetSurfaceMode } from '../lib/planetSurface3d'
 
 export type ViewMode = '2d' | '3d'
 
@@ -16,6 +17,7 @@ export type SimulationState = {
   sampleCount: number
   viewMode: ViewMode
   renderQuality: RenderQuality
+  planetSurface: PlanetSurfaceMode
   showCatalogCloud: boolean
   showEcliptic: boolean
   showHillSphere: boolean
@@ -34,6 +36,7 @@ export const DEFAULT_SIMULATION_STATE: SimulationState = {
   sampleCount: 180,
   viewMode: '3d',
   renderQuality: 'auto',
+  planetSurface: 'orbcraft',
   showCatalogCloud: false,
   showEcliptic: true,
   showHillSphere: false,

@@ -23,6 +23,7 @@ import { simulationActions, simulationStore } from '../../state/simulation-store
 import { uiActions } from '../../state/ui-store'
 import type { CelestialBody, RenderQuality } from '../../types'
 import type { BackendTrajectoryAudit } from '../../lib/backendTrajectories'
+import type { PlanetSurfaceMode } from '../../lib/planetSurface3d'
 
 type Props = {
   bodies: CelestialBody[]
@@ -241,13 +242,20 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
         </label>
         <label className="field">
           <span>{t('renderQuality')}</span>
-          <select value={simulation.renderQuality} onChange={(event) => simulationActions.patch({ renderQuality: event.target.value as RenderQuality })}>
+          <select aria-label={t('renderQuality')} value={simulation.renderQuality} onChange={(event) => simulationActions.patch({ renderQuality: event.target.value as RenderQuality })}>
             <option value="auto">{t('renderQualityAuto')}</option>
             <option value="balanced">{t('renderQualityBalanced')}</option>
             <option value="max">{t('renderQualityMax')}</option>
           </select>
         </label>
         <p className="fine-print">{t('renderQualityBoundary')}</p>
+        {simulation.viewMode === '3d' && <label className="field">
+          <span>{t('planetSurface')}</span>
+          <select aria-label={t('planetSurface')} value={simulation.planetSurface} onChange={event => simulationStore.setState({ planetSurface: event.target.value as PlanetSurfaceMode })}>
+            <option value="orbcraft">{t('planetSurfaceOrbcraft')}</option>
+            <option value="marker">{t('planetSurfaceMarker')}</option>
+          </select>
+        </label>}
       </section>
 
       <section className="drawer-section focus-list-section">

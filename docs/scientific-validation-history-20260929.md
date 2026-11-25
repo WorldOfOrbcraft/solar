@@ -4473,28 +4473,28 @@ browser run, benchmark, commit, push, deployment or release ran.
 
 ### Checkpoint 818: account for HTTP stream fragments in Gaia memory limits (2026-09-27)
 
-Source inspection confirms `readBounded` preallocates the declared response length and copies each `ReadableStream` fragment into it. The current fragment can overlap the output allocation, while an overlong fragment is rejected only after `reader.read()` yields it; the loader's encoded-byte reservation does not separately count this transport storage. Documented this transient alongside the existing JSON string/object overlap and unmeasured browser buffering. The current single-output copy strategy avoids retaining all fragments plus a full concatenation copy, so no alternate allocation strategy or larger concurrency budget is justified by source inspection alone. No tests, build, browser run, benchmark, commit, push, deployment or release ran.
+See [expansion checkpoint 662](scientific-expansion-history-20260929.md#checkpoint-662-account-for-http-stream-fragments-in-gaia-memory-limits-2026-09-27) for the evidence and verification status.
 
 
 ### Checkpoint 819: keep Gaia display finiteness validation off the UI thread (2026-09-28)
 
-The Gaia worker's projection writer stores each point into its Float32 display array and checks the rounded x/y/magnitude values for finiteness immediately afterward. The active worker transfers that array to the page, whose message handler repeated `Number.isFinite` across every element before upload. Removed only the redundant UI-thread value scan; worker-side numeric validation plus page-side transfer type and exact row-length checks remain. This avoids up to three extra predicate calls per displayed row on the UI thread (600,000 at the 200,000-row ceiling), based on source inspection only; no frame-rate or throughput change is measured. No tests, typecheck, build, browser run, benchmark, commit, push, deployment or release ran.
+See [expansion checkpoint 663](scientific-expansion-history-20260929.md#checkpoint-663-keep-gaia-display-finiteness-validation-off-the-ui-thread-2026-09-28) for the evidence and verification status.
 
 ### Checkpoint 820: overlap Gaia chunk reads across bounded manifest groups (2026-09-28)
 
-Static inspection showed the collection worker awaited each manifest stream before starting the next, leaving request slots unused for small region manifests. Added ordered read groups of up to eight manifests; each group is split when the sum of member maximum chunk bytes or rows would exceed the existing 96 MiB/90,000-row limits. Per-stream reservations start at that manifest's largest descriptor and divide only remaining capacity, while allocated job slots sum to at most eight. Source reads and hashes can overlap across manifests; a cancellable pre-decode turn preserves first-manifest duplicate precedence and keeps JSON parsing/packing serial. Waiting for that turn pauses the chunk-stage timer, which restarts for active decode/consume. Collection summaries now report actual aggregate reservation peaks and concurrent manifests with source reads; the opt-in capacity receipt schema 4 records both windows and checks multi-manifest overlap whenever source chunks are actually read. Cache-only samples correctly report zero source-read overlap. This is source-level progress only: no tests, typecheck, build, browser run, benchmark, commit, push, deployment or release ran, and no throughput increase is claimed.
+See [expansion checkpoint 664](scientific-expansion-history-20260929.md#checkpoint-664-overlap-gaia-chunk-reads-across-bounded-manifest-groups-2026-09-28) for the evidence and verification status.
 
 ### Checkpoint 821: keep catalog throughput changes evidence-led (2026-09-28)
 
-Static review of the general asteroid catalog path found four bounded binary-shard prefetch jobs, one ordered shard compute/delivery path with awaited tile backpressure, a separate four-credit upload window, and frame-sliced 4,096-row GPU uploads. The byte admission model explicitly retains its per-row scratch reserve because it has not been replaced by linked memory evidence. This supports keeping the current concurrency and capacity limits; no source change or higher-body-count claim is justified by inspection alone. No tests, typecheck, build, browser run, benchmark, commit, push, deployment or release ran.
+See [expansion checkpoint 665](scientific-expansion-history-20260929.md#checkpoint-665-keep-catalog-throughput-changes-evidence-led-2026-09-28) for the evidence and verification status.
 
 ### Checkpoint 822: retain native object limits until device evidence supports growth (2026-09-28)
 
-Static comparison confirms Android and iOS begin at 100,000 3D or 250,000 planar points, with maxima of 250,000 and 500,000 respectively and matching fair/moderate-thermal ceilings of 75,000 and 100,000. Both reduce limits from active frame evidence or memory/thermal pressure without deleting the verified scientific source frame. iOS projection preparation cancels and drains its prior worker before allocating a replacement, avoiding overlapping full-frame buffers during rapid mode/reference changes. No larger native cap or parallel full-frame compute is justified without device and memory measurements. No device run, build, test, commit, push, deployment or release ran.
+See [expansion checkpoint 666](scientific-expansion-history-20260929.md#checkpoint-666-retain-native-object-limits-until-device-evidence-supports-growth-2026-09-28) for the evidence and verification status.
 
 ### Checkpoint 823: add analytic contracts for ellipsoid ray intersections (2026-09-28)
 
-The new ellipsoid-ray implementation had no direct unit contract. Added source cases for a sphere's exact first intercept, backward and missed rays, tangent classification inside the numerical screening margin, and a rotated triaxial intercept transformed back to J2000. These cover closed-form geometry and frame mapping only; no test was executed, and large-distance conditioning remains pending independent numerical comparison.
+See [expansion checkpoint 667](scientific-expansion-history-20260929.md#checkpoint-667-add-analytic-contracts-for-ellipsoid-ray-intersections-2026-09-28) for the evidence and verification status.
 
 ### Checkpoint 824: add a verified Galactic-center Gaia field without claiming capacity (2026-09-28)
 

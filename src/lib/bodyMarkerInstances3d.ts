@@ -6,7 +6,7 @@ const matrix = new THREE.Matrix4()
  * instance buffer rounds to Float32. Picking keeps the original world meshes. */
 export function updateBodyMarkerInstances(instances: THREE.InstancedMesh,
   meshes: ReadonlyMap<string, THREE.Mesh>, origin: THREE.Vector3) {
-  const active = [...meshes].filter(([, mesh]) => mesh.visible)
+  const active = [...meshes].filter(([, mesh]) => mesh.visible && (mesh.material as THREE.Material).visible)
   if (active.length > instances.instanceMatrix.count) throw new RangeError('Body marker instance budget exceeded')
   const colorKey = active.map(([id]) => id).join('\0')
   const colorsChanged = instances.userData.markerColorKey !== colorKey

@@ -28,6 +28,16 @@ it('batches only visible markers and preserves close offsets around a distant ca
   expect(instances.count).toBe(1)
   instances.getMatrixAt(0, matrix); expect(matrix.elements[12]).toBe(.25)
   instances.getColorAt(0, color); expect(color.g).toBe(1)
+  // An Orbcraft child supplies the visual, while its parent mesh remains pickable.
+  second.material.visible = false
+  updateBodyMarkerInstances(instances, meshes, origin)
+  expect(instances.count).toBe(0)
+  second.updateMatrixWorld()
+  const picker = new THREE.Raycaster(second.position.clone().add(new THREE.Vector3(0, 0, 2)), new THREE.Vector3(0, 0, -1))
+  expect(picker.intersectObject(second, false)[0]?.object).toBe(second)
+  second.material.visible = true
+  updateBodyMarkerInstances(instances, meshes, origin)
+  expect(instances.count).toBe(1)
   second.visible = false
   updateBodyMarkerInstances(instances, meshes, origin)
   expect(instances.visible).toBe(false)

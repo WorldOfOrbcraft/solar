@@ -321,6 +321,8 @@ function FrameView({
             onHover={(body, distance, x, y) => onHover(body ? { body, distance, x, y } : null)}
             lagrangePoints={lagrangePoints}
             showEcliptic={simulation.showEcliptic}
+            planetSurface={simulation.planetSurface}
+            renderQuality={simulation.renderQuality}
             ariaLabel={t('interactive3d')}
             fallbackLabel={t('webgl3dUnavailable')}
             onUnavailable={() => simulationActions.patch({ viewMode: '2d' })}

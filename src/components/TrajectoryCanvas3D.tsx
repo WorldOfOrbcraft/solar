@@ -17,13 +17,17 @@ import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
 import { updateBodyMarkerInstances } from '../lib/bodyMarkerInstances3d'
 import { updateTrailBatch } from '../lib/trailBatches3d'
-import { createPlanetSurface, setPlanetSurfaceQuality, type PlanetSurfaceMode } from '../lib/planetSurface3d'
+import { createGasRenderer, type GasPlanet, type GasRenderer } from '@dajiaohuang/orbcraft/procedural'
+import { createPlanetSurface, type PlanetSurfaceMode } from '../lib/planetSurface3d'
 
 type Props = {
   referenceBody: CelestialBody
   trajectories: TrajectorySample[]
   currentPositions: CurrentPositions
   livePositions?: (julianDay: number) => CurrentPositions
+  julianDay?: number
+  sunPosition?: Vector3 | null
+  liveSunPosition?: (julianDay: number) => Vector3 | null
   stateFitToken: object
   stateFitRadius?: number
   detailBodyIds?: string[]
@@ -62,6 +66,10 @@ type SceneResources = {
   bodyGeometry: THREE.SphereGeometry
   bodyMeshes: Map<string, THREE.Mesh>
   bodySurfaces: Map<string, NonNullable<ReturnType<typeof createPlanetSurface>>>
+  gasRenderer: GasRenderer | null
+  visibleGas: GasPlanet[]
+  sunPosition: THREE.Vector3 | null
+  surfaceEpoch: number
   bodyInstances: THREE.InstancedMesh | null
   trajectoryLines: Map<string, THREE.LineSegments>
   trailBatches: [THREE.LineSegments, THREE.LineSegments] | null
@@ -101,6 +109,15 @@ function radiusFor(body: CelestialBody) {
 
 function toThree(position: { x: number; y: number; z: number }) {
   return new THREE.Vector3(position.x, position.z, position.y)
+}
+
+function removeSurface(resources: SceneResources, id: string) {
+  const surface = resources.bodySurfaces.get(id)
+  if (!surface) return
+  if (surface.kind === 'gas') resources.gasRenderer?.release(surface.object)
+  surface.object.removeFromParent()
+  surface.object.dispose()
+  resources.bodySurfaces.delete(id)
 }
 
 function updateCameraData(container: HTMLDivElement, resources: SceneResources, appliedZoom: number, fitGeneration: number) {
@@ -174,6 +191,9 @@ export function TrajectoryCanvas3D({
   trajectories,
   currentPositions,
   livePositions,
+  julianDay = simulationClock.getJulianDay(),
+  sunPosition = null,
+  liveSunPosition,
   stateFitToken,
   stateFitRadius,
   detailBodyIds,
@@ -251,6 +271,11 @@ export function TrajectoryCanvas3D({
         mesh.visible = ordinal >= 0 || id === referenceBody.id && (next.length > 0 || id === 'sun')
         if (ordinal >= 0) mesh.position.set(next.coordinateAt(ordinal, 0), next.coordinateAt(ordinal, 2), next.coordinateAt(ordinal, 1))
       }
+      resources.surfaceEpoch = epoch
+      if (liveSunPosition) {
+        const sun = liveSunPosition(epoch)
+        resources.sunPosition = sun ? toThree(sun) : null
+      }
       let colorKey: unknown = resources.currentPoints.geometry.userData.colorKey
       if (ordinals) {
         // A missing chunk removes only affected bodies, never the whole scene.
@@ -276,7 +301,7 @@ export function TrajectoryCanvas3D({
       container.dataset.liveFrameCount = String(Number(container.dataset.liveFrameCount ?? 0) + 1)
       resources.invalidate()
     })
-  }, [livePositions, referenceBody.id, showSaturnRings])
+  }, [livePositions, liveSunPosition, referenceBody.id, showSaturnRings])
 
   useEffect(() => {
     const container = containerRef.current
@@ -364,6 +389,10 @@ export function TrajectoryCanvas3D({
       bodyGeometry: new THREE.SphereGeometry(1, 16, 12),
       bodyMeshes: new Map(),
       bodySurfaces: new Map(),
+      gasRenderer: null,
+      visibleGas: [],
+      sunPosition: null,
+      surfaceEpoch: 2_451_545,
       bodyInstances: null,
       trajectoryLines: new Map(),
       trailBatches: null,
@@ -411,6 +440,24 @@ export function TrajectoryCanvas3D({
       }
       updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
       renderer.render(scene, camera)
+      const gas = resources.visibleGas
+      gas.length = 0
+      // Shader time is illustrative and follows the displayed epoch, including
+      // pause and reverse playback. Keep its magnitude small for GPU precision.
+      const shaderTime = ((resources.surfaceEpoch - 2_451_545) % 1024 + 1024) % 1024 / 10
+      for (const [id, surface] of resources.bodySurfaces) {
+        if (surface.kind !== 'gas' || !resources.bodyMeshes.get(id)?.visible) continue
+        surface.object.time = shaderTime
+        surface.object.lightSource = resources.sunPosition
+        gas.push(surface.object)
+      }
+      if (gas.length) {
+        resources.gasRenderer ??= createGasRenderer(renderer, { depthTest: true, depthWrite: true })
+        resources.gasRenderer.render(gas, camera)
+        if (resources.gasRenderer.pending) resources.invalidate()
+      }
+      container.dataset.gasSurfaceCount = String(gas.length)
+      container.dataset.gasSurfacePending = String(gas.length ? resources.gasRenderer?.pending ?? 0 : 0)
     })
     const render = invalidator.invalidate
     resources.invalidate = render
@@ -443,8 +490,9 @@ export function TrajectoryCanvas3D({
       controls.dispose()
       for (const line of resources.trajectoryLines.values()) disposeObject(line)
       for (const line of resources.trailBatches ?? []) disposeObject(line)
-    for (const surface of resources.bodySurfaces.values()) surface.dispose()
-    for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
+      for (const id of resources.bodySurfaces.keys()) removeSurface(resources, id)
+      resources.gasRenderer?.dispose()
+      for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.bodyGeometry.dispose()
       if (resources.bodyInstances) {
         const material = resources.bodyInstances.material as THREE.Material
@@ -516,10 +564,13 @@ export function TrajectoryCanvas3D({
     const resources = resourcesRef.current
     if (!resources) return
     resources.eclipticGroup.visible = showEcliptic
-    resources.glow.visible = showGlow && referenceBody.id === 'sun'
     // A history result can commit between throttled UI ticks. Installing it
     // must not rewind live markers to the older UI epoch.
-    const framePositions = livePositions?.(simulationClock.getJulianDay()) ?? currentPositions
+    const epoch = livePositions ? simulationClock.getJulianDay() : julianDay
+    const framePositions = livePositions?.(epoch) ?? currentPositions
+    const frameSun = liveSunPosition ? liveSunPosition(epoch) : sunPosition
+    resources.surfaceEpoch = epoch
+    resources.sunPosition = frameSun ? toThree(frameSun) : null
     const framePositionKey = livePositions ? framePositions : pointPositionKey
     positionsRef.current = framePositions
     resources.trailSources = trajectories
@@ -600,32 +651,33 @@ export function TrajectoryCanvas3D({
       mesh.userData.positionOrdinal = bodyPositionOrdinals.get(id) ?? -1
       mesh.scale.setScalar(mesh.userData.markerRadius * resources.bodyScale)
       if (item.position3D) mesh.position.copy(toThree(item.position3D))
-      const currentSurface = resources.bodySurfaces.get(id)
-      if (currentSurface && planetSurface === 'marker') {
-        mesh.remove(currentSurface)
-        currentSurface.dispose()
-        resources.bodySurfaces.delete(id)
-        ;(mesh.material as THREE.Material).visible = true
-        if (resources.bodyInstances) resources.scene.remove(mesh)
-      } else if (planetSurface === 'orbcraft') {
-        if (currentSurface) {
-          setPlanetSurfaceQuality(currentSurface, renderQuality)
-        } else {
-          const surface = createPlanetSurface(item.body, renderQuality)
-          if (surface) {
-            resources.bodySurfaces.set(id, surface)
-            mesh.add(surface)
-            ;(mesh.material as THREE.Material).visible = false
-            if (resources.bodyInstances) resources.scene.add(mesh)
-          }
+      let surface = resources.bodySurfaces.get(id)
+      if (planetSurface === 'marker' || surface?.quality !== renderQuality) {
+        removeSurface(resources, id)
+        surface = undefined
+      }
+      if (planetSurface === 'orbcraft' && !surface) {
+        surface = createPlanetSurface(item.body, renderQuality) ?? undefined
+        if (surface) {
+          resources.bodySurfaces.set(id, surface)
+          mesh.add(surface.object)
         }
       }
+      if (surface?.kind === 'stellar') {
+        const corona = surface.object.getObjectByName('corona')
+        if (corona) corona.visible = showGlow
+      }
+      ;(mesh.material as THREE.Material).visible = !surface
+      if (resources.bodyInstances) {
+        if (surface && !mesh.parent) resources.scene.add(mesh)
+        if (!surface && mesh.parent) mesh.removeFromParent()
+      }
     }
+    resources.glow.visible = showGlow && referenceBody.id === 'sun' && !resources.bodySurfaces.has('sun')
     for (const [id, mesh] of resources.bodyMeshes) {
       if (!bodyPositions.has(id) || !detailedIds.has(id)) {
         resources.scene.remove(mesh)
-        resources.bodySurfaces.get(id)?.dispose()
-        resources.bodySurfaces.delete(id)
+        removeSurface(resources, id)
         ;(mesh.material as THREE.Material).dispose()
         resources.bodyMeshes.delete(id)
       }
@@ -704,7 +756,7 @@ export function TrajectoryCanvas3D({
     const container = containerRef.current
     if (container) updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
     resources.invalidate()
-  }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, lagrangePoints, livePositions, planetSurface, pointColorKey, pointPositionKey, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, trajectories, zoomLevel])
+  }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, julianDay, lagrangePoints, livePositions, liveSunPosition, planetSurface, pointColorKey, pointPositionKey, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, sunPosition, trajectories, zoomLevel])
 
   useEffect(() => {
     const resources = resourcesRef.current

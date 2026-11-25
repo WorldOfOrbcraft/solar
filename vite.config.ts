@@ -83,6 +83,20 @@ export default defineConfig(({ command }) => {
     build: {
       chunkSizeWarningLimit: 600,
       rolldownOptions: { output: { codeSplitting: { groups: [{
+        // Keep the gas shader library independently cacheable in the lazy 3D view.
+        name: 'procedural-planets',
+        test: (id) => id.replace(/\\/g, '/').includes('/node_modules/procedural-planets/'),
+        includeDependenciesRecursively: false,
+      }, {
+        name: 'orbcraft',
+        test: (id) => id.replace(/\\/g, '/').includes('/node_modules/@dajiaohuang/orbcraft/'),
+        includeDependenciesRecursively: false,
+      }, {
+        // Both render libraries extend Three classes at module initialization.
+        name: 'three',
+        test: (id) => id.replace(/\\/g, '/').includes('/node_modules/three/'),
+        includeDependenciesRecursively: false,
+      }, {
         // Keep scientific registries cacheable across unrelated changes to the app shell.
         name: 'ephemeris-registry',
         test: (id) => id.replace(/\\/g, '/') === manifestModule || compactModules.has(id.replace(/\\/g, '/')),

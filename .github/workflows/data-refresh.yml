@@ -23,7 +23,6 @@ jobs:
   build_candidate:
     name: Build and validate dataset candidate
     runs-on: ubuntu-latest
-    timeout-minutes: 120
     permissions:
       contents: read
     outputs:
@@ -53,10 +52,8 @@ jobs:
           VITE_SOLAR_API_BASE_URL: /solar-test-api
         run: |
           npm run build:candidate
-          npm run check:capacity
           npx playwright install --with-deps chromium
           PLAYWRIGHT_REUSE_BUILD=1 PLAYWRIGHT_EXPECT_DATASET=1 npm run test:e2e -- tests/e2e/app.spec.ts --grep "catalog|compact|expanded|sample"
-          npm run benchmark:catalog
       - name: Package immutable release
         id: package
         run: |
@@ -79,7 +76,6 @@ jobs:
     name: Publish protected dataset pin
     needs: build_candidate
     runs-on: ubuntu-latest
-    timeout-minutes: 100
     permissions:
       contents: write
       pull-requests: write

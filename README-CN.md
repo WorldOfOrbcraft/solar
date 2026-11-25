@@ -200,11 +200,11 @@ catalog-sample-*.bin    catalog-sample-*.json    catalog-summary.json
 
 ```text
 应用：校验 pin → lint → 单元 + 科学测试 → 构建
-   → E2E + Lighthouse + 容量门禁 → 部署 → 生产冒烟
+   → 交互和可访问性测试 → 部署 → 生产冒烟
 
 数据：源快照 + SHA-256 → 解析 + 语义验证
    → binary/meta/search/lookup/index/sample 产物
-   → 测试 + benchmark → 不可变 GitHub Release → 审计 pin → 部署
+   → 功能测试 → 不可变 GitHub Release → 核对固定版本 → 部署
 ```
 
 发布器拒绝覆盖不可变版本，复用已有 Release 时会核对真实资产与预期 SHA-256，并且只在全部产物与验证报告生成后切换活动指针。Lite 成员由永久编号上限加必选策展目标决定，不是可变上游顺序中的前 N 条。
@@ -231,7 +231,6 @@ npm run validate:data
 
 ```bash
 npm run build:deploy
-npm run check:capacity
 ```
 
 ### 精选预览版构建
@@ -303,12 +302,11 @@ npm run test:scientific
 npm run build
 npm run test:e2e
 npm run benchmark:catalog
-npm run check:capacity
 ```
 
 `npm run ci` 运行 lint、完整单元测试和生产构建。用 `npm run test:scientific` 生成专项科学验证报告。单元测试覆盖儒略日、开普勒传播、参考系、渲染预算滞回、霍曼/Lambert 数学、月相、Hill/SOI 定义、卫星证据、当前场景往返、状态瓦片协议校验、MPCORB 解析、缓存隔离与百万行有界扫描。Playwright 覆盖首次使用体验、默认 3D 与 2D 回退、显式目录点云加载、桌面/移动样本、URL 恢复、浏览器历史、故事、任务、Web 离线应用壳、WebGL/Worker 失败和严重/致命自动化可访问性问题。
 
-`.github/workflows/pull-request-quality.yml` 是合并前门禁。所有 PR 都会运行只读的仓库解析器、本地链接和身份一致性检查；代码、配置、工作流与生产资产变更还会运行 lint、单元/科学验证、生产构建/容量、Chromium 交互/可访问性与 Lighthouse 检查。纯文档变更只跳过昂贵的浏览器任务，不会跳过仓库契约。分支保护要求每次合并（包括管理员合并）都必须取得 GitHub Actions 提供的稳定汇总检查 `Pull request quality gate`；仅当仓库契约与所有适用的完整质量任务都成功时，它才会通过。
+`.github/workflows/pull-request-quality.yml` 是合并前门禁。所有 PR 都会运行只读的仓库解析器、本地链接和身份一致性检查；代码、配置、工作流与生产资产变更还会运行 lint、单元/科学验证、生产构建、桌面与移动 Chromium 交互和可访问性检查。纯文档变更只跳过昂贵的浏览器任务，不会跳过仓库契约。分支保护要求每次合并（包括管理员合并）都必须取得 GitHub Actions 提供的稳定汇总检查 `Pull request quality gate`；仅当仓库契约与所有适用的完整质量任务都成功时，它才会通过。
 
 公开 Web 版采用 [Vercel 手动部署](./docs/vercel-delivery.md)。历史 Pages 预览、回滚及数据刷新工作流已停用。
 

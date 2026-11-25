@@ -1,5 +1,5 @@
+import { createShardWindow, readBoundedStream, readStreamArtifact, type ShardWindowDiagnostics } from '@dajiaohuang/orbcraft/data/stream'
 import { catalogAdmission } from '../data/cache/catalogAdmission'
-import { readBoundedStream } from '../data/cache/boundedStream'
 import { createCatalogPointWorkspace, prepareCatalogSourceRowsRange, PREPARED_CATALOG_STRIDE, propagatePreparedCatalogPositions, type CatalogPointWorkspace, type PreparedCatalogElements } from '../engine/ephemeris/catalogPoints'
 import { utcJulianDayToTt } from '../engine/ephemeris/timeScales'
 import { catalogOrbitMaximumSpeedAUPerTtDay, catalogSpeedUpperBoundAUPerTtDay } from '../engine/ephemeris/catalogTemporalBudget'
@@ -41,6 +41,7 @@ export type CatalogReadEvidence = {
   indexCacheHits: number; indexReusedBytes: number; binaryCacheHits: number; binaryReusedBytes: number
 }
 export type CatalogStreamPerformanceReceipt = {
+  binaryWindow?: ShardWindowDiagnostics
   artifactReadAndHashMs: Record<'checksums' | 'index' | 'metadata' | 'binary', number>
   metadataDecodeAndValidateMs: number
   binaryValidationMs: number
@@ -234,49 +235,31 @@ async function sha256(buffer: ArrayBuffer) {
 
 /** HTTP caching remains available; this path avoids unbounded asynchronous
  * IndexedDB writes. */
-async function fetchArtifact(url: string, maximumBytes: number, expectedHash: string | undefined, signal: AbortSignal) {
-  const controller = new AbortController()
-  const abort = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', abort, { once: true })
-  if (signal.aborted) abort()
-  // Include admission wait and body consumption, not just response headers.
-  const deadline = performance.now() + CATALOG_STREAM_ARTIFACT_TIMEOUT_MS
-  const timeout = () => new DOMException('Catalog artifact exceeded its 30-second deadline', 'TimeoutError')
-  const check = () => {
-    if (performance.now() >= deadline && !controller.signal.aborted) controller.abort(timeout())
-    controller.signal.throwIfAborted()
-  }
-  const timer = setTimeout(() => controller.abort(timeout()), CATALOG_STREAM_ARTIFACT_TIMEOUT_MS)
-  let release: (() => void) | undefined
-  try {
-    release = await catalogAdmission.acquire(controller.signal)
-    check()
-    const response = await fetch(url, { signal: controller.signal })
-    if (controller.signal.aborted || performance.now() >= deadline || !response.ok) {
-      await response.body?.cancel().catch(() => undefined)
-      check()
-      throw new Error(`Failed to load catalog artifact: ${response.status}`)
-    }
-    if (Number(response.headers.get('content-length')) > maximumBytes) {
-      await response.body?.cancel().catch(() => undefined)
-      throw new Error('Catalog artifact exceeds its declared capacity')
-    }
-    const buffer = response.body ? await readBoundedStream(response.body, maximumBytes, controller.signal) : new ArrayBuffer(0)
-    check()
-    if (expectedHash !== undefined) {
-      const actualHash = await sha256(buffer)
-      check()
-      if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
-    }
-    return buffer
-  } finally {
-    clearTimeout(timer)
-    signal.removeEventListener('abort', abort)
-    release?.()
-  }
+function fetchArtifact(url: string, maximumBytes: number, expectedHash: string | undefined, signal: AbortSignal, gzip = false) {
+  let sourceBytes: ArrayBuffer | undefined
+  const bytes = readStreamArtifact(gzip ? `${url}.gz` : url, {
+    maximumBytes, signal, timeoutMs: CATALOG_STREAM_ARTIFACT_TIMEOUT_MS,
+    acquire: artifactSignal => catalogAdmission.acquire(artifactSignal),
+    verify: !gzip && expectedHash === undefined ? undefined : async (buffer, artifactSignal) => {
+      if (gzip) {
+        // The release checksums bind source JSON. Cap the compressed and decoded bodies independently.
+        const compressed = new ReadableStream<BufferSource>({start(stream) {
+          stream.enqueue(buffer)
+          stream.close()
+        }})
+        sourceBytes = await readBoundedStream(compressed.pipeThrough(new DecompressionStream('gzip')), maximumBytes, artifactSignal)
+      }
+      if (expectedHash !== undefined) {
+        const actualHash = await sha256(sourceBytes ?? buffer)
+        artifactSignal.throwIfAborted()
+        if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
+      }
+    },
+  })
+  return gzip ? bytes.then(() => sourceBytes!) : bytes
 }
 
-async function loadStreamMetadata(root: string, chunk: number, count: number, classes: string[], query: string, expectedHash: string, maximumBytes: number, signal: AbortSignal, read = fetchArtifact, performanceReceipt?: CatalogStreamPerformanceReceipt, yieldControl: () => Promise<void> = () => new Promise<void>(resolve => setTimeout(resolve, 0))) {
+async function loadStreamMetadata(root: string, chunk: number, count: number, classes: string[], query: string, expectedHash: string, maximumBytes: number, gzip: boolean, signal: AbortSignal, read = fetchArtifact, performanceReceipt?: CatalogStreamPerformanceReceipt, yieldControl: () => Promise<void> = () => new Promise<void>(resolve => setTimeout(resolve, 0))) {
   signal.throwIfAborted()
   const controller = new AbortController(), abort = () => controller.abort(signal.reason)
   const deadline = performance.now() + CATALOG_STREAM_ARTIFACT_TIMEOUT_MS
@@ -289,7 +272,7 @@ async function loadStreamMetadata(root: string, chunk: number, count: number, cl
   }
   try {
     const id = `chunk-${String(chunk).padStart(4, '0')}`
-    const bytes = await read(`${root}/meta/${id}.json`, maximumBytes, expectedHash, controller.signal)
+    const bytes = await read(`${root}/meta/${id}.json`, maximumBytes, expectedHash, controller.signal, gzip)
     check()
     const parseStarted = performanceReceipt ? performance.now() : 0
     const records = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as AsteroidIndexEntry[]
@@ -385,6 +368,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
   const ranges = [filters.semiMajorAxis, filters.eccentricity, filters.inclination, filters.absoluteMagnitude, filters.perihelion]
   if (ranges.some(range => range.length !== 2 || !range.every(Number.isFinite) || range[0] > range[1])) throw new Error('Invalid catalog filter interval')
   const compact = manifest.compactIndex!, root = manifest.releasePath!.replace(/\/$/, '')
+  const gzipMetadata = manifest.capabilities?.includes('gzip-json-v1') === true
   let candidates: Uint8Array | undefined
   let candidateChunks: Uint8Array | undefined
   if (candidateLocators !== undefined) {
@@ -401,13 +385,15 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
   const hasCandidate = (row: number) => !candidates || Boolean(candidates[row >> 3] & (1 << (row & 7)))
   const controller = new AbortController(), abort = () => controller.abort(signal.reason)
   signal.addEventListener('abort', abort, { once: true })
-  const pending = new Map<number, Promise<{ buffer: ArrayBuffer } | { error: unknown }>>()
   const sourceCache = options.sourceCache ? sourceCaches.get(options.sourceCache) : undefined
   if (options.sourceCache && (!sourceCache || sourceCache.busy || manifest.totalCount*24 > sourceCache.maximumIndexBytes)) {
     signal.removeEventListener('abort',abort)
     throw new Error('Catalog source cache is unavailable, busy or too small')
   }
   if (sourceCache) sourceCache.busy = true
+  const binaryWindow = createShardWindow<number, ArrayBuffer>({
+    capacity: CATALOG_STREAM_CONCURRENCY, signal: controller.signal, diagnostics: options.capturePerformanceReceipt,
+  })
   const counter = () => ({ attempts: 0, completed: 0, failed: 0, completedBytes: 0 })
   const reads: CatalogReadEvidence = { method: 'catalog-application-reads-v1',
     artifacts: { checksums: counter(), index: counter(), metadata: counter(), binary: counter() },
@@ -450,8 +436,8 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     }
     const { hash, indexBuffer } = entry
     const verifiedEntry = entry
-    const loadBinary = async (path: string, count: number) => {
-      controller.signal.throwIfAborted()
+    const loadBinary = async (path: string, count: number, artifactSignal: AbortSignal) => {
+      artifactSignal.throwIfAborted()
       const expectedHash = hash(path), expectedBytes = count*64
       const cached = verifiedEntry.binary
       if (sourceCache && sourceCache.entry === verifiedEntry && sourceCache.generation === cacheGeneration &&
@@ -459,7 +445,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
         reads.binaryCacheHits++; reads.binaryReusedBytes += cached.buffer.byteLength
         return cached.buffer
       }
-      const buffer = await read('binary',`${root}/${path}`,expectedBytes,expectedHash,controller.signal)
+      const buffer = await read('binary',`${root}/${path}`,expectedBytes,expectedHash,artifactSignal)
       if (buffer.byteLength !== expectedBytes) throw new Error('Incomplete catalog element shard')
       if (sourceCache && sourceCache.generation === cacheGeneration && sourceCache.entry === verifiedEntry &&
           buffer.byteLength <= sourceCache.maximumBinaryBytes) {
@@ -552,12 +538,12 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
       signal.throwIfAborted()
       const count = Math.min(manifest.chunkSize, manifest.totalCount - chunk * manifest.chunkSize)
       const metadataPath = `meta/chunk-${String(chunk).padStart(4, '0')}.json`
-      const metadata = await loadStreamMetadata(root, chunk, count, compact.classCodes, query, hash(metadataPath), plan.metadataMaximumBytes, controller.signal, readMetadata, performanceMs, yieldControl)
+      const metadata = await loadStreamMetadata(root, chunk, count, compact.classCodes, query, hash(metadataPath), plan.metadataMaximumBytes, gzipMetadata, controller.signal, readMetadata, performanceMs, yieldControl)
       const reuseFirst = priorityByChunk.size === 1 && chunk === chunks[0]
       if (reuseFirst) firstPriorityMetadata = metadata
       if ([...rows].some(row => metadata.queryMatches[row] && hasCandidate(chunk*manifest.chunkSize+row))) {
         const binaryPath = `binary/chunk-${String(chunk).padStart(4, '0')}.bin`
-        const buffer = await loadBinary(binaryPath,count)
+        const buffer = await loadBinary(binaryPath,count,controller.signal)
         if (buffer.byteLength !== count*64) throw new Error('Incomplete catalog priority element shard')
         if (reuseFirst) firstPriorityBuffer = buffer
         const elements = new Float64Array(buffer)
@@ -589,16 +575,14 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     }
     const enqueue = (sequence: number) => {
       if (sequence >= chunks.length) return
-      if (pending.has(sequence)) return
-      signal.throwIfAborted()
-      if (pending.size >= CATALOG_STREAM_CONCURRENCY) throw new Error('Catalog prefetch queue exceeded its admitted capacity')
       const chunk = chunks[sequence], path = `binary/chunk-${String(chunk).padStart(4, '0')}.bin`
       const count = Math.min(manifest.chunkSize, manifest.totalCount - chunk * manifest.chunkSize)
       if (sequence === 0 && firstPriorityBuffer) {
-        pending.set(sequence, Promise.resolve({ buffer: firstPriorityBuffer }))
+        const buffer = firstPriorityBuffer
+        binaryWindow.schedule(sequence, () => buffer)
         firstPriorityBuffer = undefined
       } else {
-        pending.set(sequence, loadBinary(path,count).then(buffer => ({ buffer }), error => ({ error })))
+        binaryWindow.schedule(sequence, artifactSignal => loadBinary(path,count,artifactSignal))
       }
     }
     // Name searches admit binary reads only after source metadata matches.
@@ -619,7 +603,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
       const count = Math.min(manifest.chunkSize, manifest.totalCount - chunk * manifest.chunkSize)
       const metadataHash = hash(`meta/chunk-${String(chunk).padStart(4, '0')}.json`)
       const metadata = sequence === 0 && firstPriorityMetadata ? firstPriorityMetadata
-        : await loadStreamMetadata(root, chunk, count, compact.classCodes, query, metadataHash, plan.metadataMaximumBytes, controller.signal, readMetadata, performanceMs, yieldControl)
+        : await loadStreamMetadata(root, chunk, count, compact.classCodes, query, metadataHash, plan.metadataMaximumBytes, gzipMetadata, controller.signal, readMetadata, performanceMs, yieldControl)
       firstPriorityMetadata = undefined
       signal.throwIfAborted()
       if (query) {
@@ -637,11 +621,9 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
         }
         enqueue(sequence)
       }
-      const loaded = await pending.get(sequence)!
-      pending.delete(sequence)
+      const buffer = await binaryWindow.take(sequence)
       signal.throwIfAborted()
-      if ('error' in loaded) throw loaded.error
-      const elements = new Float64Array(loaded.buffer)
+      const elements = new Float64Array(buffer)
       // Once a shard becomes the single compute input, replenish the separate
       // prefetch queue while its cooperative work yields. Near the row ceiling,
       // defer replenishment until exact filtering establishes more is needed.
@@ -650,7 +632,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
       if (elements.length !== count * 8) throw new Error('Incomplete catalog element shard')
       for (let start = 0; start < count; start += 4096) {
         const validationStarted = performanceMs ? performance.now() : 0
-        validateBinaryElements(loaded.buffer, start, Math.min(count, start+4096))
+        validateBinaryElements(buffer, start, Math.min(count, start+4096))
         if (performanceMs) performanceMs.binaryValidationMs += performance.now() - validationStarted
         await cooperate()
       }
@@ -764,7 +746,10 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
   } finally {
     signal.removeEventListener('abort', abort)
     controller.abort()
-    try { await Promise.all(pending.values()) }
+    try {
+      await binaryWindow.close()
+      if (performanceMs) performanceMs.binaryWindow = binaryWindow.getDiagnostics()
+    }
     finally {
       // The result references this object, but resolves only after finally.
       // Include all admitted prefetch outcomes, including aborts on capacity.

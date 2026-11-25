@@ -206,11 +206,11 @@ Application deployment and data publication are independent workflows:
 
 ```text
 application: validate pin → lint → unit + scientific tests → build
-             → E2E + Lighthouse + capacity → deploy → production smoke
+             → interaction and accessibility tests → deploy → production smoke
 
 dataset: source snapshot + SHA-256 → parse + semantic validation
          → binary/meta/search/lookup/index/sample artifacts
-         → tests + benchmark → immutable GitHub Release → audited pin → deploy
+         → functional tests → immutable GitHub Release → audited pin → deploy
 ```
 
 The publisher refuses to overwrite an immutable version, verifies a reused Release asset against the expected SHA-256, and switches the active pointer only after all artifacts and validation reports exist. Lite membership is a permanent-number cutoff plus required curated targets—not the first N records in mutable upstream order.
@@ -237,7 +237,6 @@ Local application builds omit generated catalog data by default. To reproduce th
 
 ```bash
 npm run build:deploy
-npm run check:capacity
 ```
 
 ### Curated preview build
@@ -246,7 +245,7 @@ The public Vercel build uses segmented ephemerides in the browser. The backend-c
 
 `npm run build:preview` builds the **same Web frontend** with a curated product profile; it requires the audited dataset pinned in `.github/asteroid-dataset.json` to be installed locally. It retains the 3D Observation Deck, selected presets and lessons, source evidence and an 8,000-record display sample. Full-only entries remain visible with accessible explanations, and denied scene links retain their original intent. This is not full catalog/state coverage.
 
-The Pages workflow validates full Web, then builds, tests and publishes only the curated preview. Full-Web deployments require an operator-managed backend URL; no public full-Web endpoint is claimed. Native source projects are independent first-slice prototypes using the state-tile protocol, not another Web product profile; Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md) and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). See [preview delivery and verification](./docs/preview-delivery.md). Development now prioritizes maximum simultaneous scientifically valid computation/display across all frontends, the Go backend and storage, with measured performance and explicit precision boundaries.
+The Pages workflow builds and tests the pinned curated preview before publication. Full-Web deployments require an operator-managed backend URL; no public full-Web endpoint is claimed. Native source projects are independent first-slice prototypes using the state-tile protocol, not another Web product profile; Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md) and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). See [preview delivery and verification](./docs/preview-delivery.md). Development now prioritizes maximum simultaneous scientifically valid computation/display across all frontends, the Go backend and storage, with measured performance and explicit precision boundaries.
 
 Useful pipeline variables:
 
@@ -310,12 +309,11 @@ npm run test:scientific
 npm run build
 npm run test:e2e
 npm run benchmark:catalog
-npm run check:capacity
 ```
 
 `npm run ci` runs lint, the full unit suite, and the production build. Run `npm run test:scientific` to generate the focused scientific validation report. Unit coverage includes Julian dates, Kepler propagation, reference frames, render-budget hysteresis, Hohmann/Lambert math, Moon phase, Hill/SOI definitions, satellite evidence, current scene round trips, state-tile protocol validation, MPCORB parsing, cache isolation, and bounded million-row scans. Playwright covers first-run UX, default 3D and 2D fallback, explicit catalog-cloud loading, desktop/mobile samples, URL recovery, browser history, stories, missions, Web offline shell behavior, WebGL/Worker failures, and serious/critical automated accessibility findings.
 
-`.github/workflows/pull-request-quality.yml` is the pre-merge gate. Every pull request receives a read-only repository parser/link/identity check; code, configuration, workflow, and production-asset changes also receive lint, unit/scientific, production build/capacity, Chromium interaction/accessibility, and Lighthouse checks. Documentation-only changes skip the expensive browser job, not the repository contract. Branch protection requires the stable `Pull request quality gate` summary from GitHub Actions for every merge, including administrator merges; it succeeds only when the repository contract and every applicable full-quality job succeed.
+`.github/workflows/pull-request-quality.yml` is the pre-merge gate. Every pull request receives a read-only repository parser/link/identity check; code, configuration, workflow, and production-asset changes also receive lint, unit/scientific, production build and desktop/mobile Chromium interaction and accessibility checks. Documentation-only changes skip the expensive browser job, not the repository contract. Branch protection requires the stable `Pull request quality gate` summary from GitHub Actions for every merge, including administrator merges; it succeeds only when the repository contract and every applicable full-quality job succeed.
 
 The public Web edition uses [manual Vercel deployment](./docs/vercel-delivery.md). The historical Pages preview, rollback and dataset-refresh workflows are inactive.
 

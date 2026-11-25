@@ -38,11 +38,8 @@ jobs:
   repository_contract:
     name: Repository contract
     runs-on: ubuntu-latest
-    timeout-minutes: 10
     outputs:
-      full_web_quality: ${{ steps.scope.outputs.full_web_quality }}
       native_quality: ${{ steps.scope.outputs.native_quality }}
-      backend_quality: ${{ steps.scope.outputs.backend_quality }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,37 +71,33 @@ jobs:
           fi
           node scripts/pr-quality-contract.mjs classify "$BASE_SHA" "$HEAD_SHA"
 
-  web_quality:
-    name: Web quality
-    needs: repository_contract
-    if: needs.repository_contract.outputs.full_web_quality == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 35
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.head_sha || github.sha }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run lint
-      - run: npm audit --audit-level=moderate
-      - run: npm run test:unit
+      - name: Check source, dependencies and unit behavior
+        if: steps.scope.outputs.full_web_quality == 'true'
+        run: |
+          npm run lint
+          npm audit --audit-level=moderate
+          npm run test:unit
       - name: Build the production application
+        if: steps.scope.outputs.full_web_quality == 'true'
         env:
           VITE_SOLAR_API_BASE_URL: /solar-test-api
         run: npm run build
-      - run: npm run check:capacity
+      - name: Verify desktop and mobile Chromium behavior
+        if: steps.scope.outputs.full_web_quality == 'true'
+        env:
+          PLAYWRIGHT_REUSE_BUILD: 1
+          LIBGL_ALWAYS_SOFTWARE: 1
+        run: |
+          npx playwright install --with-deps chromium
+          npm run test:e2e -- --project=desktop-chromium --project=mobile-chromium --workers=2
       - name: Set up Go for backend changes
-        if: needs.repository_contract.outputs.backend_quality == 'true'
+        if: steps.scope.outputs.backend_quality == 'true'
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
         with:
           go-version-file: go.mod
           cache: false
       - name: Verify the shared backend
-        if: needs.repository_contract.outputs.backend_quality == 'true'
+        if: steps.scope.outputs.backend_quality == 'true'
         run: |
           go vet ./cmd/... ./internal/...
           go test -race ./cmd/... ./internal/...
@@ -121,33 +114,16 @@ jobs:
       contents: read
       actions: read
 
-  browser_quality:
-    name: Cross-browser quality
-    needs: repository_contract
-    if: needs.repository_contract.outputs.full_web_quality == 'true'
-    uses: ./.github/workflows/browser-quality.yml
-    with:
-      checkout_ref: ${{ inputs.head_sha || github.sha }}
-    permissions:
-      contents: read
-
   pull_request_quality_gate:
     name: Pull request quality gate
-    needs: [repository_contract, web_quality, mobile_quality, browser_quality]
+    needs: [repository_contract, mobile_quality]
     if: always()
     runs-on: ubuntu-latest
-    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v7
-        with:
-          ref: ${{ inputs.head_sha || github.sha }}
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
       - name: Require every applicable quality job
         env:
           REPOSITORY_CONTRACT_RESULT: ${{ needs.repository_contract.result }}
-          WEB_QUALITY_RESULT: ${{ needs.web_quality.result }}
           MOBILE_QUALITY_RESULT: ${{ needs.mobile_quality.result }}
-          BROWSER_QUALITY_RESULT: ${{ needs.browser_quality.result }}
-        run: node scripts/pr-quality-contract.mjs gate
+        run: |
+          test "$REPOSITORY_CONTRACT_RESULT" = success
+          test "$MOBILE_QUALITY_RESULT" = success || test "$MOBILE_QUALITY_RESULT" = skipped

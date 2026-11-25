@@ -258,8 +258,6 @@ separate gates from physical thermal-stress and 12/16/32 GB target-load evidence
 
 | Budget | Limit | Enforcement |
 | --- | ---: | --- |
-| Catalog/Element desktop first-screen data | 15 MiB | dataset validator |
-| Catalog/Element mobile first-screen data | 5 MiB | dataset validator |
 | Desktop main-thread `AsteroidRecord` sample | 30,000 | precomputed sample manifest + validator |
 | Mobile main-thread `AsteroidRecord` sample | 8,000 | precomputed sample manifest + validator |
 | Default Observation Deck catalog sample requests | 0 | Playwright network assertion |
@@ -268,28 +266,20 @@ separate gates from physical thermal-stress and 12/16/32 GB target-load evidence
 | Exact-result hydration per page | 480 records / 32 unique shards | loader paging unit coverage |
 | Decoded detail-shard LRU | 8 | loader constant and unit coverage |
 | Obsolete scan cancellation | 300 ms | persistent worker yields at checkpoints and accepts cancellation |
-| GitHub Pages artifact | 700 MiB maximum / 600 MiB warning | `npm run check:capacity` and deployment gate |
 | Initial application shell transfer | reported, regression-reviewed | generated `dist/capacity-report.json` |
 | Typical Catalog session transfer | reported, regression-reviewed | shell + compact index + desktop sample + manifest/provenance |
-| Lighthouse script transfer | 1,500,000 bytes | deployment Lighthouse CI assertion |
-| Lighthouse total first-load transfer | 3,500,000 bytes | deployment Lighthouse CI assertion |
-| Third-party first-load requests | 0 | deployment Lighthouse CI assertion |
-| Lighthouse total blocking time | 600 ms | median of three deployment runs |
-| Lighthouse cumulative layout shift | 0.10 | median of three deployment runs |
-| Lighthouse accessibility / SEO | 0.90 minimum | median of three deployment runs |
 
 Run the repeatable checks with:
 
 ```bash
 npm run benchmark:catalog
-npm run check:capacity
 ```
 
 When a current dataset is installed, the benchmark measures its compact index and reports actual sample sizes. Without one, it scans a deterministic 1.55-million-row synthetic index so code-path regressions remain visible in development.
 
-The local timing is diagnostic, not a cross-machine performance guarantee. Stable byte, object-count, request-count, cancellation, accessibility, and layout budgets are hard release gates. Performance score and largest-contentful-paint thresholds begin as warnings because hosted-runner timing is noisy; their reports are retained for regression review. Real-device profiling remains required before making hardware-specific smoothness claims.
+Local timings, capacity reports, and benchmark measurements are diagnostic. Automated checks cover data integrity and observable behavior, including accessibility, layout, and cancellation. Real-device profiling remains required before making hardware-specific smoothness claims.
 
-Production uses `npm run build:deploy`. The builder excludes stale releases, copies only the audited active version, keeps binary numeric artifacts byte-identical, and deterministically gzip-compresses large search, lookup, metadata, legacy chunk, and sample JSON. The generated capacity report separates application shell, total dataset, cold-load, and typical Catalog-session bytes; it fails closed above the Pages budget.
+`npm run build:deploy` packages the full data release. The builder excludes stale releases, copies only the audited active version, keeps binary numeric artifacts byte-identical, and deterministically gzip-compresses large search, lookup, metadata, legacy chunk, and sample JSON. The generated capacity report separates application shell, total dataset, cold-load, and typical Catalog-session bytes.
 
 ## Web state-tile evidence storage
 

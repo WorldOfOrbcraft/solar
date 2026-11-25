@@ -26,10 +26,9 @@ npm run check:repository
 npm run test:unit
 npm run build
 npm run test:e2e
-npm run check:capacity
 ```
 
-Every pull request must pass the read-only `Repository contract` check, which parses repository metadata, verifies local Markdown links and anchors, and keeps application identities synchronized. Code changes also run lint, the unit suite (including scientific reference tests), a production build, capacity checks, dependency scanning, and one Chromium job covering desktop/mobile interaction and accessibility. Go changes run backend vet, race tests and vulnerability scanning. Native application, native harness and shared transport changes run Android/iOS validation. Documentation-only changes skip application jobs. The stable `Pull request quality gate` fails unless every applicable job succeeds; it does not deploy.
+Every pull request must pass the read-only `Repository contract` check, which parses repository metadata, verifies local Markdown links and anchors, and keeps application identities synchronized. Code changes also run lint, the unit suite (including scientific reference tests), a production build, dependency scanning, and Chromium tests covering desktop/mobile interaction and accessibility. Go changes run backend vet, race tests and vulnerability scanning. Native application, native harness and shared transport changes run Android/iOS validation. Documentation-only changes skip application jobs. The stable `Pull request quality gate` fails unless every applicable job succeeds; it does not deploy.
 
 Scientific changes should add a unit fixture or a reproducible scene, cite a primary source, state the model and validity range, and distinguish numerical precision from physical uncertainty. UI changes must preserve English and Chinese coverage, keyboard access, mobile behavior, and reduced-motion preferences.
 
@@ -38,8 +37,7 @@ Renderer changes must keep the focus layer and catalog cloud separate. Named foc
 Firefox and WebKit run in the weekly/manual browser matrix. Linux Firefox uses
 Xvfb and Mesa to exercise WebGL2; these checks are not physical-device performance
 measurements. Run the complete matrix with `FULL_BROWSER_MATRIX=1 npm run test:e2e`
-(use `cross-env` on Windows). Lighthouse and the pinned real-dataset preview checks
-belong to publication. `npm run test:scientific` remains a focused local command;
+(use `cross-env` on Windows). Publication tests the exact pinned preview artifact. `npm run test:scientific` remains a focused local command;
 CI does not repeat tests already included in `npm run test:unit`.
 
 Keep tests that execute a maintained user flow, public API, critical regression,

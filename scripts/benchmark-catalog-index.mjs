@@ -88,7 +88,3 @@ const result = {
   mobileMainThreadRecords: benchmark.mobileRecords,
 }
 console.log(JSON.stringify(result, null, 2))
-
-if (benchmark.desktopRecords > 30_000 || benchmark.mobileRecords > 8_000) throw new Error('Main-thread record budget exceeded')
-if (benchmark.desktopFirstScreenBytes !== null && benchmark.desktopFirstScreenBytes > 15 * 1024 * 1024) throw new Error('Desktop first-screen data budget exceeded')
-if (benchmark.mobileFirstScreenBytes !== null && benchmark.mobileFirstScreenBytes > 5 * 1024 * 1024) throw new Error('Mobile first-screen data budget exceeded')

@@ -1517,7 +1517,7 @@ browser enforce version-specific column sets; the CLI records the exact schema
 hash and pseudocolour units. A real ESA query returned 94 matching-count rows:
 15 six-parameter, 78 five-parameter and one position-only source. Original CSV,
 query/time/hash receipts and the full chunk are checked in under
-tests/fixtures/gaia-six-20260923. No negative parallaxes/nulls were replaced.
+resources/scientific-reference/gaia-six-20260923. No negative parallaxes/nulls were replaced.
 
 Thirteen existing focused importer/loader cases passed. Two additional real
 schema-2 cases passed after adding the required Content-Length header to the
@@ -11954,10 +11954,10 @@ identity axes, while Web/Go/native propagation and event paths reject an
 additional axis when no matching force derivative exists. Original source bytes
 remain available in the source receipt.
 
-The pinned [Bennu fixture](../tests/fixtures/sbdb-bennu-covariance.json) has EST
+The pinned [Bennu fixture](../resources/scientific-reference/sbdb-bennu-covariance.json) has EST
 `AMRAT=2.635943157e-6 m^2/kg` and `RHO=1191.534909615045 kg/m^3`; both remain
 unsupported dynamical axes, not inputs silently folded into the current force
-model. The pinned [Borisov fixture](../tests/fixtures/sbdb-borisov-20260923/response.json)
+model. The pinned [Borisov fixture](../resources/scientific-reference/sbdb-borisov-20260923/response.json)
 has EST A1/A2/A3 in au/day^2 and `DT=-65.13009704907404 d`; its source also
 retains SET values `ALN=1`, `NM=2`, `NN=0`, `NK=0`, and `R0=1 au`. The signed DT
 requires the already documented shifted-distance treatment, and a generic

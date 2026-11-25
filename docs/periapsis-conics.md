@@ -47,7 +47,7 @@ The bounded decoder src/data/loaders/sbdbConic.ts now accepts full-precision
 JPL SBDB API 1.3 J2000 osculating conics, including e >= 1. A real 2I query
 returned C/2019 Q4 (Borisov), solution 54, e=3.356475782676596 and
 q=2.006520878500843 au. Original response bytes and retrieval URL/time/hash are
-committed under tests/fixtures/sbdb-borisov-20260923. The importer verifies
+committed under resources/scientific-reference/sbdb-borisov-20260923. The importer verifies
 version, source, solution identity, duplicate fields, units and finite ranges.
 
 The [SBDB API contract](https://ssd-api.jpl.nasa.gov/doc/sbdb.html) defines

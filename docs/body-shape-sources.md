@@ -22,7 +22,7 @@ be mapped explicitly; a barycenter does not acquire a shape through its parent
 planet. Existing educational/rendering mean radii are not substituted into this
 scientific source contract.
 
-The [independent reference generator](../scripts/reference-pck-radii.py) loads the
+The [independent reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-pck-radii.py) loads the
 original kernel with CSPICE N0067 / SpiceyPy 8.2.0 and enumerates actual pool
 variables through `gnpool` / `gdpool`. All 95 extracted triples agree within
 `2e-15` relative arithmetic tolerance. Three focused checks cover complete

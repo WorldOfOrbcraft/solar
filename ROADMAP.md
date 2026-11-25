@@ -21,7 +21,7 @@ See the bilingual [product direction and acceptance criteria](./docs/product-dir
 
 Actual deployment and release are paused by owner direction on 2026-09-22. The application deployment and asteroid dataset publication workflows are manually disabled; PR quality, security, browser and native checks remain active. Resume publication only after a new explicit owner instruction. The [follow-up audit](./docs/deep-audit-20260922.md) records non-deployment correctness and performance work.
 
-Owner changes can go directly to `main` without a new PR. Push the candidate commit to a `codex/*` staging branch, let the required quality gate validate that exact commit, then fast-forward `main` to the same SHA. Keep branch protection, required checks and the prohibition on force pushes intact. Use focused regressions during successive review passes and consolidate full validation at the final candidate.
+Owner changes can go directly to `main`. Build the affected product before pushing. Production Vercel deployments are manual.
 
 1. Continue local/CI audits of full-backend source inventory, operating limits, cold startup, memory and concurrent client load. Public HTTPS deployment and production-readiness acceptance stay deferred.
 2. Move the remaining expensive client analyses behind bounded, cancellable backend contracts, retaining the current scientific tolerances and source evidence.

@@ -43,7 +43,7 @@ CLI test verifies JSON identity and existing-output preservation.
 the original kernel pool and call `tipbod('J2000', id, et)` for every model at
 four epochs, including ±100 Julian years, J2000 and a 2026 epoch. It imports no
 application code. The 300 matrices, kernel and generator hashes, and toolkit
-version are retained in `tests/fixtures/pck-orientation-reference.json`.
+version are retained in `resources/scientific-reference/pck-orientation-reference.json`.
 
 All comparisons passed a 2e-10 matrix-component threshold. The observed maximum
 was 7.863124040774494e-11 for body 515 at -3155760000 TDB seconds. Orthonormality,

@@ -3434,7 +3434,7 @@ simulations, benchmarks, CI waits, device runs, deployment or release ran.
 
 The [official SBDB API response](https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&full-prec=true&cov=mat)
 for 67P/Churyumov–Gerasimenko was retrieved on
-2026-09-27 and pinned as `tests/fixtures/sbdb-67p-covariance.json` (SHA-256
+2026-09-27 and pinned as `resources/scientific-reference/sbdb-67p-covariance.json` (SHA-256
 `65e96d6b7950e1712131969d591d3234cb3956a0ef99803734366407aea81295`). It is
 JPL solution `K284/1`, dated 2026-09-04, with a 10×10 covariance over
 `e,q,tp,node,peri,i,A1,A2,A3,DT`; the four extra axes are estimated parameters
@@ -7018,7 +7018,7 @@ The historical 67P analysis by [Królikowska (2003)](https://acta.astrouw.edu.pl
 
 ### Checkpoint 962: add source-matched 2I/Borisov trajectory and mapped uncertainty (2026-09-29)
 
-Captured the current JPL Horizons solution 54 for C/2019 Q4 (Borisov), explicitly selected as DES=1003639 / record 90004568. The 292,864-byte original type-21 SPK is pinned as 8e2931d03595c01ab5c50d9d268376ee0024ebf881846dc1def6f2c1559e1705 and durably retained with its receipt at tests/fixtures/horizons-borisov-spk-20260929; its observation arc is 2019-02-24 through 2020-09-30 (964 observations), while the integrated request spans 2019-01-01 through 2031-01-01 TDB. Horizons reports DE441/SB441-N16 and fitted A1/A2/A3/DT. Both profiles retain unrefit crops: Pages 2026-01-01/2027-01-01 (21,504 bytes, SHA-256 3bed0cd9b33ca684f7c9d78ef9ebf7dd7a1264f6d73e09dd6afd6335e7ca0a4e) and full 2019-01-01/2031-01-01 (231,424 bytes, SHA-256 f61a72eab622841148966da23693544b05e0fc0533d45463e5bde19fa6922f3d). The profile manifests now contain 678 files totaling 281,252,864 and 1,189,047,296 bytes.
+Captured the current JPL Horizons solution 54 for C/2019 Q4 (Borisov), explicitly selected as DES=1003639 / record 90004568. The 292,864-byte original type-21 SPK is pinned as 8e2931d03595c01ab5c50d9d268376ee0024ebf881846dc1def6f2c1559e1705 and durably retained with its receipt at resources/scientific-reference/horizons-borisov-spk-20260929; its observation arc is 2019-02-24 through 2020-09-30 (964 observations), while the integrated request spans 2019-01-01 through 2031-01-01 TDB. Horizons reports DE441/SB441-N16 and fitted A1/A2/A3/DT. Both profiles retain unrefit crops: Pages 2026-01-01/2027-01-01 (21,504 bytes, SHA-256 3bed0cd9b33ca684f7c9d78ef9ebf7dd7a1264f6d73e09dd6afd6335e7ca0a4e) and full 2019-01-01/2031-01-01 (231,424 bytes, SHA-256 f61a72eab622841148966da23693544b05e0fc0533d45463e5bde19fa6922f3d). The profile manifests now contain 678 files totaling 281,252,864 and 1,189,047,296 bytes.
 
 The scene registry adds Borisov as a selectable comet with no fabricated osculating fallback, mass or physical radius. A pinned full-precision SBDB cov=mat response (SHA-256 c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987) records all ten joint axes e,q,tp,node,peri,i,A1,A2,A3,DT at JD 2458853.5 TDB. The Orbit Uncertainty panel can load this source; time propagation continues to refuse it because the fitted force-parameter derivatives are unavailable. A separately pinned Horizons VEC_TABLE=2r response (SHA-256 b737db2def7ab7cf971834d9b7211f50ca4b66f137d9b5b7cc2fefd8547e165c) contains 147 30-day TDB samples through 2030-12-29. The evidence workspace shows the reported RTN marginal 1-sigma values as samples and does not infer cross-axis/cross-epoch covariance, an uncertainty tube or event probability.
 

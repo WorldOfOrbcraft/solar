@@ -173,8 +173,8 @@ as propagation of its complete eight-axis fitted covariance.
 
 ## Independent numerical evidence
 
-[The reference generator](../scripts/reference-dynamics.py) retains two kinds
-of evidence in [the pinned fixture](../tests/fixtures/dynamics-reference.json):
+[The reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics.py) retains two kinds
+of evidence in [the pinned fixture](../resources/scientific-reference/dynamics-reference.json):
 
 - mpmath 1.3.0, 70-digit universal-variable Kepler f/g propagation differentiated
   with respect to all six Cartesian initial components, for forward and backward
@@ -225,11 +225,11 @@ encounters. Explicit exclusion distances are numerical experiment boundaries,
 not assumed physical radii. They are checked at force-evaluation instants;
 continuous collision detection is not implemented.
 
-The [CSPICE/DOP853 generator](../scripts/reference-de440-dynamics.py) reads the
+The [CSPICE/DOP853 generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-de440-dynamics.py) reads the
 same checksum-pinned original DE440 and Eros SPK files. It independently evaluates
 all eleven perturbing source states in J2000/SSB, initializes Eros at TDB JD
 2461234.5, and integrates six coordinates plus the 36 transition coefficients
-with SciPy 1.16.1 DOP853. The [reference receipt](../tests/fixtures/de440-dynamics-reference.json)
+with SciPy 1.16.1 DOP853. The [reference receipt](../resources/scientific-reference/de440-dynamics-reference.json)
 retains source hashes, CSPICE versions, force constants, all results and
 independent source-orbit states. CSPICE text-kernel parsing and JavaScript decimal
 conversion differ by a few last bits in some GM values; this difference is
@@ -363,7 +363,7 @@ force-sample exclusion and coverage requirements still apply.
 `scripts/reference-de440-dynamics.py --solar-1pn --output <new.json>` generates
 an independent CSPICE/DOP853 reference, with complex-step differentiation of
 the correction instead of copying the implementation's analytic Jacobian.
-The pinned `tests/fixtures/de440-solar-1pn-reference.json` contains all 42
+The pinned `resources/scientific-reference/de440-solar-1pn-reference.json` contains all 42
 integrated components, source hashes, refinement comparisons and original
 Eros SPK states at -10, +10 and +30 days. The respective independent model
 position residuals are approximately 0.071 m, 0.069 m and 0.626 m. These
@@ -430,7 +430,7 @@ prediction. The node cap and missing-between-node limitations still apply.
 Eight independent [CSPICE OSCELT](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/oscelt_c.html)
 comparisons cover four source-backed Eros states and circular, eccentric,
 hyperbolic and retrograde synthetic conics. The source hashes, generator and
-toolkit versions are retained in `tests/fixtures/conic-diagnostics-reference.json`;
+toolkit versions are retained in `resources/scientific-reference/conic-diagnostics-reference.json`;
 `scripts/reference-conic-diagnostics.py --output <new.json>` regenerates the
 reference without network acquisition. This validates coordinate diagnostics,
 not real comet source coverage or long-term dynamics.

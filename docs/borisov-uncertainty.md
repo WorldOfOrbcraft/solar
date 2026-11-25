@@ -10,7 +10,7 @@ RTN coordinates. The frozen request omits `VEC_CORR`; the API default is `NONE`
 planetary and small-perturber ephemerides as DE441 and SB441-N16.
 
 The immutable API response is
-`tests/fixtures/horizons-borisov-uncertainty-20260929/response.json`; its
+`resources/scientific-reference/horizons-borisov-uncertainty-20260929/response.json`; its
 retrieval time, request, byte count and SHA-256 are in the adjacent
 `receipt.json`. `scripts/build-horizons-borisov-uncertainty.mjs` deterministically
 normalizes those rows and the pinned SBDB nominal-fit reconciliation into
@@ -19,7 +19,7 @@ snapshot must use a new dated fixture directory; do not replace this captured
 response.
 
 The SBDB API also identifies solution 54, and its full-precision `cov=mat` response is pinned at
-`tests/fixtures/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json`
+`resources/scientific-reference/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json`
 (SHA-256 `c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987`).
 It contains the joint ten-axis covariance at JD 2458853.5 TDB and is available
 from the Orbit Uncertainty panel. The browser displays the source matrix and
@@ -41,7 +41,7 @@ same solution identity and fitted parameters; they do not encode its SBDB
 covariance.
 
 The original 292,864-byte Horizons SPK is durably retained at
-`tests/fixtures/horizons-borisov-spk-20260929/original.bsp`, with the full
+`resources/scientific-reference/horizons-borisov-spk-20260929/original.bsp`, with the full
 query, source solution text, retrieval time and source-response hash in the
 adjacent `receipt.json`. Its binary SHA-256 is
 `8e2931d03595c01ab5c50d9d268376ee0024ebf881846dc1def6f2c1559e1705`; the

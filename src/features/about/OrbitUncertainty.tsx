@@ -82,7 +82,7 @@ export function OrbitUncertainty() {
     const requestGeneration = generation.current
     setBusy(true)
     try {
-      const { default: sourceText } = await import('../../../tests/fixtures/sbdb-67p-covariance.json?raw')
+      const { default: sourceText } = await import('../../../resources/scientific-reference/sbdb-67p-covariance.json?raw')
       if (requestGeneration !== generation.current) return
       setBusy(false)
       await read(new File([sourceText], 'sbdb-67p-k284-1-covariance.json', { type: 'application/json' }))
@@ -98,7 +98,7 @@ export function OrbitUncertainty() {
     const requestGeneration = generation.current
     setBusy(true)
     try {
-      const { default: sourceText } = await import('../../../tests/fixtures/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json?raw')
+      const { default: sourceText } = await import('../../../resources/scientific-reference/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json?raw')
       if (requestGeneration !== generation.current) return
       setBusy(false)
       await read(new File([sourceText], 'sbdb-borisov-jpl54-covariance.json', { type: 'application/json' }))

@@ -55,9 +55,9 @@ parser correction and must be explicitly rebuilt into a new directory.
 
 ## Independent join fixture
 
-`tests/fixtures/jup347-himalia-join.bsp` retains original type-2 records on both
+`resources/scientific-reference/jup347-himalia-join.bsp` retains original type-2 records on both
 sides of JUP347's 2023-12-11 TDB split. Its adjacent descriptors and independent
-CSPICE position/velocity references are tested in `kernel-window.test.ts`.
+CSPICE position/velocity references were compared with the historical kernel-window check.
 The provenance JSON pins both the crop and the DE440 core used by the numerical
 oracle. This is an evaluator/selection regression, not proof of observational
 accuracy or a DE442-consistent complete-system solution.
@@ -240,8 +240,7 @@ test epoch, 514 selectable centers resolve, with the remaining gaps enumerated
 in the [physical contract](../../docs/physical-ephemerides.md). The full package
 is a delivery profile, not a claim of complete physical coverage of all bodies.
 
-Independent source-pool numerical references can be regenerated without calling
-the application evaluator:
+The historical source-pool numerical reference was generated independently of the application evaluator. The recorded commands were:
 
 ```sh
 cc -I /path/to/cspice/include scripts/reference/spk-pool-oracle.c /path/to/cspice/lib/cspice.a -lm -o /tmp/spk-pool-oracle

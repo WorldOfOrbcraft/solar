@@ -9,7 +9,7 @@ const cache = process.env.SOLAR_HORIZONS_COMET_BORISOV_CACHE ?? '.cache/horizons
 const refresh = process.env.SOLAR_HORIZONS_COMET_BORISOV_REFRESH === '1'
 const binaryPath = join(cache, 'borisov.bsp')
 const evidencePath = join(cache, 'borisov.json')
-const fixture = 'tests/fixtures/horizons-borisov-spk-20260929'
+const fixture = 'resources/scientific-reference/horizons-borisov-spk-20260929'
 const digest = bytes => createHash('sha256').update(bytes).digest('hex')
 
 async function writeImmutable(path, bytes) {

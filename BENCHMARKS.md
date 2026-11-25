@@ -1,4 +1,6 @@
-# Reproducible backend performance evidence
+# Historical backend performance evidence
+
+The commands in this record describe the archived measurement harness.
 
 The harness exercises the real `httpapi.Server` through an in-process HTTP
 server backed by a deliberately selected catalog and audited source inventory. It
@@ -11,11 +13,11 @@ machine and dataset rather than universal guarantees.
 
 ## Focused SPK Type 21 construction reference
 
-Run `npm run benchmark:spk` for the DE440S hot-evaluation reference and the
+The historical `npm run benchmark:spk` measured the DE440S hot-evaluation reference and the
 checksum-pinned Type 21 construction sample. Construction timing uses two warmup
 batches followed by seven batches of 50 parses; each reported sample is the
 batch duration divided by 50. The fixtures are verified against
-`tests/fixtures/spk21-provenance.json` before timing. On Windows x64, Node
+`resources/scientific-reference/spk21-provenance.json` before timing. On Windows x64, Node
 v24.14.1 and an Intel Core i9-14900KF, the three original Horizons kernels
 (about 0.20 MiB each, 272–275 records) constructed in 0.0581–0.0587 ms median.
 The 0.53 MiB synthetic mixed-dimension fixture (702 records, dimensions 15,

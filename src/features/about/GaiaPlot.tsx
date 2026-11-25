@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import capacity from '../../data/gaiaCapacity.json'
 import { buildGaiaScreenPointIndex } from '../../lib/gaiaPointPicking'
 
@@ -20,17 +21,19 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
     if (!Number.isSafeInteger(capacity) || capacity < 0 || capacity > MAX_DISPLAY_ROWS) {
       latest.current.onError('Gaia display row capacity exceeds its allocation budget'); return
     }
-    const element = canvas.current!, gl = element.getContext('webgl2', { alpha: false, antialias: false, depth: false, stencil: false })
+    const element = canvas.current!, gl = createViewportContext(element, 'webgl2', { alpha: false, antialias: false, depth: false, stencil: false })
     if (!gl) { latest.current.onError('WebGL 2 unavailable; no Gaia chart rendered.'); return }
     const shaders: WebGLShader[] = []
     let program: WebGLProgram | null = null, buffer: WebGLBuffer | null = null
-    let texture: WebGLTexture | null = null, framebuffer: WebGLFramebuffer | null = null, observer: ResizeObserver | undefined
+    let texture: WebGLTexture | null = null, framebuffer: WebGLFramebuffer | null = null
+    let stopObservingContext: (() => void) | undefined
+    let hostViewport: ReturnType<typeof mountViewport> | undefined
     let disposed = false, presentationFrame: number | undefined
     const dispose = () => {
       if (disposed) return
       disposed = true
       if (presentationFrame !== undefined) cancelAnimationFrame(presentationFrame)
-      observer?.disconnect(); element.removeEventListener('webglcontextlost',lost)
+      hostViewport?.dispose(); stopObservingContext?.()
       state.current = null
       if (buffer) gl.deleteBuffer(buffer)
       if (framebuffer) gl.deleteFramebuffer(framebuffer)
@@ -39,7 +42,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
       shaders.forEach(s => gl.deleteShader(s))
     }
     const fail = (error: unknown) => { dispose(); latest.current.onError(String(error)) }
-    const lost = (event: Event) => { event.preventDefault(); fail('Gaia graphics context lost; reload the data.') }
+    const lost = () => { fail('Gaia graphics context lost; reload the data.') }
     try {
       const viewport = gl.getParameter(gl.MAX_VIEWPORT_DIMS) as Int32Array
       const maxSide = Math.min(MAX_DRAWING_SIDE, gl.getParameter(gl.MAX_RENDERBUFFER_SIZE) as number,
@@ -111,7 +114,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
           const cssWidth = Math.max(1, element.clientWidth)
           const density = Number.isFinite(devicePixelRatio) && devicePixelRatio > 0 ? Math.min(devicePixelRatio,2) : 1
           const width = Math.min(maxSide, Math.max(1,Math.round(cssWidth*density)))
-          if (element.width !== width || element.height !== width) { element.width = width; element.height = width }
+          resizeViewportCanvas(element, { viewport: { width, height: width }, pixelRatio: 1 })
           const current = state.current
           if (!current || !texture || !framebuffer) throw new Error('Gaia persistent render target is unavailable')
           const resized = targetWidth !== width || targetHeight !== width
@@ -148,7 +151,9 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
         } catch (error) { fail(error); return false }
       }
       state.current = { gl, buffer, program, count: 0, presentedCount: 0, processed: 0, drawnZoom: Math.fround(latest.current.zoom), picking: null, draw, dispose }
-      observer = new ResizeObserver(() => draw(false)); observer.observe(element); element.addEventListener('webglcontextlost',lost); draw(false)
+      hostViewport = mountViewport(element, { render: () => draw(false) })
+      stopObservingContext = observeContextLoss(element, { lost, restored: () => {} })
+      hostViewport.flush()
     } catch (error) { fail(error) }
     return dispose
   },[capacity])

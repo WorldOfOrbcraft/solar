@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { createViewportContext, mountViewport, observeContextLoss, placeMapLabels, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
+import { anchorMapElement } from '@dajiaohuang/orbcraft/overlays'
 import { PREPARE_CANVAS_CAPTURE_EVENT } from '../lib/canvasCapture'
 import { SVG_PADDING, createProjection, projectPoint, unprojectPoint, type Projection } from '../lib/viewProjection'
 import type { LagrangePoint } from '../lib/lagrange'
@@ -6,7 +8,6 @@ import type { AsteroidRecord, CelestialBody, RenderedBodyPosition, TrajectorySam
 import type { CurrentPositions } from '../lib/currentPositions'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
-import { placeSceneLabels } from '../lib/catalogScenePresentation'
 import { usePointPickGesture } from '../hooks/usePointPickGesture'
 import { bodyDisplayName } from '../lib/bodyNames'
 import { buildGeometry, createGeometryBufferPool, type Geometry, type GeometryBufferPool, type OrbitEllipse } from '../lib/trajectoryGeometry2d'
@@ -70,35 +71,6 @@ const ASTEROID_LABEL_LIMIT = 6
 const EMPTY_CATALOG_RECORDS: AsteroidRecord[] = []
 const EMPTY_CATALOG_POSITIONS = new Float64Array()
 const HELIOCENTRIC_ORIGIN = { x: 0, y: 0 }
-
-function useElementSize<T extends HTMLElement>() {
-  const ref = useRef<T | null>(null)
-  const [size, setSize] = useState({ width: CANVAS_SIZE, height: CANVAS_SIZE })
-
-  useEffect(() => {
-    const element = ref.current
-    if (!element) {
-      return
-    }
-
-    const update = () => {
-      const width = Math.max(Math.round(element.clientWidth), 1)
-      const height = Math.max(Math.round(element.clientHeight), 1)
-      setSize((previous) =>
-        previous.width === width && previous.height === height ? previous : { width, height },
-      )
-    }
-
-    update()
-    const observer = new ResizeObserver(update)
-    observer.observe(element)
-
-    return () => observer.disconnect()
-  }, [])
-
-  return [ref, size] as const
-}
-
 
 function createShader(gl: WebGLRenderingContext, type: number, source: string) {
   const shader = gl.createShader(type)
@@ -351,21 +323,37 @@ export function TrajectoryCanvas({
   useEffect(() => () => catalogPicker.cancel(), [catalogPicker])
   const geometryBuffersRef = useRef<GeometryBufferPool | null>(null)
   if (geometryBuffersRef.current === null) geometryBuffersRef.current = createGeometryBufferPool()
-  const drawRef = useRef<(() => void) | null>(null)
+  const drawRef = useRef<((pixelRatio: number) => void) | null>(null)
   const lastTouchTapRef = useRef<{ bodyId: string; timestamp: number } | null>(null)
   const touchGestureRef = useRef<{ pointerId: number; startX: number; startY: number; moved: boolean } | null>(null)
   const activeTouchPointersRef = useRef(new Set<number>())
-  const [containerRef, size] = useElementSize<HTMLDivElement>()
+  const containerRef = useRef<HTMLDivElement | null>(null)
+  const viewportRef = useRef<ReturnType<typeof mountViewport> | null>(null)
+  const [size, setSize] = useState({ width: CANVAS_SIZE, height: CANVAS_SIZE })
   const [webglUnavailable, setWebglUnavailable] = useState(false)
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) return
-    const onLost = (event: Event) => { event.preventDefault(); setWebglUnavailable(true) }
-    const onRestored = () => { resourcesRef.current = null; setWebglUnavailable(false) }
-    canvas.addEventListener('webglcontextlost', onLost)
-    canvas.addEventListener('webglcontextrestored', onRestored)
-    return () => { canvas.removeEventListener('webglcontextlost', onLost); canvas.removeEventListener('webglcontextrestored', onRestored) }
+    const container = containerRef.current
+    if (!canvas || !container) return
+    const viewport = mountViewport(container, {
+      render: ({ pixelRatio }) => drawRef.current?.(pixelRatio),
+      onResize: ({ viewport: next }) => setSize(previous =>
+        previous.width === next.width && previous.height === next.height ? previous : next),
+    })
+    viewportRef.current = viewport
+    setSize(viewport.measure().viewport)
+    const stopObservingContext = observeContextLoss(canvas, {
+      lost: () => setWebglUnavailable(true),
+      restored: () => { resourcesRef.current = null; setWebglUnavailable(false) },
+    })
+    canvas.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
+    return () => {
+      viewport.dispose()
+      viewportRef.current = null
+      stopObservingContext()
+      canvas.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
+    }
   }, [])
 
   const projection = useMemo(
@@ -415,7 +403,7 @@ export function TrajectoryCanvas({
   const placedLabels = useMemo(() => {
     const entries = [{ body: referenceBody, planarPosition: { x: 0, y: 0 } }, ...labels.filter(item => item.body.id !== referenceBody.id)]
     const byId = new Map(entries.map(item => [item.body.id, item.body]))
-    return placeSceneLabels(entries.map(({ body, planarPosition }) => ({ id: body.id, ...projectPoint(planarPosition, projection),
+    return placeMapLabels(entries.map(({ body, planarPosition }) => ({ id: body.id, ...projectPoint(planarPosition, projection),
       width: Math.max(24, bodyDisplayName(body, language).length * 9) })), size.width, size.height)
       .map(label => ({ ...label, body: byId.get(label.id)!, anchor: projectPoint(entries.find(item => item.body.id === label.id)!.planarPosition, projection) }))
   }, [labels, language, projection, referenceBody, size.width, size.height])
@@ -444,23 +432,20 @@ export function TrajectoryCanvas({
 
   useEffect(() => {
     const canvas = canvasRef.current
-    if (!canvas) {
+    const viewport = viewportRef.current
+    if (!canvas || !viewport || webglUnavailable) {
       return
     }
 
     const width = Math.max(size.width, 1)
     const height = Math.max(size.height, 1)
-    const pixelRatio = Math.min(window.devicePixelRatio || 1, pixelRatioLimit)
-
-    canvas.width = Math.round(width * pixelRatio)
-    canvas.height = Math.round(height * pixelRatio)
     canvas.style.width = `${width}px`
     canvas.style.height = `${height}px`
 
     let resources = resourcesRef.current
     const resourcesCreated = !resources
     if (!resources) {
-      const gl = canvas.getContext('webgl', { alpha: true, antialias: true })
+      const gl = createViewportContext(canvas, 'webgl', { alpha: true, antialias: true })
       if (!gl) {
         setWebglUnavailable(true)
         return
@@ -515,8 +500,9 @@ export function TrajectoryCanvas({
     }
     pickingRef.current = { positions: currentPositions, projection, index: pointIndex }
 
-    const drawFrame = (uploadLines = false, uploadPointPositions = false, uploadPointColors = uploadPointPositions, uploadPointSizes = uploadPointPositions) => {
+    const drawFrame = (pixelRatio: number, uploadLines: boolean, uploadPointPositions: boolean, uploadPointColors: boolean, uploadPointSizes: boolean) => {
       const { gl } = resources
+      resizeViewportCanvas(canvas, { viewport: { width, height }, pixelRatio })
       gl.viewport(0, 0, canvas.width, canvas.height)
       gl.clearColor(0, 0, 0, 0)
       gl.clear(gl.COLOR_BUFFER_BIT)
@@ -526,11 +512,14 @@ export function TrajectoryCanvas({
       drawLines(resources, geometry, uploadLines)
       drawPoints(resources, geometry, pixelRatio, uploadPointPositions, uploadPointColors, uploadPointSizes)
     }
-    const redraw = () => drawFrame()
-    canvas.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, redraw)
-    drawFrame(true, resourcesCreated || !reusePositions, resourcesCreated || !reusePoints, resourcesCreated || !reusePositions)
-    drawRef.current = redraw
-    return () => { drawRef.current = null; canvas.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, redraw) }
+    let upload = true
+    drawRef.current = (deviceRatio) => {
+      const uploadPositions = upload && (resourcesCreated || !reusePositions)
+      drawFrame(Math.min(deviceRatio, pixelRatioLimit), upload, uploadPositions, upload && (resourcesCreated || !reusePoints), uploadPositions)
+      upload = false
+    }
+    viewport.flush()
+    return () => { drawRef.current = null }
   }, [asteroidOpacity, catalogAppearance, catalogDrawCount, catalogOrigin, catalogPositions, catalogRecords, currentPositions, moonOpacity, orbitEllipses, pixelRatioLimit, planetOpacity, pointGeometryKey, pointPositionKey, projection, referenceBody, showEcliptic, showOrbits, size.height, size.width, trajectories, webglUnavailable])
 
   useEffect(() => {
@@ -540,7 +529,7 @@ export function TrajectoryCanvas({
       const resources = resourcesRef.current
       if (document.hidden || !drawRef.current || !resources || resources.gl.isContextLost()) previous = null
       else {
-        if (continuous) drawRef.current()
+        if (continuous) viewportRef.current?.flush()
         if (previous !== null) onFrameDuration?.(timestamp - previous)
         previous = timestamp
       }
@@ -724,10 +713,7 @@ export function TrajectoryCanvas({
             <span
               key={`grid-${ratio}`}
               className="grid-au-label"
-              style={{
-                left: `${(projected.x / Math.max(size.width, 1)) * 100}%`,
-                top: `${(projected.y / Math.max(size.height, 1)) * 100}%`,
-              }}
+              ref={element => { if (element) anchorMapElement(element, [projected.x, projected.y]) }}
             >
               {ringAU.toFixed(1)} AU
             </span>
@@ -740,9 +726,7 @@ export function TrajectoryCanvas({
               key={body.id}
                 data-body-id={body.id} data-anchor-x={anchor.x} data-anchor-y={anchor.y}
               className={`floating-label placed-floating-label ${body.id === referenceBody.id ? 'reference-floating-label' : ''} ${body.kind === 'asteroid' || body.kind === 'comet' ? 'minor-floating-label' : ''}`}
-              style={{
-                left: `${x}px`, top: `${y}px`,
-              }}
+              ref={element => { if (element) anchorMapElement(element, [x, y]) }}
             >
               {bodyDisplayName(body, language)}
             </span>
@@ -756,11 +740,8 @@ export function TrajectoryCanvas({
               <span
                 key={`${group.body.id}-${lp.label}`}
                 className="lagrange-marker"
-                style={{
-                  left: `${(projected.x / Math.max(size.width, 1)) * 100}%`,
-                  top: `${(projected.y / Math.max(size.height, 1)) * 100}%`,
-                  color: lp.color,
-                }}
+                ref={element => { if (element) anchorMapElement(element, [projected.x, projected.y]) }}
+                style={{ color: lp.color }}
                 title={`${bodyDisplayName(group.body, language)} ${lp.label}`}
               >
                 ◆
@@ -778,9 +759,8 @@ export function TrajectoryCanvas({
             <div
               key={`${influence.definition}-${influence.body.id}`}
               className={`soi-circle influence-${influence.definition}`}
+              ref={element => { if (element) anchorMapElement(element, [center.x, center.y]) }}
               style={{
-                left: `${(center.x / Math.max(size.width, 1)) * 100}%`,
-                top: `${(center.y / Math.max(size.height, 1)) * 100}%`,
                 width: radiusPx * 2,
                 height: radiusPx * 2,
               }}

@@ -50,6 +50,8 @@ The root URL opens directly into the **Observation Deck**. There is no marketing
 
 The 3D **Planet surface** control switches between point markers and Orbcraft surfaces. Orbcraft depicts the Sun's photosphere, the four giant planets' modeled bands, and the solid bodies' base colors. These appearances are illustrative. Solar supplies the body identities, ephemerides and reference frame, and retains the independent Saturn ring and Sun glow controls. In 3D, display radii are enlarged for visibility.
 
+The Observation Deck, catalog views, linked Element Space view, and Gaia sky charts use Orbcraft's viewport lifecycle. Orbcraft also positions the Observation Deck's labels and hover cards. Solar supplies the inertial and ICRS projections, picking, and batched astronomical geometry.
+
 The initial spatial view is **3D**. Visitors can switch to the batched 2D ecliptic view at any time. If 3D WebGL creation fails or its context is lost, the same scene remains usable through the automatic 2D fallback.
 
 The default deck loads only the curated major-body model and does **not** download an asteroid display sample. Catalog data is requested only after the visitor opens Catalog or Element Space, selects a dataset-backed preset, restores a catalog scene, or explicitly enables the Catalog point cloud.

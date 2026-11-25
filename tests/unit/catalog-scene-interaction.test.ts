@@ -1,6 +1,7 @@
 import { expect, it, vi } from 'vitest'
 import { CooperativeScreenPicker } from '../../src/lib/cooperativeScreenPicker'
-import { catalogFramingRadius, placeSceneLabels } from '../../src/lib/catalogScenePresentation'
+import { placeMapLabels } from '@dajiaohuang/orbcraft/view'
+import { catalogFramingRadius } from '../../src/lib/catalogScenePresentation'
 import { catalogSnapshotForMode } from '../../src/hooks/useExplorerCatalog'
 import type { ExplorerCatalogSnapshot } from '../../src/lib/explorerCatalogSession'
 import { selectionActions, selectionStore } from '../../src/state/selection-store'
@@ -64,7 +65,7 @@ it('frames the main population relative to the origin while keeping distant poin
 })
 
 it('prioritizes the reference label, avoids overlap, and hides offscreen labels', () => {
-  const labels = placeSceneLabels([
+  const labels = placeMapLabels([
     { id: 'reference', x: 50, y: 50, width: 35 }, { id: 'nearby', x: 50, y: 50, width: 35 },
     { id: 'far', x: 1000, y: 1000, width: 35 },
   ], 200, 100)

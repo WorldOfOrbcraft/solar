@@ -34,7 +34,13 @@ An unchanged validated prefix can resume with `--resume-from <first-unfinished-b
 
 ## Manual production deployment
 
-`vercel.json` disables automatic Git deployments and selects `npm run build:vercel`, `dist` and immutable caching. Start a manual production build for the intended `main` commit. Set `SOLAR_ATLAS_SITE_URL` to the canonical origin; otherwise `VERCEL_PROJECT_PRODUCTION_URL` is used. Inherited backend URLs are cleared.
+`vercel.json` disables automatic Git deployments and selects `npm run build:vercel`, `dist` and immutable caching. If Vercel cannot read the Git repository, use the CLI from a clean checkout of the intended commit. `.vercelignore` excludes exact SPK kernels, generated data and local caches. Upload the compressed source so Vercel can build it remotely and leave the production domain on the previous deployment during verification:
+
+```powershell
+rtk proxy vercel deploy --project solar --scope dajiaohuangdjh --archive=tgz --prod --skip-domain
+```
+
+For a deploy from an exported source tree, pass the full source commit as the `GITHUB_SHA` build variable. Verify `/health.json`, the orbit scene and catalog search on the staged URL before running `vercel promote`. Set `SOLAR_ATLAS_SITE_URL` to the canonical origin; otherwise `VERCEL_PROJECT_PRODUCTION_URL` is used. Inherited backend URLs are cleared.
 
 Ignored fits are absent from remote checkouts. Package the verified original JSON fit archive:
 
@@ -42,7 +48,7 @@ Ignored fits are absent from remote checkouts. Package the verified original JSO
 rtk proxy node scripts/package-vercel-archive.mjs public/data/approximation .cache/vercel-2000-2051.ndjson.gz
 ```
 
-Publish the archive to HTTPS and set **both** `SOLAR_ATLAS_APPROXIMATION_ARCHIVE_URL` and `SOLAR_ATLAS_APPROXIMATION_ARCHIVE_SHA256`. Without `SOLAR_ATLAS_CATALOG_URL`, the build restores and packages the pinned full catalog from its existing GitHub Release; an external catalog root remains optional. The build downloads and checks the pinned approximation archive, restores only whitelisted coefficient records with bounded decompression, checks record digests and verifies coverage before packaging. It does not recompute wide SPK fits. Only the browser-facing external catalog needs CORS. Actual network/build time must fit the plan's build limits.
+Publish the archive to HTTPS and set **both** `SOLAR_ATLAS_APPROXIMATION_ARCHIVE_URL` and `SOLAR_ATLAS_APPROXIMATION_ARCHIVE_SHA256`. Without `SOLAR_ATLAS_CATALOG_URL`, the build restores and packages the pinned full catalog from its existing GitHub Release; an external catalog root remains optional. If anonymous GitHub download is unavailable, pass fresh signed HTTPS links as deployment-scoped build variables, using `SOLAR_ATLAS_DATASET_ARCHIVE_URL` for the catalog and `SOLAR_ATLAS_APPROXIMATION_ARCHIVE_URL` for the fits. The catalog digest remains pinned in `.github/asteroid-dataset.json`. The build downloads and checks the pinned approximation archive, restores only whitelisted coefficient records with bounded decompression, checks record digests and verifies coverage before packaging. It does not recompute wide SPK fits. Only the browser-facing external catalog needs CORS. Actual network/build time must fit the plan's build limits.
 
 Published build input (2026-10-20): [verified 2000–2051 archive](https://github.com/dajiaohuang/solar/releases/download/vercel-build-data-2000-2051-9eb21d8a3b4b/vercel-2000-2051.ndjson.gz), 1,196,137,025 bytes, SHA-256 `9eb21d8a3b4b3c8ffce7807f2151fecdcd1209004398180284ef11d99e65d2bf`. Both the local file and GitHub's asset digest match this pin. It is a build input, not visitor data. The archive URL and SHA-256 are configured for this project's Vercel Preview and Production environments. Asset publication and configuration do not themselves establish successful hosted deployment.
 

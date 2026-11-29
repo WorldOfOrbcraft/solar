@@ -1,0 +1,8 @@
+/public/data/ephemerides/
+/public/data/approximation/
+/public/data/asteroids/
+/.cache/
+/dist/
+/dist-ssr/
+/test-results/
+.env*

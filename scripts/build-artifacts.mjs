@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { createReadStream, createWriteStream } from 'node:fs'
-import { mkdir, readFile, readdir, stat, writeFile, copyFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, stat, writeFile, copyFile, cp } from 'node:fs/promises'
 import { basename, dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createGzip, constants as zlibConstants } from 'node:zlib'
@@ -525,8 +525,27 @@ async function writeManifestsAndCapacity(buildInfo, dataset) {
     fileCount: entries.length,
     largestFiles: [...entries].sort((left, right) => right.bytes - left.bytes).slice(0, 20),
   }
+  if (buildInfo.webExecution === 'segmented' && dataset.dataOrigin) {
+    const { capacity } = await readJson(join(ROOT, 'hosted-data.json'))
+    Object.assign(report, capacity, { dataOrigin: dataset.dataOrigin })
+  }
   await writeFile(join(DIST, 'capacity-report.json'), `${JSON.stringify(report, null, 2)}\n`)
   process.stdout.write(`Built ${(totalBytes / 1024 / 1024).toFixed(1)} MiB artifact (${(report.datasetTotalBytes / 1024 / 1024).toFixed(1)} MiB dataset)\n`)
+}
+
+async function finalizeHostedBuild() {
+  const release = await readJson(join(ROOT, 'hosted-data.json'))
+  const build = await readJson(CACHE_FILE)
+  for (const entry of await readdir(PUBLIC, { withFileTypes: true })) {
+    if (entry.name !== 'data') await cp(join(PUBLIC, entry.name), join(DIST, entry.name), { recursive: true })
+  }
+  const index = join(DIST, 'index.html')
+  await writeFile(index, (await readFile(index, 'utf8')).replaceAll('https://dajiaohuang.github.io/solar/', SITE_BASE))
+  await writeFile(join(DIST, 'ephemeris-manifest.json'), jsonDocument(DELIVERY.manifest))
+  await writeFile(join(DIST, 'product-availability.json'), jsonDocument(DELIVERY.availability))
+  await writeStaticKnowledgePages()
+  await finalizeServiceWorker(build)
+  await writeManifestsAndCapacity(build, { ...release.dataset, included: false, dataOrigin: release.origin })
 }
 
 async function finalizeBuild() {
@@ -546,5 +565,18 @@ async function finalizeBuild() {
 
 const command = process.argv[2]
 if (command === 'prepare') await prepareBuildInfo()
+else if (command === 'data-only') {
+  const build = await readJson(CACHE_FILE)
+  const target = join(DIST, 'data')
+  await mkdir(target, { recursive: true })
+  for (const entry of await readdir(join(PUBLIC, 'data'))) {
+    if (!['ephemerides', 'asteroids', 'approximation'].includes(entry)) {
+      await cp(join(PUBLIC, 'data', entry), join(target, entry), { recursive: true })
+    }
+  }
+  const archive = await verifyApproximationAssets(APPROXIMATION_ROOT)
+  await packageApproximation(APPROXIMATION_ROOT, join(target, 'approximation'), archive.manifest)
+  await copyActiveDataset(build)
+} else if (command === 'finalize-hosted') await finalizeHostedBuild()
 else if (command === 'finalize') await finalizeBuild()
 else throw new Error('Usage: node scripts/build-artifacts.mjs <prepare|finalize>')

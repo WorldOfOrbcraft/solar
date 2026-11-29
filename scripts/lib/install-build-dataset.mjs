@@ -32,7 +32,11 @@ export function validateDatasetArchiveEntries(listing, verboseListing) {
   if (!seen.has('dataset-version.json')) throw new Error('Dataset archive lacks its version pointer')
 }
 
-export async function installBuildDataset(pin, destination = 'public/data/asteroids', cache = '.cache/vercel-datasets') {
+export async function installBuildDataset(pin, {
+  archiveUrl,
+  destination = 'public/data/asteroids',
+  cache = '.cache/vercel-datasets',
+} = {}) {
   const url = datasetArchiveUrl(pin)
   const target = resolve(destination)
   try {
@@ -46,7 +50,7 @@ export async function installBuildDataset(pin, destination = 'public/data/astero
   // Never replace a partially installed or user-maintained directory.
   try { await stat(target); throw new Error('Dataset destination already exists without a complete version pointer') }
   catch (error) { if (error.code !== 'ENOENT') throw error }
-  const archive = await downloadApproximationArchive(url, pin.assetSha256, cache)
+  const archive = await downloadApproximationArchive(archiveUrl ?? url, pin.assetSha256, cache)
   const options = { encoding: 'utf8', maxBuffer: 16 * 1048576, timeout: 120_000 }
   const { stdout: listing } = await execute('tar', ['-tzf', archive], options)
   const { stdout: verbose } = await execute('tar', ['-tvzf', archive], options)

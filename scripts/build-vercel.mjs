@@ -15,7 +15,7 @@ if (env.SOLAR_ATLAS_CATALOG_URL) {
 }
 if (!env.SOLAR_ATLAS_CATALOG_URL && !existsSync('public/data/asteroids/dataset-version.json')) {
   const pin = JSON.parse(readFileSync('.github/asteroid-dataset.json', 'utf8'))
-  await installBuildDataset(pin)
+  await installBuildDataset(pin, { archiveUrl: env.SOLAR_ATLAS_DATASET_ARCHIVE_URL })
 }
 const run = (args) => {
   const result = spawnSync(process.execPath, args, { env, stdio: 'inherit' })

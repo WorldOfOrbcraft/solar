@@ -36,6 +36,10 @@ if (approximation.sourceManifestPath !== 'src/data/ephemeris-manifest-vercel-wid
   || approximation.forecastPolicy?.requestedStartEt !== -43200 || approximation.forecastPolicy?.requestedEndEt !== 1609416000) throw new Error('Vercel requires the unified wide-source archive with explicit forecast publication; older/partial archives are not eligible.')
 run(['--experimental-strip-types', 'scripts/verify-vercel-coverage.mjs', approximationRoot])
 run(['scripts/build-artifacts.mjs', 'prepare'])
+if (process.argv.includes('--data-only')) {
+  run(['scripts/build-artifacts.mjs', 'data-only'])
+  process.exit(0)
+}
 run(['node_modules/typescript/bin/tsc', '-b'])
 run(['node_modules/vite/bin/vite.js', 'build'])
 run(['scripts/build-artifacts.mjs', 'finalize'])

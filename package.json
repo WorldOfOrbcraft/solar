@@ -17,7 +17,8 @@
     "package:data": "node ./scripts/package-dataset.mjs ./public/data/asteroids ./asteroid-dataset.tar.gz",
     "validate:data": "node --max-old-space-size=4096 ./scripts/validate-dataset.mjs",
     "audit:scientific-assets": "node --experimental-strip-types ./scripts/audit-scientific-assets.mjs",
-    "build:vercel": "node ./scripts/build-vercel.mjs",
+    "build:vercel": "node ./scripts/build-hosted-app.mjs",
+    "build:data": "node ./scripts/build-vercel.mjs --data-only",
     "precompute:vercel": "node ./scripts/precompute-vercel.mjs",
     "verify:vercel-data": "node --experimental-strip-types ./scripts/verify-segmented-ephemerides.mjs"
   },

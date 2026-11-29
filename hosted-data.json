@@ -1,0 +1,23 @@
+{
+  "origin": "https://solar-atlas-data.vercel.app",
+  "url": "https://github.com/dajiaohuang/solar/releases/download/atlas-data-8961056e870a28ae/data.tar.gz",
+  "sha256": "8961056e870a28ae199e55f6583df996f6ab015f37d08c221ab6d4bd411d8951",
+  "bytes": 1136463804,
+  "sourceCommit": "6f626a87e4e7d78946d8cc31dc696673c655f3b6",
+  "dataset": {
+    "included": true,
+    "version": "mpcorb-26bbcb75e45b7cbb-full",
+    "root": "data/asteroids",
+    "profile": "full",
+    "fileCount": 2346,
+    "deliveryManifestPath": "data/asteroids/releases/mpcorb-26bbcb75e45b7cbb-full/delivery-manifest.json",
+    "deliveryManifestSha256": "da38ecc4f779985d4db264252aa058edfff157760516051e64ba341dbf20cf77"
+  },
+  "capacity": {
+    "datasetTotalBytes": 454522570,
+    "ephemerisTotalBytes": 0,
+    "approximationTotalBytes": 705503577,
+    "gaiaSkyBytes": 98963915,
+    "gaiaSkyFileCount": 62
+  }
+}

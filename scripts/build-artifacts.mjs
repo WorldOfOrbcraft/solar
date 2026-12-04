@@ -19,7 +19,7 @@ const DIST = join(ROOT, 'dist')
 const PUBLIC = join(ROOT, 'public')
 const APPROXIMATION_ROOT = resolve(process.env.SOLAR_ATLAS_APPROXIMATION_DIR ?? join(PUBLIC, 'data', 'approximation'))
 const SEGMENTED = process.env.SOLAR_ATLAS_WEB_EXECUTION === 'segmented'
-const SITE_BASE = SEGMENTED ? `${(process.env.SOLAR_ATLAS_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4173')).replace(/\/+$/, '')}/` : 'https://dajiaohuang.github.io/solar/'
+const SITE_BASE = SEGMENTED ? `${(process.env.SOLAR_ATLAS_SITE_URL ?? (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : 'http://localhost:4173')).replace(/\/+$/, '')}/` : 'https://worldoforbcraft.github.io/solar/'
 const DELIVERY = productDelivery(process.env.SOLAR_ATLAS_PRODUCT_PROFILE, process.env.SOLAR_ATLAS_EPHEMERIS_PROFILE)
 const EPHEMERIS_PROFILE = DELIVERY.scientificProfile
 
@@ -373,7 +373,6 @@ async function writeStaticKnowledgePages() {
       zh: ['科学验证', '检查 Horizons 事件容差、通用变量 Lambert 基准、椭圆传播与模型有效范围的公开 CI 契约。'],
       sources: [
         { label: 'Machine-readable scientific validation', url: `${SITE_BASE}scientific-validation.json` },
-        { label: 'Versioned validation tests and fixtures', url: 'https://github.com/WorldOfOrbcraft/solar/tree/main/tests' },
       ],
       boundary: {
         en: 'Passing these deterministic benchmarks supports the stated numerical contracts; it does not certify Solar Atlas as an operational ephemeris, navigation system, or impact-monitoring service.',
@@ -403,7 +402,7 @@ async function writeStaticKnowledgePages() {
       description: 'Solar Atlas does not use accounts, advertising, analytics, tracking, or a developer-operated user database.',
       sections: [
         { title: 'Data stored on your device', body: 'Language, onboarding state, saved scenes, preferences, and optional scientific catalog caches stay in browser or application storage on your device. Uninstalling the app or clearing its storage removes them.' },
-        { title: 'Network requests', body: 'The bundled core experience works offline. At startup, the app requests the current catalog version manifest and provenance metadata from dajiaohuang.github.io; catalog samples, indexes, and detail shards are fetched only when a catalog feature or restored catalog scene needs them. Explicit JPL searches send the entered object query to NASA/JPL services, whose operators receive ordinary network metadata.' },
+        { title: 'Network requests', body: 'The bundled core experience works offline. At startup, the app requests the current catalog version manifest and provenance metadata from worldoforbcraft.github.io; catalog samples, indexes, and detail shards are fetched only when a catalog feature or restored catalog scene needs them. Explicit JPL searches send the entered object query to NASA/JPL services, whose operators receive ordinary network metadata.' },
         { title: 'Sharing and exports', body: 'Scene links and PNG, CSV, or JSON files are created only after you request them. Native apps use a private temporary cache and the operating-system share sheet; the app attempts to delete the temporary file after the share request.' },
         { title: 'Permissions and contact', body: 'Solar Atlas does not request camera, microphone, location, contacts, notification, photo-library, or broad storage access. Privacy questions and deletion requests can be filed in the public GitHub repository.' },
       ],
@@ -413,7 +412,7 @@ async function writeStaticKnowledgePages() {
       description: '太阳系图谱不使用账号、广告、分析、跟踪，也不运营用户数据库。',
       sections: [
         { title: '保存在设备上的数据', body: '语言、教程状态、收藏场景、偏好与可选科学目录缓存仅保存在你的浏览器或应用本地存储中。卸载应用或清除应用数据即可删除。' },
-        { title: '网络请求', body: '内置核心体验可离线使用。应用启动时会从 dajiaohuang.github.io 请求当前目录版本清单和来源元数据；只有目录功能或恢复的目录场景需要时，才会继续获取目录样本、索引和详情分片。主动执行 JPL 查询时，输入的天体检索词会发送给 NASA/JPL 服务，其运营方会收到常规网络元数据。' },
+        { title: '网络请求', body: '内置核心体验可离线使用。应用启动时会从 worldoforbcraft.github.io 请求当前目录版本清单和来源元数据；只有目录功能或恢复的目录场景需要时，才会继续获取目录样本、索引和详情分片。主动执行 JPL 查询时，输入的天体检索词会发送给 NASA/JPL 服务，其运营方会收到常规网络元数据。' },
         { title: '分享与导出', body: '只有在你主动操作时才会生成场景链接或 PNG、CSV、JSON 文件。原生应用使用私有临时缓存和系统分享面板，并在分享请求结束后尝试删除临时文件。' },
         { title: '权限与联系', body: '太阳系图谱不申请相机、麦克风、位置、联系人、通知、照片库或广泛存储权限。隐私问题与删除请求可在公开 GitHub 仓库提出。' },
       ],
@@ -540,7 +539,7 @@ async function finalizeHostedBuild() {
     if (entry.name !== 'data') await cp(join(PUBLIC, entry.name), join(DIST, entry.name), { recursive: true })
   }
   const index = join(DIST, 'index.html')
-  await writeFile(index, (await readFile(index, 'utf8')).replaceAll('https://dajiaohuang.github.io/solar/', SITE_BASE))
+  await writeFile(index, (await readFile(index, 'utf8')).replaceAll('https://worldoforbcraft.github.io/solar/', SITE_BASE))
   await writeFile(join(DIST, 'ephemeris-manifest.json'), jsonDocument(DELIVERY.manifest))
   await writeFile(join(DIST, 'product-availability.json'), jsonDocument(DELIVERY.availability))
   await writeStaticKnowledgePages()
@@ -555,7 +554,7 @@ async function finalizeBuild() {
   await copyStaticPublic()
   if (SEGMENTED) {
     const path = join(DIST, 'index.html')
-    await writeFile(path, (await readFile(path, 'utf8')).replaceAll('https://dajiaohuang.github.io/solar/', SITE_BASE))
+    await writeFile(path, (await readFile(path, 'utf8')).replaceAll('https://worldoforbcraft.github.io/solar/', SITE_BASE))
   }
   const dataset = await copyActiveDataset(buildInfo)
   await writeStaticKnowledgePages()

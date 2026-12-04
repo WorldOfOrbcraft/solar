@@ -7,7 +7,7 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
 )
 
 func main() {

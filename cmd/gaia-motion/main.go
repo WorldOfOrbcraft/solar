@@ -10,7 +10,7 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/dajiaohuang/solar/backend/internal/stellarmotion"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/stellarmotion"
 )
 
 func readBounded(path string, maximum int64) ([]byte, error) {

@@ -15,10 +15,10 @@ import (
 	"runtime/debug"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/bodyshape"
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
-	"github.com/dajiaohuang/solar/backend/internal/observation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/bodyshape"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/observation"
 )
 
 func readBounded(path string, maximum int64) ([]byte, error) {

@@ -5,8 +5,8 @@ import (
 	"math"
 	"strconv"
 
-	"github.com/dajiaohuang/solar/backend/internal/bodyshape"
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/bodyshape"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
 )
 
 type OccultationRequest struct {

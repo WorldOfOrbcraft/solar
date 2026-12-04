@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
-	"github.com/dajiaohuang/solar/backend/internal/observation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/observation"
 	"github.com/hebl/gofa"
 )
 

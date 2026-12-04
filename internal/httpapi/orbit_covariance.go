@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/orbituncertainty"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/orbituncertainty"
 )
 
 // Allows the 2 MiB source limit after base64 expansion, plus the JSON envelope.

@@ -6,24 +6,39 @@ const matrix = new THREE.Matrix4()
  * instance buffer rounds to Float32. Picking keeps the original world meshes. */
 export function updateBodyMarkerInstances(instances: THREE.InstancedMesh,
   meshes: ReadonlyMap<string, THREE.Mesh>, origin: THREE.Vector3) {
-  const active = [...meshes].filter(([, mesh]) => mesh.visible && (mesh.material as THREE.Material).visible)
-  if (active.length > instances.instanceMatrix.count) throw new RangeError('Body marker instance budget exceeded')
-  const colorKey = active.map(([id]) => id).join('\0')
-  const colorsChanged = instances.userData.markerColorKey !== colorKey
-  for (let index = 0; index < active.length; index++) {
-    const mesh = active[index][1]
+  // Runs in the render callback: compare the visible id sequence in place
+  // instead of building per-frame arrays and a joined key.
+  const previous = instances.userData.markerColorIds as string[] | undefined
+  const ids = previous ?? []
+  let count = 0
+  let colorsChanged = !previous
+  for (const [id, mesh] of meshes) {
+    if (!mesh.visible || !(mesh.material as THREE.Material).visible) continue
+    if (ids[count] !== id) colorsChanged = true
+    count++
+  }
+  if (count > instances.instanceMatrix.count) throw new RangeError('Body marker instance budget exceeded')
+  if (ids.length !== count) colorsChanged = true
+  let index = 0
+  for (const [id, mesh] of meshes) {
+    if (!mesh.visible || !(mesh.material as THREE.Material).visible) continue
     mesh.updateMatrix()
     matrix.copy(mesh.matrix)
     matrix.elements[12] -= origin.x
     matrix.elements[13] -= origin.y
     matrix.elements[14] -= origin.z
     instances.setMatrixAt(index, matrix)
-    if (colorsChanged) instances.setColorAt(index, (mesh.material as THREE.MeshBasicMaterial).color)
+    if (colorsChanged) {
+      instances.setColorAt(index, (mesh.material as THREE.MeshBasicMaterial).color)
+      ids[index] = id
+    }
+    index++
   }
+  ids.length = count
   instances.position.copy(origin)
-  instances.count = active.length
-  instances.visible = active.length > 0
+  instances.count = count
+  instances.visible = count > 0
   instances.instanceMatrix.needsUpdate = true
   if (colorsChanged && instances.instanceColor) instances.instanceColor.needsUpdate = true
-  instances.userData.markerColorKey = colorKey
+  instances.userData.markerColorIds = ids
 }

@@ -546,7 +546,8 @@ export function TrajectoryCanvas3D({
     resources.trailSources = trajectories
 
     const activeLineIds = new Set<string>()
-    for (const trajectory of trajectories) {
+    // Segmented builds draw trails from trailSources in two batches; per-body lines would never join the scene.
+    for (const trajectory of resources.trailBatches ? [] : trajectories) {
       const source = trajectory.coordinates
       if (source.length < 6) continue
       activeLineIds.add(trajectory.body.id)

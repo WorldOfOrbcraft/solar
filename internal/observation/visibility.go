@@ -7,7 +7,7 @@ import (
 	"math"
 	"sort"
 
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
 	"github.com/hebl/gofa"
 )
 

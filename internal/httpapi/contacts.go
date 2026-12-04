@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/bodyshape"
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/observation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/bodyshape"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/observation"
 )
 
 // ConfigureBodyRadii installs a verified immutable table before serving requests.

@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/orbituncertainty"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/orbituncertainty"
 )
 
 // Decode distances without JSON's null-to-zero or numeric-key coercions.

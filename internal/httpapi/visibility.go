@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/observation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/observation"
 )
 
 func (s *Server) observationWindows(w http.ResponseWriter, r *http.Request) {

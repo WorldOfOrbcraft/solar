@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/stellarmotion"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/stellarmotion"
 )
 
 // A 1 MiB manifest plus a 32 MiB Gaia chunk expands to 44 MiB as base64.

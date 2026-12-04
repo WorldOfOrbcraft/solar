@@ -10,8 +10,8 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
 	"github.com/hebl/gofa"
 )
 

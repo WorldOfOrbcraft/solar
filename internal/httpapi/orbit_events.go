@@ -9,8 +9,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/orbituncertainty"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/orbituncertainty"
 )
 
 // Pointers distinguish an explicit zero from missing or null scientific inputs.

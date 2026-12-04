@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/orbituncertainty"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/orbituncertainty"
 )
 
 // Reject null components instead of accepting encoding/json's null-to-zero

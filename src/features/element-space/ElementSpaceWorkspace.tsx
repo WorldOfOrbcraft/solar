@@ -251,6 +251,7 @@ export function ElementSpaceWorkspace() {
   const selectedSet = useMemo(() => new Set(selection.selectedIds), [selection.selectedIds])
   const miniBodies = useMemo(() => selection.selectedIds.map((id) => bodiesById.get(id)).filter((body): body is CelestialBody => Boolean(body)), [bodiesById, selection.selectedIds])
   const miniFrame = useMemo(() => buildCurrentPositions({ bodies: miniBodies, bodiesById, referenceId: 'sun', julianDay: clock.julianDay }), [bodiesById, clock.julianDay, miniBodies])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- identity token: a new object requests a refit when the selection changes.
   const miniStateFitToken = useMemo(() => ({}), [miniBodies])
   const [xLabel, yLabel] = labelsFor(mode)
 

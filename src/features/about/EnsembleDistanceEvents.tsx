@@ -40,6 +40,7 @@ export function EnsembleDistanceEvents({ bytes, dimension, extraAxes, zh }: {
       if (generation.current !== token) return
       setBusy(false); setError(''); setCompleted(null); setDrawIndex(0)
     })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- generation is a mutable counter, not a node; cleanup must bump its latest value.
     return () => { generation.current++; job.current?.terminate(); job.current = null }
   }, [bytes,dimension])
   const result = completed?.bytes === bytes ? completed.receipt : null

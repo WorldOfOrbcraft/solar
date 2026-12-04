@@ -308,7 +308,11 @@ export function TrajectoryCanvas3D({
     const stopObservingContext = observeContextLoss(renderer.domElement, { lost: () => {
       setUnavailable(fallbackLabelRef.current)
       onUnavailableRef.current?.()
-    }, restored: () => {} })
+    }, restored: () => {
+      // three.js has already rebuilt its GL state and re-uploads scene buffers and textures on the next draw.
+      setUnavailable(null)
+      resourcesRef.current?.invalidate()
+    } })
     const controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = false
     controls.minDistance = 0.08

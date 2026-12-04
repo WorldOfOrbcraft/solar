@@ -1,4 +1,4 @@
-export const CANONICAL_APP_URL = "https://dajiaohuang.github.io/solar/";
+export const CANONICAL_APP_URL = "https://worldoforbcraft.github.io/solar/";
 export const CATALOG_DATA_ROOT =
   (typeof __SOLAR_DATA_ROOT__ !== "undefined" && __SOLAR_DATA_ROOT__) ||
   `${import.meta.env.BASE_URL}data/asteroids`;

@@ -18,7 +18,7 @@ No project account or project server record is created. Users can remove local d
 
 ## Network requests
 
-The Web preview is hosted at `https://dajiaohuang.github.io/solar/`. Native current-state loading uses a user-supplied HTTPS backend and requests a manifest, a bounded plan, and verified binary tiles. On iOS, the request can include the selected TDB Julian date, preset/custom body IDs and reference ID. The service sends protocol metadata needed to validate identity, provenance, ordering, sizes and hashes; it does not send unrelated device telemetry.
+The Web preview is hosted at `https://worldoforbcraft.github.io/solar/`. Native current-state loading uses a user-supplied HTTPS backend and requests a manifest, a bounded plan, and verified binary tiles. On iOS, the request can include the selected TDB Julian date, preset/custom body IDs and reference ID. The service sends protocol metadata needed to validate identity, provenance, ordering, sizes and hashes; it does not send unrelated device telemetry.
 
 Uncached native manifest/plan requests require a network connection even when some tiles are cached. External evidence links and any user-requested JPL SBDB lookup are sent to the selected destination and follow that destination's policy. The Web service worker and native tile cache are separate storage boundaries.
 

@@ -20,7 +20,7 @@ export function DatasetCard({ compact = false }: { compact?: boolean }) {
         <div className="inline-actions">
           <button onClick={openCurrent}>{t('openCurrentDataset')}</button>
           <button onClick={() => window.location.reload()}>{t('retry')}</button>
-          <a href={`https://github.com/dajiaohuang/solar/releases/tag/dataset-${encodeURIComponent(requestedVersion)}`} target="_blank" rel="noreferrer">{t('releaseMetadata')}</a>
+          <a href={`https://github.com/WorldOfOrbcraft/solar/releases/tag/dataset-${encodeURIComponent(requestedVersion)}`} target="_blank" rel="noreferrer">{t('releaseMetadata')}</a>
         </div>
       </> : <p>{t('buildHint')}</p>}
     </div>

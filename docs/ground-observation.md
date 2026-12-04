@@ -131,7 +131,7 @@ callback, so they do not independently accept the production seconds-past-J2000
 path yet. The ET path needs a separate regression and reference-vector update
 before its tighter contract is test-verified. These are numerical thresholds
 for the pinned cases, not physical uncertainties. The
-[generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-ground-vectors.py) retains source and
+[generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-ground-vectors.py) retains source and
 implementation hashes and refuses to overwrite an output.
 The model follows [ERFA Apco](https://github.com/liberfa/erfa/blob/master/src/apco.c)
 and excludes station motion/tides and an exact relativistic terrestrial/BCRS
@@ -185,7 +185,7 @@ brackets. Five 24-hour cases cover Singapore Sun crossings, Moon altitude plus
 darkness, Greenwich Venus, an Arctic empty window and contradictory solar
 constraints. All returned boundaries lie within the Go numerical brackets
 (plus the oracle's 0.001-second tolerance). Reproduce with
-[verify-visibility-erfa.py](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-visibility-erfa.py). This comparison
+[verify-visibility-erfa.py](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-visibility-erfa.py). This comparison
 does not propagate physical uncertainty or resolve the Horizons model-chain
 difference below. Additional tests exercise leap seconds, gaps, source changes,
 unresolved short events, cancellation and evaluation budgets.
@@ -235,7 +235,7 @@ uses ERFA's C implementation, jplephem's independent SPK reader, the same pinned
 inputs, and a direct celestial-to-terrestrial matrix followed by east/north/up
 projection (without `Atioq`). All six Go results agree to below 0.000001
 arcsecond locally. The portable regression bound is 0.00036 arcsecond per
-coordinate. Reproduce with [verify-observer-erfa.py](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-observer-erfa.py);
+coordinate. Reproduce with [verify-observer-erfa.py](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/verify-observer-erfa.py);
 its docstring pins the optional Python packages. Fixture generation is explicit
 and requires no network after the packages and scientific sources are present.
 

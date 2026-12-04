@@ -373,7 +373,7 @@ async function writeStaticKnowledgePages() {
       zh: ['科学验证', '检查 Horizons 事件容差、通用变量 Lambert 基准、椭圆传播与模型有效范围的公开 CI 契约。'],
       sources: [
         { label: 'Machine-readable scientific validation', url: `${SITE_BASE}scientific-validation.json` },
-        { label: 'Versioned validation tests and fixtures', url: 'https://github.com/dajiaohuang/solar/tree/main/tests' },
+        { label: 'Versioned validation tests and fixtures', url: 'https://github.com/WorldOfOrbcraft/solar/tree/main/tests' },
       ],
       boundary: {
         en: 'Passing these deterministic benchmarks supports the stated numerical contracts; it does not certify Solar Atlas as an operational ephemeris, navigation system, or impact-monitoring service.',
@@ -427,7 +427,7 @@ async function writeStaticKnowledgePages() {
       appUrl: `${SITE_BASE}?v=4&page=about&view=3d&lang=${lang}`,
       schemaType: 'WebPage',
       boundary: lang === 'zh' ? '生效日期：2026-08-30。功能或数据处理方式发生变化时，本政策会随版本更新。' : 'Effective 2026-08-30. This policy is versioned with the application and will change if its features or data handling change.',
-      sources: [{ label: 'Solar Atlas source and issue tracker', url: 'https://github.com/dajiaohuang/solar' }],
+      sources: [{ label: 'Solar Atlas source and issue tracker', url: 'https://github.com/WorldOfOrbcraft/solar' }],
     })
   }
   const urls = [SITE_BASE, ...pages.map((path) => `${SITE_BASE}${path}/`)]

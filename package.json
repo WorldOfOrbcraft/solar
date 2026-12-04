@@ -23,7 +23,7 @@
     "verify:vercel-data": "node --experimental-strip-types ./scripts/verify-segmented-ephemerides.mjs"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "file:vendor/dajiaohuang-orbcraft-0.6.1.tgz",
+    "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.6.1.tgz",
     "@types/three": "^0.184.0",
     "procedural-planets": "0.5.1",
     "react": "^19.2.5",

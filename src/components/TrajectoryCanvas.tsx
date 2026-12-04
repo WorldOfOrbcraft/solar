@@ -369,6 +369,7 @@ export function TrajectoryCanvas({
   )
   // Line-only controls and opacity are excluded from this key: the former
   // reuse every point stream, while opacity reuses projected positions/index.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- identity token: a new object marks changed point position inputs.
   const pointPositionKey = useMemo(() => ({}), [
     catalogDrawCount,
     catalogOrigin,
@@ -378,6 +379,7 @@ export function TrajectoryCanvas({
     currentPositions,
     projection,
   ])
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- identity token: a new object marks changed point styling inputs.
   const pointGeometryKey = useMemo(() => ({}), [asteroidOpacity, moonOpacity, planetOpacity, pointPositionKey, referenceBody])
   // Focus-body updates do not change the catalog's projected coordinates.
   const catalogPickingKey = useMemo(() => ({ positions: catalogPositions, count: catalogDrawCount, projection,

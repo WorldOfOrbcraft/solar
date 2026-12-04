@@ -1,5 +1,12 @@
 # Performance budgets
 
+> **Status of the checks cited below.** The unit, browser (Playwright) and Go test
+> suites, the `cmd/bench` harness and every CI workflow were removed from the
+> repository. Test, regression and benchmark results in this document are
+> retained records of what was measured at the time. None of them is re-run or
+> gated by an automated check today. What can still be checked is lint, the
+> TypeScript build, `go vet`/`go build` and the data/build validators.
+
 ## Interaction audit, 2026-10-03
 
 Explorer now focuses named bodies from a 2D click and a completed touch tap.
@@ -225,8 +232,8 @@ five-second cooldown. Even fixed-quality selection can lower under pressure.
 These metrics are renderer callback intervals, not GPU queries or compositor
 presentation timestamps. JS/native/GPU memory, decode queue and tile-latency
 feedback, thermal sensing and explicit 30 FPS degraded mode remain incomplete.
-Synthetic policy tests and desktop/mobile-viewport browser lifecycle tests do
-not establish 12/16/32 GB physical-device performance or new exact-body coverage.
+The synthetic policy tests and desktop/mobile-viewport browser lifecycle tests
+(since removed) did not establish 12/16/32 GB physical-device performance or new exact-body coverage.
 
 ## iOS pressure-only display limits
 
@@ -251,20 +258,20 @@ OS memory warnings are best-effort; retaining scientific source arrays is not
 a proof that every full-catalog observation fits memory. See Apple's
 [memory warning guidance](https://developer.apple.com/documentation/uikit/responding-to-memory-warnings)
 and [thermal notification contract](https://developer.apple.com/documentation/foundation/processinfo/thermalstatedidchangenotification).
-Pure Swift policy/prefix tests and real-SPK simulator mode/cache checks are
-separate gates from physical thermal-stress and 12/16/32 GB target-load evidence.
+The pure Swift policy/prefix tests and real-SPK simulator mode/cache checks
+(since removed) were separate from physical thermal-stress and 12/16/32 GB target-load evidence.
 
 ## Data and delivery budgets
 
-| Budget | Limit | Enforcement |
+| Budget | Limit | Enforcement or evidence |
 | --- | ---: | --- |
 | Desktop main-thread `AsteroidRecord` sample | 30,000 | precomputed sample manifest + validator |
 | Mobile main-thread `AsteroidRecord` sample | 8,000 | precomputed sample manifest + validator |
-| Default Observation Deck catalog sample requests | 0 | Playwright network assertion |
+| Default Observation Deck catalog sample requests | 0 | measured figure; the Playwright network assertion was removed, so it is no longer gated |
 | Catalog first-screen full-shard requests | 0 | first screen reads two sample artifacts; locator detail shards are lazy |
 | Exact-result locators retained | 2,000 | deterministic worker sample |
-| Exact-result hydration per page | 480 records / 32 unique shards | loader paging unit coverage |
-| Decoded detail-shard LRU | 8 | loader constant and unit coverage |
+| Exact-result hydration per page | 480 records / 32 unique shards | loader paging limits; measured figure, the unit coverage was removed, so it is no longer gated |
+| Decoded detail-shard LRU | 8 | loader constant; the unit coverage was removed, so it is no longer gated |
 | Obsolete scan cancellation | 300 ms | persistent worker yields at checkpoints and accepts cancellation |
 | Initial application shell transfer | reported, regression-reviewed | generated `dist/capacity-report.json` |
 | Typical Catalog session transfer | reported, regression-reviewed | shell + compact index + desktop sample + manifest/provenance |
@@ -275,9 +282,9 @@ The historical catalog benchmark used:
 npm run benchmark:catalog
 ```
 
-When a current dataset is installed, the benchmark measures its compact index and reports actual sample sizes. Without one, it scans a deterministic 1.55-million-row synthetic index so code-path regressions remain visible in development.
+When a current dataset was installed, the benchmark measured its compact index and reported actual sample sizes. Without one, it scanned a deterministic 1.55-million-row synthetic index. The `benchmark:catalog` script is no longer in `package.json`.
 
-Local timings, capacity reports, and benchmark measurements are diagnostic. Automated checks cover data integrity and observable behavior, including accessibility, layout, and cancellation. Real-device profiling remains required before making hardware-specific smoothness claims.
+Local timings, capacity reports, and benchmark measurements are diagnostic. Dataset validation (`npm run validate:data`) still covers data integrity; the automated accessibility, layout and cancellation checks were removed, so that behavior is no longer gated. Real-device profiling remains required before making hardware-specific smoothness claims.
 
 `npm run build:deploy` packages the full data release. The builder excludes stale releases, copies only the audited active version, keeps binary numeric artifacts byte-identical, and deterministically gzip-compresses large search, lookup, metadata, legacy chunk, and sample JSON. The generated capacity report separates application shell, total dataset, cold-load, and typical Catalog-session bytes.
 
@@ -292,9 +299,9 @@ and all validated provenance/window flags remain intact. Availability and
 precision come from the verified bitmaps, never optional metadata extensions.
 The bounded source-directory inspection reads at most one 50-row evidence page.
 
-The maximum-size synthetic tile regression checks 32,768 rows, 73 typed-column
+The maximum-size synthetic tile regression (since removed) checked 32,768 rows, 73 typed-column
 bytes per row plus interned strings, a 20-row materialization, mutation isolation
-and byte-identical Float64 six-vectors. These are structural storage checks,
+and byte-identical Float64 six-vectors. These were structural storage checks,
 not total JavaScript heap/RSS, device FPS or astronomical-coverage measurements.
 The binary wire format, hash/ordinal checks and scientific values are unchanged.
 
@@ -306,9 +313,9 @@ or audit objects are retained. The absolute resolver reads one requested body.
 Coverage summaries retain selected Uint32 ordinals and counts; only the requested
 20-row page materializes audit objects. They distinguish pending responses,
 explicit source gaps, aliases and a missing reference that prevents projection.
-The synthetic 32,768+1-row regression covers mixed states, aliases, absent
+The synthetic 32,768+1-row regression (since removed) covered mixed states, aliases, absent
 responses, two references sharing one snapshot, all six-vector bytes and bounded
-evidence reads. Retained Go golden tests check the snapshot's scalar reads too.
+evidence reads. Go golden tests, also removed, checked the snapshot's scalar reads too.
 
 Full Web now loads each current-state observation in one reusable module worker:
 manifest/plan HTTP, binary integrity checks, evidence packing, alias indexing and
@@ -338,16 +345,16 @@ production fallback. `stateTileAdmissionSnapshot()` exposes active/queued,
 peak, admitted and rejected counts. Separate-page tabs, small manifest/plan
 requests and retained scientific snapshots are outside this tile pool; it is
 not a full client memory budget or a measured device SLO.
-Actual-worker tests cover numeric ownership detachment, byte-identical Float64
+The following tests were removed and are no longer run. Actual-worker tests covered numeric ownership detachment, byte-identical Float64
 six-vectors (including signed zero), alias/gap provenance, zero-reindex adoption,
 corrupt transport, cancellation, queue replacement and deadline behavior.
-Cross-worker tests reproduce four concurrent transfers with independent limits
-and two with shared admission, retain full source results, and cover FIFO queue
+Cross-worker tests reproduced four concurrent transfers with independent limits
+and two with shared admission, retained full source results, and covered FIFO queue
 rejection, cancelled/late grants and terminated-worker cleanup. A slow multi-tile
-browser scenario runs both production workers during clock playback and checks
+browser scenario ran both production workers during clock playback and checked
 combined backend response-preparation concurrency and independent progress on
-desktop/mobile. It counts backend work on one event loop, not cross-worker
-`requestfinished` notification ordering; body-read and decoding lifetime are
+desktop/mobile. It counted backend work on one event loop, not cross-worker
+`requestfinished` notification ordering; body-read and decoding lifetime were
 covered by the loader tests, not inferred from those browser notifications.
 
 Reference-relative current positions are scalar views over that same scientific
@@ -370,11 +377,11 @@ overlays and explicit hover/inspection create row objects (no array-compatible
 full-row adapter). The preview's local current positions use one packed Float64
 triple per body, not retained parallel 2D and 3D vectors.
 
-Synthetic regressions exercise a million scalar reads, 32,769 source selections,
+Synthetic regressions (since removed) exercised a million scalar reads, 32,769 source selections,
 all relative-coordinate Float64 bytes, the actual 2D point packing arithmetic,
-3D axis/color mapping and equal-sized selection changes. They assert no detail
-row reads in the bulk paths. Desktop/mobile browser checks cover full Saturn
-counts, late bulk-to-focus selection and reference/mode changes. These are
+3D axis/color mapping and equal-sized selection changes. They asserted no detail
+row reads in the bulk paths. Desktop/mobile browser checks covered full Saturn
+counts, late bulk-to-focus selection and reference/mode changes. These were
 structural/behavior checks, not total heap, real-device FPS or new astronomical
 coverage evidence.
 
@@ -390,9 +397,9 @@ Float32 geometry: 2D writes final clip-space line buffers directly, while 3D
 reuses its XZY line buffer when sample counts match. Schematic spacecraft trails
 use the same storage shape without changing their model classification.
 
-Regressions compare every retained source byte (including signed zero), both
+Regressions (since removed) compared every retained source byte (including signed zero), both
 renderer mappings, missing first/middle/last rows, actual worker transfer and
-cancellation at the final yield. The maximum-detail allocation test is synthetic,
+cancellation at the final yield. The maximum-detail allocation test was synthetic,
 not a heap or real-device FPS measurement. Full-Web historical samples now use
 verified Go state tiles; only the Pages preview retains the browser resolver.
 The overall Go/packed migration, heavy analysis and native parity remain incomplete.
@@ -432,13 +439,13 @@ Byte-level regressions compare both modes with the existing two-body focus
 model and preserve the Float64 input elements. The million-record Float32
 kernel case (8 MB 2D / 12 MB 3D) is not the worker output: the full worker's
 Float64 result uses 16 MB / 24 MB before renderer geometry and other copies, and
-neither figure measures peak heap. Actual worker checks verify
-single-buffer transfer/detachment; desktop/mobile browser checks cover 3D/2D/3D,
+neither figure measures peak heap. Actual worker checks (since removed) verified
+single-buffer transfer/detachment; desktop/mobile browser checks covered 3D/2D/3D,
 Catalog/Explorer navigation and disabling the cloud, with at most one live
 catalog worker. These changes do not add exact ephemeris coverage or establish
-a real-device frame-rate claim. The renderer-sampling lifecycle assertion still
-requires 12 real intervals but allows 30 seconds on shared software-rendered CI;
-it is not a performance benchmark.
+a real-device frame-rate claim. The renderer-sampling lifecycle assertion
+required 12 real intervals but allowed 30 seconds on shared software-rendered CI;
+it was not a performance benchmark and was removed with the browser tests and CI.
 
 ## Shared backend tile encoding
 
@@ -452,15 +459,15 @@ not cached. Oversized-to-cache results are shared only with already-joined
 waiters and do not raise the resident cache budget.
 
 `TileCacheStats` reports `coalesced` joins and `activeEncodings` alongside resident
-bytes/hits/misses to the local benchmark harness, not as a public metrics API.
+bytes/hits/misses for a local benchmark harness (`cmd/bench`, since removed), not as a public metrics API.
 `activeEncodings` counts outstanding flights; `encoderSlotsActive` and
 `encoderSlotsLimit` separately report actual encoder admission. `PlanCacheStats`
 reports retained plan items and estimated resident bytes for the memory probe.
 This avoids duplicate encoding, not duplicate plan computation, and is not
-evidence of real-device throughput. Run the
-deterministic cancellation/concurrency and loopback HTTP regressions with
-`go test ./internal/httpapi -run 'TestTileFlight|TestHTTPDuplicateTiles'`;
-Linux CI also executes the backend race detector.
+evidence of real-device throughput. The
+deterministic cancellation/concurrency and loopback HTTP regressions
+(`TestTileFlight`, `TestHTTPDuplicateTiles`) and the Linux CI race-detector run
+were removed; no Go tests or race detection run today.
 
 ## Backend request scheduling
 
@@ -487,19 +494,19 @@ The two-encoder limit and identical-tile coalescing remain independent.
 
 `SchedulerStats` exposes active/queued limits, peak queued count and per-class
 grants, rejections, cancellations, expiries and aggregate wait nanoseconds to
-the local benchmark. Grants count reserved slots, including a grant returned
+a local benchmark (`cmd/bench`, since removed). Grants count reserved slots, including a grant returned
 by a racing cancellation; they are not counts of completed science results.
-The benchmark reports main-workload and overload-probe scheduler snapshots
+The benchmark reported main-workload and overload-probe scheduler snapshots
 separately. A short burst may now queue and succeed instead of returning 429;
 zero rejections is not proof that admission limits were exercised.
 
-Run deterministic fairness, boundedness, timeout, cancellation/grant race and
-loopback HTTP checks with
-`go test ./internal/httpapi -run 'TestRequestScheduler|TestHTTPScheduler|TestOverload'`.
+The deterministic fairness, boundedness, timeout, cancellation/grant race and
+loopback HTTP checks (`TestRequestScheduler`, `TestHTTPScheduler`,
+`TestOverload`) were removed; this behavior is no longer covered by a test.
 
 ## Isolated single-tile memory probe
 
-The historical memory probe used a fresh process for each case:
+The historical memory probe (`cmd/bench`, since removed) used a fresh process for each case:
 
 ```text
 go run ./cmd/bench -tile-memory-only -concurrency 1 -data-dir <full-data-dir> -inventory-dir <inventory-dir>

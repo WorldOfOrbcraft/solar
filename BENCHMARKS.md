@@ -1,13 +1,16 @@
 # Historical backend performance evidence
 
-The commands in this record describe the archived measurement harness.
+The commands in this record describe the archived measurement harness. The
+`cmd/bench` program, the Go benchmark, race and fuzz targets and the
+`benchmark:spk` npm script were removed from the repository, so none of these
+commands can be re-run from the current checkout and no figure here is gated.
 
-The harness exercises the real `httpapi.Server` through an in-process HTTP
+The harness exercised the real `httpapi.Server` through an in-process HTTP
 server backed by a deliberately selected catalog and audited source inventory. It
-measures fresh-process catalog/inventory load, warm catalog latency and throughput,
+measured fresh-process catalog/inventory load, warm catalog latency and throughput,
 mixed catalog/state-plan/search traffic, exact source-state lookup at the
 declared audit epoch, binary state-tile transport, cancellation, overload
-backpressure, allocations and process memory. It does not use a toy catalog
+backpressure, allocations and process memory. It did not use a toy catalog
 or an empty handler, and the measurements are evidence for the recorded
 machine and dataset rather than universal guarantees.
 
@@ -43,7 +46,7 @@ Record selection and the 100-record directory are checked against the
 
 This section preserves earlier measurements, not a supported storage format.
 The current reader requires independently compressed inventory v2 blocks;
-use the current binary state-tile command below for the current checkout.
+the binary state-tile section below records the later measurement.
 
 The benchmark below uses the retained `inventory-pr94-20260904` snapshot. Its
 manifest is 1,567,193 records in 314 gzip shards with 89,626,020 declared
@@ -99,9 +102,9 @@ The recorded full-profile staging check found 519 files totaling
 1,149,878,272 bytes; this is an artifact validation result, not a runtime
 resident-memory or performance guarantee.
 
-## Current binary state-tile evidence
+## Latest recorded binary state-tile evidence
 
-The current harness uses `-epoch-jd 2461287.5` by default. This is TDB
+The last version of the harness used `-epoch-jd 2461287.5` by default. This is TDB
 ET=841,752,000, the audited inventory epoch, and is inside the packaged full
 profile coverage; the older `2451545.0` default was outside most packaged
 segments and therefore reported only 18 exact catalog rows. Catalog state
@@ -112,7 +115,7 @@ Directory-search traffic samples a fixed six-name query set
 (`Ceres`, `Halley`, `Europa`, `Sedna`, `Apophis`, `Voyager`) so the run covers
 different indexed terms while remaining reproducible.
 
-Run the current evidence with:
+This evidence was recorded with (`cmd/bench` is no longer in the checkout):
 
 ```text
 go run ./cmd/bench -requests 5 -concurrency 1 -epoch-jd 2461287.5 -data-dir <staged-full-profile> -inventory-dir D:/repo/repostew/.repostew/cache/solar-issue109-addressable-inventory-20260905

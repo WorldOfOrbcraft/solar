@@ -8,8 +8,6 @@
 
 **浏览器原生的太阳系动力学与小天体图谱：场景可复现、数据可追溯、模型边界明确。**
 
-[![生产部署](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml)
-
 [打开 Solar Atlas](https://solar-five-woad.vercel.app/) · [English](./README.md) · [移动端构建](./MOBILE-CN.md) · [隐私说明](./PRIVACY-CN.md) · [科学模型与边界](#科学模型与边界) · [参与贡献](#参与贡献)
 
 应用版本：**v0.11.0** · [线上构建身份](https://solar-five-woad.vercel.app/health.json) · [更新日志](./CHANGELOG.md) · [路线图](./ROADMAP.md) · [性能预算](./PERFORMANCE.md)
@@ -196,15 +194,15 @@ catalog-sample-*.bin    catalog-sample-*.json    catalog-summary.json
 - 精确结果按页有界回填，每页最多 480 条、32 个唯一分片；解码详情分片使用 8 项 LRU。
 - 验证器把每个搜索/查找 locator 绑定回准确的元数据行与语义 bucket。
 
-应用部署与数据发布是两个独立流程：
+应用部署与数据发布是两个独立的手动流程；原先把关的 GitHub Actions 工作流以及单元、科学、交互和可访问性测试已移除：
 
 ```text
-应用：校验 pin → lint → 单元 + 科学测试 → 构建
-   → 交互和可访问性测试 → 部署 → 生产冒烟
+应用：校验 pin → lint → 构建 + 产物校验
+   → 手动 Vercel 部署 → 提升前检查预发布地址
 
 数据：源快照 + SHA-256 → 解析 + 语义验证
    → binary/meta/search/lookup/index/sample 产物
-   → 功能测试 → 不可变 GitHub Release → 核对固定版本 → 部署
+   → 数据集验证 → 不可变 GitHub Release → 核对固定版本 → 部署
 ```
 
 发布器拒绝覆盖不可变版本，复用已有 Release 时会核对真实资产与预期 SHA-256，并且只在全部产物与验证报告生成后切换活动指针。Lite 成员由永久编号上限加必选策展目标决定，不是可变上游顺序中的前 N 条。
@@ -237,7 +235,7 @@ npm run build:deploy
 
 `npm run build:preview` 使用**相同 Web 前端**构建精选产品配置；本地需先安装 `.github/asteroid-dataset.json` 固定的已审计数据集。它保留 3D 综合看板、精选预设与课程、来源证据和 8,000 条展示样本。完整版入口保持可见并提供无障碍说明，受限场景链接保留原始意图。这不代表全目录或全部天体状态覆盖。
 
-Pages 流程先验证完整 Web，再构建、测试并仅发布精选预览。完整版 Web 部署需要运营方提供后端地址；目前没有官方公开的完整版 Web 端点。当前线上构建提交为 `2d2b99ca17b9a287024cb661a658c5922127e9fc`，报告 `productProfile=preview`、`ephemerisProfile=pages`、36 个 SPK 文件/90,800,128 字节 SPK，以及 93.2 MiB 总容量。原生源码项目是使用状态瓦片协议的独立第一竖切原型，不是另一套 Web 产品配置；Android 的 GLES 点渲染器已通过本地真实 SPK HTTPS 模拟器交互/缓存测试（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md）。详见[预览交付与验证](./docs/preview-delivery.md)。开发优先级现为联合优化所有前端、Go 后端及存储，尽量同时精确计算并展示更多天体，以实测性能和明确精度边界验收。
+原先验证完整 Web 并构建、测试、发布精选预览的 Pages 流程已移除；请在本地构建并验证预览。完整版 Web 部署需要运营方提供后端地址；目前没有官方公开的完整版 Web 端点。当前线上构建提交为 `2d2b99ca17b9a287024cb661a658c5922127e9fc`，报告 `productProfile=preview`、`ephemerisProfile=pages`、36 个 SPK 文件/90,800,128 字节 SPK，以及 93.2 MiB 总容量。原生源码项目是使用状态瓦片协议的独立第一竖切原型，不是另一套 Web 产品配置；Android 的 GLES 点渲染器已通过本地真实 SPK HTTPS 模拟器交互/缓存测试（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md）。详见[预览交付与验证](./docs/preview-delivery.md)。开发优先级现为联合优化所有前端、Go 后端及存储，尽量同时精确计算并展示更多天体，以实测性能和明确精度边界验收。
 
 常用管线变量：
 

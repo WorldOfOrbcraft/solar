@@ -121,22 +121,6 @@ function removeSurface(resources: SceneResources, id: string) {
   resources.bodySurfaces.delete(id)
 }
 
-function updateCameraData(container: HTMLDivElement, resources: SceneResources, appliedZoom: number, fitGeneration: number) {
-  let markers = resources.currentPoints.visible ? resources.currentPoints.geometry.drawRange.count : 0
-  if (!Number.isFinite(markers)) markers = 0
-  for (const mesh of resources.bodyMeshes.values()) if (mesh.visible) markers++
-  container.dataset.visibleMarkerCount = String(markers)
-  const visibleSurfaces = [...resources.bodySurfaces.keys()].filter(id => resources.bodyMeshes.get(id)?.visible).length
-  container.dataset.planetSurfaceCount = String(visibleSurfaces)
-  container.dataset.markerDrawCalls = String(resources.bodyInstances ? Number(resources.bodyInstances.visible) + visibleSurfaces : markers)
-  container.dataset.cameraDistance = resources.camera.position.distanceTo(resources.controls.target).toPrecision(12)
-  container.dataset.cameraPosition = resources.camera.position.toArray().map((value) => value.toPrecision(12)).join(',')
-  container.dataset.sceneRadius = String(resources.contentRadius)
-  container.dataset.markerScale = String(resources.bodyScale)
-  container.dataset.appliedZoom = String(appliedZoom)
-  container.dataset.fitGeneration = String(fitGeneration)
-}
-
 function applySceneFraming(resources: SceneResources) {
   const framing = sceneFramingForRadius(resources.contentRadius, resources.camera.aspect, resources.nearestRadius)
   resources.fitDistance = framing.fitDistance
@@ -246,7 +230,6 @@ export function TrajectoryCanvas3D({
   const activeTouchPointersRef = useRef(new Set<number>())
   const fitKeyRef = useRef('')
   const stateFitTokenRef = useRef<object | undefined>(undefined)
-  const fitGenerationRef = useRef(0)
   const appliedZoomRef = useRef(clamp3dZoom(zoomLevel))
   const appliedResetKeyRef = useRef(resetViewKey)
   const onUnavailableRef = useRef(onUnavailable)
@@ -276,7 +259,7 @@ export function TrajectoryCanvas3D({
       resources.surfaceEpoch = epoch
       if (liveSunPosition) {
         const sun = liveSunPosition(epoch)
-        resources.sunPosition = sun ? toThree(sun) : null
+        resources.sunPosition = sun ? (resources.sunPosition ?? new THREE.Vector3()).set(sun.x, sun.z, sun.y) : null
       }
       let colorKey: unknown = resources.currentPoints.geometry.userData.colorKey
       if (ordinals) {
@@ -298,9 +281,6 @@ export function TrajectoryCanvas3D({
       resources.currentPoints.geometry = updateCurrentPointGeometry(resources.currentPoints.geometry, next, resources.pointBodyOrdinals,
         colorKey, epoch)
       resources.currentPoints.visible = resources.pointBodyOrdinals.length > 0
-      container.dataset.liveEpoch = String(epoch)
-      container.dataset.positionCount = String(next.length)
-      container.dataset.liveFrameCount = String(Number(container.dataset.liveFrameCount ?? 0) + 1)
       resources.invalidate()
     })
   }, [livePositions, liveSunPosition, referenceBody.id, showSaturnRings])
@@ -437,9 +417,7 @@ export function TrajectoryCanvas3D({
       if (resources.trailBatches) {
         updateTrailBatch(resources.trailBatches[0], resources.trailSources, false, controls.target)
         updateTrailBatch(resources.trailBatches[1], resources.trailSources, true, controls.target)
-        container.dataset.trailDrawCalls = String(resources.trailBatches.filter(line => line.visible).length)
       }
-      updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
       renderer.render(scene, camera)
       const gas = resources.visibleGas
       gas.length = 0
@@ -457,8 +435,6 @@ export function TrajectoryCanvas3D({
         resources.gasRenderer.render(gas, camera)
         if (resources.gasRenderer.pending) resources.invalidate()
       }
-      container.dataset.gasSurfaceCount = String(gas.length)
-      container.dataset.gasSurfacePending = String(gas.length ? resources.gasRenderer?.pending ?? 0 : 0)
     }, pixelRatio: () => Math.min(window.devicePixelRatio || 1, pixelRatioLimitRef.current),
     onResize: ({ viewport: { width, height }, pixelRatio }) => {
       camera.aspect = width / height
@@ -680,12 +656,6 @@ export function TrajectoryCanvas3D({
     for (let index = 0; sameMembership && index < framePositions.length; index++) sameMembership = framePositions.bodyAt(index).id === currentPositions.bodyAt(index).id
     resources.currentPoints.geometry = updateCurrentPointGeometry(resources.currentPoints.geometry, framePositions, resources.pointBodyOrdinals, sameMembership ? pointColorKey : framePositionKey, framePositionKey)
     resources.currentPoints.visible = pointCount > 0
-    if (containerRef.current) {
-      containerRef.current.dataset.positionCount = String(framePositions.length)
-      containerRef.current.dataset.detailCount = String(resources.bodyMeshes.size)
-      containerRef.current.dataset.statePointCount = String(pointCount)
-      containerRef.current.dataset.trailCount = String(resources.trajectoryLines.size)
-    }
 
     // Reframe only when the scene composition changes, preserving deliberate
     // user camera moves during clock playback while keeping story/catalog
@@ -695,7 +665,6 @@ export function TrajectoryCanvas3D({
     if (fitKeyRef.current !== fitKey || stateFitTokenRef.current !== stateFitToken) {
       fitKeyRef.current = fitKey
       stateFitTokenRef.current = stateFitToken
-      fitGenerationRef.current += 1
       let radius = stateFitRadius ?? 0
       let nearest = Infinity
       for (let index = 0; index < framePositions.length; index++) {
@@ -747,8 +716,6 @@ export function TrajectoryCanvas3D({
         resources.saturnRing.visible = true
       }
     }
-    const container = containerRef.current
-    if (container) updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
     resources.invalidate()
   }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, julianDay, lagrangePoints, livePositions, liveSunPosition, planetSurface, pointColorKey, pointPositionKey, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, sunPosition, trajectories, zoomLevel])
 
@@ -765,7 +732,6 @@ export function TrajectoryCanvas3D({
     resources.camera.position.copy(resources.controls.target).add(cameraOffset)
     appliedZoomRef.current = nextZoom
     resources.controls.update()
-    updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
     resources.invalidate()
   }, [zoomLevel])
 
@@ -776,7 +742,6 @@ export function TrajectoryCanvas3D({
     appliedResetKeyRef.current = resetViewKey
     appliedZoomRef.current = clamp3dZoom(zoomLevel)
     resetCameraToFit(resources, zoomLevel)
-    updateCameraData(container, resources, appliedZoomRef.current, fitGenerationRef.current)
     resources.invalidate()
   }, [resetViewKey, zoomLevel])
 

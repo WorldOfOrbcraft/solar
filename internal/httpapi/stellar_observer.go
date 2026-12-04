@@ -8,9 +8,9 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/observation"
-	"github.com/dajiaohuang/solar/backend/internal/stellarmotion"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/observation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/stellarmotion"
 )
 
 func (s *Server) stellarObserver(w http.ResponseWriter, r *http.Request) {

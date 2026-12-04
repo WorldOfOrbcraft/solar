@@ -6,8 +6,8 @@ import (
 	"sort"
 	"strconv"
 
-	"github.com/dajiaohuang/solar/backend/internal/bodyshape"
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/bodyshape"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
 )
 
 const ContactStepSeconds = 30.0

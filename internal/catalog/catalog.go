@@ -16,8 +16,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/dajiaohuang/solar/backend/internal/science"
-	"github.com/dajiaohuang/solar/backend/internal/spk"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/science"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/spk"
 )
 
 const APIVersion = "solar.api/v1"

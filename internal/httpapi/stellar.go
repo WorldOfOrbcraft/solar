@@ -8,8 +8,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/stellarmotion"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/stellarmotion"
 )
 
 // Includes base64 expansion of the 1 MiB manifest and 16 MiB CSV plus wire metadata.

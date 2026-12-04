@@ -16,9 +16,9 @@ import (
 	"sync"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/inventory"
-	"github.com/dajiaohuang/solar/backend/internal/statewire"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/inventory"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/statewire"
 )
 
 const (

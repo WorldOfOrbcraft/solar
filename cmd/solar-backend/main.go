@@ -13,13 +13,13 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/dajiaohuang/solar/backend/internal/bodyshape"
-	"github.com/dajiaohuang/solar/backend/internal/catalog"
-	"github.com/dajiaohuang/solar/backend/internal/coverage"
-	"github.com/dajiaohuang/solar/backend/internal/earthorientation"
-	"github.com/dajiaohuang/solar/backend/internal/httpapi"
-	"github.com/dajiaohuang/solar/backend/internal/inventory"
-	"github.com/dajiaohuang/solar/backend/internal/orbituncertainty"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/bodyshape"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/catalog"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/coverage"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/earthorientation"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/httpapi"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/inventory"
+	"github.com/WorldOfOrbcraft/solar/backend/internal/orbituncertainty"
 )
 
 func main() {

@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type ComponentProps, type ReactNode } from 'react'
-import { MapPopup } from '@dajiaohuang/orbcraft/react'
+import { MapPopup } from '@dajiaohuang/orbcraft/react/popup'
 
 const popupOptions = {
   placement: 'bottom', offset: [14, 12], padding: 8, position: 'fixed',

@@ -485,7 +485,7 @@ performed.
 
 ## Capacity evidence
 
-The optional [`tests/e2e/gaia-capacity.spec.ts`](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/tests/e2e/gaia-capacity.spec.ts)
+The optional [`tests/e2e/gaia-capacity.spec.ts`](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/tests/e2e/gaia-capacity.spec.ts)
 measures three source loads and 120 zoom frames per load. Set
 `SOLAR_GAIA_CAPACITY_DIR` to measure a local capture, or set
 `SOLAR_GAIA_CAPACITY_COLLECTION=pleiades-praesepe-orion` to measure the bundled

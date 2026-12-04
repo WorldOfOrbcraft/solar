@@ -126,8 +126,8 @@ To regenerate oracle output, download the official
 [Linux GCC 64-bit CSPICE package](https://naif.jpl.nasa.gov/pub/naif/toolkit/C/PC_Linux_GCC_64bit/packages/cspice.tar.Z)
 into a developer directory and extract it there. N0067 package SHA-256:
 `60a95b51a6472f1afe7e40d77ebdee43c12bb5b8823676ccc74692ddfede06ce`.
-With an existing C compiler, compile the two [reference generators](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk21-oracle.c)
-and [real-source generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk-state-oracle.c):
+With an existing C compiler, compile the two [reference generators](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk21-oracle.c)
+and [real-source generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/spk-state-oracle.c):
 
 ```sh
 cc -O2 -I CSPICE_DIR/include scripts/reference/spk21-oracle.c CSPICE_DIR/lib/cspice.a -lm -o spk21-oracle
@@ -145,4 +145,4 @@ and [bounded retrieval helper](../scripts/lib/horizons-spk.mjs), serialize reque
 retain raw sources/responses, then crop via [crop-spk](../scripts/crop-spk.mjs).
 Use targets 20136199, 20136108 and 20136472 and ET bounds 631108800–978264000
 with the real-source generator. The source cache can be captured with
-[record-spk21-provenance](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/record-spk21-provenance.mjs).
+[record-spk21-provenance](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference/record-spk21-provenance.mjs).

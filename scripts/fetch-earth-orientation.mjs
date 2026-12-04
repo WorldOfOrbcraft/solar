@@ -6,7 +6,7 @@ import { resolve, join } from 'node:path'
 const sourceUrl = 'https://data.iers.org/products/eop/rapid/standard/finals2000A.all'
 const directory = resolve(process.argv[2] ?? '.cache/earth-orientation')
 const response = await fetch(sourceUrl, { signal: AbortSignal.timeout(60_000), headers: {
-  'User-Agent': 'SolarAtlas/0.11.0 (https://github.com/dajiaohuang/solar)',
+  'User-Agent': 'SolarAtlas/0.11.0 (https://github.com/WorldOfOrbcraft/solar)',
 } })
 if (!response.ok) throw new Error(`IERS HTTP ${response.status}`)
 const chunks = []

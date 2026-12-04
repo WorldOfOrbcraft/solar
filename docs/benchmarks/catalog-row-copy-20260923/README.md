@@ -34,7 +34,7 @@ The single end-to-end pair is a regression observation, not evidence of a
 statistically stable whole-pipeline speedup. No physical FPS, total RSS, native
 or mobile hardware claim follows. This remains a fixed-epoch snapshot.
 
-The recorded run used the [original row-copy harness](https://github.com/dajiaohuang/solar/blob/05715f31ef414c5a5fbdfda1b68bbd82a43fe300/docs/benchmarks/catalog-row-copy-20260923/row-copy-harness.mjs). The same harness lives in `scripts/` for reruns. Use new output paths from the repository root:
+The recorded run used the [original row-copy harness](https://github.com/WorldOfOrbcraft/solar/blob/05715f31ef414c5a5fbdfda1b68bbd82a43fe300/docs/benchmarks/catalog-row-copy-20260923/row-copy-harness.mjs). The same harness lives in `scripts/` for reruns. Use new output paths from the repository root:
 
 ```powershell
 rtk proxy node --expose-gc scripts/benchmark-catalog-row-copy.mjs new-copy-report.json

@@ -31,7 +31,7 @@ evaluations and the existing 30-second worker deadline.
 
 [CSPICE occult](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/occult_c.html)
 independently classifies the two source ellipsoids. The
-[reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-spherical-occultation.py) retains
+[reference generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-spherical-occultation.py) retains
 21 explicit TDB epochs around the 2012 Venus transit and 2017/2024 Sun-Moon
 alignments, viewed from Earth's center. It records original kernel hashes,
 relative vectors, radii, separation, CSPICE codes and generator/software identity.
@@ -100,7 +100,7 @@ The Dallas 2024-04-08 case uses a declared example station at -96.797° longitud
 32.7767° latitude and 130 m WGS84 ellipsoidal height, not a surveyed observing
 site. Four selected original IERS rows have their own byte hash and a receipt
 identifying the full upstream snapshot. The
-[independent ERFA/jplephem generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-ground-contacts.py)
+[independent ERFA/jplephem generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-ground-contacts.py)
 uses 60-second scans and 0.001-second refinement on the same source/model
 contract. Its four CN sphere contacts agree with Go within 0.03 seconds; actual
 residuals are about 0.00046–0.00961 seconds. The real CLI used 521 geometry
@@ -238,7 +238,7 @@ width concern numerical localization only; physical timing uncertainty is unknow
 The [NAIF GF documentation](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/gfoclt_c.html)
 also distinguishes detection step size from convergence precision.
 
-The [independent contact generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-occultation-contacts.py)
+The [independent contact generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-occultation-contacts.py)
 uses CSPICE `gfoclt` with 60-second scan spacing and 1-microsecond convergence
 tolerance. It produces four geocentric geometric contacts for the Venus case and
 two each for the two Moon cases. The application uses 300-second scans and
@@ -291,7 +291,7 @@ contact's scan and localization brackets against the requested grid.
 rtk proxy node --experimental-strip-types scripts/find-occultation-contacts.mjs src/data/venus-transit-reception-example.json .cache/venus-reception-new.json
 ```
 
-The [independent reception generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-reception-contacts.py)
+The [independent reception generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-reception-contacts.py)
 uses CSPICE `spkpos` and `gfoclt` with `CN` on the same original source kernels.
 Six target directions across the three cases agree within `2e-5` km per component;
 all eight contacts agree within 0.02 seconds. A closed-form moving-target case

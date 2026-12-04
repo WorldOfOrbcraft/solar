@@ -27,7 +27,7 @@ function storageOrNull(storage?: StorageLike): StorageLike | null {
 function isSafeSceneUrl(value: unknown) {
   if (typeof value !== 'string') return false
   try {
-    const url = new URL(value, 'https://dajiaohuang.github.io/solar/')
+    const url = new URL(value, 'https://worldoforbcraft.github.io/solar/')
     return url.protocol === 'https:' || url.protocol === 'http:'
   } catch {
     return false
@@ -120,7 +120,7 @@ export function sceneLibraryDocument(scenes: SavedScene[]) {
 }
 
 export function localizeSavedSceneUrl(sceneUrl: string, currentHref = window.location.href) {
-  const scene = new URL(sceneUrl, 'https://dajiaohuang.github.io/solar/')
+  const scene = new URL(sceneUrl, 'https://worldoforbcraft.github.io/solar/')
   const current = new URL(currentHref)
   current.search = scene.search
   current.hash = scene.hash

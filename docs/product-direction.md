@@ -29,9 +29,9 @@ Backend catalog queries must be paginated; trajectory requests must specify boun
 
 ## GitHub Pages is the preview / GitHub Pages 定位为预览版
 
-`https://dajiaohuang.github.io/solar/` remains the public, no-account preview. It uses the **same Web frontend and navigation**, with a curated availability profile rather than a separate reduced UI. It is not a fourth full client or the mandatory data host for the other three clients. Demonstrate the core experience quickly without forcing backend/native coverage into the Pages package budget.
+`https://worldoforbcraft.github.io/solar/` remains the public, no-account preview. It uses the **same Web frontend and navigation**, with a curated availability profile rather than a separate reduced UI. It is not a fourth full client or the mandatory data host for the other three clients. Demonstrate the core experience quickly without forcing backend/native coverage into the Pages package budget.
 
-`https://dajiaohuang.github.io/solar/` 保留为无需账号的公开预览版，**使用相同的 Web 前端与导航，通过可用性配置开放精选内容**，不另做删减版界面。它不是第四个完整版前端，也不再是三端必须依赖的数据托管中心。目标是快速展示核心体验，而非让后端/移动端覆盖受 Pages 包体限制。
+`https://worldoforbcraft.github.io/solar/` 保留为无需账号的公开预览版，**使用相同的 Web 前端与导航，通过可用性配置开放精选内容**，不另做删减版界面。它不是第四个完整版前端，也不再是三端必须依赖的数据托管中心。目标是快速展示核心体验，而非让后端/移动端覆盖受 Pages 包体限制。
 
 The preview must retain / 预览版必须保留：
 

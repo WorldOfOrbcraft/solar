@@ -18,7 +18,7 @@ Solar Atlas 没有用户账户、广告、分析、行为跟踪、遥测、推�
 
 ## 网络请求
 
-Web 预览托管于 `https://dajiaohuang.github.io/solar/`。原生当前位置加载使用用户填写的 HTTPS 后端，请求 manifest、有界 plan 和经验证的二进制瓦片。iOS 请求可包含选定的 TDB 儒略日、预设/自定义天体 ID 与参考 ID。服务发送校验身份、来源、顺序、大小和哈希所需的协议元数据，不发送无关设备遥测。
+Web 预览托管于 `https://worldoforbcraft.github.io/solar/`。原生当前位置加载使用用户填写的 HTTPS 后端，请求 manifest、有界 plan 和经验证的二进制瓦片。iOS 请求可包含选定的 TDB 儒略日、预设/自定义天体 ID 与参考 ID。服务发送校验身份、来源、顺序、大小和哈希所需的协议元数据，不发送无关设备遥测。
 
 即使部分瓦片已缓存，未缓存的原生 manifest/plan 请求仍需要网络。外部证据链接和用户主动发起的 JPL SBDB 查询会发送到所选目标，并遵循目标方政策。Web Service Worker 与原生瓦片缓存是分开的存储边界。
 

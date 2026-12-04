@@ -391,7 +391,7 @@ universal-variable branch covers larger nonnegative eccentricity, including
 parabolic and hyperbolic cases, within its stated dimensionless-time domain;
 that extension awaits independent numerical/reference acceptance.
 
-The independent [reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-orbit-covariance.py)
+The independent [reference generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-orbit-covariance.py)
 uses mpmath 1.3.0 at 80 decimal digits, differentiating a true-anomaly state
 formulation. CSPICE N0067 via SpiceyPy 8.2.0 independently evaluates nominal
 states with [conics](https://naif.jpl.nasa.gov/pub/naif/toolkit_docs/C/cspice/conics_c.html).
@@ -586,7 +586,7 @@ It exports original payload/hash, implementation hashes, adopted force sources,
 integration settings, split epoch, complete covariance and its units/limitations.
 Cancellation produces no result file.
 
-The [independent generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics-covariance.py) combines
+The [independent generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics-covariance.py) combines
 an 80-digit coordinate Jacobian, CSPICE states/frame transformations and SciPy
 DOP853 **direct covariance evolution**, `dC/dt = A C + C A^T`, rather than the
 application's square-root pushforward. Six pinned Eros cases cover -10, 0 and
@@ -665,7 +665,7 @@ supports SIGINT cancellation and never overwrites existing output. An actual
 eight-draw Eros run with these settings produced eight valid endpoints using
 2,024 force evaluations. This is numerical execution evidence only.
 
-The [independent generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-nonlinear-ensemble.py) combines
+The [independent generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-nonlinear-ensemble.py) combines
 80-digit classical-anomaly coordinates with CSPICE frame/states and SciPy
 DOP853 integration. Twelve cases cover three hand-selected joint offsets,
 -10/+30 days and both force choices. Application comparisons passed within

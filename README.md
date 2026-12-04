@@ -7,7 +7,7 @@ The independent [Go backend implementation](./backend/README.md) is available fo
 
 **A browser-native Solar System dynamics and small-body atlas with reproducible scenes, traceable data, and explicit model boundaries.**
 
-[![Production deployment](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml)
+[![Production deployment](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml)
 
 [Open Solar Atlas](https://solar-five-woad.vercel.app/) · [中文文档](./README-CN.md) · [Mobile builds](./MOBILE.md) · [Privacy](./PRIVACY.md) · [Scientific contract](#scientific-contract) · [Contributing](#contributing)
 

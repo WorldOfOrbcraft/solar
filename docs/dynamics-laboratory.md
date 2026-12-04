@@ -173,7 +173,7 @@ as propagation of its complete eight-axis fitted covariance.
 
 ## Independent numerical evidence
 
-[The reference generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics.py) retains two kinds
+[The reference generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-dynamics.py) retains two kinds
 of evidence in [the pinned fixture](../resources/scientific-reference/dynamics-reference.json):
 
 - mpmath 1.3.0, 70-digit universal-variable Kepler f/g propagation differentiated
@@ -225,7 +225,7 @@ encounters. Explicit exclusion distances are numerical experiment boundaries,
 not assumed physical radii. They are checked at force-evaluation instants;
 continuous collision detection is not implemented.
 
-The [CSPICE/DOP853 generator](https://github.com/dajiaohuang/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-de440-dynamics.py) reads the
+The [CSPICE/DOP853 generator](https://github.com/WorldOfOrbcraft/solar/blob/b340658e97e278ec897901022551fe08556b094a/scripts/reference-de440-dynamics.py) reads the
 same checksum-pinned original DE440 and Eros SPK files. It independently evaluates
 all eleven perturbing source states in J2000/SSB, initializes Eros at TDB JD
 2461234.5, and integrates six coordinates plus the 36 transition coefficients

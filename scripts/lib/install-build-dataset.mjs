@@ -10,7 +10,7 @@ export function datasetArchiveUrl(pin) {
   if (pin?.schemaVersion !== 1 || !/^dataset-mpcorb-[a-f0-9]{16}-full$/.test(pin.tag ?? '')
       || pin.version !== pin.tag.slice('dataset-'.length) || pin.asset !== 'asteroid-dataset.tar.gz'
       || !/^[a-f0-9]{64}$/.test(pin.assetSha256 ?? '')) throw new Error('Invalid full dataset build pin')
-  return `https://github.com/dajiaohuang/solar/releases/download/${pin.tag}/${pin.asset}`
+  return `https://github.com/WorldOfOrbcraft/solar/releases/download/${pin.tag}/${pin.asset}`
 }
 
 export function validateDatasetArchiveEntries(listing, verboseListing) {

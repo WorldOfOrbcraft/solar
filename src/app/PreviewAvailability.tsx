@@ -37,7 +37,7 @@ export function PreviewAvailability() {
         <p>{t('previewScientificBoundary')}</p>
       </section>
       <p>{t('previewDestinations')}</p>
-      <a className="preview-project-link" href="https://github.com/dajiaohuang/solar#readme" target="_blank" rel="noreferrer">{t('previewProject')}</a>
+      <a className="preview-project-link" href="https://github.com/WorldOfOrbcraft/solar#readme" target="_blank" rel="noreferrer">{t('previewProject')}</a>
       {state.requestedSceneUrl && <div className="preview-retained-scene">
         <label htmlFor="preview-requested-scene">{t('previewRetainedScene')}</label>
         <textarea id="preview-requested-scene" readOnly value={state.requestedSceneUrl} />

@@ -31,9 +31,9 @@ HTTP 解析、缓存、渲染器与运行时仍需额外余量。两百万行输
 
 ## 前置条件与检查
 
-2026-09-05，提交 `9461362762a9f0366abea6b665554c6dc6c9bf47` 的 [macOS iOS 作业](https://github.com/dajiaohuang/solar/actions/runs/33943036884/job/101244140251) 通过 Go→Swift 基准、异常载荷/缓存/取消/投影测试，以及 Xcode 26.6 的 arm64/x86_64 未签名模拟器构建。[Android 作业](https://github.com/dajiaohuang/solar/actions/runs/33943036884/job/101244140351) 通过构建及 Java 基准检查。这是该提交的历史作业证据，不代表后续检出或整个 PR 全绿；两个作业均未启动模拟器，也未验证原生实时 HTTPS 渲染。
+2026-09-05，提交 `9461362762a9f0366abea6b665554c6dc6c9bf47` 的 [macOS iOS 作业](https://github.com/WorldOfOrbcraft/solar/actions/runs/33943036884/job/101244140251) 通过 Go→Swift 基准、异常载荷/缓存/取消/投影测试，以及 Xcode 26.6 的 arm64/x86_64 未签名模拟器构建。[Android 作业](https://github.com/WorldOfOrbcraft/solar/actions/runs/33943036884/job/101244140351) 通过构建及 Java 基准检查。这是该提交的历史作业证据，不代表后续检出或整个 PR 全绿；两个作业均未启动模拟器，也未验证原生实时 HTTPS 渲染。
 
-提交 `d4f622495be549e8a29ba228d230fcd92d46086d` 的[真实 SPK iOS 运行作业](https://github.com/dajiaohuang/solar/actions/runs/33945353295/job/101250378243) 通过两个 XCTest 用例，零失败（50.448 秒）。保留报告记录地球/月球/太阳三个已验证状态、明确缺失 ID 的基准、模式切换、缓存复用及后台恢复；HTTPS 清单为两次 manifest、两次 plan 和一次 tile，均为 HTTP 200，重载复用了已验证瓦片。这只证明被测模拟器竖切，不证明真机性能、全天体覆盖或完整离线运行。
+提交 `d4f622495be549e8a29ba228d230fcd92d46086d` 的[真实 SPK iOS 运行作业](https://github.com/WorldOfOrbcraft/solar/actions/runs/33945353295/job/101250378243) 通过两个 XCTest 用例，零失败（50.448 秒）。保留报告记录地球/月球/太阳三个已验证状态、明确缺失 ID 的基准、模式切换、缓存复用及后台恢复；HTTPS 清单为两次 manifest、两次 plan 和一次 tile，均为 HTTP 200，重载复用了已验证瓦片。这只证明被测模拟器竖切，不证明真机性能、全天体覆盖或完整离线运行。
 
 Android 在原生项目中直接使用 Android SDK API 36 与 JDK 21：
 

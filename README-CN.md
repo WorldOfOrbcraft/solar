@@ -8,7 +8,7 @@
 
 **浏览器原生的太阳系动力学与小天体图谱：场景可复现、数据可追溯、模型边界明确。**
 
-[![生产部署](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/dajiaohuang/solar/actions/workflows/deploy.yml)
+[![生产部署](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/WorldOfOrbcraft/solar/actions/workflows/deploy.yml)
 
 [打开 Solar Atlas](https://solar-five-woad.vercel.app/) · [English](./README.md) · [移动端构建](./MOBILE-CN.md) · [隐私说明](./PRIVACY-CN.md) · [科学模型与边界](#科学模型与边界) · [参与贡献](#参与贡献)
 

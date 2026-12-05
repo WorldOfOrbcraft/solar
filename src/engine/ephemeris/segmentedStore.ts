@@ -6,7 +6,7 @@ import { utcJulianDayToEt } from './timeScales'
 import type { CelestialBody } from '../../types'
 import { propagateTwoBody, type ForecastWindow } from './twoBodyForecast'
 import { decodeApproximationBinary } from './approximationBinary'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256, isGzip } from '@dajiaohuang/orbcraft/data/verified'
 
 export type ApproximationChunk = { path: string; bytes: number; sha256: string; startEt: number; endEt: number;
   segmentCount: number; sampledPositionErrorKm: number; sampledVelocityErrorKmS: number; encoding?: 'binary-chebyshev-v1' }
@@ -79,7 +79,7 @@ async function responseBytes(path: string, limit: number) {
   if (!response.ok || !response.body) throw new Error(`Approximation HTTP ${response.status}: ${path}`)
   const bytes = new Uint8Array(await readBoundedStream(response.body, limit))
   // Handle both gzip files and hosts that already applied Content-Encoding.
-  if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes
+  if (!isGzip(bytes)) return bytes
   if (typeof DecompressionStream === 'undefined') throw new Error('This browser does not support streamed gzip approximation delivery')
   return new Uint8Array(await decodeGzipBytes(bytes, limit))
 }
@@ -257,11 +257,12 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
             return
           }
           let raw = new Uint8Array(bytes)
-          if (raw[0] === 0x1f && raw[1] === 0x8b) {
+          if (isGzip(raw)) {
             raw = new Uint8Array(await decodeGzipBytes(raw, descriptor.bytes))
           }
-          const hash = await sha256Hex(raw)
-          if (raw.byteLength !== descriptor.bytes || hash !== descriptor.sha256) throw new Error('Approximation binary SHA-256 mismatch')
+          const mismatch = () => new Error('Approximation binary SHA-256 mismatch')
+          if (raw.byteLength !== descriptor.bytes) throw mismatch()
+          await assertSha256(raw, descriptor.sha256, 'approximation binary', mismatch)
           value = decodeApproximationBinary(raw) as ChunkDocument
         })
         if (value.schemaVersion !== 1 || value.id !== body.id || value.parentId !== body.parentId

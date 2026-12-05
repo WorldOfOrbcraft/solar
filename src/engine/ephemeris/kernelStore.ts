@@ -8,7 +8,7 @@ import type { CelestialBody } from '../../types'
 import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
-import { Admission, raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Admission, mapBounded, raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
 import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
@@ -255,19 +255,13 @@ async function awaitKernelFile(file: KernelFile, signal?: AbortSignal) {
 export async function ensureKernelFiles(ids: string[], signal?: AbortSignal) {
   throwIfAborted(signal)
   const files = exactEphemerisFiles(EPHEMERIS_MANIFEST.files, ids)
-  let cursor = 0
-  let failed = false
   // Bound transient read/hash buffers. Hundreds of small per-body files should
   // not pay a complete serial network round trip each, nor all load at once.
-  const consume = async () => {
-    while (!failed && cursor < files.length) {
-      throwIfAborted(signal)
-      const file = files[cursor++]
-      try { await awaitKernelFile(file, signal) } catch (error) { failed = true; throw error }
-    }
-  }
+  // A failure stops scheduling but leaves peers' shared loads to their consumers.
   try {
-    await Promise.all(Array.from({ length: Math.min(4, files.length) }, consume))
+    await mapBounded(files, 4, file => awaitKernelFile(file, signal), signal, { abortOnFailure: false })
+  } catch (error) {
+    throw signal?.aborted ? abortReason(signal) : error
   } finally {
     // Do not leave the last successful batch waiting on a timer. On an early
     // rejection, peers may still be loading, so their non-zero state remains.

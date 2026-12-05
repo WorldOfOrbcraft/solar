@@ -1,9 +1,10 @@
 import type { AsteroidManifest } from '../types'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type CatalogChecksums = ((path: string) => string) & { has: (path: string) => boolean; readonly retainedWeight: number }
 
 export async function catalogSha256(bytes: ArrayBuffer): Promise<string> {
-  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('')
+  return sha256Hex(bytes)
 }
 
 /** Bind checksum declarations to the same content descriptor as the producer.

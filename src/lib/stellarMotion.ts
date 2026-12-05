@@ -5,6 +5,7 @@ import { validateStellarCovariance, type StellarCovariance } from './stellarCova
 import { tcbToTdb } from '../engine/ephemeris/barycentricTime.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 import type { GaiaChunkDescriptor } from './gaiaChunks'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type StellarMotionRequest = {
   originalManifestBase64: string; originalRowsCsvBase64: string; sourceId: string
@@ -62,9 +63,9 @@ function validateEpochParts(raw: unknown, yearTCB: number) {
 }
 const digest = async (bytes: Uint8Array<ArrayBuffer>, signal?: AbortSignal) => {
   signal?.throwIfAborted()
-  const hash = await crypto.subtle.digest('SHA-256', bytes)
+  const hash = await sha256Hex(bytes)
   signal?.throwIfAborted()
-  return Array.from(new Uint8Array(hash), v => v.toString(16).padStart(2, '0')).join('')
+  return hash
 }
 export function stellarSourceBase64(bytes: Uint8Array, limit: number): string {
   if (!bytes.length || bytes.length > limit) throw new Error('Stellar source byte budget exceeded')

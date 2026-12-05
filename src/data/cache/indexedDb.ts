@@ -1,5 +1,7 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
+import { raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { CatalogAdmission, catalogAdmission } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
 
@@ -63,16 +65,6 @@ let preparePromise: Promise<void> | null = null
 type Payload = { buffer: ArrayBuffer; cached: boolean }
 type SharedRequest = { promise: Promise<Payload>; controller: AbortController; consumers: number; settled: boolean; releaseAdmission?: () => void }
 const inFlight = new Map<string, SharedRequest>()
-
-function withSignal<T>(promise: Promise<T>, signal?: AbortSignal): Promise<T> {
-  if (!signal) return promise
-  return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    promise.then(value => { signal.removeEventListener('abort', abort); resolve(value) }, error => { signal.removeEventListener('abort', abort); reject(error) })
-    if (signal.aborted) { signal.removeEventListener('abort', abort); abort() }
-  })
-}
 
 function acquireRequest(url: string, signal?: AbortSignal) {
   signal?.throwIfAborted()
@@ -411,7 +403,7 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
   let validationWork: Promise<void> | undefined
   let releaseValidation: (() => void) | undefined
   try {
-    const { buffer, cached } = await withSignal(request.promise, signal)
+    const { buffer, cached } = await raceAbort(request.promise, signal)
     signal?.throwIfAborted()
     releaseValidation = await validationAdmission.acquire(signal)
     signal?.throwIfAborted()
@@ -431,7 +423,7 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
         validation.signal.throwIfAborted()
         return validate?.(owned, validation.signal)
       })
-      await withSignal(validationWork, validation.signal)
+      await raceAbort(validationWork, validation.signal)
       if (performance.now() >= deadline) expired()
       validation.signal.throwIfAborted()
       if (owned.byteLength !== buffer.byteLength) throw new Error('Catalog validation detached or resized its source buffer')
@@ -457,7 +449,7 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
 }
 
 async function loadImmutableArrayBuffer(url: string, signal: AbortSignal) {
-  await withSignal(prepareDatasetCache(datasetVersionFromUrl(url)), signal)
+  await raceAbort(prepareDatasetCache(datasetVersionFromUrl(url)), signal)
   signal.throwIfAborted()
   const cached = await readCache(url, signal)
   signal.throwIfAborted()
@@ -485,7 +477,7 @@ async function decodeSourceJson<T>(bytes: ArrayBuffer, signal?: AbortSignal, exp
   if (bytes.byteLength > MAX_CATALOG_ARTIFACT_BYTES) throw new Error(`Catalog artifact exceeds ${MAX_CATALOG_ARTIFACT_BYTES} bytes`)
   if (expectedSha256 !== undefined) {
     if (!/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
-    const actual = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), byte => byte.toString(16).padStart(2, '0')).join('')
+    const actual = await sha256Hex(bytes)
     signal?.throwIfAborted()
     if (actual !== expectedSha256) throw new Error('Catalog JSON source SHA-256 mismatch')
   }

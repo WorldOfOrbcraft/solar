@@ -6,6 +6,7 @@ import { loadPckOrientation } from '../../data/loaders/pckOrientation.ts'
 import { validateStellarObserver, validateStellarObserverRequest, type StellarObserverRequest } from '../../lib/stellarObserver.ts'
 import { ellipsoidLimb } from './ellipsoidLimb.ts'
 import { intersectEllipsoidRay } from './ellipsoidRay.ts'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 type Vector = [number, number, number]
 export type StellarLimbInput = {
@@ -104,8 +105,7 @@ export async function runStellarLimbExperiment(options: {
   if (!orientation) throw new RangeError('No original orientation for exact station limb target ID')
   const limb = ellipsoidLimb(shape.radiiKm, orientation.j2000ToBodyFixed, observerJ2000Km)
   const sightline = intersectEllipsoidRay(shape.radiiKm, orientation.j2000ToBodyFixed, observerJ2000Km, report.experiment.coordinateDirectionBcrs)
-  const digest = async (bytes: ArrayBuffer) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), value => value.toString(16).padStart(2, '0')).join('')
-  const [inputHash, responseHash] = await Promise.all([digest(inputBytes), digest(responseBytes)])
+  const [inputHash, responseHash] = await Promise.all([sha256Hex(inputBytes), sha256Hex(responseBytes)])
   cancelled()
   return {
     schemaVersion: 1, model: 'source-gaia-ground-station-frozen-ellipsoid-ray-v1',

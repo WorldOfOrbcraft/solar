@@ -3,6 +3,7 @@ import type { BackendFrame, BackendStateEvidence, StateTileAudit } from './backe
 import type { BodyId, CelestialBody, Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
 import { retryAfterDelayMs, waitForRetry } from './retryableHttpResponse'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
 export const STATE_TILE_VERSION = 2
@@ -232,7 +233,7 @@ function bytesFromHex(value: string) {
 function digest(bytes: Uint8Array) {
   if (typeof crypto === 'undefined' || !crypto.subtle) return Promise.reject(new Error('State tile SHA-256 is unavailable'))
   const stable = new Uint8Array(bytes.byteLength); stable.set(bytes)
-  return crypto.subtle.digest('SHA-256', stable.buffer).then(value => hex(new Uint8Array(value)))
+  return sha256Hex(stable)
 }
 export async function digestStateTileRequestIds(ids: readonly string[]) {
   const encoded = ids.map(id => new TextEncoder().encode(id))

@@ -6,6 +6,7 @@ import { utcJulianDayToEt } from './timeScales'
 import type { CelestialBody } from '../../types'
 import { propagateTwoBody, type ForecastWindow } from './twoBodyForecast'
 import { decodeApproximationBinary } from './approximationBinary'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type ApproximationChunk = { path: string; bytes: number; sha256: string; startEt: number; endEt: number;
   segmentCount: number; sampledPositionErrorKm: number; sampledVelocityErrorKmS: number; encoding?: 'binary-chebyshev-v1' }
@@ -259,7 +260,7 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
           if (raw[0] === 0x1f && raw[1] === 0x8b) {
             raw = new Uint8Array(await decodeGzipBytes(raw, descriptor.bytes))
           }
-          const hash = [...new Uint8Array(await crypto.subtle.digest('SHA-256', raw))].map(byte => byte.toString(16).padStart(2, '0')).join('')
+          const hash = await sha256Hex(raw)
           if (raw.byteLength !== descriptor.bytes || hash !== descriptor.sha256) throw new Error('Approximation binary SHA-256 mismatch')
           value = decodeApproximationBinary(raw) as ChunkDocument
         })

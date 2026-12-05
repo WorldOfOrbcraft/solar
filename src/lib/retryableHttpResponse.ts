@@ -1,3 +1,5 @@
+import { abortableDelay } from '@dajiaohuang/orbcraft/data/concurrency'
+
 const MAX_RETRY_AFTER_MS = 30_000
 const DEFAULT_RETRY_DELAY_MS = 100
 
@@ -36,22 +38,7 @@ export function retryAfterDelayMs(response: Response) {
 export async function waitForRetry(milliseconds: number, signal: AbortSignal) {
   signal.throwIfAborted()
   if (milliseconds <= 0) return
-  await new Promise<void>((resolve, reject) => {
-    let settled = false
-
-    const finish = (error?: unknown) => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      signal.removeEventListener('abort', abort)
-      if (error === undefined) resolve()
-      else reject(error)
-    }
-    const abort = () => finish(signal.reason ?? new DOMException('Aborted', 'AbortError'))
-    const timer = setTimeout(() => finish(), milliseconds)
-    signal.addEventListener('abort', abort, { once: true })
-    if (signal.aborted) abort()
-  })
+  await abortableDelay(milliseconds, signal)
   signal.throwIfAborted()
 }
 

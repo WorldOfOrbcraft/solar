@@ -4,6 +4,7 @@ import { loadPckRadii } from '../../data/loaders/pckRadii.ts'
 import { sphericalOccultation } from './sphericalOccultation.ts'
 import { findOccultationContacts, OCCULTATION_MAX_EVALUATIONS, occultationScanIntervalCount } from './occultationContacts.ts'
 import { receptionLightTime } from '../ephemeris/receptionLightTime.ts'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type OccultationInput = {
   schemaVersion: 1; foregroundId: number; backgroundId: number; observerId: number
@@ -73,7 +74,7 @@ export async function runOccultationExperiment(options: {
       }
       return sphericalOccultation(body(front), body(back))
     } })
-  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), v => v.toString(16).padStart(2, '0')).join('')
+  const hash = await sha256Hex(bytes)
   if (signal?.aborted) throw new DOMException('Contact search cancelled', 'AbortError')
   return { schemaVersion: 2, calculation: aberration === 'CN' ? 'reception-spherical-occultation-contacts' : 'geometric-spherical-occultation-contacts',
     inputFile: { sha256: hash, bytes: bytes.byteLength, originalBase64: dynamicsSourceBase64(bytes), payload: input },

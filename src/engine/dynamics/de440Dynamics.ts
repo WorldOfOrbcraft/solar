@@ -5,8 +5,8 @@ import { SOLAR_RADIATION_PRESSURE, parseSolarRadiationPressure, withSolarRadiati
 import { parseDe440MassPlan } from './de440Gm.ts'
 
 import { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 export { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
-const digest = async (bytes: ArrayBuffer) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), value => value.toString(16).padStart(2, '0')).join('')
 // Error-free addition of two finite doubles (provided the sum stays finite).
 function twoSum(a: number, b: number): readonly [number, number] {
   const high = a + b, carried = high - a
@@ -39,7 +39,7 @@ export async function createDe440Dynamics(options: {
   // copy; the ownership contract forbids any later mutation by the caller.
   const bytes = takeSpkBytesOwnership ? options.spkBytes : options.spkBytes.slice(0)
   const gmBytes = new TextEncoder().encode(gmText)
-  const [spkHash, gmHash] = await Promise.all([digest(bytes), digest(gmBytes.buffer)])
+  const [spkHash, gmHash] = await Promise.all([sha256Hex(bytes), sha256Hex(gmBytes.buffer)])
   if (spkHash !== DE440_DYNAMICS_SOURCE.sha256 || gmHash !== DE440_DYNAMICS_SOURCE.gmSha256) throw new Error('DE440 dynamics source checksum mismatch')
   const kernel = new SpkKernel(bytes)
   if (kernel.segments.some(segment => segment.frame !== 1)) throw new Error('Dynamics source requires original J2000 segments')

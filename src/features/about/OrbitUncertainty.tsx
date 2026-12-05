@@ -13,7 +13,7 @@ import { useI18n } from '../../i18n/context'
 import { saveTextExport } from '../../lib/platform'
 import { dynamicsSourceBase64 } from '../../lib/dynamicsSourceBytes'
 import { readScientificSourceFile } from '../../lib/scientificSourceFile'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256, sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 const AU_KM = 149597870.7
 const GM_SHA = '924ddf4fb9ead9fe8a1aa55780bcabde40b09d00065d58226e24b68d8092f140'
@@ -114,9 +114,9 @@ export function OrbitUncertainty() {
     const work = beginWork()
     try {
       const gmBytes = new TextEncoder().encode(gmText)
-      const gmHash = await sha256Hex(gmBytes.buffer)
+      // A stale run's rejection is dropped by the work.check() guard below.
+      await assertSha256(gmBytes.buffer, GM_SHA, 'bundled DE440 GM source', () => new Error('Bundled DE440 GM source hash mismatch'))
       if (!work.check()) return
-      if (gmHash !== GM_SHA) throw new Error('Bundled DE440 GM source hash mismatch')
       const value = gmText.match(/BODY10_GM\s*=\s*\(\s*([\d.Ee+-]+)/)?.[1]
       const au3PerDay2 = Number(value) * 86400 ** 2 / AU_KM ** 3
       const converted = cartesianCovarianceAtSolutionEpoch(loaded.source, { au3PerDay2,

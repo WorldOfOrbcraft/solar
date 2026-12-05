@@ -2,11 +2,11 @@ import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
 
 /** Decoded catalog values keyed by a string, retained by entry count and an
- * optional deterministic weight. `prepare` (e.g. freezing) runs once inside the
+ * optional deterministic weight (count-only without a budget). `prepare` (e.g. freezing) runs once inside the
  * shared load, before the value is published or retained. */
 export function sharedCatalogCache<T>(maximumEntries: number, prepare: (value: T) => T = value => value,
   budget?: { maximumWeight: number; weigh: (value: T) => number }) {
-  const cache = new ByteCache<T>(budget?.maximumWeight ?? Number.MAX_SAFE_INTEGER, budget?.weigh ?? (() => 0), { maxEntries: maximumEntries })
+  const cache = new ByteCache<T>(budget?.maximumWeight ?? Number.POSITIVE_INFINITY, budget?.weigh ?? (() => 0), { maxEntries: maximumEntries })
   return {
     get: (key: string, load: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal) =>
       cache.get({ resource: 'solar-catalog', version: '', part: key }, async loadSignal => prepare(await load(loadSignal)), { signal }),

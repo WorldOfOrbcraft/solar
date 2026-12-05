@@ -1,5 +1,6 @@
 import { readBoundedStream } from '../../data/cache/boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
+import { lazyOnce } from '@dajiaohuang/orbcraft/data/concurrency'
 import { fetchImmutableArrayBuffer, parseMaybeGzipJson } from '../../data/cache/indexedDb'
 import { evaluateApproximation, segmentAt, type ApproximationSegment } from './segmentedApproximation'
 import { utcJulianDayToEt } from './timeScales'
@@ -23,7 +24,6 @@ const root = () => `${import.meta.env.BASE_URL}data/approximation/`
 const listeners = new Set<() => void>()
 let snapshot = { revision: 0, loading: 0, error: null as string | null }
 let manifest: ApproximationManifest | null = null
-let manifestPending: Promise<ApproximationManifest> | null = null
 const bodies = new Map<string, ApproximationBody>()
 const chunks = new Map<string, ChunkDocument>()
 const pending = new Map<string, Promise<void>>()
@@ -92,9 +92,8 @@ function awaitConsumer<T>(operation: Promise<T>, signal?: AbortSignal): Promise<
     operation.then(value => { signal.removeEventListener('abort', abort); resolve(value) }, error => { signal.removeEventListener('abort', abort); reject(error) })
   })
 }
-export async function loadApproximationManifest() {
-  if (manifest) return manifest
-  if (!manifestPending) manifestPending = (async () => {
+// One shared manifest load; a failed load is retried by the next caller.
+const manifestLoad = lazyOnce(async () => {
     const pointer = JSON.parse(new TextDecoder().decode(await responseBytes('index.json', 1024))) as { path: string; bytes: number; sha256: string }
     if (!/^manifests\/[a-f0-9]{64}\.json\.gz$/.test(pointer.path) || !digestPattern.test(pointer.sha256)
       || pointer.path !== `manifests/${pointer.sha256}.json.gz` || !Number.isSafeInteger(pointer.bytes)
@@ -167,8 +166,9 @@ export async function loadApproximationManifest() {
     }
     for (const body of value.bodies) bodies.set(body.id, body)
     manifest = value; emit({}, true); return value
-  })().catch(error => { manifestPending = null; throw error })
-  return manifestPending
+})
+export async function loadApproximationManifest() {
+  return manifest ?? manifestLoad()
 }
 type BodyIndexDocument = { schemaVersion: number; id: string; parentId: string; sourceManifestSha256: string; chunks: ApproximationChunk[] }
 function validateBodyIndex(body: ApproximationBody, document: BodyIndexDocument) {

@@ -17,6 +17,7 @@ import { trajectoryViews } from '../lib/trajectorySamples'
 import { PRODUCT_PROFILE } from '../lib/productAvailability'
 import { useBackendTrajectoryWorker } from './useBackendTrajectoryWorker'
 import { managedEphemerisWorker } from '../lib/managedEphemerisWorker'
+import { LatestFrameScheduler } from '@dajiaohuang/orbcraft/render/worker'
 
 type Params = {
   bodies: CelestialBody[]
@@ -33,6 +34,16 @@ type Params = {
   isPlaying?: boolean
 }
 
+type TrajectoryRun = {
+  worker: Worker
+  message: Omit<TrajectoryWorkerRequest, 'requestId'>
+  bodiesById: Map<BodyId, CelestialBody>
+  requestKey: string
+  sceneKey: string
+  epoch: number
+}
+type TrajectoryReply = { packed: NonNullable<TrajectoryWorkerResponse['packed']> } | { error: string }
+
 export function useTrajectoryWorker(params: Params) {
   const {
     bodies,
@@ -48,7 +59,6 @@ export function useTrajectoryWorker(params: Params) {
   } = params
   const workerRef = useRef<Worker | null>(null)
   const workerKernelIdsRef = useRef<Set<string>>(new Set())
-  const latestRequestId = useRef(0)
   const [trajectories, setTrajectories] = useState<TrajectorySample[]>([])
   const [trajectoryUnavailableBodyIds, setTrajectoryUnavailableBodyIds] = useState<BodyId[]>([])
   const [progress, setProgress] = useState(0)
@@ -113,6 +123,48 @@ export function useTrajectoryWorker(params: Params) {
     }) : { currentPositions: EMPTY_CURRENT_POSITIONS, missingBodyIds: bodies.map(body => body.id), maxDistance: 0, trajectoryUnavailableBodyIds: [] as BodyId[] }
   }, [backendEnabled, bodies, bodiesById, currentFrame, currentJulianDay, referenceId, resolveBodyPosition, ephemerisRevision])
 
+  // One local history runs at a time. A newer request is sent at once and the
+  // superseded one is cancelled in the worker; its late replies are dropped.
+  const [scheduler] = useState(() => {
+    let sent: { id: number; worker: Worker } | undefined
+    const failCurrent = (message: string, worker: Worker) => {
+      setTrajectories([]); setTrajectoryUnavailableBodyIds([])
+      setProgress(0); setError(message); setIsComputing(false)
+      worker.terminate()
+      if (workerRef.current === worker) { workerRef.current = null; workerKernelIdsRef.current.clear() }
+    }
+    const instance: LatestFrameScheduler<TrajectoryRun, TrajectoryReply, number> = new LatestFrameScheduler<TrajectoryRun, TrajectoryReply, number>({
+      preempt: true,
+      abortOnCancel: true,
+      send(id, run) {
+        sent = { id, worker: run.worker }
+        try { run.worker.postMessage({ ...run.message, requestId: id } satisfies TrajectoryWorkerRequest) }
+        catch (reason) { instance.fail(id, { error: reason instanceof Error ? reason.message : String(reason) }) }
+      },
+      abort(id) {
+        const worker = sent?.id === id ? sent.worker : undefined
+        if (!worker || workerRef.current !== worker) return
+        try { worker.postMessage({ type: 'cancel', requestId: id }) }
+        catch { worker.terminate(); workerRef.current = null }
+      },
+      progress: value => setProgress(value),
+      present(reply, run) {
+        if ('error' in reply) { failCurrent(reply.error, run.worker); return }
+        let views: TrajectorySample[]
+        try { views = trajectoryViews(reply.packed, run.bodiesById) }
+        catch (reason) { failCurrent(reason instanceof Error ? reason.message : String(reason), run.worker); return }
+        setTrajectories(views)
+        setTrajectoryUnavailableBodyIds(reply.packed.trajectoryUnavailableBodyIds ?? [])
+        setCompletedRequestKey(run.requestKey)
+        setCompletedSceneKey(run.sceneKey)
+        setCompletedEpoch(run.epoch)
+        setProgress(1)
+        setIsComputing(false)
+      },
+    })
+    return instance
+  })
+
   useEffect(() => {
     if (backendEnabled) return
     // A large preset may install hundreds of files. Current positions can
@@ -134,7 +186,7 @@ export function useTrajectoryWorker(params: Params) {
     }
     // Preserve verified kernel buffers across clock updates; recreating a
     // worker every trail tick would repeatedly download/hash/parse megabytes.
-    let active = true, settled = false
+    let active = true
     let worker: Worker
     const requestedKernelIds = new Set(trajectoryKernelIds)
     // A persistent worker keeps parsed SPKs installed. Reuse is safe when its
@@ -156,81 +208,60 @@ export function useTrajectoryWorker(params: Params) {
     }
     workerRef.current = worker
     for (const id of requestedKernelIds) workerKernelIdsRef.current.add(id)
-    const requestId = latestRequestId.current + 1
-    latestRequestId.current = requestId
-    queueMicrotask(() => {
-      if (!active || settled || latestRequestId.current !== requestId) return
-      setIsComputing(true)
-      setProgress(0)
-      setError(null)
-    })
 
-    const fail = (message: string) => {
-      if (!active || settled || requestId !== latestRequestId.current) return
-      settled = true
-      setTrajectories([]); setTrajectoryUnavailableBodyIds([])
-      setProgress(0); setError(message); setIsComputing(false)
-      worker.terminate()
-      if (workerRef.current === worker) { workerRef.current = null; workerKernelIdsRef.current.clear() }
-    }
     worker.onmessage = (event: MessageEvent<TrajectoryWorkerResponse>) => {
       const response = event.data
-      if (!active || settled || !response || response.requestId !== requestId || requestId !== latestRequestId.current) return
+      if (!active || !response || response.requestId !== scheduler.runningId) return
+      const id = response.requestId
       if (response.type === 'progress') {
-        if (typeof response.progress !== 'number' || !Number.isFinite(response.progress) || response.progress < 0 || response.progress > 1) { fail('Invalid trajectory progress'); return }
-        setProgress(response.progress)
+        if (typeof response.progress !== 'number' || !Number.isFinite(response.progress) || response.progress < 0 || response.progress > 1) { scheduler.fail(id, { error: 'Invalid trajectory progress' }); return }
+        scheduler.report(id, response.progress)
       } else if (response.type === 'result' && response.packed) {
-        let views: TrajectorySample[]
-        try { views = trajectoryViews(response.packed, bodiesById) }
-        catch (reason) { fail(reason instanceof Error ? reason.message : String(reason)); return }
-        settled = true
-        setTrajectories(views)
-        setTrajectoryUnavailableBodyIds(response.packed.trajectoryUnavailableBodyIds ?? [])
-        setCompletedRequestKey(requestKey)
-        setCompletedSceneKey(sceneKey)
-        setCompletedEpoch(trajectoryJulianDay)
-        setProgress(1)
-        setIsComputing(false)
+        scheduler.complete(id, { packed: response.packed })
       } else if (response.type === 'error') {
-        fail(response.error ?? 'Trajectory worker failed')
-      } else fail('Invalid trajectory worker response')
+        scheduler.fail(id, { error: response.error ?? 'Trajectory worker failed' })
+      } else scheduler.fail(id, { error: 'Invalid trajectory worker response' })
     }
     const workerFailed = (message: string) => {
-      fail(message)
+      const id = scheduler.runningId
+      if (active && id !== undefined) scheduler.fail(id, { error: message })
       // A worker that fails after delivering a valid result cannot be reused.
       if (workerRef.current === worker) { worker.terminate(); workerRef.current = null }
     }
     worker.onerror = event => workerFailed(event.message || 'Trajectory worker failed')
     worker.onmessageerror = () => workerFailed('Trajectory worker response could not be decoded')
 
-    const request: TrajectoryWorkerRequest = {
-      type: 'compute',
-      ephemerisFiles: trajectoryKernelIds,
-      requestId,
-      bodies: trajectoryBodies,
-      resolutionBodies,
-      referenceId,
-      centerJulianDay: trajectoryJulianDay,
-      historyDays,
-      sampleCount,
-    }
-    try { worker.postMessage(request) }
-    catch (reason) { fail(reason instanceof Error ? reason.message : String(reason)) }
+    scheduler.request({
+      worker, bodiesById, requestKey, sceneKey, epoch: trajectoryJulianDay,
+      message: {
+        type: 'compute',
+        ephemerisFiles: trajectoryKernelIds,
+        bodies: trajectoryBodies,
+        resolutionBodies,
+        referenceId,
+        centerJulianDay: trajectoryJulianDay,
+        historyDays,
+        sampleCount,
+      },
+    })
+    const requestId = scheduler.runningId
+    queueMicrotask(() => {
+      if (!active || requestId === undefined || scheduler.runningId !== requestId) return
+      setIsComputing(true)
+      setProgress(0)
+      setError(null)
+    })
 
-    return () => {
-      active = false
-      if (workerRef.current === worker) {
-        try { worker.postMessage({ type: 'cancel', requestId }) }
-        catch { worker.terminate(); workerRef.current = null }
-      }
-    }
-  }, [backendEnabled, trajectoryBodies, trajectoryKernelIds, bodiesById, ephemerisLoading, historyDays, referenceId, requestKey, resolutionBodies, sampleCount, trajectoryJulianDay, sceneKey])
+    // The next request (or unmount) cancels this one in the worker.
+    return () => { active = false }
+  }, [scheduler, backendEnabled, trajectoryBodies, trajectoryKernelIds, bodiesById, ephemerisLoading, historyDays, referenceId, requestKey, resolutionBodies, sampleCount, trajectoryJulianDay, sceneKey])
 
   useEffect(() => () => {
+    scheduler.cancel()
     workerRef.current?.terminate()
     workerRef.current = null
     workerKernelIdsRef.current.clear()
-  }, [])
+  }, [scheduler])
 
   const historyReady = completedRequestKey === requestKey || Boolean(params.isPlaying && completedSceneKey === sceneKey)
   const frame = useMemo(() => ({

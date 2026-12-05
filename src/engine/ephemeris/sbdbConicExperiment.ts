@@ -1,13 +1,14 @@
 import { decodeSbdbConic, splitTdbDay } from '../../data/loaders/sbdbConic'
 import { DE440_DYNAMICS_SOURCE } from '../dynamics/de440Dynamics'
 import { propagatePeriapsisConic } from './conicPeriapsis'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export async function sbdbConicExperiment(sourceBytes: Uint8Array, gmText: string, epochTdbText: string, signal?: AbortSignal) {
   signal?.throwIfAborted()
   const source = await decodeSbdbConic(sourceBytes, signal), target = splitTdbDay(epochTdbText)
   signal?.throwIfAborted()
   const gmBytes = new TextEncoder().encode(gmText)
-  const hash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',gmBytes)),v=>v.toString(16).padStart(2,'0')).join('')
+  const hash = await sha256Hex(gmBytes)
   signal?.throwIfAborted()
   if (hash !== DE440_DYNAMICS_SOURCE.gmSha256) throw new Error('Adopted solar GM source checksum mismatch')
   const gm = Number(gmText.match(/BODY10_GM\s*=\s*\(\s*([\d.EeDd+-]+)/)?.[1].replace(/[dD]/,'E'))

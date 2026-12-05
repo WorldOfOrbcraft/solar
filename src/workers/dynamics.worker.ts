@@ -10,6 +10,7 @@ import { searchEnsembleDistanceEvents } from '../engine/dynamics/ensembleDistanc
 import { sampleSbdbCovariance } from '../engine/ephemeris/covarianceSampling'
 import { dynamicsCalculation, validateDynamicsRequest, type DynamicsRequest } from './dynamics.protocol'
 import { dynamicsSourceBase64 } from '../lib/dynamicsSourceBytes'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 const scope = self as DedicatedWorkerGlobalScope
 let started = false
@@ -37,7 +38,7 @@ scope.onmessage = (event: MessageEvent<DynamicsRequest>) => {
       const input = covariance ? null : parseDynamicsInitial(payload)
       const adoptSrp = event.data.adoptSolarRadiationPressure ?? false
       if (typeof adoptSrp !== 'boolean' || Boolean(input?.solarRadiationPressure) !== adoptSrp) throw new RangeError('Solar radiation pressure requires manual initial conditions with explicit parameters and adoption; covariance adoption is unsupported')
-      const inputHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', initialBytes)), v => v.toString(16).padStart(2, '0')).join('')
+      const inputHash = await sha256Hex(initialBytes)
       const spkBytes = await fetchDe440Bytes()
       const dynamics = await createDe440Dynamics({ spkBytes, takeSpkBytesOwnership: true, gmText, referenceEpochTdb: covariance ? covariance.solutionEpochTdb : input!.referenceEpochTdb,
         elapsedRangeSeconds: [Math.min(0, durationSeconds), Math.max(0, durationSeconds)], exclusionKm: Object.fromEntries(DE440_FORCE_IDS.map(id => [id, exclusionKm])), solarRelativity, solarRadiationPressure: input?.solarRadiationPressure })

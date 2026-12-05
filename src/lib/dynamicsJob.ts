@@ -3,6 +3,7 @@ import { checkDynamicsReceipt } from './dynamicsReceipt'
 import { dynamicsSourceBase64 } from './dynamicsSourceBytes'
 import { reserveKernelBuffers } from '../engine/ephemeris/kernelBufferBudget'
 import { DE440_DYNAMICS_SOURCE } from '../engine/dynamics/de440Source'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export const DYNAMICS_JOB_TIMEOUT_MS = 300_000
 export type DynamicsJob = { terminate: () => void }
@@ -73,8 +74,7 @@ export function startDynamicsJob<T>(message: DynamicsRequest, transfer: Transfer
   try {
     // Digest an owned copy before transferring the original buffer. Hashing and
     // worker execution may overlap; the deadline remains live through binding.
-    sourceHash = crypto.subtle.digest('SHA-256', request.initialBytes.slice(0)).then(bytes =>
-      Array.from(new Uint8Array(bytes), value => value.toString(16).padStart(2, '0')).join(''))
+    sourceHash = sha256Hex(request.initialBytes.slice(0))
     void sourceHash.catch(error => fail(error instanceof Error ? error.message : String(error)))
     if (performance.now() >= deadline) throw new Error(timeoutMessage)
     worker.postMessage(request, transfer)

@@ -1,5 +1,5 @@
 import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson } from '../data/cache/indexedDb'
-import { catalogBatch, catalogForEachBounded, SharedCatalogCache } from '../data/cache/sharedCatalogCache'
+import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data/cache/sharedCatalogCache'
 import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
 import { readBoundedStream } from '../data/cache/boundedStream'
 import { bindDatasetProvenance } from './datasetProvenance'
@@ -56,22 +56,22 @@ function catalogRowWeight(records: AsteroidIndexEntry[]): number {
   return weight
 }
 const rowCacheBudget = { maximumWeight: 32 * 1024 * 1024, weigh: catalogRowWeight }
-const searchBucketCache = new SharedCatalogCache<AsteroidIndexEntry[]>(MAX_SEARCH_BUCKET_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const chunkCache = new SharedCatalogCache<AsteroidRecord[]>(MAX_CHUNK_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const lookupCache = new SharedCatalogCache<AsteroidIndexEntry[]>(MAX_LOOKUP_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const sampleCache = new SharedCatalogCache<AsteroidRecord[]>(2, freezeCatalogRows, rowCacheBudget)
-const summaryCache = new SharedCatalogCache<CatalogSummary>(2, freezeCatalogSummary, {
+const searchBucketCache = sharedCatalogCache<AsteroidIndexEntry[]>(MAX_SEARCH_BUCKET_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
+const chunkCache = sharedCatalogCache<AsteroidRecord[]>(MAX_CHUNK_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
+const lookupCache = sharedCatalogCache<AsteroidIndexEntry[]>(MAX_LOOKUP_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
+const sampleCache = sharedCatalogCache<AsteroidRecord[]>(2, freezeCatalogRows, rowCacheBudget)
+const summaryCache = sharedCatalogCache<CatalogSummary>(2, freezeCatalogSummary, {
   maximumWeight: 1024 * 1024,
   weigh: summary => 256 + summary.sourceSha256.length * 2 +
     Object.keys(summary.categoryCounts).reduce((total, key) => total + 48 + key.length * 2, 0) +
     Object.keys(summary.numericRanges).reduce((total, key) => total + 96 + key.length * 2, 0),
 })
-const checksumCache = new SharedCatalogCache<CatalogChecksums>(2, value => value, {
+const checksumCache = sharedCatalogCache<CatalogChecksums>(2, value => value, {
   maximumWeight: 8 * 1024 * 1024, weigh: value => value.retainedWeight,
 })
 let activeManifest: AsteroidManifest | null = null
 let manifestRequestGeneration = 0
-const manifestCache = new SharedCatalogCache<{ manifest: AsteroidManifest; releaseRoot: string }>(4)
+const manifestCache = sharedCatalogCache<{ manifest: AsteroidManifest; releaseRoot: string }>(4)
 
 function catalogCacheKey(root: string, manifest: AsteroidManifest | null, ...artifact: unknown[]) {
   return JSON.stringify([root, manifest?.version ?? null, manifest?.contentSha256 ?? null,

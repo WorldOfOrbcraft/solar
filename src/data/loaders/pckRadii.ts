@@ -1,5 +1,5 @@
 import evidence from '../pck00011.source.json' with { type: 'json' }
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
 
 export const PCK_RADII_SOURCE = Object.freeze({ ...evidence })
 export type BodyRadii = {
@@ -15,8 +15,7 @@ export type BodyRadii = {
 export async function readPinnedPckData(input: ArrayBuffer) {
   if (input.byteLength !== evidence.bytes) throw new RangeError('PCK source size mismatch')
   const bytes = input.slice(0)
-  const hash = await sha256Hex(bytes)
-  if (hash !== evidence.sha256) throw new RangeError('PCK source checksum mismatch')
+  await assertSha256(bytes, evidence.sha256, 'PCK source', () => new RangeError('PCK source checksum mismatch'))
   const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   const blocks: string[] = []
   let active = false

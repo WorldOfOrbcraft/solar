@@ -1,5 +1,5 @@
 import { createShardWindow, readStreamArtifact, type ShardWindowDiagnostics } from '@dajiaohuang/orbcraft/data/stream'
-import { catalogAdmission } from '../data/cache/catalogAdmission'
+import { acquireCatalogSlot, catalogAdmission } from '../data/cache/catalogAdmission'
 import { createCatalogPointWorkspace, prepareCatalogSourceRowsRange, PREPARED_CATALOG_STRIDE, propagatePreparedCatalogPositions, type CatalogPointWorkspace, type PreparedCatalogElements } from '../engine/ephemeris/catalogPoints'
 import { utcJulianDayToTt } from '../engine/ephemeris/timeScales'
 import { catalogOrbitMaximumSpeedAUPerTtDay, catalogSpeedUpperBoundAUPerTtDay } from '../engine/ephemeris/catalogTemporalBudget'
@@ -14,7 +14,7 @@ import { normalizeSearchText, validateBinaryElements } from './catalogLoader'
 import { bindCatalogChecksums, type CatalogChecksums } from './catalogIntegrity'
 import { validateCatalogMetadataRow } from './catalogRecordValidation'
 import type { AsteroidIndexEntry, AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
 
 export const CATALOG_STREAM_CONCURRENCY = 4
 export const CATALOG_STREAM_ARTIFACT_TIMEOUT_MS = 30_000
@@ -235,11 +235,10 @@ function fetchArtifact(url: string, maximumBytes: number, expectedHash: string |
   return readStreamArtifact(gzip ? `${url}.gz` : url, {
     maximumBytes, signal, timeoutMs: CATALOG_STREAM_ARTIFACT_TIMEOUT_MS,
     gzip: gzip ? {maximumEncodedBytes: maximumBytes} : undefined,
-    acquire: artifactSignal => catalogAdmission.acquire(artifactSignal),
+    acquire: artifactSignal => acquireCatalogSlot(catalogAdmission, artifactSignal),
     verify: expectedHash === undefined ? undefined : async (buffer, artifactSignal) => {
-      const actualHash = await sha256Hex(buffer)
+      await assertSha256(buffer, expectedHash, 'catalog artifact', () => new Error('Catalog artifact SHA-256 mismatch'))
       artifactSignal.throwIfAborted()
-      if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
     },
   })
 }

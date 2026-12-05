@@ -1,8 +1,8 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
-import { CatalogAdmission, catalogAdmission } from './catalogAdmission'
+import { assertSha256, isGzip } from '@dajiaohuang/orbcraft/data/verified'
+import { acquireCatalogSlot, catalogAdmission, catalogAdmissionSlots } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
 
 const DATABASE_NAME = 'solar-atlas-data-v1'
@@ -18,7 +18,7 @@ const CATALOG_VALIDATION_MS = 30_000
 // Shared downloads do not bound copies: every consumer owns its validator input.
 // Two admitted copies of at most 64 MiB each; parsed objects, decompression,
 // retained caller results and other realms have separate lifetime/budget scopes.
-const validationAdmission = new CatalogAdmission(2)
+const validationAdmission = catalogAdmissionSlots(2)
 
 // Optional persistence must not retain every completed network buffer after
 // the acquisition lease is released. This is per realm, not browser-wide RSS.
@@ -72,7 +72,7 @@ function acquireRequest(url: string, signal?: AbortSignal) {
   if (!pending) {
     const controller = new AbortController()
     let timeout: ReturnType<typeof setTimeout> | undefined
-    const created: SharedRequest = { controller, consumers: 0, settled: false, promise: catalogAdmission.acquire(controller.signal).then(release => {
+    const created: SharedRequest = { controller, consumers: 0, settled: false, promise: acquireCatalogSlot(catalogAdmission, controller.signal).then(release => {
       created.releaseAdmission = release
       controller.signal.throwIfAborted()
       timeout = setTimeout(() => controller.abort(new DOMException('Catalog acquisition exceeded 60 seconds', 'TimeoutError')), CATALOG_ACQUISITION_MS)
@@ -405,7 +405,7 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
   try {
     const { buffer, cached } = await raceAbort(request.promise, signal)
     signal?.throwIfAborted()
-    releaseValidation = await validationAdmission.acquire(signal)
+    releaseValidation = await acquireCatalogSlot(validationAdmission, signal)
     signal?.throwIfAborted()
     // A callback can write to or transfer its argument. Never expose the
     // shared transport bytes used by siblings and deferred persistence.
@@ -477,9 +477,8 @@ async function decodeSourceJson<T>(bytes: ArrayBuffer, signal?: AbortSignal, exp
   if (bytes.byteLength > MAX_CATALOG_ARTIFACT_BYTES) throw new Error(`Catalog artifact exceeds ${MAX_CATALOG_ARTIFACT_BYTES} bytes`)
   if (expectedSha256 !== undefined) {
     if (!/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
-    const actual = await sha256Hex(bytes)
+    await assertSha256(bytes, expectedSha256, 'catalog JSON', () => new Error('Catalog JSON source SHA-256 mismatch'))
     signal?.throwIfAborted()
-    if (actual !== expectedSha256) throw new Error('Catalog JSON source SHA-256 mismatch')
   }
   return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as T
 }
@@ -497,9 +496,7 @@ export async function parseMaybeGzipJson<T>(buffer: ArrayBuffer, maximumBytes = 
   }
   if (expectedSha256 !== undefined && !/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
   if (buffer.byteLength > maximumBytes) throw new Error(`Catalog artifact exceeds ${maximumBytes} bytes`)
-  const header = new Uint8Array(buffer, 0, Math.min(buffer.byteLength, 2))
-  const isGzip = header[0] === 0x1f && header[1] === 0x8b
-  if (!isGzip) return decodeSourceJson<T>(buffer, signal, expectedSha256)
+  if (!isGzip(buffer)) return decodeSourceJson<T>(buffer, signal, expectedSha256)
   if (typeof DecompressionStream === 'undefined') {
     throw new Error('This browser does not support streamed gzip dataset delivery.')
   }

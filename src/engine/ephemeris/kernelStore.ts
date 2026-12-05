@@ -9,7 +9,7 @@ import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
 import { Admission, mapBounded, raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
 export const EPHEMERIS_MANIFEST = manifestData as { schemaVersion: number; id: string; profile?: string; files: KernelFile[] }
@@ -106,8 +106,7 @@ export async function installKernel(id: string, buffer: ArrayBuffer, publishNow 
     // Own the bytes before the first await: callers cannot mutate or detach
     // the scientific source while hashing or after registration.
     const owned = buffer.slice(0)
-    const digest = await sha256Hex(owned)
-    if (digest !== file.sha256) throw new Error(`Ephemeris ${id}: checksum mismatch`)
+    const digest = await assertSha256(owned, file.sha256, `Ephemeris ${id}`, () => new Error(`Ephemeris ${id}: checksum mismatch`))
     if (installed.has(id)) throw new Error(`Ephemeris ${id}: already installed`)
     const kernel = new SpkKernel(owned)
     registerKernel(file, kernel, digest, false)
@@ -173,9 +172,8 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
     }
     if (offset !== bytes.length) throw new Error(`Ephemeris ${file.id}: truncated response`)
     const buffer = bytes.buffer
-    const digest = await sha256Hex(buffer)
+    const digest = await assertSha256(buffer, file.sha256, `Ephemeris ${file.id}`, () => new Error(`Ephemeris ${file.id}: checksum mismatch`))
     checkDeadline()
-    if (digest !== file.sha256) throw new Error(`Ephemeris ${file.id}: checksum mismatch`)
     const kernel = new SpkKernel(buffer)
     checkDeadline()
     // A direct installer may have supplied this identity while fetch awaited.

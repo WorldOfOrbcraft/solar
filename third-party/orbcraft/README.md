@@ -1,3 +1,3 @@
 # Orbcraft release package
 
-`dajiaohuang-orbcraft-0.10.1.tgz` is the upstream [Orbcraft v0.10.1](https://github.com/WorldOfOrbcraft/orbcraft/releases/tag/v0.10.1) npm package (MIT). Its SHA-256 is `b10ff5d3c7e400e15658b1ddbf1de84e861ed0c8f7f6c70c6a0266987f165c3b`. The archive provides a standalone `npm ci` from a Solar checkout and contains the upstream license. The package lock also verifies the archive's integrity.
+`dajiaohuang-orbcraft-0.10.2.tgz` is the upstream [Orbcraft v0.10.2](https://github.com/WorldOfOrbcraft/orbcraft/releases/tag/v0.10.2) npm package (MIT). Its SHA-256 is `1724a7f8f8bb6dfe29529574c11d1cf9b0b7327711c9a8971c6700c326547f94`. The archive provides a standalone `npm ci` from a Solar checkout and contains the upstream license. The package lock also verifies the archive's integrity.

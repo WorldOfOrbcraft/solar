@@ -1,6 +1,7 @@
 import gmText from '../data/gm_de440.tpc?raw'
 import { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from '../engine/dynamics/de440Source.ts'
 import { parseDe440MassPlan } from '../engine/dynamics/de440Gm.ts'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 const record = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid DE440 mass evidence')
@@ -11,7 +12,7 @@ const record = (value: unknown): Record<string, unknown> => {
 export async function checkDe440MassReceipt(value: unknown, exclusionKm: number) {
   if (!Array.isArray(value) || value.length !== DE440_FORCE_IDS.length) throw new Error('DE440 mass plan shape mismatch')
   const gmBytes = new TextEncoder().encode(gmText)
-  const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',gmBytes)), byte => byte.toString(16).padStart(2,'0')).join('')
+  const digest = await sha256Hex(gmBytes)
   if (digest !== DE440_DYNAMICS_SOURCE.gmSha256) throw new Error('Local DE440 GM source checksum mismatch')
   const exclusions = Object.fromEntries(DE440_FORCE_IDS.map(id => [id, exclusionKm]))
   const expected = parseDe440MassPlan(gmText, exclusions)

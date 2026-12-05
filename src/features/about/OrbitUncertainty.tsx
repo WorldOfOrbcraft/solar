@@ -13,12 +13,12 @@ import { useI18n } from '../../i18n/context'
 import { saveTextExport } from '../../lib/platform'
 import { dynamicsSourceBase64 } from '../../lib/dynamicsSourceBytes'
 import { readScientificSourceFile } from '../../lib/scientificSourceFile'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 const AU_KM = 149597870.7
 const GM_SHA = '924ddf4fb9ead9fe8a1aa55780bcabde40b09d00065d58226e24b68d8092f140'
 type Loaded = { source: SbdbCovariance; sourceSha256: string; sourceBytes: number; sourceName: string; originalBase64: string }
 type Converted = ReturnType<typeof cartesianCovarianceAtSolutionEpoch>
-const sha = async (bytes: ArrayBuffer) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), v => v.toString(16).padStart(2, '0')).join('')
 const extraCovarianceAxes = (source: SbdbCovariance) => source.labels.slice(6).map((label, index) => ({
   label, value: source.nominal[index + 6], units: source.units[index + 6],
 }))
@@ -72,7 +72,7 @@ export function OrbitUncertainty() {
       const source = parseSbdbCovariance(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
       const originalBase64 = dynamicsSourceBase64(bytes)
       if (!work.check()) return
-      const sourceSha256 = await sha(bytes)
+      const sourceSha256 = await sha256Hex(bytes)
       if (work.check()) { setLoaded({ source, sourceSha256, sourceBytes: bytes.byteLength, sourceName: file.name, originalBase64 }); setInputBytes(bytes) }
     } catch (reason) { if (work.check()) setError(reason instanceof Error ? reason.message : String(reason)) }
     finally { work.finish() }
@@ -114,7 +114,7 @@ export function OrbitUncertainty() {
     const work = beginWork()
     try {
       const gmBytes = new TextEncoder().encode(gmText)
-      const gmHash = await sha(gmBytes.buffer)
+      const gmHash = await sha256Hex(gmBytes.buffer)
       if (!work.check()) return
       if (gmHash !== GM_SHA) throw new Error('Bundled DE440 GM source hash mismatch')
       const value = gmText.match(/BODY10_GM\s*=\s*\(\s*([\d.Ee+-]+)/)?.[1]

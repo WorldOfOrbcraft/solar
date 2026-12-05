@@ -14,6 +14,7 @@ import { normalizeSearchText, validateBinaryElements } from './catalogLoader'
 import { bindCatalogChecksums, type CatalogChecksums } from './catalogIntegrity'
 import { validateCatalogMetadataRow } from './catalogRecordValidation'
 import type { AsteroidIndexEntry, AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export const CATALOG_STREAM_CONCURRENCY = 4
 export const CATALOG_STREAM_ARTIFACT_TIMEOUT_MS = 30_000
@@ -228,11 +229,6 @@ export function planCatalogStream(manifest: AsteroidManifest, requestedRows: num
     budgetBytes, reservedBytes: fixed + winnerPriorityBytes + capacity * perPoint, metadataMaximumBytes, metadataReservedBytes: metadataBytes }
 }
 
-async function sha256(buffer: ArrayBuffer) {
-  const digest = await crypto.subtle.digest('SHA-256', buffer)
-  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('')
-}
-
 /** HTTP caching remains available; this path avoids unbounded asynchronous
  * IndexedDB writes. */
 function fetchArtifact(url: string, maximumBytes: number, expectedHash: string | undefined, signal: AbortSignal, gzip = false) {
@@ -241,7 +237,7 @@ function fetchArtifact(url: string, maximumBytes: number, expectedHash: string |
     gzip: gzip ? {maximumEncodedBytes: maximumBytes} : undefined,
     acquire: artifactSignal => catalogAdmission.acquire(artifactSignal),
     verify: expectedHash === undefined ? undefined : async (buffer, artifactSignal) => {
-      const actualHash = await sha256(buffer)
+      const actualHash = await sha256Hex(buffer)
       artifactSignal.throwIfAborted()
       if (actualHash !== expectedHash) throw new Error('Catalog artifact SHA-256 mismatch')
     },

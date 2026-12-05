@@ -1,3 +1,5 @@
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+
 export const TRANSITION_MATRIX_INTEGRITY_ALGORITHM = 'sha256-row-major-f64le-v1'
 const scope = 'receipt-content-integrity-only'
 const limitation = 'Confirms the reported matrix bytes were not changed after worker production; it is not an independent numerical or physical validation.'
@@ -11,9 +13,9 @@ function encode(values: readonly number[]) {
 
 export async function createTransitionMatrixIntegrity(values: readonly number[]) {
   const bytes = encode(values)
-  const digest = await crypto.subtle.digest('SHA-256',bytes)
+  const sha256 = await sha256Hex(bytes)
   return { algorithm: TRANSITION_MATRIX_INTEGRITY_ALGORITHM,
-    sha256: Array.from(new Uint8Array(digest),value => value.toString(16).padStart(2,'0')).join(''),
+    sha256,
     scope, limitation }
 }
 

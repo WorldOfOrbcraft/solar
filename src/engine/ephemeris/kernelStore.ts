@@ -8,6 +8,8 @@ import type { CelestialBody } from '../../types'
 import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
+import { Admission, raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
 export const EPHEMERIS_MANIFEST = manifestData as { schemaVersion: number; id: string; profile?: string; files: KernelFile[] }
@@ -34,55 +36,22 @@ type PendingKernelLoad = { promise: Promise<void>; controller: AbortController; 
 const pending = new Map<string, PendingKernelLoad>()
 const failures = new Map<string, string>()
 const failureMessage = () => [...failures.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, message]) => message).join('\n') || null
-let activeLoads = 0
 let loadingCount = 0
-type LoadWaiter = { signal: AbortSignal; resolve: () => void; reject: (reason: unknown) => void; onAbort: () => void }
-const loadWaiters: LoadWaiter[] = []
+const loadSlots = new Admission(4)
 function abortReason(signal: AbortSignal) {
   return signal.reason instanceof Error ? signal.reason : new DOMException('Ephemeris loading cancelled', 'AbortError')
 }
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw abortReason(signal)
 }
-function waitWithAbort(promise: Promise<void>, signal?: AbortSignal) {
-  if (!signal) return promise
-  if (signal.aborted) return Promise.reject(abortReason(signal))
-  return new Promise<void>((resolve, reject) => {
-    const cleanup = () => signal.removeEventListener('abort', onAbort)
-    const onAbort = () => { cleanup(); reject(abortReason(signal)) }
-    signal.addEventListener('abort', onAbort, { once: true })
-    promise.then(value => { cleanup(); resolve(value) }, error => { cleanup(); reject(error) })
-    if (signal.aborted) onAbort()
-  })
-}
 const isAbortError = (error: unknown) => error instanceof Error && error.name === 'AbortError'
-function releaseLoadSlot() {
-  let next: LoadWaiter | undefined
-  while ((next = loadWaiters.shift())) {
-    next.signal.removeEventListener('abort', next.onAbort)
-    if (next.signal.aborted) { next.reject(abortReason(next.signal)); continue }
-    next.resolve()
-    return
-  }
-  activeLoads--
-}
 async function withLoadSlot(load: () => Promise<void>, signal: AbortSignal) {
   throwIfAborted(signal)
-  if (activeLoads < 4) activeLoads++
-  else await new Promise<void>((resolve, reject) => {
-    const waiter: LoadWaiter = { signal, resolve, reject, onAbort: () => {
-      const index = loadWaiters.indexOf(waiter)
-      if (index < 0) return
-      loadWaiters.splice(index, 1)
-      signal.removeEventListener('abort', waiter.onAbort)
-      reject(abortReason(signal))
-    } }
-    loadWaiters.push(waiter)
-    signal.addEventListener('abort', waiter.onAbort, { once: true })
-    if (signal.aborted) waiter.onAbort()
-  })
+  let release: () => void
+  try { release = await loadSlots.acquire(signal) }
+  catch (error) { throw signal.aborted ? abortReason(signal) : error }
   try { await load() }
-  finally { releaseLoadSlot() }
+  finally { release() }
 }
 const listeners = new Set<() => void>()
 let snapshot = { revision: 0, loading: 0, error: null as string | null }
@@ -137,7 +106,7 @@ export async function installKernel(id: string, buffer: ArrayBuffer, publishNow 
     // Own the bytes before the first await: callers cannot mutate or detach
     // the scientific source while hashing or after registration.
     const owned = buffer.slice(0)
-    const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', owned))].map(byte => byte.toString(16).padStart(2, '0')).join('')
+    const digest = await sha256Hex(owned)
     if (digest !== file.sha256) throw new Error(`Ephemeris ${id}: checksum mismatch`)
     if (installed.has(id)) throw new Error(`Ephemeris ${id}: already installed`)
     const kernel = new SpkKernel(owned)
@@ -204,7 +173,7 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
     }
     if (offset !== bytes.length) throw new Error(`Ephemeris ${file.id}: truncated response`)
     const buffer = bytes.buffer
-    const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', buffer))].map((byte) => byte.toString(16).padStart(2, '0')).join('')
+    const digest = await sha256Hex(buffer)
     checkDeadline()
     if (digest !== file.sha256) throw new Error(`Ephemeris ${file.id}: checksum mismatch`)
     const kernel = new SpkKernel(buffer)
@@ -263,7 +232,7 @@ async function awaitKernelFile(file: KernelFile, signal?: AbortSignal) {
     const task = pending.get(file.id) ?? beginKernelLoad(file)
     task.consumers += 1
     try {
-      await waitWithAbort(task.promise, signal)
+      await raceAbort(task.promise, signal)
       return
     } catch (error) {
       if (signal?.aborted) throw abortReason(signal)

@@ -5,6 +5,7 @@ import { loadPckRadii } from '../../data/loaders/pckRadii.ts'
 import { loadPckOrientation } from '../../data/loaders/pckOrientation.ts'
 import { ellipsoidLimb } from './ellipsoidLimb.ts'
 import { intersectEllipsoidRay } from './ellipsoidRay.ts'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type SpkLimbInput = {
   schemaVersion: 1; targetId: number; observerId: number
@@ -72,7 +73,7 @@ export async function runSpkLimbExperiment(options: {
   if (!orientation) throw new RangeError('No source orientation for exact target ID')
   const limb = ellipsoidLimb(shape.radiiKm, orientation.j2000ToBodyFixed, observerJ2000Km)
   const sightline = input.sightlineJ2000 ? intersectEllipsoidRay(shape.radiiKm, orientation.j2000ToBodyFixed, observerJ2000Km, input.sightlineJ2000) : null
-  const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', inputBytes)), value => value.toString(16).padStart(2, '0')).join('')
+  const sha256 = await sha256Hex(inputBytes)
   cancelled()
   return { schemaVersion: 1, inputFile: { sha256, bytes: inputBytes.byteLength, originalBase64: dynamicsSourceBase64(inputBytes), payload: input },
     source: shapes.source, kernel: states.evidence.kernel, shape, orientation, observerJ2000Km, limb, sightline,

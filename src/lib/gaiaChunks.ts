@@ -3,6 +3,7 @@ import columns from '../data/gaiaColumns.json'
 import columnsV2 from '../data/gaiaColumnsV2.json'
 import capacity from '../data/gaiaCapacity.json'
 import type { GaiaSourceCache } from './gaiaCache'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type GaiaChunkDescriptor = { path: string; sha256: string; bytes: number; rows: number; raRangeDeg: [number, number]; decRangeDeg: [number, number] }
 export type GaiaManifest = { schemaVersion: 1 | 2; catalog: 'Gaia DR3'; frame: 'ICRS'; referenceEpochJulianYear: 2016; referenceEpochTimeScale: 'TCB'; rows: number; chunks: GaiaChunkDescriptor[]; catalogCompletenessCertified: false; queryCountMatched?: true; rowCountEvidence?: { method: 'top-plus-one-sentinel'; limit: number; returnedRows: number; overflow: false }; settings: { raDeg: number; decDeg: number; radiusDeg: number; maxMagnitude: number; maxRows: number } }
@@ -56,7 +57,7 @@ function consumeUntilAbort(consume: () => Promise<void>, signal: AbortSignal): P
   })
 }
 export async function gaiaHash(bytes: Uint8Array) {
-  return Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>)), v => v.toString(16).padStart(2, '0')).join('')
+  return sha256Hex(bytes)
 }
 export function decodeGaiaManifest(bytes: Uint8Array): GaiaManifest {
   if (bytes.byteLength < 1 || bytes.byteLength > capacity.maxManifestBytes) throw new Error('Gaia manifest size exceeds budget')

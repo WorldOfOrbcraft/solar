@@ -6,6 +6,7 @@ import { receptionLightTime } from '../ephemeris/receptionLightTime.ts'
 import { intersectEllipsoidRay } from './ellipsoidRay.ts'
 import { findSignedGapContacts } from './signedGapContacts.ts'
 import { parseEllipsoidRayContactInput } from '../../lib/ellipsoidRayContactInput'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export { parseEllipsoidRayContactInput, type EllipsoidRayContactInput } from '../../lib/ellipsoidRayContactInput'
 
@@ -81,7 +82,7 @@ export async function runEllipsoidRayContactExperiment(options: {
       return { value: ray.signedRayClearanceScaled, indeterminateMargin: ray.numericalScreeningMarginScaled }
     },
   })
-  const inputHash = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)), value => value.toString(16).padStart(2, '0')).join('')
+  const inputHash = await sha256Hex(bytes)
   cancelled()
   return {
     schemaVersion: 1,

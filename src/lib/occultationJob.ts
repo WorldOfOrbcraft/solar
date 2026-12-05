@@ -4,6 +4,7 @@ import { dynamicsSourceBase64 } from './dynamicsSourceBytes'
 import { reserveKernelBuffers } from '../engine/ephemeris/kernelBufferBudget'
 import { DE440_DYNAMICS_SOURCE } from '../engine/dynamics/de440Source'
 import type { OccultationWorkerRequest, OccultationWorkerResponse } from '../workers/occultation.protocol'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export const OCCULTATION_JOB_TIMEOUT_MS = 30_000
 export type OccultationJob = { terminate: () => void }
@@ -75,8 +76,6 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
   worker.onmessageerror = () => fail('Occultation worker response could not be decoded')
   const timer = setTimeout(() => fail(timeoutMessage), Math.max(0, deadline-performance.now()))
   try {
-    const digest = async (bytes: ArrayBuffer) => Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
-      value => value.toString(16).padStart(2, '0')).join('')
     // Capture originals before transfer detaches buffers. Both digest promises
     // are owned by the job and covered by its deadline and cancellation.
     const inputBytes = message.inputBytes.slice(0)
@@ -90,9 +89,9 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
       const originalResponseJson = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
       const sourceId = message.observerRequest.sourceId, utc = message.observerRequest.utc
       const stationJson = JSON.stringify(message.observerRequest.station)
-      observer = digest(bytes).then(sha256 => ({ sha256, bytes: bytes.byteLength, originalResponseJson, sourceId, utc, stationJson }))
+      observer = sha256Hex(bytes).then(sha256 => ({ sha256, bytes: bytes.byteLength, originalResponseJson, sourceId, utc, stationJson }))
     }
-    binding = Promise.all([digest(inputBytes), observer]).then(([sha256, observer]) => ({
+    binding = Promise.all([sha256Hex(inputBytes), observer]).then(([sha256, observer]) => ({
       calculation,
       input: { sha256, bytes: inputBytes.byteLength, originalBase64, payloadJson }, ...(observer ? { observer } : {}),
     }))

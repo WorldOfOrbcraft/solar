@@ -1,5 +1,6 @@
 import type { PeriapsisConic } from '../../engine/ephemeris/conicPeriapsis'
 import { dynamicsSourceBase64 } from '../../lib/dynamicsSourceBytes'
+import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 const AU_KM = 149597870.7
 const record = (value: unknown): Record<string,unknown> => {
@@ -54,7 +55,7 @@ export async function decodeSbdbConic(bytes: Uint8Array, signal?: AbortSignal) {
   const orbitId = text(orbit.orbit_id,'orbit ID')
   if (object.orbit_id !== orbitId) throw new Error('SBDB solution identity mismatch')
   const parameters: Omit<PeriapsisConic,'gmKm3PerSecond2'> = { eccentricity,periapsisKm,inclinationRadians,ascendingNodeRadians,argumentOfPeriapsisRadians }
-  const sha256 = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',owned)),v=>v.toString(16).padStart(2,'0')).join('')
+  const sha256 = await sha256Hex(owned)
   signal?.throwIfAborted()
   return { designation:text(object.des,'designation'), name:text(object.fullname,'fullname'), spkId:text(object.spkid,'SPK ID'), orbitId,
     parameters, periapsisTdbText:elements.get('tp')!.value as string, osculationTdbText:orbit.epoch as string, periapsisTdb, osculationTdb, periapsisTdbJd, osculationTdbJd, timeScale:'TDB' as const, frame:'ECLIPJ2000' as const, center:'Sun' as const,

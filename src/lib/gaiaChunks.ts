@@ -1,9 +1,9 @@
-import { readBoundedStream } from '../data/cache/boundedStream'
 import columns from '../data/gaiaColumns.json'
 import columnsV2 from '../data/gaiaColumnsV2.json'
 import capacity from '../data/gaiaCapacity.json'
 import type { GaiaSourceCache } from './gaiaCache'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { fetchVerified, sha256Hex, type VerificationFailure } from '@dajiaohuang/orbcraft/data/verified'
+import { ByteLimitError } from '@dajiaohuang/orbcraft/data/stream'
 
 export type GaiaChunkDescriptor = { path: string; sha256: string; bytes: number; rows: number; raRangeDeg: [number, number]; decRangeDeg: [number, number] }
 export type GaiaManifest = { schemaVersion: 1 | 2; catalog: 'Gaia DR3'; frame: 'ICRS'; referenceEpochJulianYear: 2016; referenceEpochTimeScale: 'TCB'; rows: number; chunks: GaiaChunkDescriptor[]; catalogCompletenessCertified: false; queryCountMatched?: true; rowCountEvidence?: { method: 'top-plus-one-sentinel'; limit: number; returnedRows: number; overflow: false }; settings: { raDeg: number; decDeg: number; radiusDeg: number; maxMagnitude: number; maxRows: number } }
@@ -21,12 +21,13 @@ const cancelled = (signal: AbortSignal) => { if (signal.aborted) throw new DOMEx
 /** Fetch exposes decoded bytes, so compressed/chunked HTTP lengths cannot
  * describe this source. Bound the decoded stream; chunk hashes and sizes are
  * checked separately against the immutable Gaia manifest. */
-export async function readGaiaJsonResponse(response: Response, limit: number, signal: AbortSignal) {
-  if ((response.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase() !== 'application/json' || !response.body) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new Error('Gaia source response must contain a JSON body')
-  }
-  return new Uint8Array(await readBoundedStream(response.body, limit, signal))
+// Solar's messages for a Gaia JSON file: the HTTP status, a non-JSON body, the
+// read limit, and any recorded size or digest difference of a pinned chunk.
+export const gaiaFetchError = (file: 'chunk' | 'manifest') => (failure: VerificationFailure) => {
+  if (failure.kind === 'http') return new Error(`Gaia ${file} HTTP ${failure.status}`)
+  if (failure.kind === 'content-type') return new Error('Gaia source response must contain a JSON body')
+  if (failure.kind === 'limit') return new ByteLimitError(`Artifact exceeds ${failure.maximum} bytes`, failure.maximum)
+  return new Error('Gaia chunk source hash mismatch')
 }
 function hasExactEnumerableColumns(row: object, keys: ReadonlySet<string>) {
   let count = 0
@@ -252,14 +253,15 @@ export async function streamGaiaChunks(options: {
           try {
             if (readChunk) {
               bytes = await readChunk(descriptor.path, descriptor.bytes, controller.signal)
+              check()
+              if (!(bytes instanceof Uint8Array) || bytes.byteLength !== descriptor.bytes || await gaiaHash(bytes) !== descriptor.sha256) throw new Error('Gaia chunk source hash mismatch')
             } else {
-              const response = await fetcher(new URL(descriptor.path, base), { signal: controller.signal, redirect: 'error' })
-              try { check() } catch (error) { await response.body?.cancel().catch(() => undefined); throw error }
-              if (!response.ok) { await response.body?.cancel().catch(() => undefined); throw new Error(`Gaia chunk HTTP ${response.status}`) }
-              bytes = await readGaiaJsonResponse(response, descriptor.bytes, controller.signal)
+              bytes = new Uint8Array(await fetchVerified({ url: new URL(descriptor.path, base).href, sha256: descriptor.sha256, bytes: descriptor.bytes }, {
+                maximumBytes: descriptor.bytes, contentType: 'application/json', init: { redirect: 'error' },
+                signal: controller.signal, fetch: fetcher, createError: gaiaFetchError('chunk'),
+              }))
+              check()
             }
-            check()
-            if (!(bytes instanceof Uint8Array) || bytes.byteLength !== descriptor.bytes || await gaiaHash(bytes) !== descriptor.sha256) throw new Error('Gaia chunk source hash mismatch')
           } finally {
             onSourceReadChange?.(-1)
           }

@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
-import { decodeGaiaManifest, gaiaHash, readGaiaJsonResponse, streamGaiaChunks } from '../lib/gaiaChunks'
+import { decodeGaiaManifest, gaiaFetchError, gaiaHash, streamGaiaChunks } from '../lib/gaiaChunks'
+import { fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
 import { GaiaSourceCache } from '../lib/gaiaCache'
 import { packGaiaSourcesAndDisplay } from '../lib/gaiaPackedSources'
 import { planGaiaCollection } from '../lib/gaiaCollection'
@@ -81,10 +82,8 @@ function waitForRegionTurn(turn: Promise<void>, signal: AbortSignal) {
 async function fetchRegionManifest(value: string, signal: AbortSignal, checkDeadline: () => void): Promise<PreparedRegion> {
   const url = new URL(value)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error('Invalid Gaia manifest URL')
-  const response = await fetch(url, { signal, redirect: 'error' })
-  try { checkDeadline() } catch (error) { await response.body?.cancel().catch(() => undefined); throw error }
-  if (!response.ok) { await response.body?.cancel().catch(() => undefined); throw new Error(`Gaia manifest HTTP ${response.status}`) }
-  const bytes = await readGaiaJsonResponse(response, capacity.maxManifestBytes, signal)
+  const bytes = new Uint8Array(await fetchVerified({ url: url.href }, { maximumBytes: capacity.maxManifestBytes, contentType: 'application/json',
+    init: { redirect: 'error' }, signal, createError: gaiaFetchError('manifest') }))
   checkDeadline()
   const manifest = decodeGaiaManifest(bytes), manifestSha256 = await gaiaHash(bytes)
   checkDeadline()

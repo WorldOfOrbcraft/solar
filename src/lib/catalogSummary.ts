@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { AsteroidManifest, CatalogSummary } from '../types'
 
 const record = (value: unknown): value is Record<string, unknown> => Boolean(value) && typeof value === 'object' && !Array.isArray(value)
@@ -8,7 +9,7 @@ export function bindCatalogSummary(summary: CatalogSummary, manifest: AsteroidMa
   if (!record(summary) || ![1, 2, 3].includes(summary.schemaVersion) || !count(summary.totalCount) ||
       summary.totalCount !== manifest.totalCount || !['lite', 'full'].includes(summary.datasetMode) ||
       manifest.datasetMode !== undefined && summary.datasetMode !== manifest.datasetMode ||
-      typeof summary.sourceSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(summary.sourceSha256) ||
+      typeof summary.sourceSha256 !== 'string' || !isSha256Hex(summary.sourceSha256) ||
       manifest.sourceSha256 !== undefined && summary.sourceSha256 !== manifest.sourceSha256) {
     throw new Error('Catalog summary identity/count/mode does not match its manifest')
   }

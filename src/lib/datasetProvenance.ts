@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { AsteroidManifest, DatasetProvenance } from '../types'
 
 /** Compare declared metadata. This does not hash source or artifact bytes. */
@@ -10,8 +11,8 @@ export function bindDatasetProvenance(report: DatasetProvenance, manifest: Aster
   for (const value of [report.parserVersion, report.orbitModel, report.precision]) {
     if (typeof value !== 'string' || !value.trim()) throw new Error('Dataset provenance lacks parser/model/precision declarations')
   }
-  if (typeof report.sourceSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(report.sourceSha256) ||
-      report.contentSha256 !== undefined && (typeof report.contentSha256 !== 'string' || !/^[a-f0-9]{64}$/.test(report.contentSha256))) {
+  if (typeof report.sourceSha256 !== 'string' || !isSha256Hex(report.sourceSha256) ||
+      report.contentSha256 !== undefined && (typeof report.contentSha256 !== 'string' || !isSha256Hex(report.contentSha256))) {
     throw new Error('Dataset provenance contains invalid hash declarations')
   }
   const fields = ['sourceSha256', 'contentSha256', 'parserVersion', 'parserCommit', 'orbitModel', 'precision', 'sourceLastModifiedAt'] as const

@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readStateTileJson, validateStateTileManifest } from './stateTiles'
 import type { StateTileManifest } from './stateTiles'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
@@ -18,7 +19,7 @@ function finite(value: unknown): number {
   return value
 }
 function hash(value: unknown): string {
-  if (typeof value !== 'string' || !/^[a-f0-9]{64}$/.test(value)) throw new Error('Invalid coverage hash')
+  if (typeof value !== 'string' || !isSha256Hex(value)) throw new Error('Invalid coverage hash')
   return value
 }
 function coverageText(value: unknown, field: string): string {

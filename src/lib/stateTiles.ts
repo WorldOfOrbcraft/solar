@@ -3,7 +3,7 @@ import type { BackendFrame, BackendStateEvidence, StateTileAudit } from './backe
 import type { BodyId, CelestialBody, Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
 import { retryAfterDelayMs, waitForRetry } from './retryableHttpResponse'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
@@ -20,7 +20,6 @@ const LEGACY_STATE_PLAN_REQUEST_BYTES = 1024 * 1024
 export const MAX_STATE_PLAN_TILES = 32_768
 export const MAX_STATE_TILE_BYTES = 64 * 1024 * 1024
 export const STATE_TILE_MEDIA_TYPE = 'application/vnd.solar.state-tile+binary'
-const SHA256 = /^[a-f0-9]{64}$/
 
 export type StateTileMetadata = {
   id: string
@@ -223,7 +222,7 @@ export type StateTileRequest = {
 }
 
 function fail(message: string): never { throw new Error(`State tile ${message}`) }
-function isSha(value: unknown): value is string { return typeof value === 'string' && SHA256.test(value) }
+function isSha(value: unknown): value is string { return typeof value === 'string' && isSha256Hex(value) }
 function hex(bytes: Uint8Array) { return [...bytes].map(value => value.toString(16).padStart(2, '0')).join('') }
 function bytesFromHex(value: string) {
   if (!isSha(value)) fail('hash is not lowercase sha256')

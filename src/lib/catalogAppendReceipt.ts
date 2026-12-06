@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { AsteroidManifest, CatalogLocator } from '../types'
 import type { CatalogStreamResult } from './catalogStreaming'
 import { checkCatalogReadEvidence } from './catalogReadEvidence'
@@ -23,7 +24,7 @@ export function checkCatalogAppendReceipt(result: CatalogStreamResult, request: 
   const selection = result.sourceSelection, screening = result.screening
   requireValue(Boolean(selection) && selection!.contentSha256 === request.contentSha256 &&
     selection!.contentSha256 === manifest.contentSha256 && selection!.indexSha256 === request.indexSha256 &&
-    /^[a-f0-9]{64}$/.test(request.contentSha256) && /^[a-f0-9]{64}$/.test(request.indexSha256))
+    isSha256Hex(request.contentSha256) && isSha256Hex(request.indexSha256))
   requireValue(Number.isSafeInteger(result.drawnRows) && result.drawnRows >= 0 && result.drawnRows <= maximumRows &&
     Number.isSafeInteger(result.sourceRows) && result.sourceRows >= 0 && result.sourceRows <= manifest.totalCount &&
     typeof result.complete === 'boolean' && Array.isArray(selection!.shards) && selection!.shards.length <= candidates.size &&
@@ -34,7 +35,7 @@ export function checkCatalogAppendReceipt(result: CatalogStreamResult, request: 
   const seen = new Set<number>()
   let sourceRows = 0, drawnRows = 0, metadataRows = 0, completedShards = 0, selectedShard = 0
   for (const shard of screening.shards) {
-    requireValue(candidateShards.has(shard.chunk) && !seen.has(shard.chunk) && /^[a-f0-9]{64}$/.test(shard.metadataSha256))
+    requireValue(candidateShards.has(shard.chunk) && !seen.has(shard.chunk) && isSha256Hex(shard.metadataSha256))
     seen.add(shard.chunk)
     const rows = Math.min(manifest.chunkSize,manifest.totalCount-shard.chunk*manifest.chunkSize)
     requireValue(Number.isSafeInteger(shard.examinedRows) && shard.examinedRows > 0 && shard.examinedRows <= rows &&
@@ -42,7 +43,7 @@ export function checkCatalogAppendReceipt(result: CatalogStreamResult, request: 
     if (shard.outcome === 'metadata-rejected') {
       requireValue(shard.binarySha256 === null && shard.selectedRows === 0 && shard.examinedRows === rows)
       metadataRows += rows
-    } else requireValue(shard.outcome === 'source-screened' && /^[a-f0-9]{64}$/.test(shard.binarySha256 ?? ''))
+    } else requireValue(shard.outcome === 'source-screened' && isSha256Hex(shard.binarySha256 ?? ''))
     if (shard.examinedRows === rows) completedShards++
     sourceRows += shard.examinedRows; drawnRows += shard.selectedRows
     if (!shard.selectedRows) continue

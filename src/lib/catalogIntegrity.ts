@@ -1,5 +1,5 @@
 import type { AsteroidManifest } from '../types'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type CatalogChecksums = ((path: string) => string) & { has: (path: string) => boolean; readonly retainedWeight: number }
 
@@ -13,9 +13,9 @@ export async function bindCatalogChecksums(value: unknown, manifest: AsteroidMan
   signal.throwIfAborted()
   const report = value as { schemaVersion?: unknown; algorithm?: unknown; files?: unknown } | null
   if (!report || report.schemaVersion !== 1 || report.algorithm !== 'sha256' || !report.files ||
-      typeof report.files !== 'object' || Array.isArray(report.files) || !/^[a-f0-9]{64}$/.test(manifest.contentSha256 ?? '')) throw new Error('Invalid catalog checksum contract')
+      typeof report.files !== 'object' || Array.isArray(report.files) || !isSha256Hex(manifest.contentSha256 ?? '')) throw new Error('Invalid catalog checksum contract')
   const entries = Object.entries(report.files)
-  if (entries.length > 100000 || entries.some(([path, hash]) => !path || typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash))) throw new Error('Invalid catalog checksum entries')
+  if (entries.length > 100000 || entries.some(([path, hash]) => !path || typeof hash !== 'string' || !isSha256Hex(hash))) throw new Error('Invalid catalog checksum entries')
   const content = Object.fromEntries(entries.filter(([path]) => /^(binary|meta|search|lookup)\//.test(path) || /^catalog-(index|sample|summary)/.test(path))
     .sort(([left], [right]) => left.localeCompare(right))) as Record<string, string>
   const hash = await catalogSha256(new TextEncoder().encode(JSON.stringify(content)).buffer)

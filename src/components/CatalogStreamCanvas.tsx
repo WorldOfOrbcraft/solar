@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { useI18n } from '../i18n/context'
@@ -1039,12 +1040,12 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             let examined = 0, selected = 0, metadataOnly = 0, completed = 0
             for (const shard of screening.shards) {
               if (!shard || !Number.isSafeInteger(shard.chunk) || shard.chunk < 0 || shard.chunk >= manifest.chunkCount || screened.has(shard.chunk) ||
-                  !/^[a-f0-9]{64}$/.test(shard.metadataSha256)) { fail(new Error('Invalid screened shard identity')); return }
+                  !isSha256Hex(shard.metadataSha256)) { fail(new Error('Invalid screened shard identity')); return }
               const rows = Math.min(manifest.chunkSize, manifest.totalCount-shard.chunk*manifest.chunkSize)
               if (!Number.isSafeInteger(shard.examinedRows) || shard.examinedRows < 1 || shard.examinedRows > rows ||
                   !Number.isSafeInteger(shard.selectedRows) || shard.selectedRows < 0 || shard.selectedRows > shard.examinedRows ||
                   (shard.outcome === 'metadata-rejected' ? shard.binarySha256 !== null || shard.selectedRows !== 0 || shard.examinedRows !== rows
-                    : shard.outcome !== 'source-screened' || !/^[a-f0-9]{64}$/.test(shard.binarySha256 ?? ''))) { fail(new Error('Invalid screened shard outcome')); return }
+                    : shard.outcome !== 'source-screened' || !isSha256Hex(shard.binarySha256 ?? ''))) { fail(new Error('Invalid screened shard outcome')); return }
               screened.set(shard.chunk, shard)
               examined += shard.examinedRows; selected += shard.selectedRows
               const uploaded = uploadedShards[screened.size-1]
@@ -1058,8 +1059,8 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
                 metadataOnly !== screening.metadataOnlyRows) { fail(new Error('Screened shard totals differ from completion')); return }
             {
               const mapping = response.sourceSelection
-              if (!mapping || !/^[a-f0-9]{64}$/.test(mapping.indexSha256) ||
-                  !/^[a-f0-9]{64}$/.test(mapping.contentSha256) || mapping.contentSha256 !== manifest.contentSha256 ||
+              if (!mapping || !isSha256Hex(mapping.indexSha256) ||
+                  !isSha256Hex(mapping.contentSha256) || mapping.contentSha256 !== manifest.contentSha256 ||
                   !Array.isArray(mapping.shards) || mapping.shards.length > manifest.chunkCount) { fail(new Error('Missing or mismatched catalog source selection evidence')); return }
               const chunks = new Set<number>()
               const selectedOrder = screening.shards.filter(shard => shard.selectedRows > 0)
@@ -1068,7 +1069,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
               let mappedRows = 0
               for (const shard of mapping.shards) {
                 if (!shard || !Number.isSafeInteger(shard.chunk) || shard.chunk < 0 || shard.chunk >= manifest.chunkCount || chunks.has(shard.chunk) ||
-                    !/^[a-f0-9]{64}$/.test(shard.sha256) || !/^[a-f0-9]{64}$/.test(shard.metadataSha256)) { fail(new Error('Invalid catalog source shard evidence')); return }
+                    !isSha256Hex(shard.sha256) || !isSha256Hex(shard.metadataSha256)) { fail(new Error('Invalid catalog source shard evidence')); return }
                 chunks.add(shard.chunk)
                 if (selectedOrder[chunks.size-1].chunk !== shard.chunk) { fail(new Error('Selected shard order differs from uploaded rows')); return }
                 const rows = Math.min(manifest.chunkSize, manifest.totalCount-shard.chunk*manifest.chunkSize)

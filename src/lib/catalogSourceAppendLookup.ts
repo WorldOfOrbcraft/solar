@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { CatalogLocator } from '../types'
 import type { CatalogSourceSelection } from './catalogStreaming'
 import { createCatalogSourceRowLookup } from './catalogSourceRow'
@@ -53,7 +54,7 @@ export function createCatalogSourceAppendLookup(base: CatalogSourceSelection, ca
         const mask = shard.selectedRows
         if (!Number.isSafeInteger(shard.chunk) || shard.chunk < 0 || shard.chunk >= 65536 || sources.has(shard.chunk) ||
             !(mask instanceof Uint8Array) || !mask.length || mask.length > 8192 ||
-            !/^[a-f0-9]{64}$/.test(shard.sha256) || !/^[a-f0-9]{64}$/.test(shard.metadataSha256)) {
+            !isSha256Hex(shard.sha256) || !isSha256Hex(shard.metadataSha256)) {
           throw new RangeError('Invalid catalog append source shard')
         }
         const original = baseShards.get(shard.chunk), previous = additionalSources.get(shard.chunk)

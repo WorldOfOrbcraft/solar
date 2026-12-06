@@ -5,7 +5,7 @@ import { validateStellarCovariance, type StellarCovariance } from './stellarCova
 import { tcbToTdb } from '../engine/ephemeris/barycentricTime.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 import type { GaiaChunkDescriptor } from './gaiaChunks'
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type StellarMotionRequest = {
   originalManifestBase64: string; originalRowsCsvBase64: string; sourceId: string
@@ -174,9 +174,9 @@ export async function loadStellarMotionTile(base: string, request: {
   const configuredBase = new URL(base)
   if (!base.trim() || request.manifestBytes.byteLength < 1 || request.manifestBytes.byteLength > capacity.maxManifestBytes
     || request.chunkBytes.byteLength !== request.descriptor.bytes || request.chunkBytes.byteLength > capacity.maxChunkBytes
-    || request.sourceIds.length < 1 || request.sourceIds.length > capacity.maxChunkRows || request.sourceIds.length !== request.descriptor.rows || !/^[a-f0-9]{64}$/.test(request.manifestSha256)
+    || request.sourceIds.length < 1 || request.sourceIds.length > capacity.maxChunkRows || request.sourceIds.length !== request.descriptor.rows || !isSha256Hex(request.manifestSha256)
     || request.radialVelocityAvailability.length !== request.sourceIds.length
-    || !/^[a-f0-9]{64}$/.test(request.descriptor.sha256) || !/^r\d+-d\d+\.json$/.test(request.descriptor.path)
+    || !isSha256Hex(request.descriptor.sha256) || !/^r\d+-d\d+\.json$/.test(request.descriptor.path)
     || !['http:', 'https:'].includes(configuredBase.protocol) || configuredBase.username || configuredBase.password || configuredBase.search || configuredBase.hash
     || !finite(request.targetEpochJulianYearTCB) || Math.abs(request.targetEpochJulianYearTCB - 2016) > 100
     || (request.radialVelocityPolicy !== 'spectroscopic-as-astrometric' && request.radialVelocityPolicy !== GAIA_ZERO_RADIAL_MOTION_POLICY)) throw new Error('Invalid Gaia motion batch request or source budget')

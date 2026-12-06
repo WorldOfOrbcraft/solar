@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { useI18n } from '../../i18n/context'
 import type { GaiaManifest, GaiaSource } from '../../lib/gaiaChunks'
@@ -106,7 +107,7 @@ export function GaiaSky() {
                 typeof region.originalManifestJson === 'string' && region.originalManifestJson.length <= capacity.maxManifestBytes &&
                 Number.isSafeInteger(region.manifestBytes) && region.manifestBytes > 0 && region.manifestBytes <= capacity.maxManifestBytes &&
                 new TextEncoder().encode(region.originalManifestJson).byteLength === region.manifestBytes &&
-                typeof region.manifestSha256 === 'string' && /^[a-f0-9]{64}$/.test(region.manifestSha256) &&
+                typeof region.manifestSha256 === 'string' && isSha256Hex(region.manifestSha256) &&
                 ((region.source?.kind === 'remote-url' && typeof region.source.url === 'string' && (region.source.url.startsWith('https://') || region.source.url.startsWith('http://')) && region.source.url.length <= 2048) ||
                   (region.source?.kind === 'local-files' && Array.isArray(region.source.files) && region.source.files.length > 0 && region.source.files.length <= capacity.maxChunks+1 &&
                     region.source.files.every(name => typeof name === 'string' && name.length > 0 && name.length <= 255) && new Set(region.source.files).size === region.source.files.length)))) {

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createViewportContext, mountViewport, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
+import { NewestResultGate } from '@dajiaohuang/orbcraft/render/worker'
 import { majorBodiesWithPhysicalData, useBodyRegistry } from '../../app/bodyRegistry'
 import { computeHohmann, type HohmannResult } from '../../engine/mission/hohmann'
 import { SOLAR_GM_AU3_PER_DAY2 } from '../../engine/units'
@@ -151,12 +152,13 @@ export function MissionWorkspace() {
   const [porkchopStatus, setPorkchopStatus] = useState<'idle' | 'running' | 'error'>('idle')
   const [selectedPorkchopIndex, setSelectedPorkchopIndex] = useState(-1)
   const workerRef = useRef<Worker | null>(null)
-  const requestIdRef = useRef(0)
+  // Only the newest porkchop run, issued after the last cancellation, may present results.
+  const porkchopRequests = useRef(new NewestResultGate())
   const { t, language } = useI18n()
   useEffect(() => () => {
     transferRequestRef.current?.controller.abort()
     transferRequestRef.current = null
-    requestIdRef.current += 1
+    porkchopRequests.current.cancel()
     workerRef.current?.terminate()
     workerRef.current = null
   }, [])
@@ -322,7 +324,7 @@ export function MissionWorkspace() {
   }
 
   function cancelPorkchop() {
-    requestIdRef.current += 1
+    porkchopRequests.current.cancel()
     workerRef.current?.terminate()
     workerRef.current = null
     setPorkchopStatus('idle')
@@ -331,11 +333,11 @@ export function MissionWorkspace() {
   function computePorkchop() {
     workerRef.current?.terminate()
     workerRef.current = null
-    const requestId = requestIdRef.current + 1; requestIdRef.current = requestId
+    const requestId = porkchopRequests.current.next()
     setTransferError(null); setSelectedPorkchopIndex(-1); setPorkchopStatus('running'); setPorkchop(null)
     setPorkchopRequest(null)
     const fail = (error: unknown) => {
-      if (requestIdRef.current !== requestId) return
+      if (!porkchopRequests.current.isLatest(requestId)) return
       workerRef.current?.terminate()
       workerRef.current = null
       setPorkchop(null)
@@ -363,7 +365,7 @@ export function MissionWorkspace() {
     catch (error) { fail(error); return }
     workerRef.current = worker
     worker.onmessage = (event: MessageEvent<PorkchopWorkerResponse>) => {
-      if (requestIdRef.current !== requestId || workerRef.current !== worker) return
+      if (!porkchopRequests.current.isLatest(requestId) || workerRef.current !== worker) return
       if (!event.data || event.data.requestId !== requestId) { fail(new Error('Invalid mission worker response')); return }
       if (event.data.result) {
         const result = event.data.result
@@ -383,10 +385,10 @@ export function MissionWorkspace() {
       if (workerRef.current === worker) workerRef.current = null
     }
     worker.onerror = (event) => {
-      if (requestIdRef.current === requestId && workerRef.current === worker) fail(new Error(event.message || t('porkchopFailed')))
+      if (porkchopRequests.current.isLatest(requestId) && workerRef.current === worker) fail(new Error(event.message || t('porkchopFailed')))
     }
     worker.onmessageerror = () => {
-      if (requestIdRef.current === requestId && workerRef.current === worker) fail(new Error('Mission worker message could not be decoded'))
+      if (porkchopRequests.current.isLatest(requestId) && workerRef.current === worker) fail(new Error('Mission worker message could not be decoded'))
     }
     try { worker.postMessage(request) }
     catch (error) { fail(error) }

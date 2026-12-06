@@ -9,14 +9,13 @@ import { createCurrentStateWorkerClient } from '../lib/currentStateWorkerClient'
 import type { SourceScenePin } from '../lib/sourceScene'
 import type { BackendFrame } from '../lib/backendFrames'
 import type { BodyId, CelestialBody } from '../types'
+import { LatestRequestGate } from '@dajiaohuang/orbcraft/render/worker'
 
 export const STATE_TILE_PLAYING_SAMPLE_MS = 500
-export type LatestOnlyRequest = { generation: number; controller: AbortController }
+export type LatestOnlyRequest = ReturnType<LatestRequestGate['begin']>
 
-export function createLatestOnlyGate() {
-  let generation = 0; let active: LatestOnlyRequest | undefined
-  return { begin(): LatestOnlyRequest { active?.controller.abort(); const request = { generation: ++generation, controller: new AbortController() }; active = request; return request }, isCurrent(request: LatestOnlyRequest) { return active === request && generation === request.generation && !request.controller.signal.aborted }, cancel(request: LatestOnlyRequest) { request.controller.abort(); if (active === request) active = undefined } }
-}
+/** `begin` aborts the previous request; only the newest unaborted request is current. */
+export function createLatestOnlyGate() { return new LatestRequestGate() }
 
 export function stateTileRequestToken(params: { isPlaying: boolean; sample: number; epochUtcJd: number; seekRevision: number }) { return params.isPlaying ? `play:${params.sample}` : `seek:${params.seekRevision}:${params.epochUtcJd}` }
 export function sampleStateTileEpoch(epochUtcJd: number, isPlaying: boolean) { if (isPlaying) return epochUtcJd; return epochUtcJd }

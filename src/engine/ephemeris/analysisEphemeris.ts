@@ -1,3 +1,4 @@
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { bodyNaifId } from '../../data/ephemerisTargets'
 import { createBodyPositionResolver, MissingBodyStateError, scaleVector3, subtractVector3 } from '../../lib/ephemeris'
 import type { BodyId, CelestialBody, Vector3 } from '../../types'
@@ -177,7 +178,8 @@ export function createAnalysisEphemeris(options: {
       velocity: (bodyId: BodyId): Vector3 => ({ ...velocity(bodyId) }),
     })
   }
-  const epochs = new Map<number, ReturnType<typeof createEpoch>>()
+  // Least recently used epochs, keyed by their UTC Julian day.
+  const epochs = ByteCache.count<ReturnType<typeof createEpoch>, number>(MAX_CACHED_EPOCHS)
   const bodyModels = (ids?: readonly BodyId[]) => [...bodyEvidence.values()]
     .filter(body => !ids || ids.includes(body.bodyId))
     .sort((a, b) => a.bodyId.localeCompare(b.bodyId)).map(body => ({ ...body }))
@@ -188,10 +190,11 @@ export function createAnalysisEphemeris(options: {
       if (!Number.isFinite(julianDay) || julianDay < startJulianDay || julianDay > endJulianDay) {
         throw new RangeError('Epoch lies outside the frozen analysis window')
       }
-      const epoch = epochs.get(julianDay) ?? createEpoch(julianDay)
-      epochs.delete(julianDay)
-      epochs.set(julianDay, epoch)
-      if (epochs.size > MAX_CACHED_EPOCHS) epochs.delete(epochs.keys().next().value!)
+      let epoch = epochs.peek(julianDay, { touch: true })
+      if (!epoch) {
+        epoch = createEpoch(julianDay)
+        epochs.set(julianDay, epoch)
+      }
       return epoch
     },
     elapsedDays(startUtcJd: number, endUtcJd: number) {

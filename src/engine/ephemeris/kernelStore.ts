@@ -11,6 +11,7 @@ import { SEGMENTED_WEB } from '../../lib/webExecution'
 import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
+import { memoLast } from '@dajiaohuang/orbcraft/data/cache'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
 export const EPHEMERIS_MANIFEST = manifestData as { schemaVersion: number; id: string; profile?: string; files: KernelFile[] }
@@ -22,17 +23,14 @@ export function verifiedKernelSha256(source: Pick<LoadedKernel, 'id' | 'kernel'>
   const receipt = verifiedSources.get(source.kernel)
   return receipt?.id === source.id ? receipt.sha256 : null
 }
-let orderedSnapshot: { ids: readonly string[]; kernels: LoadedKernel[] } | null = null
-function orderedInstalled() {
-  if (!orderedSnapshot) {
-    const ids = EPHEMERIS_MANIFEST.files.filter(file => installed.has(file.id)).map(file => file.id)
-    orderedSnapshot = { ids: Object.freeze(ids), kernels: ids.map(id => installed.get(id)!) }
-  }
-  return orderedSnapshot
-}
+// Rebuilt after the next install.
+const orderedInstalled = memoLast(() => {
+  const ids = EPHEMERIS_MANIFEST.files.filter(file => installed.has(file.id)).map(file => file.id)
+  return { ids: Object.freeze(ids), kernels: ids.map(id => installed.get(id)!) }
+})
 // The status panel asks for many bodies at the same epoch. Share the immutable
 // pool snapshot and center cache rather than rebuilding them for every row.
-let currentResolver: { et: number; resolver: ReturnType<typeof createKernelResolver> } | null = null
+const currentResolver = memoLast((et: number) => createKernelResolver(loadedKernels(), et), (previous, next) => previous[0] === next[0])
 // One shared load per file; the last caller to leave aborts an unsettled load.
 const flights = new SharedFlights<string, void>()
 // An abandoned load leaves `flights` at once but may still be unwinding; a
@@ -126,8 +124,8 @@ function registerKernel(file: KernelFile, kernel: SpkKernel, verifiedSha256: str
   installed.set(id, Object.freeze({ id, kernel, sha256: verifiedSha256,
     solutionKernelIds: file.solutionKernelIds === undefined ? undefined : Object.freeze(file.solutionKernelIds.slice()),
     dependencyOnly: file.dependencyOnly }))
-  orderedSnapshot = null
-  currentResolver = null
+  orderedInstalled.clear()
+  currentResolver.clear()
   // A different successful file must not hide a still-missing dependency.
   failures.delete(id)
   if (publishNow) publish({ error: failureMessage() }, true)
@@ -254,8 +252,7 @@ export function kernelStateForBody(body: { id: string; naifId?: number }, utcJd:
   // Older scenes retain their documented approximate model, never fake UTC.
   let et: number
   try { et = utcJulianDayToEt(utcJd) } catch { return null }
-  if (!currentResolver || currentResolver.et !== et) currentResolver = { et, resolver: createKernelResolver(loadedKernels(), et) }
-  return currentResolver.resolver.relative(target, 10)
+  return currentResolver(et).relative(target, 10)
 }
 
 export function kernelCoverage(body: Pick<CelestialBody, 'id' | 'naifId' | 'orbit'>, utcJd: number) {

@@ -2,15 +2,24 @@ import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
 
 /** Decoded catalog values keyed by a string, retained by entry count and an
- * optional deterministic weight (count-only without a budget). `prepare` (e.g. freezing) runs once inside the
- * shared load, before the value is published or retained. */
+ * optional deterministic weight (count-only without a budget). `prepare` (e.g.
+ * freezing in place) runs once as the value is admitted, before it is retained;
+ * it must return the value it was given, which every caller of the load receives. */
 export function sharedCatalogCache<T>(maximumEntries: number, prepare: (value: T) => T = value => value,
   budget?: { maximumWeight: number; weigh: (value: T) => number }) {
-  const cache = new ByteCache<T>(budget?.maximumWeight ?? Number.POSITIVE_INFINITY, budget?.weigh ?? (() => 0), { maxEntries: maximumEntries })
+  const cache = new ByteCache<T, string>(budget?.maximumWeight ?? Number.POSITIVE_INFINITY, budget?.weigh ?? (() => 0), {
+    maxEntries: maximumEntries,
+    admit: value => {
+      const prepared = prepare(value)
+      if (prepared !== value) throw new Error('Catalog cache preparation must not replace the loaded value')
+      return prepared
+    },
+  })
   return {
-    get: (key: string, load: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal) =>
-      cache.get({ resource: 'solar-catalog', version: '', part: key }, async loadSignal => prepare(await load(loadSignal)), { signal }),
-    clear: () => cache.clear({ abort: true }),
+    get: (key: string, load: (signal: AbortSignal) => Promise<T>, signal?: AbortSignal) => cache.get(key, load, { signal }),
+    // Always abort: a detached load would skip admission and publish an unprepared value.
+    clear: (options: { reason?: unknown } = {}) => cache.clear({ abort: true, reason: options.reason }),
+    get diagnostics() { return cache.diagnostics },
   }
 }
 

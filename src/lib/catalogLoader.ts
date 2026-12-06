@@ -2,6 +2,7 @@ import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson }
 import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data/cache/sharedCatalogCache'
 import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { CacheGroup } from '@dajiaohuang/orbcraft/data/cache'
 import { fetchVerifiedJson, parseVerifiedJson, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { bindDatasetProvenance } from './datasetProvenance'
 import { bindCatalogSummary } from './catalogSummary'
@@ -56,23 +57,25 @@ function catalogRowWeight(records: AsteroidIndexEntry[]): number {
   }
   return weight
 }
+// Every decoded catalog cache of the active dataset; a reset clears them together.
+const catalogCaches = new CacheGroup('solar-catalog')
 const rowCacheBudget = { maximumWeight: 32 * 1024 * 1024, weigh: catalogRowWeight }
-const searchBucketCache = sharedCatalogCache<AsteroidIndexEntry[]>(MAX_SEARCH_BUCKET_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const chunkCache = sharedCatalogCache<AsteroidRecord[]>(MAX_CHUNK_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const lookupCache = sharedCatalogCache<AsteroidIndexEntry[]>(MAX_LOOKUP_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget)
-const sampleCache = sharedCatalogCache<AsteroidRecord[]>(2, freezeCatalogRows, rowCacheBudget)
-const summaryCache = sharedCatalogCache<CatalogSummary>(2, freezeCatalogSummary, {
+const searchBucketCache = catalogCaches.add('search-buckets', sharedCatalogCache<AsteroidIndexEntry[]>(MAX_SEARCH_BUCKET_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget))
+const chunkCache = catalogCaches.add('chunks', sharedCatalogCache<AsteroidRecord[]>(MAX_CHUNK_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget))
+const lookupCache = catalogCaches.add('lookups', sharedCatalogCache<AsteroidIndexEntry[]>(MAX_LOOKUP_CACHE_ENTRIES, freezeCatalogRows, rowCacheBudget))
+const sampleCache = catalogCaches.add('samples', sharedCatalogCache<AsteroidRecord[]>(2, freezeCatalogRows, rowCacheBudget))
+const summaryCache = catalogCaches.add('summaries', sharedCatalogCache<CatalogSummary>(2, freezeCatalogSummary, {
   maximumWeight: 1024 * 1024,
   weigh: summary => 256 + summary.sourceSha256.length * 2 +
     Object.keys(summary.categoryCounts).reduce((total, key) => total + 48 + key.length * 2, 0) +
     Object.keys(summary.numericRanges).reduce((total, key) => total + 96 + key.length * 2, 0),
-})
-const checksumCache = sharedCatalogCache<CatalogChecksums>(2, value => value, {
+}))
+const checksumCache = catalogCaches.add('checksums', sharedCatalogCache<CatalogChecksums>(2, value => value, {
   maximumWeight: 8 * 1024 * 1024, weigh: value => value.retainedWeight,
-})
+}))
 let activeManifest: AsteroidManifest | null = null
 let manifestRequestGeneration = 0
-const manifestCache = sharedCatalogCache<{ manifest: AsteroidManifest; releaseRoot: string }>(4)
+const manifestCache = catalogCaches.add('manifests', sharedCatalogCache<{ manifest: AsteroidManifest; releaseRoot: string }>(4))
 
 function catalogCacheKey(root: string, manifest: AsteroidManifest | null, ...artifact: unknown[]) {
   return JSON.stringify([root, manifest?.version ?? null, manifest?.contentSha256 ?? null,
@@ -214,16 +217,13 @@ function getLegacyNumericBucketKey(bucketKey: string) {
   return numericPart ? `digit-${firstSignificantDigit}` : null
 }
 
-export function resetDatasetLoader() {
+catalogCaches.onClear(() => {
   activeManifest = null
   manifestRequestGeneration += 1
-  manifestCache.clear()
-  searchBucketCache.clear()
-  chunkCache.clear()
-  lookupCache.clear()
-  sampleCache.clear()
-  summaryCache.clear()
-  checksumCache.clear()
+})
+
+export function resetDatasetLoader() {
+  catalogCaches.clear()
 }
 
 export function isNameSearchTooShort(searchText: string, manifest = activeManifest) {

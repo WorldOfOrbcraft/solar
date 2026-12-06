@@ -1,5 +1,6 @@
 import { CoverageTargetInspector } from './CoverageTargetInspector'
 import { useEffect, useRef, useState } from 'react'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { useI18n } from '../../i18n/context'
 import { CoverageUnavailableError, loadCoverageReport, type CoverageReport } from '../../lib/coverageReport'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
@@ -17,17 +18,15 @@ export function SourceCoverageReport() {
     active.current?.abort()
     const controller = new AbortController(); active.current = controller
     setState({ status: 'loading' })
-    const deadline = performance.now() + 30_000
-    const timeout = setTimeout(() => controller.abort(), 30_000)
+    const deadline = deadlineSignal(30_000, { controller, reason: () => undefined })
     try {
       const report = await loadCoverageReport(base, PRODUCT_PROFILE, controller.signal)
-      if (performance.now() >= deadline) controller.abort()
-      controller.signal.throwIfAborted()
+      deadline.check()
       if (active.current === controller) setState({ status: 'ready', report })
     } catch (error) {
       if (active.current === controller) setState({ status: error instanceof CoverageUnavailableError ? 'unavailable' : 'error' })
     } finally {
-      clearTimeout(timeout)
+      deadline.clear()
       if (active.current === controller) active.current = null
     }
   }

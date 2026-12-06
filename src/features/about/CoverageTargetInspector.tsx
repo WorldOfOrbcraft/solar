@@ -1,6 +1,7 @@
 import { CoverageGapList } from './CoverageGapList'
 import { useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { loadCoverageTarget } from '../../lib/coverageTarget'
 import type { CoverageReport } from '../../lib/coverageReport'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
@@ -18,15 +19,13 @@ export function CoverageTargetInspector({ base, report, zh }: { base: string; re
   const load = async () => {
     clear()
     const controller = new AbortController(); active.current = controller; setBusy(true)
-    const deadline = performance.now() + 30_000
-    const timer = setTimeout(() => controller.abort(), 30_000)
+    const deadline = deadlineSignal(30_000, { controller, reason: () => undefined })
     try {
       const next = await loadCoverageTarget(base, PRODUCT_PROFILE, report, id.trim(), controller.signal)
-      if (performance.now() >= deadline) controller.abort()
-      controller.signal.throwIfAborted()
+      deadline.check()
       if (active.current === controller) setResult(next)
     } catch (reason) { if (active.current === controller) setError(String(reason)) }
-    finally { clearTimeout(timer); if (active.current === controller) { active.current = null; setBusy(false) } }
+    finally { deadline.clear(); if (active.current === controller) { active.current = null; setBusy(false) } }
   }
   return <section>
     <h3>{zh ? '查询具体天体的覆盖缺口' : 'Inspect one target’s coverage gaps'}</h3>

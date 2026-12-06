@@ -1,5 +1,6 @@
 import { createType21Scratch, evaluateType21, inspectType1, inspectType21, type Type21Metadata } from './spkType21.ts';
 import { evaluateType17, inspectType17, type Type17Metadata } from './spkType17.ts';
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards';
 
 /**
  * Minimal, dependency-free reader for binary DAF/SPK kernels.
@@ -170,14 +171,7 @@ export class SpkKernel {
       // Find the merged interval whose start is the last one at or before the
       // query start. One interval can cover the request only if it also reaches
       // the query end; gaps remain distinct components.
-      let low = 0;
-      let high = intervals.length;
-      while (low < high) {
-        const middle = (low + high) >>> 1;
-        if (intervals[middle].startEt <= startEt) low = middle + 1;
-        else high = middle;
-      }
-      const interval = intervals[low - 1];
+      const interval = intervals[upperBound(intervals, startEt, item => item.startEt) - 1];
       if (!interval || interval.endEt < endEt) return false;
     }
     return true;

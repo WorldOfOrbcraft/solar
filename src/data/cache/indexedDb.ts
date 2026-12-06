@@ -1,6 +1,6 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
-import { raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
+import { raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { assertSha256, isGzip } from '@dajiaohuang/orbcraft/data/verified'
 import { acquireCatalogSlot, catalogAdmission, catalogAdmissionSlots } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
@@ -63,43 +63,21 @@ type CacheRecord = {
 let preparedVersion: string | null = null
 let preparePromise: Promise<void> | null = null
 type Payload = { buffer: ArrayBuffer; cached: boolean }
-type SharedRequest = { promise: Promise<Payload>; controller: AbortController; consumers: number; settled: boolean; releaseAdmission?: () => void }
-const inFlight = new Map<string, SharedRequest>()
+// One acquisition per URL. Its catalog slot is released only after the transfer
+// settled and every consumer finished validating its own copy of the bytes.
+const inFlight = new SharedFlights<string, Payload>()
 
 function acquireRequest(url: string, signal?: AbortSignal) {
-  signal?.throwIfAborted()
-  let pending = inFlight.get(url)
-  if (!pending) {
+  return inFlight.join(url, async (shared, onDone) => {
+    onDone(await acquireCatalogSlot(catalogAdmission, shared))
+    shared.throwIfAborted()
     const controller = new AbortController()
-    let timeout: ReturnType<typeof setTimeout> | undefined
-    const created: SharedRequest = { controller, consumers: 0, settled: false, promise: acquireCatalogSlot(catalogAdmission, controller.signal).then(release => {
-      created.releaseAdmission = release
-      controller.signal.throwIfAborted()
-      timeout = setTimeout(() => controller.abort(new DOMException('Catalog acquisition exceeded 60 seconds', 'TimeoutError')), CATALOG_ACQUISITION_MS)
-      return loadImmutableArrayBuffer(url, controller.signal)
-    }).finally(() => {
-      clearTimeout(timeout)
-      created.settled = true
-      if (!created.consumers) {
-        if (inFlight.get(url) === created) inFlight.delete(url)
-        created.releaseAdmission?.()
-      }
-    }) }
-    pending = created
-    inFlight.set(url, pending)
-  }
-  pending.consumers++
-  const entry = pending
-  let released = false
-  return { promise: entry.promise, release: () => {
-    if (released) return
-    released = true
-    entry.consumers--
-    if (entry.consumers) return
-    if (inFlight.get(url) === entry) inFlight.delete(url)
-    if (!entry.settled) entry.controller.abort()
-    else entry.releaseAdmission?.()
-  } }
+    const abort = () => controller.abort(shared.reason)
+    shared.addEventListener('abort', abort, { once: true })
+    const timeout = setTimeout(() => controller.abort(new DOMException('Catalog acquisition exceeded 60 seconds', 'TimeoutError')), CATALOG_ACQUISITION_MS)
+    try { return await loadImmutableArrayBuffer(url, controller.signal) }
+    finally { clearTimeout(timeout); shared.removeEventListener('abort', abort) }
+  }, signal)
 }
 
 export function datasetVersionFromUrl(url: string) {

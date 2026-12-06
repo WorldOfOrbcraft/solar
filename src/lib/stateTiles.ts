@@ -4,6 +4,7 @@ import type { BodyId, CelestialBody, Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
 import { retryAfterDelayMs, waitForRetry } from './retryableHttpResponse'
 import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
 export const STATE_TILE_VERSION = 2
@@ -331,44 +332,35 @@ function contentLength(response: Response, limit: number) {
 }
 
 export async function readBounded(response: Response, expectedType: string, limit: number, signal?: AbortSignal) {
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
-  let cancellation: Promise<void> | undefined
-  const cancelRead = () => cancellation ??= (reader ? reader.cancel() : response.body?.cancel())?.catch(() => undefined) ?? Promise.resolve()
-  const abort = () => { void cancelRead() }
-  signal?.addEventListener('abort', abort, { once: true })
+  let expectedLength: number
   try {
     signal?.throwIfAborted()
     if (!Number.isSafeInteger(limit) || limit < 0) throw new StateTileProtocolError('Invalid response byte limit')
     if (normalizedContentType(response) !== expectedType) throw new StateTileProtocolError('State tile content type is invalid')
-    const expectedLength = contentLength(response, limit)
+    expectedLength = contentLength(response, limit)
     if (!response.body) {
       const body = new Uint8Array(await response.arrayBuffer())
       signal?.throwIfAborted()
       if (body.byteLength !== expectedLength) throw new StateTileProtocolError('State tile content length mismatch')
       return body
     }
-    // Keep one admitted output allocation instead of retaining all transport
-    // fragments and then allocating a second full-sized concatenation buffer.
-    const body = new Uint8Array(expectedLength)
-    reader = response.body.getReader()
-    let total = 0
-    while (true) {
-      const next = await reader.read()
-      signal?.throwIfAborted()
-      if (next.done) break
-      if (!next.value) throw new StateTileProtocolError('State tile body has no chunk')
-      if (next.value.byteLength > expectedLength-total) throw new StateTileProtocolError('State tile body exceeds declared size')
-      body.set(next.value, total); total += next.value.byteLength
-    }
-    if (total !== expectedLength) throw new StateTileProtocolError('State tile content length mismatch')
-    return body
   } catch (error) {
-    // Join the same cancellation started by the abort listener. Pending reads
-    // can settle before underlying cleanup; callers must retain their permits
-    // until this operation has settled, including on explicit cancellation.
-    await cancelRead()
+    // Callers must retain their permits until the unread body is cancelled.
+    await response.body?.cancel().catch(() => undefined)
     throw error
-  } finally { signal?.removeEventListener('abort', abort); reader?.releaseLock() }
+  }
+  // Keep one admitted output allocation instead of retaining all transport
+  // fragments and then allocating a second full-sized concatenation buffer.
+  // An incomplete read is cancelled before this settles, also on cancellation.
+  let body: ArrayBuffer
+  try {
+    body = await readBoundedStream(response.body, expectedLength, signal, { expectedBytes: expectedLength })
+  } catch (error) {
+    if (error instanceof ByteLimitError) throw new StateTileProtocolError('State tile body exceeds declared size', { cause: error })
+    throw error
+  }
+  if (body.byteLength !== expectedLength) throw new StateTileProtocolError('State tile content length mismatch')
+  return new Uint8Array(body)
 }
 
 export async function readStateTileJson(response: Response, name: string, maximumBytes = 4 * 1024 * 1024, signal?: AbortSignal) {

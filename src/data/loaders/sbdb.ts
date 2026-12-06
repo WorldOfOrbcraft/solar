@@ -1,5 +1,6 @@
 import type { CelestialBody } from '../../types'
 import { requireCatalogAccess } from '../../lib/productAccess'
+import { readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 
 type SbdbElement = {
   name?: string
@@ -134,7 +135,9 @@ export async function fetchSbdbBody(designation: string, signal?: AbortSignal) {
   url.searchParams.set('full-prec', '1')
   url.searchParams.set('phys-par', '1')
   const response = await fetch(url, { signal })
-  const payload = await response.json() as SbdbResponse & { message?: string }
+  // SBDB answers in tens of kilobytes; error bodies also carry a JSON message.
+  const body = response.body ? await readBoundedStream(response.body, 8 * 1024 * 1024, signal) : new ArrayBuffer(0)
+  const payload = JSON.parse(new TextDecoder().decode(body)) as SbdbResponse & { message?: string }
   if (!response.ok || payload.message) {
     throw new Error(payload.message || `JPL SBDB request failed (${response.status})`)
   }

@@ -1,4 +1,5 @@
 import { abortableDelay } from '@dajiaohuang/orbcraft/data/concurrency'
+import { fetchWithRetry, retryAfterMs } from '@dajiaohuang/orbcraft/data/verified'
 
 const MAX_RETRY_AFTER_MS = 30_000
 const DEFAULT_RETRY_DELAY_MS = 100
@@ -21,18 +22,9 @@ export const ADVERTISED_QUEUE_RETRY: RetryableHttpPolicy = Object.freeze({
   requireRetryAfter: true,
 })
 
+/** Retry-After as delta seconds or an HTTP date, capped at 30 s; undefined when absent or invalid. */
 export function retryAfterDelayMs(response: Response) {
-  const raw = response.headers.get('retry-after')?.trim()
-  if (!raw) return undefined
-  if (/^\d+$/.test(raw)) {
-    const seconds = Number(raw)
-    // Saturate huge valid delta-seconds instead of treating numeric overflow as
-    // an invalid header and retrying at the much shorter default delay.
-    if (!Number.isFinite(seconds) || seconds >= MAX_RETRY_AFTER_MS / 1000) return MAX_RETRY_AFTER_MS
-    return Math.max(0, Math.ceil(seconds * 1000))
-  }
-  const delay = Date.parse(raw) - Date.now()
-  return Number.isFinite(delay) ? Math.min(MAX_RETRY_AFTER_MS, Math.max(0, Math.ceil(delay))) : undefined
+  return retryAfterMs(response, MAX_RETRY_AFTER_MS)
 }
 
 export async function waitForRetry(milliseconds: number, signal: AbortSignal) {
@@ -51,25 +43,10 @@ export async function fetchRetryableResponse(
   signal: AbortSignal,
   policy: RetryableHttpPolicy = {},
 ) {
-  for (let attempt = 0; attempt < 2; attempt++) {
-    signal.throwIfAborted()
-    let response: Response
-    try {
-      response = await fetcher(input, { ...init, signal })
-    } catch (error) {
-      signal.throwIfAborted()
-      if (attempt === 1 || policy.retryNetworkErrors === false) throw error
-      await waitForRetry(DEFAULT_RETRY_DELAY_MS, signal)
-      continue
-    }
-    const retryable = policy.retryableStatuses
-      ? policy.retryableStatuses.includes(response.status)
-      : defaultRetryableStatus(response.status)
-    if (!retryable || attempt === 1) return response
-    const advertisedDelay = retryAfterDelayMs(response)
-    if (policy.requireRetryAfter && advertisedDelay === undefined) return response
-    await response.body?.cancel().catch(() => undefined)
-    await waitForRetry(advertisedDelay ?? DEFAULT_RETRY_DELAY_MS, signal)
-  }
-  throw new Error('HTTP request retry limit exhausted')
+  const statuses = policy.retryableStatuses
+  return fetchWithRetry(input, init, {
+    signal, fetch: fetcher, attempts: 2, delayMs: DEFAULT_RETRY_DELAY_MS, maxRetryAfterMs: MAX_RETRY_AFTER_MS,
+    retryStatus: statuses ? status => statuses.includes(status) : defaultRetryableStatus,
+    retryNetworkErrors: policy.retryNetworkErrors !== false, requireRetryAfter: policy.requireRetryAfter,
+  })
 }

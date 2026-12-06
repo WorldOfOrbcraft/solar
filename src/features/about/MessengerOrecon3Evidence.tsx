@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { saveTextExport } from '../../lib/platform'
 import { BUILD_INFO } from '../../lib/buildInfo'
 import { useI18n } from '../../i18n/context'
+import { fetchVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
 
 type SigmaSample = {
   dataCutoffTdb: number
@@ -44,8 +45,11 @@ export function MessengerOrecon3Evidence() {
 
   useEffect(() => {
     const controller = new AbortController()
-    void fetch(`${import.meta.env.BASE_URL}data/evidence/messenger-orecon3-sigmas.json`, { signal: controller.signal })
-      .then(response => response.ok ? response.json() as Promise<SigmaEvidence> : Promise.reject(new Error(`HTTP ${response.status}`)))
+    // About 2 MB today; the bound only stops an unexpected body.
+    void fetchVerifiedJson<SigmaEvidence>({ url: `${import.meta.env.BASE_URL}data/evidence/messenger-orecon3-sigmas.json` }, {
+      maximumBytes: 32 * 1024 * 1024, signal: controller.signal,
+      createError: failure => new Error(failure.kind === 'http' ? `HTTP ${failure.status}` : 'ORECON3 sigma data exceeds 32 MiB'),
+    })
       .then(value => {
         if (value.schemaVersion !== 1 || !Array.isArray(value.samples) || !Array.isArray(value.solutionGroups)) throw new Error('Invalid ORECON3 sigma data')
         setEvidence(value)

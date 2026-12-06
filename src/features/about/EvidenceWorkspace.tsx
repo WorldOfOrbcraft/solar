@@ -10,6 +10,7 @@ import { DatasetCard } from '../catalog/DatasetCard'
 import { EPHEMERIS_MANIFEST } from '../../engine/ephemeris/kernelStore'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
 import { SourceCoverageReport } from './SourceCoverageReport'
+import { fetchVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
 const CometUncertaintyEvidence = lazy(() => import('./CometUncertaintyEvidence').then(module => ({ default: module.CometUncertaintyEvidence })))
 const MessengerOrecon3Evidence = lazy(() => import('./MessengerOrecon3Evidence').then(module => ({ default: module.MessengerOrecon3Evidence })))
 
@@ -61,8 +62,8 @@ export function EvidenceWorkspace() {
   useEffect(() => {
     if (!validationRoot) return
     const controller = new AbortController()
-    void fetch(`${validationRoot}/validation-report.json`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() as Promise<ValidationReport> : null)
+    // A few kilobytes in practice; the bound only stops an unexpected body.
+    void fetchVerifiedJson<ValidationReport>({ url: `${validationRoot}/validation-report.json` }, { maximumBytes: 4 * 1024 * 1024, signal: controller.signal })
       .then(setValidation)
       .catch((error: unknown) => {
         if (!(error instanceof DOMException && error.name === 'AbortError')) setValidation(null)
@@ -71,8 +72,7 @@ export function EvidenceWorkspace() {
   }, [validationRoot])
   useEffect(() => {
     const controller = new AbortController()
-    void fetch(`${import.meta.env.BASE_URL}scientific-validation.json`, { signal: controller.signal })
-      .then((response) => response.ok ? response.json() as Promise<ScientificValidationReport> : null)
+    void fetchVerifiedJson<ScientificValidationReport>({ url: `${import.meta.env.BASE_URL}scientific-validation.json` }, { maximumBytes: 4 * 1024 * 1024, signal: controller.signal })
       .then(setScientificValidation)
       .catch((error: unknown) => { if (!(error instanceof DOMException && error.name === 'AbortError')) setScientificValidation(null) })
     return () => controller.abort()

@@ -1,6 +1,7 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export type GroundStation = { longitudeDeg: number; latitudeDeg: number; heightMeters: number }
 export const GROUND_FUTURE_LEAP_UNCERTAINTY_START_UTC = '2027-07-01'
@@ -125,14 +126,10 @@ export async function loadGroundObservation(base: string | null, profile: 'full'
 export async function loadGroundPayload<T>(base: string | null, profile: 'full' | 'preview', path: string, request: unknown, signal: AbortSignal, validate: (raw: unknown) => T, fetcher: typeof fetch = fetch): Promise<T> {
   const deadline = performance.now() + 25_000
   if (profile !== 'full' || !base?.trim()) throw new GroundObservationError('backend_unavailable', 'Ground observations require a configured full backend')
-  const controller = new AbortController(), cancel = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', cancel, { once: true })
-  if (signal.aborted) cancel()
-  const check = () => {
-    if (performance.now() >= deadline) controller.abort(new GroundObservationError('deadline', 'Observation deadline exceeded'))
-    controller.signal.throwIfAborted()
-  }
-  const timer = setTimeout(() => controller.abort(new GroundObservationError('deadline', 'Observation deadline exceeded')), Math.max(0, deadline-performance.now()))
+  // The caller's signal and the remaining budget since entry abort one controller.
+  const controller = new AbortController()
+  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new GroundObservationError('deadline', 'Observation deadline exceeded') })
+  const check = () => expiry.check()
   let response: Response | undefined
   try {
     check()
@@ -156,5 +153,5 @@ export async function loadGroundPayload<T>(base: string | null, profile: 'full' 
   } catch (error) {
     if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
     throw error
-  } finally { clearTimeout(timer); signal.removeEventListener('abort', cancel) }
+  } finally { expiry.clear() }
 }

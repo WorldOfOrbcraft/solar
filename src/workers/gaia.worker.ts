@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 import { decodeGaiaManifest, gaiaFetchError, gaiaHash, streamGaiaChunks } from '../lib/gaiaChunks'
 import { fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { GaiaSourceCache } from '../lib/gaiaCache'
 import { packGaiaSourcesAndDisplay } from '../lib/gaiaPackedSources'
 import { planGaiaCollection } from '../lib/gaiaCollection'
@@ -172,13 +173,8 @@ scope.onmessage = async event => {
   sequence = 0
   const controller = new AbortController()
   const uploadPeaks = { pendingChunks: 0, pendingInputRows: 0 }
-  const manifestDeadline = performance.now() + 30000
-  const manifestTimeout = () => new Error('Gaia manifest preparation exceeded 30 seconds')
-  const checkManifest = () => {
-    if (performance.now() >= manifestDeadline) controller.abort(manifestTimeout())
-    controller.signal.throwIfAborted()
-  }
-  const manifestTimer = setTimeout(() => controller.abort(manifestTimeout()), 30000)
+  const manifestDeadline = deadlineSignal(30000, { controller, reason: () => new Error('Gaia manifest preparation exceeded 30 seconds') })
+  const checkManifest = () => manifestDeadline.check()
   try {
     checkManifest()
     const request = validateGaiaLoadRequest(event.data)
@@ -206,7 +202,7 @@ scope.onmessage = async event => {
     checkManifest()
     post({ type: 'manifest', regions: regions.map(({ manifest, manifestSha256, originalManifestJson, manifestBytes, source }) => ({ manifest, manifestSha256, originalManifestJson, manifestBytes, source })),
       declaredRows: plan.declaredRows, selectedBytes: plan.selectedBytes, chunkCount: plan.chunkCount, totalManifestBytes, projection: plan.projection })
-    clearTimeout(manifestTimer)
+    manifestDeadline.clear()
 
     // Each region stream already rejects duplicate IDs across its own chunks.
     // Keep a second, collection-wide index only when IDs can repeat between regions.
@@ -344,5 +340,5 @@ scope.onmessage = async event => {
         uniqueRows + duplicateRows !== verifiedRows || selectedPaths.length !== plan.chunkCount) throw new Error('Gaia region summaries do not reconcile with aggregate admission')
     post({ type: 'done', summary: complete })
   } catch (error) { post({ type: 'error', error: String(error) }) }
-  finally { clearTimeout(manifestTimer); controller.abort(); started = false }
+  finally { manifestDeadline.clear(); controller.abort(); started = false }
 }

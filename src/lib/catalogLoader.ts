@@ -1,7 +1,8 @@
 import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson } from '../data/cache/indexedDb'
 import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data/cache/sharedCatalogCache'
 import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
-import { readBoundedStream } from '../data/cache/boundedStream'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { fetchVerifiedJson, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
 import { bindDatasetProvenance } from './datasetProvenance'
 import { bindCatalogSummary } from './catalogSummary'
 import { bindCatalogChecksums, catalogSha256 } from './catalogIntegrity'
@@ -105,23 +106,12 @@ async function fetchJson<T>(url: string, immutable = true, manifest = activeMani
     return compressed ? fetchImmutableGzipJson<T>(`${url}.gz`, signal, expectedSha256) : fetchImmutableJson<T>(url, signal, expectedSha256)
   }
   signal?.throwIfAborted()
-  const controller = new AbortController(), cancel = () => controller.abort(signal?.reason)
-  const timeout = setTimeout(() => controller.abort(new DOMException('Dataset pointer read exceeded 30 seconds', 'TimeoutError')), 30_000)
-  signal?.addEventListener('abort', cancel, { once: true })
+  const deadline = deadlineSignal(30_000, { signal, reason: () => new DOMException('Dataset pointer read exceeded 30 seconds', 'TimeoutError') })
   try {
-    const response = await fetch(url, { cache: 'no-store', signal: controller.signal })
-    if (controller.signal.aborted || !response.ok || Number(response.headers.get('content-length')) > 1024*1024) {
-      void response.body?.cancel().catch(() => undefined)
-      controller.signal.throwIfAborted()
-      if (!response.ok) throw new CatalogHttpError(url, response.status)
-      throw new Error('Dataset pointer exceeds 1 MiB')
-    }
-    if (!response.body) throw new Error('Dataset pointer response is empty')
-    const bytes = await readBoundedStream(response.body, 1024*1024, controller.signal)
-    controller.signal.throwIfAborted()
-    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as T
+    return await fetchVerifiedJson<T>({ url }, { maximumBytes: 1024 * 1024, signal: deadline.signal, init: { cache: 'no-store' },
+      createError: failure => failure.kind === 'http' ? new CatalogHttpError(url, failure.status) : new Error('Dataset pointer exceeds 1 MiB') })
   } finally {
-    clearTimeout(timeout); signal?.removeEventListener('abort', cancel)
+    deadline.clear()
   }
 }
 
@@ -133,7 +123,7 @@ async function loadCatalogChecksums(manifest: AsteroidManifest | null, signal?: 
     let report: unknown
     await fetchImmutableArrayBuffer(`${root}/checksums.json`, bytes => {
       if (bytes.byteLength > 2*1024*1024) throw new Error('Catalog checksum map exceeds 2 MiB')
-      report = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
+      report = parseVerifiedJson(bytes)
     }, requestSignal)
     return bindCatalogChecksums(report, manifest, requestSignal)
   }, signal)

@@ -8,7 +8,8 @@ import type { CelestialBody } from '../../types'
 import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
-import { Admission, mapBounded, raceAbort } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
+import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
@@ -32,8 +33,11 @@ function orderedInstalled() {
 // The status panel asks for many bodies at the same epoch. Share the immutable
 // pool snapshot and center cache rather than rebuilding them for every row.
 let currentResolver: { et: number; resolver: ReturnType<typeof createKernelResolver> } | null = null
-type PendingKernelLoad = { promise: Promise<void>; controller: AbortController; consumers: number; abandoned: boolean }
-const pending = new Map<string, PendingKernelLoad>()
+// One shared load per file; the last caller to leave aborts an unsettled load.
+const flights = new SharedFlights<string, void>()
+// An abandoned load leaves `flights` at once but may still be unwinding; a
+// later load of the same file starts only after it settled.
+const runningLoads = new Map<string, Promise<void>>()
 const failures = new Map<string, string>()
 const failureMessage = () => [...failures.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, message]) => message).join('\n') || null
 let loadingCount = 0
@@ -44,7 +48,6 @@ function abortReason(signal: AbortSignal) {
 function throwIfAborted(signal?: AbortSignal) {
   if (signal?.aborted) throw abortReason(signal)
 }
-const isAbortError = (error: unknown) => error instanceof Error && error.name === 'AbortError'
 async function withLoadSlot(load: () => Promise<void>, signal: AbortSignal) {
   throwIfAborted(signal)
   let release: () => void
@@ -135,43 +138,34 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
   if (file.bytes <= 0 || file.bytes > 128 * 1024 * 1024 || !Number.isSafeInteger(file.bytes)) throw new Error('Invalid ephemeris size limit')
   throwIfAborted(signal)
   if (installed.has(file.id)) return
-  const controller = new AbortController()
-  const abort = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', abort, { once: true })
-  if (signal.aborted) abort()
-  const deadline = performance.now() + 60000
-  const timer = setTimeout(() => controller.abort(), 60000)
+  const deadline = deadlineSignal(60000, { signal, reason: () => new Error(`Ephemeris ${file.id}: loading deadline exceeded`) })
   const checkDeadline = () => {
     if (signal.aborted) throw abortReason(signal)
-    if (controller.signal.aborted || performance.now() >= deadline) {
-      controller.abort()
-      throw new Error(`Ephemeris ${file.id}: loading deadline exceeded`)
-    }
+    deadline.check()
   }
-  let response: Response | undefined
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
-  let consumed = false
   let release: (() => void) | undefined
   let retained = false
   try {
     release = reserveKernelBuffers(file.bytes)
-    response = await fetch(`${import.meta.env.BASE_URL}data/ephemerides/${file.path}`, { signal: controller.signal })
-    checkDeadline()
-    if (!response.ok) throw new Error(`Ephemeris ${file.id}: HTTP ${response.status}`)
-    reader = response.body?.getReader()
-    if (!reader) throw new Error(`Ephemeris ${file.id}: response body unavailable`)
-    const bytes = new Uint8Array(file.bytes)
-    let offset = 0
-    while (true) {
-      const chunk = await reader.read()
+    const response = await fetch(`${import.meta.env.BASE_URL}data/ephemerides/${file.path}`, { signal: deadline.signal })
+    try {
       checkDeadline()
-      if (chunk.done) { consumed = true; break }
-      if (offset + chunk.value.length > bytes.length) throw new Error(`Ephemeris ${file.id}: oversized response`)
-      bytes.set(chunk.value, offset)
-      offset += chunk.value.length
+      if (!response.ok) throw new Error(`Ephemeris ${file.id}: HTTP ${response.status}`)
+    } catch (error) {
+      // Cleanup must not replace the original fetch failure.
+      await response.body?.cancel().catch(() => undefined)
+      throw error
     }
-    if (offset !== bytes.length) throw new Error(`Ephemeris ${file.id}: truncated response`)
-    const buffer = bytes.buffer
+    if (!response.body) throw new Error(`Ephemeris ${file.id}: response body unavailable`)
+    let buffer: ArrayBuffer
+    try {
+      buffer = await readBoundedStream(response.body, file.bytes, deadline.signal, { expectedBytes: file.bytes })
+    } catch (error) {
+      if (error instanceof ByteLimitError) throw new Error(`Ephemeris ${file.id}: oversized response`, { cause: error })
+      throw error
+    }
+    checkDeadline()
+    if (buffer.byteLength !== file.bytes) throw new Error(`Ephemeris ${file.id}: truncated response`)
     const digest = await assertSha256(buffer, file.sha256, `Ephemeris ${file.id}`, () => new Error(`Ephemeris ${file.id}: checksum mismatch`))
     checkDeadline()
     const kernel = new SpkKernel(buffer)
@@ -182,68 +176,48 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
     retained = true
     publishSoon({ error: failureMessage() }, true)
   } finally {
-    clearTimeout(timer)
-    signal.removeEventListener('abort', abort)
-    try {
-      if (!consumed) {
-        controller.abort()
-        // Cleanup must not replace the original fetch, size or parse failure.
-        try {
-          if (reader) await reader.cancel()
-          else await response?.body?.cancel()
-        } catch { /* An aborted transport may already have errored its stream. */ }
-      }
-      reader?.releaseLock()
-    } finally {
-      if (!retained) release?.()
-    }
+    deadline.clear()
+    if (!retained) release?.()
   }
 }
 
-function beginKernelLoad(file: KernelFile) {
+async function loadKernelFile(file: KernelFile, signal: AbortSignal) {
+  const previous = runningLoads.get(file.id)
+  if (previous) await previous
+  throwIfAborted(signal)
   loadingCount += 1
   if (loadingCount === 1) publish({ loading: loadingCount })
   else publishSoon()
-  const controller = new AbortController()
-  const task: PendingKernelLoad = { promise: Promise.resolve(), controller, consumers: 0, abandoned: false }
-  pending.set(file.id, task)
-  task.promise = withLoadSlot(() => loadFile(file, controller.signal), controller.signal).catch((error: unknown) => {
+  const load = withLoadSlot(() => loadFile(file, signal), signal).catch((error: unknown) => {
     // A request that lost its final consumer is not a source failure and must
     // not poison the persistent status or suppress a later retry.
-    if (!task.abandoned) {
+    if (!signal.aborted) {
       failures.set(file.id, error instanceof Error ? error.message : String(error))
       publishSoon({ error: failureMessage() })
     }
     throw error
   }).finally(() => {
-    if (pending.get(file.id) === task) pending.delete(file.id)
     loadingCount = Math.max(0, loadingCount - 1)
     publishSoon({ error: failureMessage() })
   })
-  return task
+  const settled = load.catch(() => undefined).finally(() => {
+    if (runningLoads.get(file.id) === settled) runningLoads.delete(file.id)
+  })
+  runningLoads.set(file.id, settled)
+  return load
 }
 
 async function awaitKernelFile(file: KernelFile, signal?: AbortSignal) {
-  while (true) {
-    throwIfAborted(signal)
-    if (installed.has(file.id)) return
-    const task = pending.get(file.id) ?? beginKernelLoad(file)
-    task.consumers += 1
-    try {
-      await raceAbort(task.promise, signal)
-      return
-    } catch (error) {
-      if (signal?.aborted) throw abortReason(signal)
-      // A different caller may have abandoned the shared load just before this
-      // caller joined it. Wait for its cleanup, then create a fresh task.
-      if (!(task.abandoned && isAbortError(error))) throw error
-    } finally {
-      task.consumers -= 1
-      if (task.consumers === 0 && pending.get(file.id) === task && !task.abandoned) {
-        task.abandoned = true
-        task.controller.abort(new DOMException('No callers still require this ephemeris file', 'AbortError'))
-      }
-    }
+  throwIfAborted(signal)
+  if (installed.has(file.id)) return
+  const flight = flights.join(file.id, loadSignal => loadKernelFile(file, loadSignal), signal)
+  try {
+    await raceAbort(flight.promise, signal)
+  } catch (error) {
+    if (signal?.aborted) throw abortReason(signal)
+    throw error
+  } finally {
+    flight.release()
   }
 }
 

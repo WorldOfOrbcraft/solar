@@ -1,7 +1,7 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
-import { raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
-import { assertSha256, isGzip } from '@dajiaohuang/orbcraft/data/verified'
+import { deadlineSignal, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
+import { assertSha256, isGzip, isSha256Hex, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
 import { acquireCatalogSlot, catalogAdmission, catalogAdmissionSlots } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
 
@@ -388,29 +388,23 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
     // A callback can write to or transfer its argument. Never expose the
     // shared transport bytes used by siblings and deferred persistence.
     const owned = buffer.slice(0)
-    const validation = new AbortController()
-    const cancel = () => validation.abort(signal?.reason)
-    const expired = () => validation.abort(new DOMException('Catalog validation exceeded 30 seconds', 'TimeoutError'))
-    const deadline = performance.now() + CATALOG_VALIDATION_MS
-    const timeout = setTimeout(expired, CATALOG_VALIDATION_MS)
-    signal?.addEventListener('abort', cancel, { once: true })
+    const validation = deadlineSignal(CATALOG_VALIDATION_MS, { signal,
+      reason: () => new DOMException('Catalog validation exceeded 30 seconds', 'TimeoutError') })
     try {
-      if (signal?.aborted) cancel()
       validation.signal.throwIfAborted()
       validationWork = Promise.resolve().then(() => {
         validation.signal.throwIfAborted()
         return validate?.(owned, validation.signal)
       })
       await raceAbort(validationWork, validation.signal)
-      if (performance.now() >= deadline) expired()
-      validation.signal.throwIfAborted()
+      validation.check()
       if (owned.byteLength !== buffer.byteLength) throw new Error('Catalog validation detached or resized its source buffer')
     }
     catch (error) {
       // Cancellation says nothing about the validity of a shared artifact.
       if (cached && !validation.signal.aborted) await invalidateCache(url)
       throw error
-    } finally { clearTimeout(timeout); signal?.removeEventListener('abort', cancel) }
+    } finally { validation.clear() }
     signal?.throwIfAborted()
     // Never persist a network payload before its caller's format validation.
     if (!cached) scheduleCacheWrite(url, buffer)
@@ -454,11 +448,11 @@ async function decodeSourceJson<T>(bytes: ArrayBuffer, signal?: AbortSignal, exp
   signal?.throwIfAborted()
   if (bytes.byteLength > MAX_CATALOG_ARTIFACT_BYTES) throw new Error(`Catalog artifact exceeds ${MAX_CATALOG_ARTIFACT_BYTES} bytes`)
   if (expectedSha256 !== undefined) {
-    if (!/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
+    if (!isSha256Hex(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
     await assertSha256(bytes, expectedSha256, 'catalog JSON', () => new Error('Catalog JSON source SHA-256 mismatch'))
     signal?.throwIfAborted()
   }
-  return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as T
+  return parseVerifiedJson<T>(bytes)
 }
 
 export async function fetchImmutableJson<T>(url: string, signal?: AbortSignal, expectedSha256?: string): Promise<T> {

@@ -9,6 +9,7 @@ import { missionStore } from '../state/mission-store'
 import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
 import { approximationRequestKey, ensureApproximation, getApproximationManifest, loadApproximationManifest, getApproximationSnapshot, subscribeApproximation } from '../engine/ephemeris/segmentedStore'
+import { NewestResultGate } from '@dajiaohuang/orbcraft/render/worker'
 
 const builtInById = new Map(builtInSceneBodies.map(body => [body.id, body]))
 const subscribe = SEGMENTED_WEB ? subscribeApproximation : subscribeEphemerides
@@ -41,7 +42,8 @@ export function useEphemerisLoading() {
   useEffect(() => {
     let requested: string | null = null
     let currentKey: string | null = null
-    let generation = 0
+    // Each load attempt owns an id; unmount rejects every attempt issued so far.
+    const attempts = new NewestResultGate()
     let retryCount = 0
     let active = true
     let pendingController: AbortController | null = null
@@ -74,7 +76,7 @@ export function useEphemerisLoading() {
         currentKey = key
       }
       requested = key
-      const attempt = ++generation
+      const attempt = attempts.next()
       const controller = new AbortController()
       pendingController = controller
       // URL restoration can change the scene while its manifest is loading.
@@ -84,15 +86,15 @@ export function useEphemerisLoading() {
         ? getApproximationManifest() ? ensureApproximation(bodies, julianDay, julianDay, controller.signal) : loadApproximationManifest()
         : ensureKernelFiles(ids, controller.signal)
       void operation.then(() => {
-        if (SEGMENTED_WEB && active && generation === attempt && !controller.signal.aborted) load()
+        if (SEGMENTED_WEB && active && attempts.isLatest(attempt) && !controller.signal.aborted) load()
       }).catch(() => {
         // Clock/store updates cannot turn a persistent failure into a busy
         // retry loop. Manual loading remains available after these retries.
-        if (!active || generation !== attempt || controller.signal.aborted || retryCount >= 3) return
+        if (!active || !attempts.isLatest(attempt) || controller.signal.aborted || retryCount >= 3) return
         const delay = 1000 * 2 ** retryCount++
         retryTimer = setTimeout(() => {
           retryTimer = undefined
-          if (!active || generation !== attempt) return
+          if (!active || !attempts.isLatest(attempt)) return
           requested = null
           load()
         }, delay)
@@ -106,7 +108,7 @@ export function useEphemerisLoading() {
     window.addEventListener(ONBOARDING_RENDER_READY_EVENT, load)
     return () => {
       active = false
-      generation += 1
+      attempts.cancel()
       pendingController?.abort()
       pendingController = null
       clearTimeout(retryTimer)

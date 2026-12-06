@@ -1,6 +1,7 @@
 /// <reference lib="webworker" />
 
 import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson } from '../data/cache/indexedDb'
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { validateBinaryElements } from '../lib/catalogLoader'
 import { validateCatalogMetadata, validateCatalogRecords } from '../lib/catalogRecordValidation'
 import { bindCatalogChecksums, catalogSha256 } from '../lib/catalogIntegrity'
@@ -17,8 +18,9 @@ import type {
 } from '../types'
 
 const workerScope = self as DedicatedWorkerGlobalScope
-const compactIndexCache = new Map<string, ArrayBuffer>()
 const MAX_COMPACT_INDEX_ENTRIES = 2
+// Reads do not refresh an entry; storing a validated buffer makes it the newest.
+const compactIndexCache = ByteCache.count<ArrayBuffer>(MAX_COMPACT_INDEX_ENTRIES)
 let activeRequestId = 0
 let activeController: AbortController | null = null
 
@@ -162,7 +164,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
   const url = `${root}/${compactIndex.path}`
   const checksum = await loadScanChecksums(request, signal)
   const expectedIndexHash = checksum(compactIndex.path)
-  const cacheKey = JSON.stringify([url, request.manifest.version, request.manifest.contentSha256, request.manifest.sourceSha256, compactIndex])
+  const cacheKey = { resource: url, version: '', part: JSON.stringify([url, request.manifest.version, request.manifest.contentSha256, request.manifest.sourceSha256, compactIndex]) }
   // Only completed, validated buffers enter this cache. A replacement scan
   // must never inherit a rejected promise owned by the cancelled generation.
   const validate = async (buffer: ArrayBuffer) => {
@@ -170,7 +172,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
     if (await catalogSha256(buffer) !== expectedIndexHash) throw new Error('Compact catalog index SHA-256 mismatch')
     signal.throwIfAborted()
   }
-  const cached = compactIndexCache.get(cacheKey)
+  const cached = compactIndexCache.peek(cacheKey)
   const buffer = cached ?? await fetchImmutableArrayBuffer(url, validate, signal)
   if (isCancelled(request)) return true
   try { if (cached) await validate(buffer) }
@@ -178,9 +180,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
     compactIndexCache.delete(cacheKey)
     throw error
   }
-  compactIndexCache.delete(cacheKey)
   compactIndexCache.set(cacheKey, buffer)
-  while (compactIndexCache.size > MAX_COMPACT_INDEX_ENTRIES) compactIndexCache.delete(compactIndexCache.keys().next().value!)
 
   // Quantized e/i/H and derived perihelion cannot decide exact source matches.
   // Use only the Float64 semimajor axis and class to admit source shards.

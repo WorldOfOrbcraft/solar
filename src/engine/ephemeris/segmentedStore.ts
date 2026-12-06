@@ -29,8 +29,7 @@ let manifest: ApproximationManifest | null = null
 const bodies = new Map<string, ApproximationBody>()
 // Only one window and selected history are retained, not the full multi-decade
 // archive. Insertion-order eviction (reads do not touch) bounds each main/worker realm.
-const chunks = new ByteCache<{ document: ChunkDocument; bytes: number }>(128 * 1048576, chunk => chunk.bytes)
-const chunkKey = (path: string) => ({ resource: 'approximation-chunk', version: '', part: path })
+const chunks = new ByteCache<{ document: ChunkDocument; bytes: number }, string>(128 * 1048576, chunk => chunk.bytes, { policy: 'fifo' })
 const loadedIndices = new Set<string>()
 // Index and chunk loads are shared by path and never cancelled: a consumer that
 // stops waiting leaves the transfer to finish for later callers.
@@ -231,7 +230,7 @@ async function loadBodyIndex(body: ApproximationBody) {
   })
 }
 async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk) {
-  if (chunks.has(chunkKey(descriptor.path))) return
+  if (chunks.has(descriptor.path)) return
   await sharedLoad(descriptor.path, async () => {
       emit({ loading: snapshot.loading + 1 })
       try {
@@ -265,7 +264,7 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
           end = segment.endEt
         }
         if (value.segments[0]?.startEt !== descriptor.startEt || end !== descriptor.endEt) throw new Error('Approximation window differs from descriptor')
-        chunks.set(chunkKey(descriptor.path), { document: value, bytes: descriptor.bytes })
+        chunks.set(descriptor.path, { document: value, bytes: descriptor.bytes })
         emit({ error: null })
       } finally { emit({ loading: snapshot.loading - 1 }) }
   })
@@ -324,7 +323,7 @@ export function approximationForBody(id: string, utcJd: number) {
   const et = utcJulianDayToEt(utcJd)
   if (body.index && !loadedIndices.has(id)) return { body, state: null, segment: null, forecast: null }
   const descriptor = descriptorAt(body, et)
-  const document = descriptor && chunks.peek(chunkKey(descriptor.path))?.document
+  const document = descriptor && chunks.peek(descriptor.path)?.document
   const segment = document ? segmentAt(document.segments, et) : null
   const forecast = !descriptor ? body.forecasts?.find(window => window.startEt <= et && window.endEt >= et) ?? null : null
   return { body, segment, forecast, state: segment ? evaluateApproximation(segment, et) : forecast

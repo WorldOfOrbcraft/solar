@@ -19,8 +19,8 @@ import type {
 
 const workerScope = self as DedicatedWorkerGlobalScope
 const MAX_COMPACT_INDEX_ENTRIES = 2
-// Reads do not refresh an entry; storing a validated buffer makes it the newest.
-const compactIndexCache = ByteCache.count<ArrayBuffer>(MAX_COMPACT_INDEX_ENTRIES)
+// A stored buffer is revalidated on every hit; only a hit that passed refreshes it.
+const compactIndexCache = ByteCache.count<ArrayBuffer, string>(MAX_COMPACT_INDEX_ENTRIES)
 let activeRequestId = 0
 let activeController: AbortController | null = null
 
@@ -164,7 +164,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
   const url = `${root}/${compactIndex.path}`
   const checksum = await loadScanChecksums(request, signal)
   const expectedIndexHash = checksum(compactIndex.path)
-  const cacheKey = { resource: url, version: '', part: JSON.stringify([url, request.manifest.version, request.manifest.contentSha256, request.manifest.sourceSha256, compactIndex]) }
+  const cacheKey = JSON.stringify([url, request.manifest.version, request.manifest.contentSha256, request.manifest.sourceSha256, compactIndex])
   // Only completed, validated buffers enter this cache. A replacement scan
   // must never inherit a rejected promise owned by the cancelled generation.
   const validate = async (buffer: ArrayBuffer) => {
@@ -172,15 +172,11 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
     if (await catalogSha256(buffer) !== expectedIndexHash) throw new Error('Compact catalog index SHA-256 mismatch')
     signal.throwIfAborted()
   }
-  const cached = compactIndexCache.peek(cacheKey)
-  const buffer = cached ?? await fetchImmutableArrayBuffer(url, validate, signal)
+  // A stored copy that fails validation is dropped and downloaded again;
+  // cancellation during that check leaves it stored.
+  const buffer = await compactIndexCache.get(cacheKey, loadSignal => fetchImmutableArrayBuffer(url, validate, loadSignal),
+    { signal, verify: async stored => { await validate(stored); return true } })
   if (isCancelled(request)) return true
-  try { if (cached) await validate(buffer) }
-  catch (error) {
-    compactIndexCache.delete(cacheKey)
-    throw error
-  }
-  compactIndexCache.set(cacheKey, buffer)
 
   // Quantized e/i/H and derived perihelion cannot decide exact source matches.
   // Use only the Float64 semimajor axis and class to admit source shards.

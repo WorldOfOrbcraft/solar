@@ -6,6 +6,7 @@ import { parseDe440MassPlan } from './de440Gm.ts'
 
 import { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
 import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
+import { memoLast } from '@dajiaohuang/orbcraft/data/cache'
 export { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
 // Error-free addition of two finite doubles (provided the sum stays finite).
 function twoSum(a: number, b: number): readonly [number, number] {
@@ -54,13 +55,9 @@ export async function createDe440Dynamics(options: {
     const [high, low] = twoSum(referenceEt, relativeHigh)
     return twoSum(high, low + relativeLow)
   }
-  let cachedEpoch: number | undefined
-  let cachedOffset: number | undefined
-  let cachedResolver: ((id: number) => Float64Array) | undefined
-  function resolver([et, offsetSeconds]: readonly [number, number]) {
-    // One epoch only: Newtonian forces, optional 1PN and accepted-node sampling
-    // can share the same center chains without an unbounded trajectory cache.
-    if (et === cachedEpoch && offsetSeconds === cachedOffset && cachedResolver) return cachedResolver
+  // One epoch only: Newtonian forces, optional 1PN and accepted-node sampling
+  // can share the same center chains without an unbounded trajectory cache.
+  const epochResolver = memoLast((et: number, offsetSeconds: number) => {
     const cache = new Map<number, Float64Array>([[0, new Float64Array(6)]])
     const visiting = new Set<number>()
     const resolve = (id: number): Float64Array => {
@@ -78,9 +75,9 @@ export async function createDe440Dynamics(options: {
         return state
       } finally { visiting.delete(id) }
     }
-    cachedEpoch = et; cachedOffset = offsetSeconds; cachedResolver = resolve
     return resolve
-  }
+  }, (previous, next) => previous[0] === next[0] && previous[1] === next[1])
+  const resolver = ([et, offsetSeconds]: readonly [number, number]) => epochResolver(et, offsetSeconds)
   const ephemeris: PrescribedEphemeris = {
     frame: 'J2000', origin: 'SSB', timeScale: 'TDB', aberration: 'NONE', referenceEpochTdb,
     elapsedRangeSeconds: [start, end], source: `${DE440_DYNAMICS_SOURCE.id} SHA-256 ${spkHash}`,

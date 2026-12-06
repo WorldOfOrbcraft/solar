@@ -1,51 +1,40 @@
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 import { DE440_DYNAMICS_SOURCE } from '../engine/dynamics/de440Source'
+
+const deadlineMessage = 'DE440 source download was cancelled or exceeded its 30-second deadline'
 
 /** Bounded transport only. Scientific consumers still verify the pinned hash. */
 export async function fetchDe440Bytes(signal?: AbortSignal): Promise<ArrayBuffer> {
-  const controller = new AbortController()
-  const deadline = performance.now() + 30_000
-  const abort = () => controller.abort()
-  signal?.addEventListener('abort', abort, { once: true })
-  if (signal?.aborted) abort()
-  const timer = setTimeout(abort, 30_000)
+  const deadline = deadlineSignal(30_000, { signal })
   const check = () => {
-    if (controller.signal.aborted || performance.now() >= deadline) {
-      controller.abort()
-      throw new Error('DE440 source download was cancelled or exceeded its 30-second deadline')
+    try { deadline.check() } catch { throw new Error(deadlineMessage) }
+  }
+  // A cancelled or expired transfer reports the deadline message, an oversized one its own.
+  const transfer = async <T>(work: Promise<T>) => {
+    try { return await work } catch (error) {
+      if (error instanceof ByteLimitError) throw new Error('Oversized DE440 source', { cause: error })
+      if (deadline.signal.aborted) throw new Error(deadlineMessage, { cause: error })
+      throw error
     }
   }
-  let response: Response | undefined
-  let reader: ReadableStreamDefaultReader<Uint8Array> | undefined
-  let consumed = false
   try {
     check()
-    response = await fetch(`${import.meta.env.BASE_URL}data/ephemerides/${DE440_DYNAMICS_SOURCE.path}`, { signal: controller.signal })
-    check()
-    if (!response.ok) throw new Error(`DE440 source unavailable: HTTP ${response.status}`)
-    reader = response.body?.getReader()
-    if (!reader) throw new Error('DE440 response body unavailable')
-    const bytes = new Uint8Array(DE440_DYNAMICS_SOURCE.bytes)
-    let offset = 0
-    while (true) {
-      const chunk = await reader.read()
+    const response = await transfer(fetch(`${import.meta.env.BASE_URL}data/ephemerides/${DE440_DYNAMICS_SOURCE.path}`, { signal: deadline.signal }))
+    try {
       check()
-      if (chunk.done) { consumed = true; break }
-      if (chunk.value.byteLength > bytes.length - offset) throw new Error('Oversized DE440 source')
-      bytes.set(chunk.value, offset)
-      offset += chunk.value.byteLength
+      if (!response.ok) throw new Error(`DE440 source unavailable: HTTP ${response.status}`)
+    } catch (error) {
+      // Preserve the original transport failure.
+      await response.body?.cancel().catch(() => undefined)
+      throw error
     }
-    if (offset !== bytes.length) throw new Error('Truncated DE440 source')
-    return bytes.buffer
+    if (!response.body) throw new Error('DE440 response body unavailable')
+    const bytes = await transfer(readBoundedStream(response.body, DE440_DYNAMICS_SOURCE.bytes, deadline.signal, { expectedBytes: DE440_DYNAMICS_SOURCE.bytes }))
+    check()
+    if (bytes.byteLength !== DE440_DYNAMICS_SOURCE.bytes) throw new Error('Truncated DE440 source')
+    return bytes
   } finally {
-    clearTimeout(timer)
-    signal?.removeEventListener('abort', abort)
-    if (!consumed) {
-      controller.abort()
-      try {
-        if (reader) await reader.cancel()
-        else await response?.body?.cancel()
-      } catch { /* Preserve the original transport/size failure. */ }
-    }
-    reader?.releaseLock()
+    deadline.clear()
   }
 }

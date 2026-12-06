@@ -4,6 +4,7 @@ import { selectedGaiaCsvSource } from './gaiaCsvSource.ts'
 import { validateStellarCovariance, type StellarCovariance } from './stellarCovariance.ts'
 import { tcbToTdb } from '../engine/ephemeris/barycentricTime.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import type { GaiaChunkDescriptor } from './gaiaChunks'
 import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
@@ -123,14 +124,10 @@ export async function loadStellarMotion(base: string, request: StellarMotionRequ
     || (request.covariancePolicy !== undefined && request.covariancePolicy !== 'independent-spectroscopic-rv')
     || !request.originalManifestBase64.length || request.originalManifestBase64.length > 4 * Math.ceil(capacity.maxManifestBytes / 3)
     || !request.originalRowsCsvBase64.length || request.originalRowsCsvBase64.length > 4 * Math.ceil((16 << 20) / 3)) throw new Error('Invalid stellar request or source budget')
-  const controller = new AbortController(), cancel = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', cancel, { once: true })
-  if (signal.aborted) cancel()
-  const check = () => {
-    if (performance.now() >= deadline) controller.abort(new Error('Stellar request deadline exceeded'))
-    controller.signal.throwIfAborted()
-  }
-  const timer = setTimeout(() => controller.abort(new Error('Stellar request deadline exceeded')), Math.max(0, deadline-performance.now()))
+  // The caller's signal and the remaining budget since entry abort one controller.
+  const controller = new AbortController()
+  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new Error('Stellar request deadline exceeded') })
+  const check = () => expiry.check()
   let response: Response | undefined
   try {
     check()
@@ -154,7 +151,7 @@ export async function loadStellarMotion(base: string, request: StellarMotionRequ
   } catch (error) {
     if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
     throw error
-  } finally { clearTimeout(timer); signal.removeEventListener('abort', cancel) }
+  } finally { expiry.clear() }
 }
 
 /** Upload one browser-verified Gaia chunk without changing its source bytes. */

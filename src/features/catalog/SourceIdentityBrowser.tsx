@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { useI18n } from '../../i18n/context'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
 import { inspectSourceIdentityPage, loadSourceIdentityPage, type SourceIdentityPage } from '../../lib/sourceIdentityPage'
@@ -25,12 +26,8 @@ export function SourceIdentityBrowser({ onSelectPage }: Props) {
     // next-page request or state inspection. Query edits clear it separately.
     if (operation === 'first') setPage(null)
     const controller = new AbortController(); active.current = controller; setStatus('loading')
-    const deadline = performance.now() + 30_000
-    const checkDeadline = () => {
-      if (performance.now() >= deadline) controller.abort()
-      controller.signal.throwIfAborted()
-    }
-    const timer = setTimeout(() => controller.abort(), 30_000)
+    const deadline = deadlineSignal(30_000, { controller, reason: () => undefined })
+    const checkDeadline = () => deadline.check()
     try {
       checkDeadline()
       const params = { base, profile: PRODUCT_PROFILE, signal: controller.signal }
@@ -46,7 +43,7 @@ export function SourceIdentityBrowser({ onSelectPage }: Props) {
       if (active.current === controller) setStatus('idle')
     } catch {
       if (active.current === controller) { setResult(null); setStatus('error') }
-    } finally { clearTimeout(timer); if (active.current === controller) active.current = null }
+    } finally { deadline.clear(); if (active.current === controller) active.current = null }
   }
   return <details className="source-identity-browser glass-panel" data-testid="source-identity-browser"
     onToggle={event => { if (!event.currentTarget.open) { cancel(); setPage(null); setResult(null) } }}>

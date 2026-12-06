@@ -1,6 +1,7 @@
 import { tdbToTcb } from '../engine/ephemeris/barycentricTime.ts'
 import { validateGroundObservation, type GroundAtmosphere, type GroundObservation, type GroundStation } from './groundObservation.ts'
 import { validateStellarMotion, type StellarMotionExperiment, type StellarMotionRequest } from './stellarMotion.ts'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 
@@ -106,14 +107,10 @@ export async function loadStellarObserverReceipt(base: string, request: StellarO
   // Validation after network awaits must use the same inputs as the wire.
   request = { ...request, station: { ...request.station }, ...(request.atmosphere ? { atmosphere: { ...request.atmosphere } } : {}) }
   if (!base.trim()) throw new Error('Stellar observer backend required')
-  const controller = new AbortController(), cancel = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', cancel, { once: true })
-  if (signal.aborted) cancel()
-  const check = () => {
-    if (performance.now() >= deadline) controller.abort(new Error('Stellar observer deadline exceeded'))
-    controller.signal.throwIfAborted()
-  }
-  const timer = setTimeout(() => controller.abort(new Error('Stellar observer deadline exceeded')), Math.max(0, deadline-performance.now()))
+  // The caller's signal and the remaining budget since entry abort one controller.
+  const controller = new AbortController()
+  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new Error('Stellar observer deadline exceeded') })
+  const check = () => expiry.check()
   let response: Response | undefined
   try {
     check()
@@ -135,5 +132,5 @@ export async function loadStellarObserverReceipt(base: string, request: StellarO
   } catch (error) {
     if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
     throw error
-  } finally { clearTimeout(timer); signal.removeEventListener('abort', cancel) }
+  } finally { expiry.clear() }
 }

@@ -166,11 +166,13 @@ export function useTrajectoryWorker(params: Params) {
   })
 
   useEffect(() => {
-    if (backendEnabled) return
+    // Paths below that send no request still cancel the running local history.
+    if (backendEnabled) { scheduler.cancel(); return }
     // A large preset may install hundreds of files. Current positions can
     // update progressively, but do not restart a full sampled trajectory for
     // every partial pool and repeatedly send all those kernels to the worker.
     if (ephemerisLoading) {
+      scheduler.cancel()
       // Free the previous worker's retained pool while the main thread admits
       // new files; keeping both pools can otherwise exhaust their shared cap.
       workerRef.current?.terminate()
@@ -199,6 +201,7 @@ export function useTrajectoryWorker(params: Params) {
     }
     try { worker = workerRef.current ?? managedEphemerisWorker(new Worker(new URL('../workers/trajectory.worker.ts', import.meta.url), { type: 'module' })) }
     catch (reason) {
+      scheduler.cancel()
       queueMicrotask(() => {
         if (!active) return
         setTrajectories([]); setTrajectoryUnavailableBodyIds([])

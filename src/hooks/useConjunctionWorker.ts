@@ -9,6 +9,7 @@ import { assertEventRequestBudget } from '../engine/events/eventRequestBudget'
 import { assertEventResultBinding } from '../engine/events/eventResultBinding'
 import { managedEphemerisWorker } from '../lib/managedEphemerisWorker'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { NewestResultGate } from '@dajiaohuang/orbcraft/render/worker'
 import type { AnalysisEphemerisEvidence, AnalysisEphemerisPolicy } from '../engine/ephemeris/analysisEphemeris'
 import type {
   AnalysisEvent,
@@ -110,7 +111,8 @@ function cacheEventAnalysis(key: string, entry: CachedEventAnalysis) {
 
 export function useConjunctionWorker() {
   const workerRef = useRef<Worker | null>(null)
-  const latestRequestId = useRef(0)
+  // Only the newest run, issued after the last cancellation, may present results.
+  const requests = useRef(new NewestResultGate())
   const [events, setEvents] = useState<AnalysisEvent[]>([])
   const [status, setStatus] = useState<'idle' | 'running' | 'complete' | 'cancelled' | 'error'>('idle')
   const [progress, setProgress] = useState(0)
@@ -122,14 +124,14 @@ export function useConjunctionWorker() {
   const cancel = useCallback(() => {
     const worker = workerRef.current
     if (!worker) return
-    latestRequestId.current += 1
+    requests.current.cancel()
     workerRef.current = null
     setStatus('cancelled')
     worker.terminate()
   }, [])
 
   const run = useCallback((params: RunEventAnalysisParams) => {
-    const requestId = ++latestRequestId.current
+    const requestId = requests.current.next()
     if (workerRef.current) workerRef.current.terminate()
     workerRef.current = null
     setProgress(0)
@@ -139,7 +141,7 @@ export function useConjunctionWorker() {
     setSampling(null)
     setLastRun(null)
     const fail = (error: unknown) => {
-      if (requestId !== latestRequestId.current) return
+      if (!requests.current.isLatest(requestId)) return
       workerRef.current?.terminate()
       workerRef.current = null
       setProgress(0)
@@ -186,7 +188,7 @@ export function useConjunctionWorker() {
     setLastRun(storedParams)
     worker.onmessage = (event: MessageEvent<EventAnalysisResponse>) => {
       const response = event.data
-      if (requestId !== latestRequestId.current || workerRef.current !== worker) return
+      if (!requests.current.isLatest(requestId) || workerRef.current !== worker) return
       if (!response || response.requestId !== requestId) { fail(new Error('Invalid event worker response')); return }
       if (response.type === 'progress') {
         if (typeof response.progress !== 'number' || !Number.isFinite(response.progress) || response.progress < 0 || response.progress > 1) {
@@ -223,11 +225,11 @@ export function useConjunctionWorker() {
       fail(new Error('Unknown event worker response'))
     }
     worker.onerror = (event) => {
-      if (requestId !== latestRequestId.current || workerRef.current !== worker) return
+      if (!requests.current.isLatest(requestId) || workerRef.current !== worker) return
       fail(new Error(event.message || 'Event worker failed'))
     }
     worker.onmessageerror = () => {
-      if (requestId === latestRequestId.current && workerRef.current === worker) fail(new Error('Event worker message could not be decoded'))
+      if (requests.current.isLatest(requestId) && workerRef.current === worker) fail(new Error('Event worker message could not be decoded'))
     }
     try {
       worker.postMessage(request)
@@ -236,7 +238,7 @@ export function useConjunctionWorker() {
   }, [])
 
   useEffect(() => () => {
-    latestRequestId.current += 1
+    requests.current.cancel()
     workerRef.current?.terminate()
     workerRef.current = null
   }, [])

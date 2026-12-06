@@ -8,6 +8,7 @@ import { eventResolutionBodies } from '../engine/events/eventResolutionBodies'
 import { assertEventRequestBudget } from '../engine/events/eventRequestBudget'
 import { assertEventResultBinding } from '../engine/events/eventResultBinding'
 import { managedEphemerisWorker } from '../lib/managedEphemerisWorker'
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import type { AnalysisEphemerisEvidence, AnalysisEphemerisPolicy } from '../engine/ephemeris/analysisEphemeris'
 import type {
   AnalysisEvent,
@@ -40,9 +41,9 @@ type CachedEventAnalysis = {
 
 const EVENT_CACHE_LIMIT = 8
 const EVENT_CACHE_BYTE_LIMIT = 16 * 1024 * 1024
-const eventAnalysisCache = new Map<string, CachedEventAnalysis>()
-const cacheWeights = new Map<string, number>()
-let cachedBytes = 0
+// Least recently used first; the weight is computed once, before the copy is admitted.
+const eventAnalysisCache = new ByteCache<{ analysis: CachedEventAnalysis; bytes: number }>(EVENT_CACHE_BYTE_LIMIT, entry => entry.bytes, { maxEntries: EVENT_CACHE_LIMIT })
+const cacheKeyOf = (key: string) => ({ resource: 'event-analysis', version: '1', part: key })
 
 // Conservative accounting policy for plain result objects, not a JS heap
 // measurement. Walk incrementally instead of serializing a second full copy.
@@ -69,9 +70,7 @@ function cacheWeight(key: string, entry: CachedEventAnalysis): number {
 }
 
 function deleteCachedAnalysis(key: string) {
-  cachedBytes -= cacheWeights.get(key) ?? 0
-  cacheWeights.delete(key)
-  eventAnalysisCache.delete(key)
+  eventAnalysisCache.delete(cacheKeyOf(key))
 }
 
 function cloneParams(params: RunEventAnalysisParams): RunEventAnalysisParams {
@@ -105,15 +104,8 @@ function cacheEventAnalysis(key: string, entry: CachedEventAnalysis) {
   // Caching is optional, so an uncloneable entry must not fail a valid result.
   let owned: CachedEventAnalysis
   try { owned = structuredClone(entry) } catch { return }
-  deleteCachedAnalysis(key)
-  while (eventAnalysisCache.size >= EVENT_CACHE_LIMIT || cachedBytes + bytes > EVENT_CACHE_BYTE_LIMIT) {
-    const oldestKey = eventAnalysisCache.keys().next().value
-    if (oldestKey === undefined) break
-    deleteCachedAnalysis(oldestKey)
-  }
-  eventAnalysisCache.set(key, owned)
-  cacheWeights.set(key, bytes)
-  cachedBytes += bytes
+  // Replaces any previous copy, then evicts the least recently used entries.
+  eventAnalysisCache.set(cacheKeyOf(key), { analysis: owned, bytes })
 }
 
 export function useConjunctionWorker() {
@@ -167,13 +159,11 @@ export function useConjunctionWorker() {
       assertEventRequestBudget(request)
     }
     catch (error) { fail(error); return }
-    const cached = eventAnalysisCache.get(cacheKey)
+    const cached = eventAnalysisCache.peek(cacheKeyOf(cacheKey), { touch: true })?.analysis
     if (cached) {
       try {
         assertEventResultBinding(request, { type: 'result', requestId, events: cached.events, ephemeris: cached.ephemeris ?? undefined, sampling: cached.sampling })
         const result = structuredClone(cached)
-        eventAnalysisCache.delete(cacheKey)
-        eventAnalysisCache.set(cacheKey, cached)
         setEvents(result.events)
         setEphemeris(result.ephemeris)
         setSampling(result.sampling)

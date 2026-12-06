@@ -1,6 +1,7 @@
 import { CartesianStateTable } from './CartesianStateTable'
 import { startDynamicsJob, type DynamicsJob } from '../../lib/dynamicsJob'
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import type { propagateSourceOffsetEnsemble } from '../../engine/dynamics/nonlinearEnsemble'
 import type { sampleSbdbCovariance } from '../../engine/ephemeris/covarianceSampling'
 import { saveTextExport } from '../../lib/platform'
@@ -23,10 +24,10 @@ export function NonlinearOrbitEnsemble({ bytes, dimension, extraAxes, zh }: {
   const [days,setDays] = useState('30'), [count,setCount] = useState('32'), [seed,setSeed] = useState('20260923')
   const [exclusion,setExclusion] = useState('1'), [solar,setSolar] = useState(false)
   const [busy,setBusy] = useState(false), [error,setError] = useState(''), [result,setResult] = useState<Receipt | null>(null)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const worker = useRef<DynamicsJob | null>(null)
-  const clear = () => { generation.current++; worker.current?.terminate(); worker.current = null; setBusy(false); setError(''); setResult(null) }
-  useEffect(() => () => { generation.current++; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); worker.current?.terminate(); worker.current = null; setBusy(false); setError(''); setResult(null) }
+  useEffect(() => () => { generation.current.bump(); worker.current?.terminate(); worker.current = null }, [])
   const run = () => {
     clear()
     const durationSeconds = Number(days)*86400, sampleCount = Number(count), randomSeed = Number(seed), exclusionKm = Number(exclusion)
@@ -52,11 +53,11 @@ export function NonlinearOrbitEnsemble({ bytes, dimension, extraAxes, zh }: {
   const field = (label: string, value: string, setter: (v: string) => void, min: number, max?: number) => <label className="field"><span>{label}</span>
     <input type="number" min={min} max={max} step="any" value={value} onChange={event => { clear(); setter(event.target.value) }} /></label>
   const save = () => {
-    const exportGeneration = generation.current
+    const exportGeneration = generation.current.current
     const json = JSON.stringify({ ...result, build: BUILD_INFO,
       packedArrayConvention: 'Row-major six-component arrays. Invalid endpoints serialize as null; consult valid and failures without dropping draw indices.' },
     (_key,value: unknown) => value instanceof Float64Array || value instanceof Uint8Array ? Array.from(value) : value, 2)
-    void saveTextExport(json,'solar-nonlinear-ensemble.json','application/json').catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) })
+    void saveTextExport(json,'solar-nonlinear-ensemble.json','application/json').catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) })
   }
   return <details className="covariance-time-propagation">
     <summary>{zh ? '非线性轨道样本传播' : 'Propagate nonlinear orbit samples'}</summary>

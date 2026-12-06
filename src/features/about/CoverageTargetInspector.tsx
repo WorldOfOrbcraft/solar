@@ -1,5 +1,6 @@
 import { CoverageGapList } from './CoverageGapList'
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { loadCoverageTarget } from '../../lib/coverageTarget'
 import type { CoverageReport } from '../../lib/coverageReport'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
@@ -10,10 +11,10 @@ export function CoverageTargetInspector({ base, report, zh }: { base: string; re
   const [id, setId] = useState(''), [busy, setBusy] = useState(false), [error, setError] = useState('')
   const [result, setResult] = useState<Result | null>(null)
   const [showRaw, setShowRaw] = useState(false)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const active = useRef<AbortController | null>(null)
-  const clear = () => { generation.current++; active.current?.abort(); active.current = null; setBusy(false); setResult(null); setShowRaw(false); setError('') }
-  useEffect(() => () => { generation.current++; active.current?.abort(); active.current = null }, [])
+  const clear = () => { generation.current.bump(); active.current?.abort(); active.current = null; setBusy(false); setResult(null); setShowRaw(false); setError('') }
+  useEffect(() => () => { generation.current.bump(); active.current?.abort(); active.current = null }, [])
   const load = async () => {
     clear()
     const controller = new AbortController(); active.current = controller; setBusy(true)
@@ -44,10 +45,10 @@ export function CoverageTargetInspector({ base, report, zh }: { base: string; re
       <p>{zh ? '浏览器核对报告、目录、时间窗与目标身份；未独立重算依赖链。零缺口不等于整窗数值精度认证。' : 'The browser checks report, catalog, window and target identity; it does not independently recompute dependency chains. Zero gaps is not whole-window numerical certification.'}</p>
       <details onToggle={event => setShowRaw(event.currentTarget.open)}><summary>{zh ? '查看后端原始依赖报告' : 'Inspect the backend dependency report'}</summary>{showRaw && <pre style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{JSON.stringify(result.raw, null, 2)}</pre>}</details>
       <button type="button" className="secondary-button" onClick={() => {
-        const exportGeneration = generation.current
+        const exportGeneration = generation.current.current
         const current = result
         void saveTextExport(JSON.stringify(current.raw, null, 2), 'solar-target-coverage.json', 'application/json')
-          .catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) })
+          .catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) })
       }}>{zh ? '导出目标覆盖 JSON' : 'Export target coverage JSON'}</button>
     </div>}
   </section>

@@ -3,6 +3,7 @@ import { TdbEpochReadout } from './TdbEpochReadout'
 import { readScientificSourceFile } from '../../lib/scientificSourceFile'
 import { startDynamicsJob, type DynamicsJob } from '../../lib/dynamicsJob'
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import example from '../../data/dynamics-eros-example.json'
 import { parseDynamicsInitial, type integrateDynamicsExperiment } from '../../engine/dynamics/experiment'
 import { useI18n } from '../../i18n/context'
@@ -22,11 +23,11 @@ export function DynamicsLaboratory() {
   const [solarRelativity, setSolarRelativity] = useState(false)
   const [adoptSolarRadiationPressure, setAdoptSolarRadiationPressure] = useState(false)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const worker = useRef<DynamicsJob | null>(null), generation = useRef(0)
+  const worker = useRef<DynamicsJob | null>(null), generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
   const [reading,setReading] = useState(false)
-  const clear = () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
-  useEffect(() => () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
+  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
   const install = (bytes: ArrayBuffer, name: string, check: () => void = () => {}) => {
     check()
     const parsed = parseDynamicsInitial(JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)))
@@ -36,7 +37,7 @@ export function DynamicsLaboratory() {
   }
   const read = async (file: File) => {
     clear(); setInput(null)
-    const current = generation.current, controller = new AbortController()
+    const current = generation.current.current, controller = new AbortController()
     const deadline = performance.now()+30000
     const check = () => {
       controller.signal.throwIfAborted()
@@ -46,9 +47,9 @@ export function DynamicsLaboratory() {
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error(zh ? '文件超过 2 MiB 上限。' : 'The file exceeds the 2 MiB limit.')
       const bytes = await readScientificSourceFile(file,controller.signal)
-      if (current === generation.current) install(bytes, file.name, check)
-    } catch (reason) { if (current === generation.current) setError(String(reason)) }
-    finally { if(sourceRead.current === controller) sourceRead.current = null; if(current === generation.current) setReading(false) }
+      if (generation.current.isCurrent(current)) install(bytes, file.name, check)
+    } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
+    finally { if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()
@@ -80,7 +81,7 @@ export function DynamicsLaboratory() {
     <p>{zh ? '初始状态必须为 J2000 / 太阳系质心 / TDB，位置 km、速度 km/s。来源声明不会自动认证自备文件。' : 'Initial states must use J2000 / SSB / TDB, position km and velocity km/s. A source declaration does not authenticate an imported file.'}</p>
     {input && <dl className="contract-list"><div><dt>{zh ? '输入' : 'Input'}</dt><dd>{input.name}</dd></div><div><dt>{zh ? '初始历元' : 'Initial epoch'}</dt><dd>JD {input.parsed.referenceEpochTdb} TDB</dd></div><div><dt>{zh ? '来源' : 'Source'}</dt><dd>{input.parsed.initialSource}</dd></div></dl>}
     {input && <><details><summary>{zh ? '查看初始坐标与速度' : 'Inspect initial coordinates and velocity'}</summary><div className="uncertainty-table"><table><caption>J2000 / SSB</caption><tbody>{['x', 'y', 'z', 'vx', 'vy', 'vz'].map((label, i) => <tr key={label}><th>{label}</th><td>{input.parsed.initial[i].toPrecision(15)}</td><td>{i < 3 ? 'km' : 'km/s'}</td></tr>)}</tbody></table></div></details>
-      <button type="button" className="secondary-button" onClick={() => { const current = generation.current; void saveExport(new Blob([input.bytes], { type: 'application/json' }), 'solar-dynamics-initial.json').catch(reason => { if (current === generation.current) setError(String(reason)) }) }}>{zh ? '导出初始条件 JSON' : 'Export initial conditions JSON'}</button></>}
+      <button type="button" className="secondary-button" onClick={() => { const current = generation.current.current; void saveExport(new Blob([input.bytes], { type: 'application/json' }), 'solar-dynamics-initial.json').catch(reason => { if (generation.current.isCurrent(current)) setError(String(reason)) }) }}>{zh ? '导出初始条件 JSON' : 'Export initial conditions JSON'}</button></>}
     <label className="field"><span>{zh ? '积分时长（TDB 天）' : 'Duration (TDB days)'}</span><input type="number" min="-365" max="365" step="any" value={days} onChange={event => { clear(); setDays(event.target.value) }} /></label>
     <label className="field"><span>{zh ? '点质量排除距离（km）' : 'Point-mass exclusion distance (km)'}</span><input type="number" min="0" step="any" value={exclusion} onChange={event => { clear(); setExclusion(event.target.value) }} /></label>
     <p>{zh ? '排除距离在力计算时检查，不是连续碰撞检测。实验不计算完整拟合协方差或事件概率。' : 'Exclusion is checked at force evaluations, not by continuous collision detection. No complete fit covariance or event probability is calculated.'}</p>
@@ -113,7 +114,7 @@ export function DynamicsLaboratory() {
       <p>{result.trajectory.retainedNodes} {zh ? '个实际积分节点；按接受步编号每' : 'actual integration nodes; one sampled node per'} {result.trajectory.stride} {zh ? '步抽样。时间间隔不固定，首末节点始终保留；容量已满时末节点可能替换最后一个抽样节点。导出含每个节点的接受步编号。连线不保证中间没有碰撞或事件。' : 'accepted steps. Time spacing varies. Endpoints are retained; at capacity the final endpoint may replace the last sampled node. Exports include each node’s accepted-step index. Connecting lines do not exclude intervening collisions or events.'}</p>
       {result.refinement && <div data-testid="dynamics-refinement"><p>{zh ? '细化设置的终点差异' : 'Endpoint difference with finer settings'}: {result.refinement.endpointPositionDifferenceKm.toExponential(3)} km · {result.refinement.endpointVelocityDifferenceKmPerSecond.toExponential(3)} km/s</p><p>{zh ? '这是同一力模型的两次数值计算比较，不是全局误差界或物理不确定性。' : 'This compares two numerical settings of the same force model, not a global error bound or physical uncertainty.'}</p></div>}
       <p>{zh ? '太阳、分离的地球和月球、其他行星系统质心，共 11 个点质量。容差只控制数值计算；参考案例差异不代表任意输入的物理精度。' : 'Eleven point masses: Sun, separate Earth/Moon and other planetary system barycenters. Tolerances control numerical computation only; reference-case differences do not establish physical accuracy for arbitrary inputs.'}</p>
-      <button type="button" className="secondary-button" onClick={() => { const current = generation.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-dynamics-experiment.json', 'application/json').catch(reason => { if (current === generation.current) setError(String(reason)) }) }}>{zh ? '导出实验与来源 JSON' : 'Export experiment and sources JSON'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const current = generation.current.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-dynamics-experiment.json', 'application/json').catch(reason => { if (generation.current.isCurrent(current)) setError(String(reason)) }) }}>{zh ? '导出实验与来源 JSON' : 'Export experiment and sources JSON'}</button>
     </div>}
   </section>
 }

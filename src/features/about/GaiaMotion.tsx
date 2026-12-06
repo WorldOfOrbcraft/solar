@@ -1,5 +1,6 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { useI18n } from '../../i18n/context'
 import { GAIA_ZERO_RADIAL_MOTION_POLICY, loadStellarMotion, stellarSourceBase64, type StellarMotionExperiment } from '../../lib/stellarMotion'
 import { expandStellarMotionRow, expandStellarMotionTileReceipt, STELLAR_MOTION_ROW_STATUS_CODE, type CompactStellarMotionRows, type CompactStellarMotionTileReceipt } from '../../lib/stellarMotionResultStore'
@@ -36,12 +37,12 @@ export function GaiaMotion() {
   const [batchDrawn, setBatchDrawn] = useState(0), [batchSelected, setBatchSelected] = useState(0), [batchVersion, setBatchVersion] = useState(0)
   const batchQueue = useRef<GaiaDisplayBatch[]>([])
   const batchWorker = useRef<Worker | null>(null)
-  const generation = useRef(0), active = useRef<AbortController | null>(null)
-  const clear = () => { generation.current++; active.current?.abort(); active.current = null; batchWorker.current?.terminate(); batchWorker.current = null; batchQueue.current = []; batchResult.current = []; batchSummary.current = { propagated: 0, missing: 0, rejected: 0, zeroRadialMotionRows: 0, verifiedRows: 0, duplicateRows: 0, limitations: new Set<string>(), provenance: new Set<string>() }; batchPlotCount.current = 0; setBatchView({ totals: { ...batchSummary.current }, results: [], plotCount: 0 }); setBusy(false); setResult(null); setBatchPlan(null); setBatchComplete(false); setBatchCapacity(0); setBatchDrawn(0); setBatchSelected(0); setBatchVersion(0); setObserverResult(null); setObserverInput(null); setError('') }
-  const cancelBatch = () => { generation.current++; active.current?.abort(); active.current = null; batchWorker.current?.terminate(); batchWorker.current = null; setBusy(false); setError(zh ? '计算已取消；已核验分块仍保留，可导出部分回执。' : 'Computation cancelled; verified chunks remain available for partial export.') }
-  useEffect(() => () => { generation.current++; active.current?.abort(); batchWorker.current?.terminate() }, [])
+  const generation = useRef(new Generation()), active = useRef<AbortController | null>(null)
+  const clear = () => { generation.current.bump(); active.current?.abort(); active.current = null; batchWorker.current?.terminate(); batchWorker.current = null; batchQueue.current = []; batchResult.current = []; batchSummary.current = { propagated: 0, missing: 0, rejected: 0, zeroRadialMotionRows: 0, verifiedRows: 0, duplicateRows: 0, limitations: new Set<string>(), provenance: new Set<string>() }; batchPlotCount.current = 0; setBatchView({ totals: { ...batchSummary.current }, results: [], plotCount: 0 }); setBusy(false); setResult(null); setBatchPlan(null); setBatchComplete(false); setBatchCapacity(0); setBatchDrawn(0); setBatchSelected(0); setBatchVersion(0); setObserverResult(null); setObserverInput(null); setError('') }
+  const cancelBatch = () => { generation.current.bump(); active.current?.abort(); active.current = null; batchWorker.current?.terminate(); batchWorker.current = null; setBusy(false); setError(zh ? '计算已取消；已核验分块仍保留，可导出部分回执。' : 'Computation cancelled; verified chunks remain available for partial export.') }
+  useEffect(() => () => { generation.current.bump(); active.current?.abort(); batchWorker.current?.terminate() }, [])
   const run = async () => {
-    clear(); const token = generation.current, controller = new AbortController(); active.current = controller; setBusy(true)
+    clear(); const token = generation.current.current, controller = new AbortController(); active.current = controller; setBusy(true)
     try {
       const manifest = files.find(f => f.name === 'manifest.json')
       if (mode !== 'batch' && (!manifest || manifest.size < 1 || manifest.size > 1 << 20)) throw new Error(zh ? '请选择原始 manifest.json（≤1 MiB）。' : 'Select the original manifest.json (≤1 MiB).')
@@ -58,7 +59,7 @@ export function GaiaMotion() {
         const runState: { plan: StellarMotionBatchPlan | null; nextSequence: number; verifiedRows: number; duplicateSourceRows: number; seenPaths: Set<string>; chunksByKey: Map<string, StellarMotionBatchPlan['chunks'][number]> } = { plan: null, nextSequence: 1, verifiedRows: 0, duplicateSourceRows: 0, seenPaths: new Set(), chunksByKey: new Map() }
         const finish = () => { activeWorker.terminate(); if (batchWorker.current === activeWorker) batchWorker.current = null; if (active.current === controller) active.current = null; setBusy(false) }
         activeWorker.onmessage = event => {
-          if (batchWorker.current !== activeWorker || token !== generation.current) return
+          if (batchWorker.current !== activeWorker || !generation.current.isCurrent(token)) return
           const message = event.data as StellarMotionBatchResponse
           if (!message || typeof message !== 'object' || !['start', 'chunk', 'done', 'error'].includes(message.type)) {
             finish(); setError('Invalid Gaia motion batch worker response'); return
@@ -179,8 +180,8 @@ export function GaiaMotion() {
           }
           setBatchComplete(true); finish()
         }
-        activeWorker.onerror = event => { if (batchWorker.current === activeWorker && token === generation.current) { finish(); setError(event.message || 'Gaia motion batch worker failed') } }
-        activeWorker.onmessageerror = () => { if (batchWorker.current === activeWorker && token === generation.current) { finish(); setError('Gaia motion batch worker response could not be decoded') } }
+        activeWorker.onerror = event => { if (batchWorker.current === activeWorker && generation.current.isCurrent(token)) { finish(); setError(event.message || 'Gaia motion batch worker failed') } }
+        activeWorker.onmessageerror = () => { if (batchWorker.current === activeWorker && generation.current.isCurrent(token)) { finish(); setError('Gaia motion batch worker response could not be decoded') } }
         try {
           activeWorker.postMessage({ type: 'run', ...(manifestUrls.length > 0 ? { manifestUrls } : { files }), backendBaseUrl: base, targetEpochJulianYearTCB: Number(epoch), radialVelocityPolicy: zeroRadialMotionWhenMissing ? GAIA_ZERO_RADIAL_MOTION_POLICY : 'spectroscopic-as-astrometric' })
         }
@@ -197,12 +198,12 @@ export function GaiaMotion() {
         const request: StellarObserverRequest = { ...source, utc, station: { longitudeDeg: Number(longitude), latitudeDeg: Number(latitude), heightMeters: Number(height) },
           ...(refraction ? { atmosphere: { pressureHPa: Number(weather[0]), temperatureC: Number(weather[1]), relativeHumidity: Number(weather[2]), wavelengthMicrometers: Number(weather[3]) } } : {}) }
         const next = await loadStellarObserverReceipt(base, request, controller.signal)
-        if (token === generation.current) { setObserverResult(next.report); setObserverInput({ request, originalResponseJson: next.originalResponseJson, generation: token }); setResult(next.report.experiment.stellar); setBusy(false); active.current = null }
+        if (generation.current.isCurrent(token)) { setObserverResult(next.report); setObserverInput({ request, originalResponseJson: next.originalResponseJson, generation: token }); setResult(next.report.experiment.stellar); setBusy(false); active.current = null }
         return
       }
       const next = await loadStellarMotion(base, { ...source, targetEpochJulianYearTCB: Number(epoch), ...(covariance ? { covariancePolicy: 'independent-spectroscopic-rv' as const } : {}) }, controller.signal)
-      if (token === generation.current) { setResult(next); setBusy(false); active.current = null }
-    } catch (error) { if (token === generation.current) { setError(String(error)); setBusy(false); active.current = null } }
+      if (generation.current.isCurrent(token)) { setResult(next); setBusy(false); active.current = null }
+    } catch (error) { if (generation.current.isCurrent(token)) { setError(String(error)); setBusy(false); active.current = null } }
   }
   const acknowledgeBatchUpload = useCallback((sequence: number) => { batchWorker.current?.postMessage({ type: 'ack', sequence }) }, [])
   const reportBatchPresented = useCallback((rows: number) => setBatchDrawn(rows), [])
@@ -233,7 +234,7 @@ export function GaiaMotion() {
   const selectedBatchPlotRow = batchPlotRowAt(batchSelected)
   const firstBatchPlotRows = Array.from({ length: Math.min(20, batchView.plotCount) }, (_, index) => ({ index, row: batchPlotRowAt(index) }))
   const exportBatchReceipts = () => {
-    const exportGeneration = generation.current, exportChunks = batchResult.current.slice()
+    const exportGeneration = generation.current.current, exportChunks = batchResult.current.slice()
     const records = function* () {
       for (const item of exportChunks) yield {
         manifestIndex: item.manifestIndex,
@@ -243,7 +244,7 @@ export function GaiaMotion() {
       }
     }
     void saveJsonArrayExport({ build: BUILD_INFO, complete: batchComplete, plan: batchPlan }, 'verifiedChunks', records(), 'solar-gaia-motion-batch.json', 1)
-      .catch(error => { if (exportGeneration === generation.current) setError(String(error)) })
+      .catch(error => { if (generation.current.isCurrent(exportGeneration)) setError(String(error)) })
   }
   return <section className="evidence-module glass-panel" aria-label={zh ? '恒星历元传播' : 'Stellar epoch propagation'}>
     <div className="module-heading"><span>{zh ? '恒星历元传播' : 'Stellar epoch propagation'}</span><em>ICRS · TCB</em></div>
@@ -355,8 +356,8 @@ export function GaiaMotion() {
         <details><summary>{zh ? '协方差假设' : 'Covariance assumptions'}</summary>{result.formalCovariance.assumptions.map(text => <p key={text}>{text}</p>)}</details>
       </div>}
       <details><summary>{zh ? '模型及来源限制' : 'Model and provenance limitations'}</summary>{result.result.limitations.map(text => <p key={text}>{text}</p>)}<p>{result.provenanceBoundary}</p></details>
-      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(observerInput?.originalResponseJson ?? JSON.stringify({ build: BUILD_INFO, experiment: result }, null, 2), observerInput ? 'solar-gaia-observer.json' : 'solar-gaia-motion.json', 'application/json').catch(error => { if (exportGeneration === generation.current) setError(String(error)) }) }}>{zh ? '导出恒星计算与原始来源' : 'Export stellar calculation and originals'}</button>
-      {observerInput && <button className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(JSON.stringify(observerInput.request, null, 2), 'solar-gaia-observer-request.json', 'application/json').catch(error => { if (exportGeneration === generation.current) setError(String(error)) }) }}>{zh ? '导出站点请求供离线复算' : 'Export station request for offline reproduction'}</button>}
+      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(observerInput?.originalResponseJson ?? JSON.stringify({ build: BUILD_INFO, experiment: result }, null, 2), observerInput ? 'solar-gaia-observer.json' : 'solar-gaia-motion.json', 'application/json').catch(error => { if (generation.current.isCurrent(exportGeneration)) setError(String(error)) }) }}>{zh ? '导出恒星计算与原始来源' : 'Export stellar calculation and originals'}</button>
+      {observerInput && <button className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(JSON.stringify(observerInput.request, null, 2), 'solar-gaia-observer-request.json', 'application/json').catch(error => { if (generation.current.isCurrent(exportGeneration)) setError(String(error)) }) }}>{zh ? '导出站点请求供离线复算' : 'Export station request for offline reproduction'}</button>}
     </div>}
   </section>
 }

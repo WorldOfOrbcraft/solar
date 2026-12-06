@@ -1,5 +1,6 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { useI18n } from '../i18n/context'
 import { createCatalogPointStyleTable } from '../lib/catalogPointAppearance'
@@ -139,7 +140,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
   const [exportError, setExportError] = useState('')
   const [spatialWorkerError, setSpatialWorkerError] = useState('')
   const [discardedOnCancel, setDiscardedOnCancel] = useState(false)
-  const exportGeneration = useRef(0)
+  const exportGeneration = useRef(new Generation())
   const [sourceOwner, setSourceOwner] = useState<object | null>(null)
   const radiusRef = useRef(viewRadiusAU)
   const detailRef = useRef({ displayMode, displayLimit, rotation })
@@ -199,14 +200,15 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     const classCodes = manifest.compactIndex?.classCodes
     const pointStyles = createCatalogPointStyleTable(classCodes ?? [])
     const exportCounter = exportGeneration
-    exportGeneration.current++
+    exportGeneration.current.bump()
     let active = true, acceptingTiles = true, loading = true, stopped = false, failed = false, discardedSnapshot = false, worker: Worker | null = null, frameId = 0
     let renderObservationFrame = 0, renderObservationPrevious: number | null = null
     let renderObservationLastDrawAt = 0, renderObservationIdleFrames = 0
     let renderer: ReturnType<typeof createCatalogPointRenderer> | null = null
-    let restoring = false, restorationFrame = 0, restorationGeneration = 0
+    let restoring = false, restorationFrame = 0
     let gl: WebGLRenderingContext | null = null
-    let viewKey = '', selectionViewKey = '', viewRequestId = 0
+    let viewKey = '', selectionViewKey = ''
+    const viewRequests = new Generation(), restorations = new Generation()
     let inFlightView: number | null = null, lastViewRequestedCount = 0
     let epochReady = false, epochBusy = false, epochStarted = false, coherent = true, epochId = 0, epochFrame = 0
     let awaitingPresentation = false, followFrame = 0
@@ -315,8 +317,8 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       // The accepted CPU/GPU snapshot is still useful without the spatial
       // worker. Do not discard its source evidence or leave a pending view.
       terminateWorker()
-      exportGeneration.current++
-      viewRequestId++; viewKey = ''; selectionViewKey = ''
+      exportGeneration.current.bump()
+      viewRequests.bump(); viewKey = ''; selectionViewKey = ''
       renderer?.setSpatialSelection(null)
       setSpatialWorkerError(error.message)
       const presented = draw()
@@ -328,7 +330,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       if (followFrame) { cancelAnimationFrame(followFrame); followFrame = 0 }
     }
     const stopRestoration = () => {
-      restorationGeneration++
+      restorations.bump()
       if (restorationFrame) { cancelAnimationFrame(restorationFrame); restorationFrame = 0 }
       if (restoring) { renderer?.dispose(); renderer = null }
       restoring = false
@@ -340,7 +342,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     }
     const cancel = () => {
       onStopped?.()
-      exportGeneration.current++
+      exportGeneration.current.bump()
       uploadedShards.length = 0; uploadedMasks.clear()
       if (restoring) { setUnavailable(true); setDisplay({ count: 0, visible: 0, pending: false }) }
       stopRestoration()
@@ -385,7 +387,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     const fail = (error: unknown) => {
       if (!active || failed) return
       onStopped?.()
-      exportGeneration.current++
+      exportGeneration.current.bump()
       uploadedShards.length = 0; uploadedMasks.clear()
       failed = true
       stopRestoration()
@@ -405,7 +407,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       setComputedEpoch(null); setEpochEvidence(null); setSourceSelection(null)
       setAppendReceipts([]); setLastAppendAttempt(null); setAppendNotice(null)
       setMaximumSpeed(null); setUnavailable(true)
-      viewRequestId++
+      viewRequests.bump()
       pendingTiles.length = 0; pendingTileOffset = 0
       if (frameId) { cancelAnimationFrame(frameId); frameId = 0 }
       terminateWorker()
@@ -440,7 +442,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           if (count.drawnRows <= maximumDrawPoints && directKey !== viewKey) {
             invalidatePresentation()
             viewKey = directKey
-            viewRequestId++
+            viewRequests.bump()
             cancelView()
             selectionViewKey = ''; lastViewRequestedCount = 0
             renderer.setSpatialSelection(null)
@@ -449,7 +451,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
               (directKey !== viewKey || selectionViewKey !== '')) {
             invalidatePresentation()
             viewKey = directKey
-            viewRequestId++
+            viewRequests.bump()
             cancelView()
             selectionViewKey = ''; lastViewRequestedCount = 0
             renderer.setSpatialSelection(null)
@@ -459,7 +461,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             if (contextChanged) {
               invalidatePresentation()
               viewKey = selectionKey
-              viewRequestId++
+              viewRequests.bump()
               selectionViewKey = selectionKey; lastViewRequestedCount = 0
               setDisplay(previous => ({ ...previous, visible: count.drawnRows, selectionRows: count.drawnRows,
                 pending: count.drawnRows > 0, selectionMs: undefined, edgeCandidates: undefined,
@@ -472,10 +474,10 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             const terminalRefresh = !loading && lastViewRequestedCount !== count.drawnRows
             if ((contextChanged || progressRefresh || terminalRefresh) &&
                 (contextChanged || inFlightView === null)) {
-              if (!contextChanged) viewRequestId++
-              inFlightView = viewRequestId; lastViewRequestedCount = count.drawnRows
+              if (!contextChanged) viewRequests.bump()
+              inFlightView = viewRequests.current; lastViewRequestedCount = count.drawnRows
               if (!contextChanged) setDisplay(previous => ({ ...previous, pending: true }))
-              post({ type: 'view', requestId: viewRequestId, count: count.drawnRows,
+              post({ type: 'view', requestId: viewRequests.current, count: count.drawnRows,
                 view: { mode: 'all', radius: radiusRef.current, aspect: width / height, maximumPoints: maximumDrawPoints,
                   focusedRow: focusedRowRef.current, selectedRows: selectedRowsRef.current, ...(mode === '3d' ? { rotation: detail.rotation } : {}) } })
             }
@@ -499,10 +501,10 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           const terminalRefresh = !loading && count.drawnRows > 0 && lastViewRequestedCount !== count.drawnRows
           if (worker && count.drawnRows && (contextChanged || progressRefresh || terminalRefresh) &&
               (contextChanged || inFlightView === null)) {
-            viewRequestId++
-            inFlightView = viewRequestId; lastViewRequestedCount = count.drawnRows
+            viewRequests.bump()
+            inFlightView = viewRequests.current; lastViewRequestedCount = count.drawnRows
             if (!contextChanged) setDisplay(previous => ({ ...previous, pending: true }))
-            post({ type: 'view', requestId: viewRequestId, count: count.drawnRows,
+            post({ type: 'view', requestId: viewRequests.current, count: count.drawnRows,
               view: { mode: 'spatial', radius: radiusRef.current, aspect: width / height, maximumPoints: maximumDrawPoints,
                 focusedRow: focusedRowRef.current, selectedRows: selectedRowsRef.current, ...(mode === '3d' ? { rotation: detail.rotation } : {}) } })
           }
@@ -518,9 +520,9 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     const checkGl = () => { if (gl?.getError() !== gl?.NO_ERROR) throw new Error('Catalog GPU allocation or upload failed') }
     const finishPresentation = () => {
       if (followFrame || !awaitingPresentation) return
-      const presentationView = viewRequestId, presentationEpoch = epochId
+      const presentationView = viewRequests.current, presentationEpoch = epochId
       const current = () => active && renderer !== null && !restoring && coherent && !epochBusy &&
-        presentationView === viewRequestId && presentationEpoch === epochId
+        viewRequests.isCurrent(presentationView) && presentationEpoch === epochId
       followFrame = requestAnimationFrame(() => {
         if (!current()) { followFrame = 0; return }
         followFrame = requestAnimationFrame(() => {
@@ -543,7 +545,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       // The epoch request cancels worker selections without a view receipt.
       inFlightView = null
       requestedBudget = temporalBudgetRef.current; setEpochEvidence(null)
-      viewRequestId++; viewKey = ''; selectionViewKey = ''
+      viewRequests.bump(); viewKey = ''; selectionViewKey = ''
       renderer.invalidatePositions(); setComputedEpoch(null)
       setDisplay({ count: 0, visible: 0, pending: true }); setStatus({ ...count, phase: 'updating' })
       try { post({ type: 'epoch', requestId: epochId, julianDay: epoch, maximumDriftAU: requestedBudget }) } catch (error) { fail(error) }
@@ -568,8 +570,8 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
         if (appendPending === ownedAppend && active && !stopped) fail(new Error('Catalog append exceeded its 300-second resource limit'))
       },CATALOG_APPEND_TIMEOUT_MS)
       setAppendNotice(null); setLastAppendAttempt(null)
-      coherent = false; inFlightView = null; viewRequestId++; viewKey = ''; selectionViewKey = ''
-      exportGeneration.current++; setEpochEvidence(null); setComputedEpoch(null)
+      coherent = false; inFlightView = null; viewRequests.bump(); viewKey = ''; selectionViewKey = ''
+      exportGeneration.current.bump(); setEpochEvidence(null); setComputedEpoch(null)
       setStatus({ ...count, phase: 'updating' }); setDisplay({ count: 0, visible: 0, pending: true })
       draw()
       try { post(request) } catch (error) { fail(error) }
@@ -705,13 +707,13 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       // A failed source generation needs a fresh load. A later context-restored
       // event must not revive its discarded partial attributes.
       if (!active || failed || discardedSnapshot) return false
-      stopRestoration(); invalidatePresentation(); viewRequestId++
+      stopRestoration(); invalidatePresentation(); viewRequests.bump()
       renderer?.dispose(); renderer = null
       try {
         gl = createViewportContext(canvas, 'webgl', { antialias: false, alpha: false })
         if (!gl) throw new Error('WebGL unavailable')
         renderer = createCatalogPointRenderer(gl, plan.capacity, dimensions, true)
-        const ownedRenderer = renderer, generation = restorationGeneration
+        const ownedRenderer = renderer, generation = restorations.current
         const finish = () => {
           restoring = false; setRestoration(null)
           if (!coherent) { ownedRenderer.invalidatePositions(); setDisplay({ count: 0, visible: 0, pending: false }) }
@@ -728,7 +730,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           let tileIndex = 0, rowOffset = 0, restoredRows = 0
           const upload = () => {
             restorationFrame = 0
-            if (!active || !restoring || generation !== restorationGeneration || renderer !== ownedRenderer) return
+            if (!active || !restoring || !restorations.isCurrent(generation) || renderer !== ownedRenderer) return
             try {
               const start = performance.now()
               do {
@@ -764,7 +766,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     const lost = () => {
       // A selection already posted by the worker belongs to the lost context.
       // Restoration requests fresh indices after rebuilding the attributes.
-      viewRequestId++
+      viewRequests.bump()
       cancelView()
       setDisplay(previous => ({ ...previous, selectionMs: undefined }))
       invalidatePresentation()
@@ -958,7 +960,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           if (response.requestId !== inFlightView) return
           inFlightView = null
           const detail = detailRef.current
-          if (response.requestId !== viewRequestId) {
+          if (!viewRequests.isCurrent(response.requestId)) {
             viewKey = ''
             draw()
             return
@@ -996,7 +998,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             if (!draw(true)) return
             // draw() may schedule a follow-up progress pass. Its pending state
             // must not be overwritten by this completed, older selection.
-            if (response.requestId !== viewRequestId || !coherent) return
+            if (!viewRequests.isCurrent(response.requestId) || !coherent) return
             if (awaitingPresentation && inFlightView === null) finishPresentation()
           } catch (error) { fail(error) }
         } else if (response.type === 'tile') {
@@ -1115,7 +1117,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     }
     return () => {
       active = false
-      exportCounter.current++
+      exportCounter.current.bump()
       stopRestoration()
       cancelRef.current = null
       drawRef.current = null
@@ -1215,10 +1217,10 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       {' '}{language === 'zh' ? '跨历元复用属于所选两体模型预算内的近似，不是同一时刻的精确星历。' : 'Cross-epoch reuse is an approximation under the selected two-body displacement budget, not exact same-epoch ephemerides.'}
     </p>}
     {sourceSelection && screeningEvidence && sourceOwner === loadOwner && <button type="button" className="secondary-button" onClick={() => {
-      const generation = ++exportGeneration.current
+      const generation = exportGeneration.current.bump()
       setExportError('')
       const reportError = (error: unknown) => {
-        if (generation === exportGeneration.current) setExportError(error instanceof Error ? error.message : String(error))
+        if (exportGeneration.current.isCurrent(generation)) setExportError(error instanceof Error ? error.message : String(error))
       }
       try {
         const receipt = { schemaVersion: plan.appendCapacity ? 4 : 3, calculation: epochEvidence ? 'catalog-block-temporal-reuse-evidence-v1' : 'catalog-source-screening-evidence-v1', build: BUILD_INFO,

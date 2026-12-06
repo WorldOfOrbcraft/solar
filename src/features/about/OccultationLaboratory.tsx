@@ -1,6 +1,7 @@
 import { readScientificSourceFile } from '../../lib/scientificSourceFile'
 import { EphemerisWindow } from './EphemerisWindow'
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { startOccultationJob, type OccultationJob } from '../../lib/occultationJob'
 import example from '../../data/venus-transit-reception-example.json'
 import { parseOccultationInput, type OccultationInput, type runOccultationExperiment } from '../../engine/events/occultationExperiment'
@@ -21,11 +22,11 @@ export function OccultationLaboratory() {
   const [source, setSource] = useState<ImportedSource | null>(null)
   const [model, setModel] = useState<'NONE' | 'CN'>('CN'), [step, setStep] = useState('300'), [tolerance, setTolerance] = useState('0.01')
   const [result, setResult] = useState<Receipt | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const worker = useRef<OccultationJob | null>(null), generation = useRef(0)
+  const worker = useRef<OccultationJob | null>(null), generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
   const [reading,setReading] = useState(false)
-  const clear = () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
-  useEffect(() => () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
+  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
   const install = (bytes: ArrayBuffer, kind: ImportedSource['kind'], name: string, check: () => void = () => {}) => {
     check()
     const parsed = parseOccultationInput(bytes)
@@ -36,7 +37,7 @@ export function OccultationLaboratory() {
   }
   const read = async (file: File) => {
     clear(); setInput(null); setSource(null)
-    const current = generation.current, controller = new AbortController()
+    const current = generation.current.current, controller = new AbortController()
     const deadline = performance.now()+30000
     const check = () => {
       controller.signal.throwIfAborted()
@@ -46,9 +47,9 @@ export function OccultationLaboratory() {
     try {
       if (file.size > 65536) throw new Error(zh ? '文件超过 64 KiB 上限。' : 'The file exceeds the 64 KiB limit.')
       const bytes = await readScientificSourceFile(file,controller.signal,65536)
-      if (current === generation.current) install(bytes, 'imported-file', file.name, check)
-    } catch (reason) { if (current === generation.current) setError(String(reason)) }
-    finally { if(sourceRead.current === controller) sourceRead.current = null; if(current === generation.current) setReading(false) }
+      if (generation.current.isCurrent(current)) install(bytes, 'imported-file', file.name, check)
+    } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
+    finally { if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()
@@ -119,7 +120,7 @@ export function OccultationLaboratory() {
       {!result.sampledOverlapWindows.length && <p>{zh ? '未推断出正时长重叠窗口；这不能证明没有事件。' : 'No positive-duration overlap window was inferred; this does not prove no event occurred.'}</p>}
       <details><summary>{zh ? '查看接触时刻与数值区间' : 'Inspect contact times and numerical brackets'}</summary>{result.contacts.map((contact, i) => <p key={i}>{boundary(contact.boundary)} · {contact.direction} · {contact.elapsedTdbSeconds.toFixed(4)} s · {zh ? '扫描括区' : 'scan bracket'} [{contact.scanBracketSeconds.map(v => v.toFixed(4)).join(', ')}] s · {zh ? '根定位括区' : 'root bracket'} [{contact.bracketSeconds.map(v => v.toFixed(4)).join(', ')}] s</p>)}</details>
       <p>{zh ? '完全包含不一定是全食。窗口由采样符号推断，仍可能含未检出的间断。物理时间不确定性未知。' : 'Containment does not necessarily mean a total eclipse. Windows inferred from sampled signs may hide interruptions. Physical timing uncertainty is unknown.'}</p>
-      <button type="button" className="secondary-button" onClick={() => { const current = generation.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-occultation-experiment.json', 'application/json').catch(reason => { if (current === generation.current) setError(String(reason)) }) }}>{zh ? '导出接触、窗口与来源 JSON' : 'Export contacts, windows and sources JSON'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const current = generation.current.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-occultation-experiment.json', 'application/json').catch(reason => { if (generation.current.isCurrent(current)) setError(String(reason)) }) }}>{zh ? '导出接触、窗口与来源 JSON' : 'Export contacts, windows and sources JSON'}</button>
     </div>}
   </section>
   <EllipsoidRayContactsPanel />

@@ -3,6 +3,7 @@ import { TdbEpochReadout } from './TdbEpochReadout'
 import { CartesianStateTable } from './CartesianStateTable'
 import { startDynamicsJob, type DynamicsJob } from '../../lib/dynamicsJob'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import type { propagateDynamicsCovariance } from '../../engine/dynamics/covariancePropagation'
 import { covarianceEllipsoid } from '../../engine/ephemeris/covarianceEllipsoid'
 import { CovarianceEllipsoid } from './CovarianceEllipsoid'
@@ -36,10 +37,10 @@ export function CovarianceTimePropagation({ bytes, dimension, extraAxes, zh }: {
   const [compareRefinement, setCompareRefinement] = useState(false)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const [result, setResult] = useState<Receipt | null>(null)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const worker = useRef<DynamicsJob | null>(null)
-  const clear = () => { generation.current++; worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
-  useEffect(() => () => { generation.current++; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
+  useEffect(() => () => { generation.current.bump(); worker.current?.terminate(); worker.current = null }, [])
   const geometry = useMemo(() => {
     if (!result) return null
     try { return covarianceEllipsoid(result.finalCoordinates.matrix, 149597870.7) } catch { return null }
@@ -147,7 +148,7 @@ export function CovarianceTimePropagation({ bytes, dimension, extraAxes, zh }: {
         <p>{zh ? '误差比是接受步中按分量归一化的嵌入式局部误差估计最大值，不是全局误差界、来源不确定性或物理精度。导出保留绝对容差及状态转移矩阵布局。零时长没有接受步，诊断值为零不代表精度已验证。' : 'The ratio is the maximum component-normalized embedded local error estimate across accepted steps, not a global error bound, source uncertainty or physical accuracy. Absolute tolerances and state-transition layout are retained in the export. Zero duration has no accepted steps; zero diagnostics do not establish accuracy.'}</p>
         <ul>{[...result.limitations, ...result.experiment.forceModel.limitations].map((note, index) => <li key={index}>{note}</li>)}</ul>
       </details>
-      <button type="button" className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-propagated-covariance.json', 'application/json').catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) }) }}>{zh ? '导出传播协方差与来源 JSON' : 'Export propagated covariance and sources JSON'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-propagated-covariance.json', 'application/json').catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) }) }}>{zh ? '导出传播协方差与来源 JSON' : 'Export propagated covariance and sources JSON'}</button>
     </div>}
   </details>
 }

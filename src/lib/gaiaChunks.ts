@@ -4,6 +4,7 @@ import capacity from '../data/gaiaCapacity.json'
 import type { GaiaSourceCache } from './gaiaCache'
 import { fetchVerified, sha256Hex, type VerificationFailure, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { ByteLimitError } from '@dajiaohuang/orbcraft/data/stream'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export type GaiaChunkDescriptor = { path: string; sha256: string; bytes: number; rows: number; raRangeDeg: [number, number]; decRangeDeg: [number, number] }
 export type GaiaManifest = { schemaVersion: 1 | 2; catalog: 'Gaia DR3'; frame: 'ICRS'; referenceEpochJulianYear: 2016; referenceEpochTimeScale: 'TCB'; rows: number; chunks: GaiaChunkDescriptor[]; catalogCompletenessCertified: false; queryCountMatched?: true; rowCountEvidence?: { method: 'top-plus-one-sentinel'; limit: number; returnedRows: number; overflow: false }; settings: { raDeg: number; decDeg: number; radiusDeg: number; maxMagnitude: number; maxRows: number } }
@@ -231,16 +232,12 @@ export async function streamGaiaChunks(options: {
     peakReservedBytes = Math.max(peakReservedBytes, reservedBytes)
     peakReservedRows = Math.max(peakReservedRows, reservedRows)
     const job = (async () => {
-      let deadline: number | undefined = performance.now() + 30000
+      // The deadline aborts the shared controller, so a late job also stops its peers.
+      const deadline = deadlineSignal(30000, { controller, reason: () => new Error('Gaia chunk deadline exceeded') })
       const check = () => {
-        if (deadline !== undefined && performance.now() >= deadline) {
-          const error = new Error('Gaia chunk deadline exceeded')
-          controller.abort(error)
-          throw error
-        }
+        if (deadline.remaining() === 0) deadline.check()
         cancelled(controller.signal)
       }
-      let timeout = setTimeout(abort, 30000)
       try {
         check()
         let bytes = cache?.borrowForRead(descriptor.sha256, descriptor.bytes)
@@ -266,10 +263,7 @@ export async function streamGaiaChunks(options: {
           }
         }
         check()
-        if (waitForDecodeTurn) {
-          clearTimeout(timeout)
-          deadline = undefined
-        }
+        if (waitForDecodeTurn) deadline.clear()
         // Reads and hashes overlap, but parsing, source-ID insertion and
         // callback starts stay in descriptor order. Callback work itself may
         // overlap up to consumerConcurrency.
@@ -277,8 +271,7 @@ export async function streamGaiaChunks(options: {
         if (waitForDecodeTurn) {
           cancelled(controller.signal)
           await waitForDecodeTurn(controller.signal)
-          deadline = performance.now() + 30000
-          timeout = setTimeout(abort, 30000)
+          deadline.restart()
         }
         check()
         await acquireConsumerSlot()
@@ -302,7 +295,7 @@ export async function streamGaiaChunks(options: {
           await consumeUntilAbort(() => { check(); return consumer }, controller.signal)
         } finally { releaseConsumerSlot() }
         check(); verifiedRows += descriptor.rows; verifiedChunks++
-      } finally { clearTimeout(timeout) }
+      } finally { deadline.clear() }
     })().catch(error => {
       if (!failed) { failed = true; failure = error }
       abort()

@@ -14,7 +14,8 @@ import { normalizeSearchText, validateBinaryElements } from './catalogLoader'
 import { bindCatalogChecksums, type CatalogChecksums } from './catalogIntegrity'
 import { validateCatalogMetadataRow } from './catalogRecordValidation'
 import type { AsteroidIndexEntry, AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
-import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const CATALOG_STREAM_CONCURRENCY = 4
 export const CATALOG_STREAM_ARTIFACT_TIMEOUT_MS = 30_000
@@ -245,21 +246,15 @@ function fetchArtifact(url: string, maximumBytes: number, expectedHash: string |
 
 async function loadStreamMetadata(root: string, chunk: number, count: number, classes: string[], query: string, expectedHash: string, maximumBytes: number, gzip: boolean, signal: AbortSignal, read = fetchArtifact, performanceReceipt?: CatalogStreamPerformanceReceipt, yieldControl: () => Promise<void> = () => new Promise<void>(resolve => setTimeout(resolve, 0))) {
   signal.throwIfAborted()
-  const controller = new AbortController(), abort = () => controller.abort(signal.reason)
-  const deadline = performance.now() + CATALOG_STREAM_ARTIFACT_TIMEOUT_MS
-  const timeout = () => new DOMException('Catalog metadata read and decode exceeded 30 seconds', 'TimeoutError')
-  const timer = setTimeout(() => controller.abort(timeout()), CATALOG_STREAM_ARTIFACT_TIMEOUT_MS)
-  signal.addEventListener('abort', abort, { once: true })
-  const check = () => {
-    if (performance.now() >= deadline && !controller.signal.aborted) controller.abort(timeout())
-    controller.signal.throwIfAborted()
-  }
+  const deadline = deadlineSignal(CATALOG_STREAM_ARTIFACT_TIMEOUT_MS, { signal,
+    reason: () => new DOMException('Catalog metadata read and decode exceeded 30 seconds', 'TimeoutError') })
+  const check = () => deadline.check()
   try {
     const id = `chunk-${String(chunk).padStart(4, '0')}`
-    const bytes = await read(`${root}/meta/${id}.json`, maximumBytes, expectedHash, controller.signal, gzip)
+    const bytes = await read(`${root}/meta/${id}.json`, maximumBytes, expectedHash, deadline.signal, gzip)
     check()
     const parseStarted = performanceReceipt ? performance.now() : 0
-    const records = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)) as AsteroidIndexEntry[]
+    const records = parseVerifiedJson<AsteroidIndexEntry[]>(bytes)
     if (performanceReceipt) performanceReceipt.metadataDecodeAndValidateMs += performance.now() - parseStarted
     check()
     if (!Array.isArray(records) || records.length !== count) throw new Error('Catalog stream metadata count differs from source shard')
@@ -289,9 +284,7 @@ async function loadStreamMetadata(root: string, chunk: number, count: number, cl
     check()
     return { magnitudes, classIndices, flags, queryMatches }
   } finally {
-    clearTimeout(timer)
-    signal.removeEventListener('abort', abort)
-    controller.abort()
+    deadline.clear()
   }
 }
 
@@ -408,7 +401,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     let entry: SourceCacheEntry | undefined = sourceCache?.entry
     if (entry) { reads.indexCacheHits++; reads.indexReusedBytes += entry.indexBuffer.byteLength }
     if (!entry) {
-      const checksums = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(await read('checksums',`${root}/checksums.json`, 2 * MIB, undefined, controller.signal))) as Checksums
+      const checksums = parseVerifiedJson<Checksums>(await read('checksums',`${root}/checksums.json`, 2 * MIB, undefined, controller.signal))
       const hash = await bindCatalogChecksums(checksums, manifest, controller.signal)
       const indexBuffer = await read('index',`${root}/${compact.path}`, manifest.totalCount * 24, hash(compact.path), controller.signal)
       if (indexBuffer.byteLength !== manifest.totalCount * 24) throw new Error('Incomplete compact catalog index')

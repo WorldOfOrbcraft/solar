@@ -2,6 +2,7 @@ import { createCatalogPointWorkspace, PREPARED_CATALOG_STRIDE, propagatePrepared
 import { utcJulianDayToTt } from '../engine/ephemeris/timeScales'
 import { catalogTemporalDisplacementAU } from '../engine/ephemeris/catalogTemporalBudget'
 import { CATALOG_EPOCH_TILE_ROWS, CATALOG_EPOCH_UPLOAD_SLOTS } from './catalogEpochCapacity'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 
 export type CatalogEpochTile = { startRow: number; count: number; julianDay: number; positions: Float64Array }
 export type CatalogEpochReuse = { startRow: number; count: number; julianDay: number; computedJulianDay: number; displacementAU: number }
@@ -20,6 +21,8 @@ export function createCatalogEpochStore(capacity: number, mode: CatalogPointMode
   const dimensions = mode === '3d' ? 3 : 2
   const starts = new Uint32Array(maximumBlocks), counts = new Uint32Array(maximumBlocks), preparedOffsets = new Uint32Array(maximumBlocks)
   const speeds = new Float64Array(maximumBlocks), blockEpochs = new Float64Array(maximumBlocks)
+  // Block ends (start + count) in block order for the row search; one entry per block.
+  const ends: number[] = []
   let blocks = 0
   let count = 0, retainedSourceBytes = 0, sealed = false, computing = false
   const appendSource = (source: PreparedCatalogElements, startRow: number,
@@ -65,6 +68,7 @@ export function createCatalogEpochStore(capacity: number, mode: CatalogPointMode
           Math.min(CATALOG_EPOCH_TILE_ROWS,source.count-sourceOffset)
         preparedBlocks[blocks] = prepared
         starts[blocks] = count+sourceOffset; counts[blocks] = rows; preparedOffsets[blocks] = sourceOffset
+        ends.push(starts[blocks]+counts[blocks])
         speeds[blocks] = (blockMaximumSpeedsAUPerTtDay?.[block] ?? maximumSpeedAUPerTtDay) ?? NaN
         blockEpochs[blocks] = uploadedJulianDay ?? NaN
         blocks++
@@ -73,12 +77,7 @@ export function createCatalogEpochStore(capacity: number, mode: CatalogPointMode
     count += source.count
   }
   const findBlock = (row: number) => {
-    let low = 0, high = blocks
-    while (low < high) {
-      const middle = (low+high) >>> 1
-      if (starts[middle]+counts[middle] <= row) low = middle+1
-      else high = middle
-    }
+    const low = upperBound(ends, row)
     if (low >= blocks || starts[low] > row) throw new RangeError('Retained catalog source blocks do not cover the requested rows')
     return low
   }

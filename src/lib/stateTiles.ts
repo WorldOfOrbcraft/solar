@@ -5,6 +5,7 @@ import { CurrentPositions } from './currentPositions.ts'
 import { retryAfterDelayMs, waitForRetry } from './retryableHttpResponse'
 import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readDeclaredBody, type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
+import { mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
 export const STATE_TILE_VERSION = 2
@@ -530,76 +531,75 @@ export async function fetchStateTiles(params: { base: string; plan: StateTilePla
   const cancel = () => controller.abort()
   params.signal.addEventListener('abort', cancel, { once: true })
   if (params.signal.aborted) cancel()
-  const signal = controller.signal
-  let cursor = 0
-  let failed = false
-  let firstError: unknown
-  const checkCancellation = () => { if (signal.aborted) throw new DOMException('Aborted', 'AbortError') }
-  const worker = async () => {
-    while (!failed) {
+  const aborted = (signal: AbortSignal) => { if (signal.aborted) throw new DOMException('Aborted', 'AbortError') }
+  let taskFailed = false
+  const fetchTile = async (descriptor: StateTilePlan['tiles'][number], signal: AbortSignal) => {
+    const checkCancellation = () => aborted(signal)
+    checkCancellation()
+    let reason: unknown
+    let completed = false
+    for (let attempt = 0; attempt < 2; attempt += 1) {
       checkCancellation()
-      const descriptor = params.plan.tiles[cursor++]
-      if (!descriptor) return
-      let reason: unknown
-      let completed = false
-      for (let attempt = 0; attempt < 2; attempt += 1) {
+      const release = await params.acquireTile?.(signal)
+      let response: Response | undefined
+      let retryDelay = 100
+      try {
         checkCancellation()
-        const release = await params.acquireTile?.(signal)
-        let response: Response | undefined
-        let retryDelay = 100
-        try {
-          checkCancellation()
-          response = await fetcher(descriptor.url ?? `${params.base}/v1/state/tiles`, {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ planId: params.plan.planHash, sequence: descriptor.sequence }), signal,
-          })
-          if (!response.ok) {
-            const error = new StateTileRetryableError(`State tile HTTP ${response.status}`, retryAfterDelayMs(response))
-            if (!retryableStatus(response.status)) throw new StateTileProtocolError(error.message)
-            throw error
-          }
-          const body = await readBounded(response, STATE_TILE_MEDIA_TYPE, MAX_STATE_TILE_BYTES, signal)
-          checkCancellation()
-          let tile: StateTile
-          try {
-            tile = await decodeStateTile(body, { planHash: params.plan.planHash, catalogManifestSha256: params.plan.catalogManifestSha256, inventoryManifestSha256: params.plan.inventoryManifestSha256, sequence: descriptor.sequence, tileCount: params.plan.tileCount })
-          } catch (error) {
-            throw new StateTileProtocolError(error instanceof Error ? error.message : String(error))
-          }
-          checkCancellation()
-          const etag = response.headers.get('etag')?.trim().replace(/^"|"$/g, '')
-          if (!etag || etag !== tile.payloadSha256) throw new StateTileProtocolError('State tile ETag does not match payload checksum')
-          const previous = results.get(tile.sequence)
-          if (previous && previous.payloadSha256 !== tile.payloadSha256) fail('conflicting duplicate tile')
-          results.set(tile.sequence, tile)
-          completed = true
-          break
-        } catch (error) {
-          reason = error
-          checkCancellation()
-          if (error instanceof StateTileProtocolError || !(error instanceof StateTileRetryableError) && attempt === 1) break
-          if (error instanceof StateTileRetryableError) retryDelay = error.retryAfterMs ?? retryDelay
-        } finally {
-          // Header/status rejection can leave an unread body. Keep admission
-          // until its cancellation completes, including before a tile retry.
-          await response?.body?.cancel().catch(() => undefined)
-          release?.()
+        response = await fetcher(descriptor.url ?? `${params.base}/v1/state/tiles`, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ planId: params.plan.planHash, sequence: descriptor.sequence }), signal,
+        })
+        if (!response.ok) {
+          const error = new StateTileRetryableError(`State tile HTTP ${response.status}`, retryAfterDelayMs(response))
+          if (!retryableStatus(response.status)) throw new StateTileProtocolError(error.message)
+          throw error
         }
-        if (attempt === 0) await waitForRetry(retryDelay, signal)
+        const body = await readBounded(response, STATE_TILE_MEDIA_TYPE, MAX_STATE_TILE_BYTES, signal)
+        checkCancellation()
+        let tile: StateTile
+        try {
+          tile = await decodeStateTile(body, { planHash: params.plan.planHash, catalogManifestSha256: params.plan.catalogManifestSha256, inventoryManifestSha256: params.plan.inventoryManifestSha256, sequence: descriptor.sequence, tileCount: params.plan.tileCount })
+        } catch (error) {
+          throw new StateTileProtocolError(error instanceof Error ? error.message : String(error))
+        }
+        checkCancellation()
+        const etag = response.headers.get('etag')?.trim().replace(/^"|"$/g, '')
+        if (!etag || etag !== tile.payloadSha256) throw new StateTileProtocolError('State tile ETag does not match payload checksum')
+        const previous = results.get(tile.sequence)
+        if (previous && previous.payloadSha256 !== tile.payloadSha256) fail('conflicting duplicate tile')
+        results.set(tile.sequence, tile)
+        completed = true
+        break
+      } catch (error) {
+        reason = error
+        checkCancellation()
+        if (error instanceof StateTileProtocolError || !(error instanceof StateTileRetryableError) && attempt === 1) break
+        if (error instanceof StateTileRetryableError) retryDelay = error.retryAfterMs ?? retryDelay
+      } finally {
+        // Header/status rejection can leave an unread body. Keep admission
+        // until its cancellation completes, including before a tile retry.
+        await response?.body?.cancel().catch(() => undefined)
+        release?.()
       }
-      if (!completed) throw reason
+      if (attempt === 0) await waitForRetry(retryDelay, signal)
     }
+    if (!completed) throw reason
   }
   try {
-    // Observe each terminal lane failure and cancel peers. Each lane settles
-    // only after its finally blocks have released transport admission.
-    // Drain every lane before exposing failure to a caller that may start again.
-    await Promise.all(Array.from({ length: Math.min(STATE_TILE_CONCURRENCY, params.plan.tiles.length) }, () => worker().catch(error => {
-      if (!failed) { failed = true; firstError = error }
-      cancel()
-    })))
-    if (failed) throw firstError
-    checkCancellation()
+    // The first tile failure in time cancels peers with a plain AbortError.
+    // Each lane settles only after its finally blocks have released transport
+    // admission; every lane drains before a caller that may start again sees failure.
+    try {
+      await mapBounded(params.plan.tiles, STATE_TILE_CONCURRENCY, async (descriptor, _index, signal) => {
+        try { await fetchTile(descriptor, signal) } catch (error) { taskFailed = true; throw error }
+      }, controller.signal, { waitForRunning: true, abortReason: () => undefined })
+    } catch (error) {
+      // A lane stopped between tiles by the caller rejects with the signal's
+      // reason; report the same cancellation error as a lane inside a tile.
+      if (!taskFailed) aborted(controller.signal)
+      throw error
+    }
+    aborted(controller.signal)
     return assembleStateTiles([...results.values()], params.plan)
   } catch (error) {
     // A failed plan cannot publish a partial frame. Stop the other transfers

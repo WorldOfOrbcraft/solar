@@ -1,3 +1,5 @@
+import { WeightedAdmission } from '@dajiaohuang/orbcraft/data/concurrency'
+
 /** A permit covers one tile's HTTP body and integrity decoding, not retained
  * scientific snapshots or display budgets. Release only after that work ends. */
 export type StateTileWorkload = 'interactive' | 'trajectory' | 'bulk'
@@ -8,9 +10,7 @@ export const WEB_STATE_TILE_QUEUED = 32
 export type StateTileAdmissionInit = { type: 'init-tile-admission'; port: MessagePort }
 type AdmissionRequest = { type: 'acquire'; id: number; workload?: StateTileWorkload } | { type: 'cancel' | 'release'; id: number }
 type AdmissionResponse = { type: 'granted'; id: number } | { type: 'rejected'; id: number; error: string }
-type Waiting = { signal: AbortSignal; abort: () => void; resolve: (release: () => void) => void; reject: (error: unknown) => void }
 const aborted = () => new DOMException('Aborted', 'AbortError')
-const WORKLOADS: readonly StateTileWorkload[] = ['interactive', 'trajectory', 'bulk']
 const ADMISSION_SCHEDULE: readonly StateTileWorkload[] = ['interactive', 'interactive', 'interactive', 'interactive', 'trajectory', 'trajectory', 'bulk']
 
 function isWorkload(value: unknown): value is StateTileWorkload {
@@ -21,46 +21,18 @@ function isWorkload(value: unknown): value is StateTileWorkload {
  * gets four grants per two trajectory grants and one bulk grant under load. */
 export function createStateTileAdmissionPool(capacity = WEB_STATE_TILE_IN_FLIGHT, maxQueued = WEB_STATE_TILE_QUEUED) {
   if (!Number.isInteger(capacity) || capacity < 1 || !Number.isInteger(maxQueued) || maxQueued < 0) throw new Error('Invalid tile admission limits')
-  const queues: Record<StateTileWorkload, Waiting[]> = { interactive: [], trajectory: [], bulk: [] }
-  let active = 0, peakActive = 0, admitted = 0, rejected = 0, cursor = 0
-  const queued = () => WORKLOADS.reduce((sum, workload) => sum + queues[workload].length, 0)
-  function dequeue() {
-    for (let checked = 0; checked < ADMISSION_SCHEDULE.length; checked++) {
-      const workload = ADMISSION_SCHEDULE[cursor]
-      cursor = (cursor + 1) % ADMISSION_SCHEDULE.length
-      const next = queues[workload].shift()
-      if (next) return next
-    }
-    return undefined
-  }
-  function drain() {
-    while (active < capacity) {
-      const next = dequeue()
-      if (!next) return
-      next.signal.removeEventListener('abort', next.abort)
-      if (next.signal.aborted) { next.reject(next.signal.reason ?? aborted()); continue }
-      active++; admitted++; peakActive = Math.max(peakActive, active)
-      let released = false
-      next.resolve(() => { if (released) return; released = true; active--; drain() })
-    }
-  }
+  const pool = new WeightedAdmission<StateTileWorkload>(capacity, { schedule: ADMISSION_SCHEDULE, maxWaiting: maxQueued,
+    queueFullError: () => new Error('Web state-tile admission queue is full') })
   const acquire: AcquireStateTile = (signal, workload = 'interactive') => {
     if (signal.aborted) return Promise.reject(signal.reason ?? aborted())
     if (!isWorkload(workload)) return Promise.reject(new Error('Invalid state-tile workload'))
-    const queue = queues[workload]
-    if (active >= capacity && queued() >= maxQueued) { rejected++; return Promise.reject(new Error('Web state-tile admission queue is full')) }
-    return new Promise((resolve, reject) => {
-      const next: Waiting = { signal, resolve, reject, abort: () => {
-        const index = queue.indexOf(next)
-        if (index < 0) return
-        queue.splice(index, 1); reject(signal.reason ?? aborted())
-      } }
-      signal.addEventListener('abort', next.abort, { once: true })
-      queue.push(next); drain()
-    })
+    return pool.acquire(workload, signal)
   }
-  return { acquire, snapshot: () => ({ capacity, maxQueued, active, queued: queued(), interactiveQueued: queues.interactive.length,
-    trajectoryQueued: queues.trajectory.length, bulkQueued: queues.bulk.length, peakActive, admitted, rejected }) }
+  return { acquire, snapshot: () => {
+    const { active, waiting, waitingByClass, peakActive, admitted, rejected } = pool.diagnostics
+    return { capacity, maxQueued, active, queued: waiting, interactiveQueued: waitingByClass.interactive,
+      trajectoryQueued: waitingByClass.trajectory, bulkQueued: waitingByClass.bulk, peakActive, admitted, rejected }
+  } }
 }
 
 /** Main-thread endpoint. Only integer permit messages cross this channel;

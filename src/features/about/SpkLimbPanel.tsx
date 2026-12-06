@@ -1,5 +1,6 @@
 import { EphemerisWindow } from './EphemerisWindow'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import example from '../../data/moon-limb-example.json'
 import { parseSpkLimbInput, type runSpkLimbExperiment } from '../../engine/events/spkLimbExperiment'
 import { useI18n } from '../../i18n/context'
@@ -17,7 +18,7 @@ export function SpkLimbPanel() {
   const [margin, setMargin] = useState('10'), [model, setModel] = useState<'NONE' | 'CN'>('CN')
   const [useSightline, setUseSightline] = useState(false), [sightline, setSightline] = useState(['1', '0', '0'])
   const [result, setResult] = useState<Receipt | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const worker = useRef<OccultationJob | null>(null)
   const projection = useMemo(() => {
     if (!result) return { view: null, sightline: null, error: '' }
@@ -26,8 +27,8 @@ export function SpkLimbPanel() {
       return { view, sightline: result.sightline ? projectDirectionForLimbDisplay(view, result.sightline.directionUnitJ2000) : null, error: '' }
     } catch (reason) { return { view: null, sightline: null, error: String(reason) } }
   }, [result])
-  const clear = () => { generation.current++; worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
-  useEffect(() => () => { generation.current++; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
+  useEffect(() => () => { generation.current.bump(); worker.current?.terminate(); worker.current = null }, [])
   const run = () => {
     clear()
     try {
@@ -93,7 +94,7 @@ export function SpkLimbPanel() {
         <p>{zh ? '仅为固定椭球与单条无限射线的几何关系；不是有限距离天体、恒星圆盘、接触时刻或事件概率。接近轮廓的筛查余量不是物理误差界。' : 'Only the geometry of one infinite ray and a frozen ellipsoid; not a finite-distance body, stellar disk, contact time or event probability. The near-limb screening margin is not a physical error bound.'}</p>
       </div>}
       <p>{zh ? '轮廓点 = 中心 + 向量 1 × cos(θ) + 向量 2 × sin(θ)。生成向量不一定是主半轴。物理不确定性未知；未执行掩星接触搜索，月球姿态为文本 PCK 近似。' : 'Limb point = center + generator 1 × cos(θ) + generator 2 × sin(θ). Generators are not necessarily principal axes. Physical uncertainty is unknown; no occultation contact search is performed and lunar orientation is the text-PCK approximation.'}</p>
-      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(JSON.stringify({ ...result, displayProjection: projection.view, displaySightline: projection.sightline, build: BUILD_INFO }, null, 2), 'solar-spk-limb.json', 'application/json').catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) }) }}>{zh ? '导出星历轮廓与来源' : 'Export SPK limb and sources'}</button>
+      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(JSON.stringify({ ...result, displayProjection: projection.view, displaySightline: projection.sightline, build: BUILD_INFO }, null, 2), 'solar-spk-limb.json', 'application/json').catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) }) }}>{zh ? '导出星历轮廓与来源' : 'Export SPK limb and sources'}</button>
     </div>}
   </section>
 }

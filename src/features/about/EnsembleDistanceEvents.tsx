@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import type { searchEnsembleDistanceEvents } from '../../engine/dynamics/ensembleDistanceEvents'
 import { startDynamicsJob, type DynamicsJob } from '../../lib/dynamicsJob'
 import { saveTextExport } from '../../lib/platform'
@@ -28,27 +29,27 @@ export function EnsembleDistanceEvents({ bytes, dimension, extraAxes, zh }: {
   const [busy,setBusy] = useState(false), [error,setError] = useState('')
   const [completed,setCompleted] = useState<{ bytes: ArrayBuffer; receipt: Receipt } | null>(null)
   const [drawIndex,setDrawIndex] = useState(0)
-  const generation = useRef(0), job = useRef<DynamicsJob | null>(null)
+  const generation = useRef(new Generation()), job = useRef<DynamicsJob | null>(null)
   const clear = () => {
-    generation.current++; job.current?.terminate(); job.current = null
+    generation.current.bump(); job.current?.terminate(); job.current = null
     setBusy(false); setError(''); setCompleted(null); setDrawIndex(0)
   }
   useEffect(() => {
-    const token = ++generation.current
+    const token = generation.current.bump()
     job.current?.terminate(); job.current = null
     queueMicrotask(() => {
-      if (generation.current !== token) return
+      if (!generation.current.isCurrent(token)) return
       setBusy(false); setError(''); setCompleted(null); setDrawIndex(0)
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps -- generation is a mutable counter, not a node; cleanup must bump its latest value.
-    return () => { generation.current++; job.current?.terminate(); job.current = null }
+    return () => { generation.current.bump(); job.current?.terminate(); job.current = null }
   }, [bytes,dimension])
   const result = completed?.bytes === bytes ? completed.receipt : null
   const run = () => {
     clear()
     if (dimension !== 6) return
     if (!Object.values(fields).every(value => value.trim())) { setError(zh ? '请填写所有数值参数。' : 'Fill in every numeric setting.'); return }
-    const token = generation.current
+    const token = generation.current.current
     try {
       const initialBytes = bytes.slice(0)
       job.current = startDynamicsJob<Receipt>({ kind:'ensemble-events',initialBytes,
@@ -58,11 +59,11 @@ export function EnsembleDistanceEvents({ bytes, dimension, extraAxes, zh }: {
           toleranceSeconds:Number(fields.tolerance),maxEvaluations:Number(fields.evaluations),maxEvents:Number(fields.events)},
       },[initialBytes],{
         done: receipt => {
-          if (generation.current !== token) return
+          if (!generation.current.isCurrent(token)) return
           job.current = null; setBusy(false); setCompleted({bytes,receipt})
         },
         error: message => {
-          if (generation.current !== token) return
+          if (!generation.current.isCurrent(token)) return
           job.current = null; setBusy(false); setCompleted(null); setError(message)
         },
       })
@@ -74,13 +75,13 @@ export function EnsembleDistanceEvents({ bytes, dimension, extraAxes, zh }: {
       onChange={event => { clear(); setFields(previous => ({...previous,[key]:event.target.value})) }} /></label>
   const save = async () => {
     if (!result) return
-    const token = generation.current
+    const token = generation.current.current
     try {
       const json = JSON.stringify({...result,build:BUILD_INFO,
         packedArrayConvention:'Initial states and offsets are row-major six-component arrays. Invalid coordinates encode as null. Preserve every draw index and status; unresolved and failed draws are not negative event searches.'},
       (_key,value:unknown) => value instanceof Float64Array || value instanceof Uint8Array ? Array.from(value) : value,2)
       await saveTextExport(json,'solar-distance-event-ensemble.json','application/json')
-    } catch (reason) { if (generation.current === token) setError(String(reason)) }
+    } catch (reason) { if (generation.current.isCurrent(token)) setError(String(reason)) }
   }
   const selected = result?.draws[drawIndex]
   return <details className="covariance-time-propagation">

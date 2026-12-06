@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { useI18n } from '../../i18n/context'
 import type { runEllipsoidRayContactExperiment } from '../../engine/events/ellipsoidRayContactExperiment'
 import { parseEllipsoidRayContactInput, type EllipsoidRayContactInput } from '../../lib/ellipsoidRayContactInput'
@@ -21,24 +22,24 @@ export function EllipsoidRayContactsPanel() {
   const [source, setSource] = useState<Source | null>(null)
   const [model, setModel] = useState<'NONE' | 'CN'>('CN'), [step, setStep] = useState('60'), [tolerance, setTolerance] = useState('0.01')
   const [result, setResult] = useState<Receipt | null>(null), [busy, setBusy] = useState(false), [reading, setReading] = useState(false), [error, setError] = useState('')
-  const worker = useRef<OccultationJob | null>(null), generation = useRef(0), sourceRead = useRef<AbortController | null>(null)
-  const clear = () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
-  useEffect(() => () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
+  const worker = useRef<OccultationJob | null>(null), generation = useRef(new Generation()), sourceRead = useRef<AbortController | null>(null)
+  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; setReading(false); worker.current?.terminate(); worker.current = null; setBusy(false); setResult(null); setError('') }
+  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
   const read = async (file: File) => {
     clear(); setInput(null); setSource(null)
-    const current = generation.current, controller = new AbortController(), deadline = performance.now()+30000
+    const current = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
     const check = () => { controller.signal.throwIfAborted(); if (performance.now() >= deadline) throw new Error(zh ? '读取实验文件超过 30 秒时限。' : 'Experiment file import exceeded its 30-second limit.') }
     sourceRead.current = controller; setReading(true)
     try {
       if (file.size > 65536) throw new Error(zh ? '文件超过 64 KiB 上限。' : 'The file exceeds the 64 KiB limit.')
       const bytes = await readScientificSourceFile(file, controller.signal, 65536)
-      if (current !== generation.current) return
+      if (!generation.current.isCurrent(current)) return
       check()
       const parsed = parseEllipsoidRayContactInput(bytes)
       setInput(parsed); setSource({ name: file.name, bytes: bytes.byteLength, originalBase64: dynamicsSourceBase64(bytes) })
       setModel(parsed.aberration); setStep(String(parsed.maxStepSeconds)); setTolerance(String(parsed.toleranceSeconds))
-    } catch (reason) { if (current === generation.current) setError(String(reason)) }
-    finally { if (sourceRead.current === controller) sourceRead.current = null; if (current === generation.current) setReading(false) }
+    } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
+    finally { if (sourceRead.current === controller) sourceRead.current = null; if (generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()
@@ -103,7 +104,7 @@ export function EllipsoidRayContactsPanel() {
       {result.sampledInterceptWindows.map((window, index) => <div key={index} className="contract-list"><strong>{zh ? '采样到的射线截获窗口' : 'Sampled ray-intercept window'}</strong><p>{window.start.elapsedTdbSeconds.toFixed(4)} → {window.end.elapsedTdbSeconds.toFixed(4)} s</p><p>{zh ? '持续时间数值范围' : 'Numerical duration bounds'}: [{window.numericalDurationBoundsSeconds.map(value => value.toFixed(4)).join(', ')}] s</p></div>)}
       {!result.sampledInterceptWindows.length && <p>{zh ? '没有推断出正时长截获窗口；这不能证明没有事件。' : 'No positive-duration intercept window was inferred; this does not prove no event occurred.'}</p>}
       <details><summary>{zh ? '查看接触时刻括区' : 'Inspect contact epoch brackets'}</summary>{result.contacts.map((contact, index) => <p key={index}>{contact.direction} · {contact.elapsedTdbSeconds.toFixed(4)} s · {zh ? '扫描括区' : 'scan'} [{contact.scanBracketSeconds.map(value => value.toFixed(4)).join(', ')}] s · {zh ? '根定位' : 'root'} [{contact.bracketSeconds.map(value => value.toFixed(4)).join(', ')}] s</p>)}</details>
-      <button type="button" className="secondary-button" onClick={() => { const current = generation.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-ellipsoid-ray-contacts.json', 'application/json').catch(reason => { if (current === generation.current) setError(String(reason)) }) }}>{zh ? '导出接触、窗口与来源 JSON' : 'Export contacts, windows and sources JSON'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const current = generation.current.current; void saveTextExport(JSON.stringify({ ...result, build: BUILD_INFO }, null, 2), 'solar-ellipsoid-ray-contacts.json', 'application/json').catch(reason => { if (generation.current.isCurrent(current)) setError(String(reason)) }) }}>{zh ? '导出接触、窗口与来源 JSON' : 'Export contacts, windows and sources JSON'}</button>
     </div>}
   </section>
 }

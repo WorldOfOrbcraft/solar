@@ -2,6 +2,7 @@
 import { currentStateObservationTransfers, loadCurrentStateObservation } from '../lib/currentStateObservation'
 import type { CurrentStateWorkerRequest, CurrentStateWorkerResponse } from './current-states.protocol'
 import { createWorkerTileAdmission } from '../lib/stateTileAdmission'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 const scope = self as DedicatedWorkerGlobalScope
 let pending: Extract<CurrentStateWorkerRequest, { type: 'load' }> | null = null
@@ -18,25 +19,27 @@ async function drain() {
       const job = pending; pending = null
       const controller = new AbortController()
       active = { requestId: job.requestId, controller }
-      const deadline = setTimeout(() => controller.abort(new Error('Current-state worker deadline exceeded')), DEADLINE_MS)
+      // Cancellation aborts `controller`; the deadline aborts only this job's signal.
+      const deadline = deadlineSignal(DEADLINE_MS, { signal: controller.signal, reason: () => new Error('Current-state worker deadline exceeded') })
+      const signal = deadline.signal
       try {
         if (!admission) throw new Error('Current-state tile admission is not configured')
-        const result = await loadCurrentStateObservation({ ...job.request, signal: controller.signal, acquireTile: admission.acquire,
+        const result = await loadCurrentStateObservation({ ...job.request, signal, acquireTile: admission.acquire,
           onInitialPartial: partial => {
-            if (active?.requestId === job.requestId && !controller.signal.aborted) {
+            if (active?.requestId === job.requestId && !signal.aborted) {
               scope.postMessage({ type: 'partial', requestId: job.requestId, partial } satisfies CurrentStateWorkerResponse)
             }
           } })
-        controller.signal.throwIfAborted()
+        signal.throwIfAborted()
         scope.postMessage({ type: 'result', requestId: job.requestId, result } satisfies CurrentStateWorkerResponse, currentStateObservationTransfers(result))
       } catch (error) {
         // An explicitly replaced/cancelled job cannot publish. A deadline is
         // a failure of the still-current job and must reach the UI.
-        const reason: unknown = controller.signal.aborted ? controller.signal.reason : error
-        if (!controller.signal.aborted || reason instanceof Error && reason.name !== 'AbortError') {
+        const reason: unknown = signal.aborted ? signal.reason : error
+        if (!signal.aborted || reason instanceof Error && reason.name !== 'AbortError') {
           scope.postMessage({ type: 'error', requestId: job.requestId, error: reason instanceof Error ? reason.message : String(reason) } satisfies CurrentStateWorkerResponse)
         }
-      } finally { clearTimeout(deadline); active = null }
+      } finally { deadline.clear(); active = null }
     }
   } finally { running = false }
 }

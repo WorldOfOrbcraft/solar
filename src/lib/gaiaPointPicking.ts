@@ -1,5 +1,6 @@
 import capacity from '../data/gaiaCapacity.json'
 import { ScreenPointIndex } from './screenPointIndex'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 
 /** Build a pixel-distance index for the immutable Gaia display snapshot. */
 export function buildGaiaScreenPointIndex(batches: readonly Float32Array[], width: number, height: number, zoom: number, count: number) {
@@ -11,13 +12,7 @@ export function buildGaiaScreenPointIndex(batches: readonly Float32Array[], widt
   const readPoint = (ordinal: number, output: Float64Array) => {
     // Reproduce the rounded screen position from the immutable Float32 display
     // batch instead of retaining a second Float64 coordinate pair per point.
-    let low = 0, high = batchStarts.length
-    while (low < high) {
-      const middle = low + ((high - low) >>> 1)
-      if (batchStarts[middle] <= ordinal) low = middle + 1
-      else high = middle
-    }
-    const batchIndex = low - 1, batch = batches[batchIndex]
+    const batchIndex = upperBound(batchStarts, ordinal) - 1, batch = batches[batchIndex]
     if (!batch) throw new RangeError('Gaia picking ordinal is outside its display batches')
     const offset = (ordinal-batchStarts[batchIndex])*3
     const x = Math.fround(batch[offset] * zoom), y = Math.fround(batch[offset+1] * zoom)

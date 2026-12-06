@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { GROUND_FUTURE_LEAP_UNCERTAINTY_START_UTC, loadGroundPayload, type GroundStation, type GroundObservation } from './groundObservation'
 import { STATE_TILE_API_VERSION } from './stateTiles'
 import pck from '../data/pck00011.source.json'
@@ -15,7 +16,7 @@ export type GroundContacts = Pick<GroundObservation, 'apiVersion' | 'catalogVers
 }
 const object = (value: unknown): Record<string, unknown> => { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid contact response'); return value as Record<string, unknown> }
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
-const hash = (value: unknown) => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+const hash = (value: unknown) => typeof value === 'string' && isSha256Hex(value)
 const utc = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(value)
 
 export function validateGroundContacts(raw: unknown, request: GroundContactRequest): GroundContacts {

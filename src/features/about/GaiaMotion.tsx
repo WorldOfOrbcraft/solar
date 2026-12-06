@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useI18n } from '../../i18n/context'
 import { GAIA_ZERO_RADIAL_MOTION_POLICY, loadStellarMotion, stellarSourceBase64, type StellarMotionExperiment } from '../../lib/stellarMotion'
@@ -67,7 +68,7 @@ export function GaiaMotion() {
             const plan = message.plan
             const manifestsValid = plan && Array.isArray(plan.manifests) && plan.manifests.length === plan.manifestCount
               && plan.manifests.length >= 1 && plan.manifests.length <= gaiaCapacity.maxCatalogsPerChart
-              && plan.manifests.every(item => item && /^[a-f0-9]{64}$/.test(item.manifestSha256)
+              && plan.manifests.every(item => item && isSha256Hex(item.manifestSha256)
                 && typeof item.originalManifestJson === 'string' && item.originalManifestJson.length <= gaiaCapacity.maxManifestBytes
                 && ((item.source?.kind === 'local-files') || (item.source?.kind === 'remote-url' && typeof item.source.url === 'string'
                   && item.source.url.length <= 2048 && (item.source.url.startsWith('https://') || item.source.url.startsWith('http://'))))
@@ -76,7 +77,7 @@ export function GaiaMotion() {
             const validChunks = plan && Array.isArray(plan.chunks) && Array.isArray(plan.manifests) && plan.chunks.length <= gaiaCapacity.maxChunks
               && plan.chunks.every(chunk => chunk && Number.isSafeInteger(chunk.manifestIndex) && chunk.manifestIndex >= 0
                 && chunk.manifestIndex < plan.manifestCount && chunk.manifestSha256 === plan.manifests[chunk.manifestIndex]?.manifestSha256
-                && /^r\d+-d\d+\.json$/.test(chunk.path) && /^[a-f0-9]{64}$/.test(chunk.sha256)
+                && /^r\d+-d\d+\.json$/.test(chunk.path) && isSha256Hex(chunk.sha256)
                 && Number.isSafeInteger(chunk.bytes) && chunk.bytes > 0 && chunk.bytes <= gaiaCapacity.maxChunkBytes
                 && Number.isSafeInteger(chunk.rows) && chunk.rows > 0 && chunk.rows <= gaiaCapacity.maxChunkRows)
             const totalRows = validChunks ? plan!.chunks.reduce((sum, chunk) => sum + chunk.rows, 0) : -1
@@ -86,7 +87,7 @@ export function GaiaMotion() {
             const perManifestRows = validChunks ? plan!.manifests.map((_, manifestIndex) => plan!.chunks.filter(chunk => chunk.manifestIndex === manifestIndex).reduce((sum, chunk) => sum + chunk.rows, 0)) : []
             const perManifestChunks = validChunks ? plan!.manifests.map((_, manifestIndex) => plan!.chunks.filter(chunk => chunk.manifestIndex === manifestIndex).length) : []
             const projection = plan?.projection
-            if (runState.plan || !plan || !/^[a-f0-9]{64}$/.test(plan.collectionSha256)
+            if (runState.plan || !plan || !isSha256Hex(plan.collectionSha256)
               || !Number.isFinite(plan.targetEpochJulianYearTCB) || plan.targetEpochJulianYearTCB !== Number(epoch)
               || !Number.isSafeInteger(plan.inputRows) || plan.inputRows < 0 || plan.inputRows > gaiaCapacity.maxChartRows
               || !Number.isSafeInteger(plan.selectedBytes) || plan.selectedBytes < 0 || plan.selectedBytes > gaiaCapacity.maxSelectedBytes

@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { SpkKernel, SpkSegment } from './spk'
 import type { Vector3 } from '../../types'
 
@@ -158,7 +159,7 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
             break
           }
         }
-        if (!selected || !loaded.sha256 || !/^[a-f0-9]{64}$/.test(loaded.sha256)) {
+        if (!selected || !loaded.sha256 || !isSha256Hex(loaded.sha256)) {
           chainCache.set(key, null)
           return null
         }

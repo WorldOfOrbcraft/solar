@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { GROUND_FUTURE_LEAP_UNCERTAINTY_START_UTC, loadGroundPayload, type GroundObservation, type GroundStation } from './groundObservation'
 import { STATE_TILE_API_VERSION } from './stateTiles'
 
@@ -14,7 +15,7 @@ export type GroundVisibility = Pick<GroundObservation, 'apiVersion' | 'catalogVe
 }
 const object = (value: unknown): Record<string, unknown> => { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid visibility response'); return value as Record<string, unknown> }
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
-const hash = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+const hash = (value: unknown): value is string => typeof value === 'string' && isSha256Hex(value)
 const utc = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{6}Z$/.test(value) // Includes a UTC leap second.
 
 export function validateGroundVisibility(raw: unknown, request: GroundVisibilityRequest): GroundVisibility {

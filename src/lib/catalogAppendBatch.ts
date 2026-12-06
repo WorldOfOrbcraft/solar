@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
 import { PREPARED_CATALOG_STRIDE, type PreparedCatalogElements } from '../engine/ephemeris/catalogPoints'
 import { streamCatalogPoints, type CatalogStreamSourceCache } from './catalogStreaming'
@@ -30,7 +31,7 @@ export async function prepareCatalogAppendBatch(options: {
   if (!Number.isSafeInteger(maximumRows) || maximumRows < 1 || maximumRows > 256 ||
       !locators.length || locators.length > 256 ||
       manifest.contentSha256 !== options.contentSha256 ||
-      !/^[a-f0-9]{64}$/.test(options.contentSha256) || !/^[a-f0-9]{64}$/.test(options.indexSha256)) {
+      !isSha256Hex(options.contentSha256) || !isSha256Hex(options.indexSha256)) {
     throw new RangeError('Invalid bounded catalog append request')
   }
   const candidates = new Uint32Array(locators.length*2), identities = new Set<number>()

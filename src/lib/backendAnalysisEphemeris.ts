@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { backendBodyId } from './currentStateIdentity'
 import { fetchStateWindow } from './stateWindowClient'
 import { StateTileSnapshot, type StateTileMetadata } from './stateTiles'
@@ -132,7 +133,7 @@ export async function loadBackendAnalysisEphemeris(params: {
       // The audit-epoch inventory snapshots are exact only at their declared
       // epoch; they are not valid endpoints for a finite-time transfer.
       if (metadata.model !== 'spk-original' || row.backendId !== requested.get(bodyId) ||
-          !metadata.kernelSha256 || !/^[a-f0-9]{64}$/.test(metadata.kernelSha256) || metadata.centerId !== 'naif:0') {
+          !metadata.kernelSha256 || !isSha256Hex(metadata.kernelSha256) || metadata.centerId !== 'naif:0') {
         throw new Error(`Backend mission state for ${bodyId} is not an original SPK evaluation`)
       }
       const sourceKey = JSON.stringify(metadata)

@@ -466,7 +466,7 @@ export async function parseMaybeGzipJson<T>(buffer: ArrayBuffer, maximumBytes = 
   if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 0 || maximumBytes > MAX_CATALOG_ARTIFACT_BYTES) {
     throw new RangeError(`Catalog JSON byte limit must be an integer between 0 and ${MAX_CATALOG_ARTIFACT_BYTES}`)
   }
-  if (expectedSha256 !== undefined && !/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
+  if (expectedSha256 !== undefined && !isSha256Hex(expectedSha256)) throw new Error('Invalid expected catalog JSON hash')
   if (buffer.byteLength > maximumBytes) throw new Error(`Catalog artifact exceeds ${maximumBytes} bytes`)
   if (!isGzip(buffer)) return decodeSourceJson<T>(buffer, signal, expectedSha256)
   if (typeof DecompressionStream === 'undefined') {

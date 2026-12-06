@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { CelestialBody } from '../types'
 import type { SourceIdentityPage } from './sourceIdentityPage'
 
@@ -10,7 +11,7 @@ export type SourceSceneIdentity = {
 }
 export type SourceScenePin = Omit<SourceSceneIdentity, 'ids'> & { base: string }
 export const MAX_SOURCE_SCENE_BYTES = 64 * 1024
-const sha256 = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+const sha256 = (value: unknown): value is string => typeof value === 'string' && isSha256Hex(value)
 const hasControlCharacter = (value: string) => [...value].some(character => {
   const code = character.charCodeAt(0)
   return code < 0x20 || code === 0x7f

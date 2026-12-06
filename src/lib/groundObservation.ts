@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 
@@ -37,7 +38,7 @@ const object = (value: unknown): Record<string, unknown> => {
   return value as Record<string, unknown>
 }
 const finite = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value)
-const hash = (value: unknown): value is string => typeof value === 'string' && /^[a-f0-9]{64}$/.test(value)
+const hash = (value: unknown): value is string => typeof value === 'string' && isSha256Hex(value)
 const texts = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string')
 
 export function validateGroundObservation(raw: unknown, request: GroundObservationRequest): GroundObservation {

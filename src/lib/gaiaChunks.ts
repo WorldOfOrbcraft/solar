@@ -2,7 +2,7 @@ import columns from '../data/gaiaColumns.json'
 import columnsV2 from '../data/gaiaColumnsV2.json'
 import capacity from '../data/gaiaCapacity.json'
 import type { GaiaSourceCache } from './gaiaCache'
-import { fetchVerified, sha256Hex, type VerificationFailure } from '@dajiaohuang/orbcraft/data/verified'
+import { fetchVerified, sha256Hex, type VerificationFailure, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { ByteLimitError } from '@dajiaohuang/orbcraft/data/stream'
 
 export type GaiaChunkDescriptor = { path: string; sha256: string; bytes: number; rows: number; raRangeDeg: [number, number]; decRangeDeg: [number, number] }
@@ -10,7 +10,6 @@ export type GaiaManifest = { schemaVersion: 1 | 2; catalog: 'Gaia DR3'; frame: '
 export type GaiaSkyRegion = { raStartDeg: number; raEndDeg: number; decMinDeg: number; decMaxDeg: number; epochJulianYear: 2016 }
 export type GaiaSource = { source_id: string; ref_epoch: number; ra: number; dec: number; phot_g_mean_mag: number; [field: string]: string | number | null }
 export type GaiaChunk = { descriptor: GaiaChunkDescriptor; sources: GaiaSource[]; sourceIds: BigInt64Array<ArrayBuffer>; directionsICRS: Float64Array; sourceIdStringsOmitted?: boolean }
-const hashPattern = /^[a-f0-9]{64}$/
 const columnKeysV1 = new Set<string>(columns)
 const columnKeysV2 = new Set<string>(columnsV2)
 const object = (v: unknown): Record<string, unknown> => { if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error('Invalid Gaia object'); return v as Record<string, unknown> }
@@ -77,7 +76,7 @@ export function decodeGaiaManifest(bytes: Uint8Array): GaiaManifest {
   const paths = new Set<string>(); let rows = 0
   for (const item of m.chunks) {
     const c = object(item), match = typeof c.path === 'string' && /^r(\d+)-d(\d+)\.json$/.exec(c.path)
-    if (!match || paths.has(c.path as string) || !integer(c.bytes, 1, capacity.maxChunkBytes) || !integer(c.rows, 1, capacity.maxChunkRows) || typeof c.sha256 !== 'string' || !hashPattern.test(c.sha256)
+    if (!match || paths.has(c.path as string) || !integer(c.bytes, 1, capacity.maxChunkBytes) || !integer(c.rows, 1, capacity.maxChunkRows) || typeof c.sha256 !== 'string' || !isSha256Hex(c.sha256)
       || !pair(c.raRangeDeg) || !pair(c.decRangeDeg)) throw new Error('Invalid Gaia chunk descriptor')
     const ra = Number(match[1]), dec = Number(match[2])
     if (ra > 71 || dec > 35 || c.raRangeDeg[0] !== ra*5 || c.raRangeDeg[1] !== (ra+1)*5 || c.decRangeDeg[0] !== dec*5-90 || c.decRangeDeg[1] !== (dec+1)*5-90) throw new Error('Gaia spatial bin mismatch')

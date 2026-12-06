@@ -1,4 +1,4 @@
-import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export const TRANSITION_MATRIX_INTEGRITY_ALGORITHM = 'sha256-row-major-f64le-v1'
 const scope = 'receipt-content-integrity-only'
@@ -26,7 +26,7 @@ export async function checkTransitionMatrixIntegrity(values: unknown, evidence: 
   if (!evidence || typeof evidence !== 'object' || Array.isArray(evidence)) throw new Error('Transition matrix integrity evidence missing')
   const reported = evidence as Record<string,unknown>
   if (Object.keys(reported).length !== 4 || reported.algorithm !== TRANSITION_MATRIX_INTEGRITY_ALGORITHM ||
-      reported.scope !== scope || reported.limitation !== limitation || typeof reported.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(reported.sha256)) {
+      reported.scope !== scope || reported.limitation !== limitation || typeof reported.sha256 !== 'string' || !isSha256Hex(reported.sha256)) {
     throw new Error('Transition matrix integrity evidence mismatch')
   }
   const expected = await createTransitionMatrixIntegrity(actual)

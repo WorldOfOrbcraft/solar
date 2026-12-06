@@ -1,3 +1,4 @@
+import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import type { PorkchopWorkerRequest, PorkchopWorkerResponse } from '../../workers/porkchop.worker'
 import { EPHEMERIS_MANIFEST } from '../ephemeris/kernelStore'
 import { matchesAnalysisTimeEvidence } from '../ephemeris/analysisEphemeris'
@@ -5,7 +6,6 @@ import { utcJulianDayToTdb } from '../ephemeris/timeScales'
 import { porkchopEndpointEpochs, PORKCHOP_GRID_COLUMNS, PORKCHOP_GRID_ROWS } from './porkchopRequest'
 import { backendBodyId } from '../../lib/currentStateIdentity'
 
-const SHA256 = /^[a-f0-9]{64}$/
 
 /** Receipt consistency only; this does not independently solve Lambert. */
 export function assertPorkchopResultBinding(request: PorkchopWorkerRequest, result: NonNullable<PorkchopWorkerResponse['result']>): void {
@@ -78,8 +78,8 @@ function assertBackendAudit(
 ): void {
   const audit = result.backendStateAudit!, evidence = result.ephemeris!
   if ((request.ephemerisPolicy ?? 'prefer-spk') !== 'require-spk' || audit.schemaVersion !== 1 || audit.kind !== 'backend-state-window' ||
-      typeof audit.catalogVersion !== 'string' || !audit.catalogVersion || !SHA256.test(audit.catalogManifestSha256) ||
-      audit.inventoryManifestSha256 !== undefined && !SHA256.test(audit.inventoryManifestSha256) ||
+      typeof audit.catalogVersion !== 'string' || !audit.catalogVersion || !isSha256Hex(audit.catalogManifestSha256) ||
+      audit.inventoryManifestSha256 !== undefined && !isSha256Hex(audit.inventoryManifestSha256) ||
       evidence.manifestId !== `backend:${audit.catalogVersion}:${audit.catalogManifestSha256}`) fail()
 
   const expectedUtcEpochs = porkchopEndpointEpochs({ departureStartJd: request.departureStartJd,
@@ -108,14 +108,14 @@ function assertBackendAudit(
       !audit.sources.length || audit.sourceOrdinals.length !== expectedTdbEpochs.length * expectedBodyIds.length ||
       !Array.from(audit.sourceOrdinals).every(ordinal => Number.isSafeInteger(ordinal) && ordinal >= 0 && ordinal < audit.sources.length) ||
       audit.plans.length !== expectedTdbEpochs.length ||
-      Array.from(audit.plans).some((plan, index) => !plan || plan.epochIndex !== index || !SHA256.test(plan.planHash))) fail()
+      Array.from(audit.plans).some((plan, index) => !plan || plan.epochIndex !== index || !isSha256Hex(plan.planHash))) fail()
 
   const sourceIds = new Set<string>()
   for (const source of audit.sources) {
     if (!source || typeof source.id !== 'string' || !source.id || typeof source.source !== 'string' || !source.source ||
-        source.model !== 'spk-original' || source.centerId !== 'naif:0' || typeof source.kernelSha256 !== 'string' || !SHA256.test(source.kernelSha256) ||
-        typeof source.datasetSha256 !== 'string' || !SHA256.test(source.datasetSha256) ||
-        typeof source.sourceChainSha256 !== 'string' || !SHA256.test(source.sourceChainSha256) ||
+        source.model !== 'spk-original' || source.centerId !== 'naif:0' || typeof source.kernelSha256 !== 'string' || !isSha256Hex(source.kernelSha256) ||
+        typeof source.datasetSha256 !== 'string' || !isSha256Hex(source.datasetSha256) ||
+        typeof source.sourceChainSha256 !== 'string' || !isSha256Hex(source.sourceChainSha256) ||
         typeof source.stateEvidence !== 'string' || !source.stateEvidence) fail()
     sourceIds.add(`${source.source}@${source.kernelSha256}`)
   }
@@ -135,7 +135,7 @@ function assertBackendAudit(
     while (tileIndex < audit.tiles.length && audit.tiles[tileIndex].epochIndex === epochIndex) {
       const tile = audit.tiles[tileIndex++]
       if (!tile || tile.sequence !== sequence++ || tile.ordinalStart !== ordinalStart || !Number.isSafeInteger(tile.recordCount) || tile.recordCount < 1 ||
-          !SHA256.test(tile.payloadSha256)) fail()
+          !isSha256Hex(tile.payloadSha256)) fail()
       ordinalStart += tile.recordCount
     }
     if (!sequence || ordinalStart !== audit.uniqueBackendIds.length) fail()

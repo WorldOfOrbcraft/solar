@@ -2,7 +2,7 @@ import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson }
 import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data/cache/sharedCatalogCache'
 import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
-import { fetchVerifiedJson, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
+import { fetchVerifiedJson, parseVerifiedJson, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { bindDatasetProvenance } from './datasetProvenance'
 import { bindCatalogSummary } from './catalogSummary'
 import { bindCatalogChecksums, catalogSha256 } from './catalogIntegrity'
@@ -93,7 +93,7 @@ function checkedVersionPointer(pointer: DatasetVersion | null) {
     throw new Error('Dataset pointer path does not match its release identity')
   }
   for (const hash of [pointer.sourceSha256, pointer.contentSha256]) {
-    if (hash !== undefined && (typeof hash !== 'string' || !/^[a-f0-9]{64}$/.test(hash))) throw new Error('Invalid dataset pointer hash')
+    if (hash !== undefined && (typeof hash !== 'string' || !isSha256Hex(hash))) throw new Error('Invalid dataset pointer hash')
   }
   return path
 }

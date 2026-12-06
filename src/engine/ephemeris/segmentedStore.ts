@@ -1,13 +1,14 @@
 import { readBoundedStream } from '../../data/cache/boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
-import { lazyOnce } from '@dajiaohuang/orbcraft/data/concurrency'
+import { lazyOnce, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { fetchImmutableArrayBuffer, parseMaybeGzipJson } from '../../data/cache/indexedDb'
 import { evaluateApproximation, segmentAt, type ApproximationSegment } from './segmentedApproximation'
 import { utcJulianDayToEt } from './timeScales'
 import type { CelestialBody } from '../../types'
 import { propagateTwoBody, type ForecastWindow } from './twoBodyForecast'
 import { decodeApproximationBinary } from './approximationBinary'
-import { assertSha256, isGzip } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256, isGzip, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type ApproximationChunk = { path: string; bytes: number; sha256: string; startEt: number; endEt: number;
   segmentCount: number; sampledPositionErrorKm: number; sampledVelocityErrorKmS: number; encoding?: 'binary-chebyshev-v1' }
@@ -25,12 +26,18 @@ const listeners = new Set<() => void>()
 let snapshot = { revision: 0, loading: 0, error: null as string | null }
 let manifest: ApproximationManifest | null = null
 const bodies = new Map<string, ApproximationBody>()
-const chunks = new Map<string, ChunkDocument>()
-const pending = new Map<string, Promise<void>>()
+// Only one window and selected history are retained, not the full multi-decade
+// archive. Insertion-order eviction (reads do not touch) bounds each main/worker realm.
+const chunks = new ByteCache<{ document: ChunkDocument; bytes: number }>(128 * 1048576, chunk => chunk.bytes)
+const chunkKey = (path: string) => ({ resource: 'approximation-chunk', version: '', part: path })
 const loadedIndices = new Set<string>()
-const residentSizes = new Map<string, number>()
-let residentBytes = 0
-const digestPattern = /^[a-f0-9]{64}$/
+// Index and chunk loads are shared by path and never cancelled: a consumer that
+// stops waiting leaves the transfer to finish for later callers.
+const loads = new SharedFlights<string, void>()
+async function sharedLoad(path: string, load: () => Promise<void>) {
+  const flight = loads.join(path, () => load())
+  try { await flight.promise } finally { flight.release() }
+}
 const finite = (n: number) => Number.isFinite(n)
 const emit = (patch: Partial<typeof snapshot>, invalidate = false) => {
   snapshot = { ...snapshot, ...patch, revision: snapshot.revision + Number(invalidate) }
@@ -83,19 +90,10 @@ async function responseBytes(path: string, limit: number) {
   if (typeof DecompressionStream === 'undefined') throw new Error('This browser does not support streamed gzip approximation delivery')
   return new Uint8Array(await decodeGzipBytes(bytes, limit))
 }
-function awaitConsumer<T>(operation: Promise<T>, signal?: AbortSignal): Promise<T> {
-  if (!signal) return operation
-  signal.throwIfAborted()
-  return new Promise((resolve, reject) => {
-    const abort = () => reject(signal.reason)
-    signal.addEventListener('abort', abort, { once: true })
-    operation.then(value => { signal.removeEventListener('abort', abort); resolve(value) }, error => { signal.removeEventListener('abort', abort); reject(error) })
-  })
-}
 // One shared manifest load; a failed load is retried by the next caller.
 const manifestLoad = lazyOnce(async () => {
     const pointer = JSON.parse(new TextDecoder().decode(await responseBytes('index.json', 1024))) as { path: string; bytes: number; sha256: string }
-    if (!/^manifests\/[a-f0-9]{64}\.json\.gz$/.test(pointer.path) || !digestPattern.test(pointer.sha256)
+    if (!/^manifests\/[a-f0-9]{64}\.json\.gz$/.test(pointer.path) || !isSha256Hex(pointer.sha256)
       || pointer.path !== `manifests/${pointer.sha256}.json.gz` || !Number.isSafeInteger(pointer.bytes)
       || pointer.bytes <= 0 || pointer.bytes > 16 * 1048576) throw new Error('Invalid approximation delivery index')
     let value!: ApproximationManifest
@@ -104,11 +102,11 @@ const manifestLoad = lazyOnce(async () => {
     })
     if (value.schemaVersion !== 1 || value.model !== 'piecewise-chebyshev-best-sampled-v1'
       || value.frame !== 'ECLIPJ2000' || value.timeScale !== 'TDB' || value.positionUnit !== 'km' || value.velocityUnit !== 'km/s'
-      || !digestPattern.test(value.sourceManifestSha256) || !Array.isArray(value.bodies) || value.bodies.length > 4096
+      || !isSha256Hex(value.sourceManifestSha256) || !Array.isArray(value.bodies) || value.bodies.length > 4096
       || !finite(value.positionToleranceKm) || value.positionToleranceKm <= 0 || !finite(value.velocityToleranceKmS) || value.velocityToleranceKmS <= 0) throw new Error('Invalid static approximation manifest')
     const identities = new Set<string>()
     if (value.bulkIndex && (!/^indices\/[a-f0-9]{64}\.json\.gz$/.test(value.bulkIndex.path)
-      || value.bulkIndex.path !== `indices/${value.bulkIndex.sha256}.json.gz` || !digestPattern.test(value.bulkIndex.sha256)
+      || value.bulkIndex.path !== `indices/${value.bulkIndex.sha256}.json.gz` || !isSha256Hex(value.bulkIndex.sha256)
       || !Number.isSafeInteger(value.bulkIndex.bytes) || value.bulkIndex.bytes <= 0 || value.bulkIndex.bytes > 16 * 1048576)) throw new Error('Invalid bulk index descriptor')
     const chunkPaths = new Set<string>()
     for (const body of value.bodies) {
@@ -116,7 +114,7 @@ const manifestLoad = lazyOnce(async () => {
         || typeof body.available !== 'boolean' || typeof body.seedModel !== 'boolean') throw new Error('Invalid approximation body')
       identities.add(body.id)
       if (body.index && (!/^indices\/[a-f0-9]{64}\.json\.gz$/.test(body.index.path)
-        || body.index.path !== `indices/${body.index.sha256}.json.gz` || !digestPattern.test(body.index.sha256)
+        || body.index.path !== `indices/${body.index.sha256}.json.gz` || !isSha256Hex(body.index.sha256)
         || !Number.isSafeInteger(body.index.bytes) || body.index.bytes <= 0 || body.index.bytes > 2 * 1048576
         || !Array.isArray(body.index.windows) || !body.index.windows.length || body.index.windows.length > 4096
         || body.index.windows.some((window, number, windows) => !Array.isArray(window) || window.length !== 2
@@ -129,7 +127,7 @@ const manifestLoad = lazyOnce(async () => {
           if (forecast.model !== 'two-body-universal' || forecast.uncertainty !== 'unknown-outside-source-coverage'
             || ![forecast.startEt, forecast.endEt, forecast.seedEt, forecast.gmKm3S2].every(finite)
             || forecast.startEt < end || forecast.endEt <= forecast.startEt || forecast.gmKm3S2 <= 0
-            || !forecast.parameterSource || !forecast.sourceHashes?.length || forecast.sourceHashes.some(hash => !digestPattern.test(hash))
+            || !forecast.parameterSource || !forecast.sourceHashes?.length || forecast.sourceHashes.some(hash => !isSha256Hex(hash))
             || !['source-fit', 'horizons-vector'].includes(forecast.anchorSource)
             || !forecast.sourceUrls?.length || forecast.sourceUrls.some(url => !/^https:\/\//.test(url))
             || !forecast.seed?.position || !forecast.seed?.velocity
@@ -143,7 +141,7 @@ const manifestLoad = lazyOnce(async () => {
       }
       let end = -Infinity
       for (const chunk of body.chunks) {
-        if (!/^chunks\/[a-zA-Z0-9:%._-]+\.(?:json|bin)(?:\.gz)?$/.test(chunk.path) || chunkPaths.has(chunk.path) || !digestPattern.test(chunk.sha256)
+        if (!/^chunks\/[a-zA-Z0-9:%._-]+\.(?:json|bin)(?:\.gz)?$/.test(chunk.path) || chunkPaths.has(chunk.path) || !isSha256Hex(chunk.sha256)
           || chunk.encoding !== undefined && chunk.encoding !== 'binary-chebyshev-v1'
           || !Number.isSafeInteger(chunk.bytes) || chunk.bytes <= 0 || chunk.bytes > 16 * 1048576
           || !finite(chunk.startEt) || !finite(chunk.endEt) || chunk.startEt < end || chunk.endEt <= chunk.startEt) throw new Error('Invalid approximation chunk')
@@ -179,7 +177,7 @@ function validateBodyIndex(body: ApproximationBody, document: BodyIndexDocument)
   const paths = new Set<string>()
   for (const [number, chunk] of document.chunks.entries()) {
     if (!/^chunks\/[a-zA-Z0-9:%._-]+\.(?:json|bin)(?:\.gz)?$/.test(chunk.path) || paths.has(chunk.path)
-      || !digestPattern.test(chunk.sha256) || chunk.encoding !== 'binary-chebyshev-v1'
+      || !isSha256Hex(chunk.sha256) || chunk.encoding !== 'binary-chebyshev-v1'
       || !Number.isSafeInteger(chunk.bytes) || chunk.bytes <= 0 || chunk.bytes > 16 * 1048576
       || !finite(chunk.startEt) || !finite(chunk.endEt) || chunk.startEt < end || chunk.endEt <= chunk.startEt
       || !Number.isSafeInteger(chunk.segmentCount) || chunk.segmentCount <= 0
@@ -192,8 +190,7 @@ function validateBodyIndex(body: ApproximationBody, document: BodyIndexDocument)
 async function loadBulkIndex() {
   const descriptor = manifest?.bulkIndex
   if (!descriptor) return
-  if (!pending.has(descriptor.path)) {
-    const promise = (async () => {
+  await sharedLoad(descriptor.path, async () => {
       let document!: ApproximationManifest
       await fetchImmutableArrayBuffer(root() + descriptor.path, async bytes => {
         document = await parseMaybeGzipJson(bytes, descriptor.bytes, undefined, descriptor.sha256)
@@ -216,17 +213,13 @@ async function loadBulkIndex() {
       // Validate every identity before installing any descriptors. Bulk delivery
       // changes request granularity, never coefficient admission or coverage.
       for (const [id, descriptors] of selected) { bodies.get(id)!.chunks = descriptors; loadedIndices.add(id) }
-    })().finally(() => pending.delete(descriptor.path))
-    pending.set(descriptor.path, promise)
-  }
-  await pending.get(descriptor.path)
+  })
 }
 
 async function loadBodyIndex(body: ApproximationBody) {
   const index = body.index
   if (!index || loadedIndices.has(body.id)) return
-  if (!pending.has(index.path)) {
-    const promise = (async () => {
+  await sharedLoad(index.path, async () => {
       emit({ loading: snapshot.loading + 1 })
       try {
         let document!: { schemaVersion: number; id: string; parentId: string; sourceManifestSha256: string; chunks: ApproximationChunk[] }
@@ -237,16 +230,12 @@ async function loadBodyIndex(body: ApproximationBody) {
         body.chunks = document.chunks; loadedIndices.add(body.id)
       } catch (error) {
         emit({ error: error instanceof Error ? error.message : String(error) }); throw error
-      } finally { emit({ loading: snapshot.loading - 1 }); pending.delete(index.path) }
-    })()
-    pending.set(index.path, promise)
-  }
-  await pending.get(index.path)
+      } finally { emit({ loading: snapshot.loading - 1 }) }
+  })
 }
 async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk) {
-  if (chunks.has(descriptor.path)) return
-  if (!pending.has(descriptor.path)) {
-    const promise = (async () => {
+  if (chunks.has(chunkKey(descriptor.path))) return
+  await sharedLoad(descriptor.path, async () => {
       emit({ loading: snapshot.loading + 1 })
       try {
         const url = `${root()}${descriptor.path.split('/').map(encodeURIComponent).join('/')}`
@@ -268,7 +257,7 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
         if (value.schemaVersion !== 1 || value.id !== body.id || value.parentId !== body.parentId
           || value.sourceManifestSha256 !== manifest!.sourceManifestSha256 || !Array.isArray(value.segments)
           || value.segments.length !== descriptor.segmentCount || !value.sourceKernelHashes?.length
-          || value.sourceKernelHashes.some(hash => !digestPattern.test(hash))) throw new Error('Invalid approximation chunk identity')
+          || value.sourceKernelHashes.some(hash => !isSha256Hex(hash))) throw new Error('Invalid approximation chunk identity')
         let end = -Infinity
         for (const segment of value.segments) {
           if (!finite(segment.startEt) || !finite(segment.endEt) || segment.startEt < end || segment.endEt <= segment.startEt
@@ -279,20 +268,10 @@ async function loadChunk(body: ApproximationBody, descriptor: ApproximationChunk
           end = segment.endEt
         }
         if (value.segments[0]?.startEt !== descriptor.startEt || end !== descriptor.endEt) throw new Error('Approximation window differs from descriptor')
-        // Only one window and selected history are retained, not the full
-        // multi-decade archive. FIFO eviction bounds each main/worker realm.
-        while (residentBytes + descriptor.bytes > 128 * 1048576 && chunks.size) {
-          const path = chunks.keys().next().value!
-          residentBytes -= residentSizes.get(path)!; chunks.delete(path); residentSizes.delete(path)
-        }
-        chunks.set(descriptor.path, value); residentBytes += descriptor.bytes
-        residentSizes.set(descriptor.path, descriptor.bytes)
+        chunks.set(chunkKey(descriptor.path), { document: value, bytes: descriptor.bytes })
         emit({ error: null })
-      } finally { emit({ loading: snapshot.loading - 1 }); pending.delete(descriptor.path) }
-    })()
-    pending.set(descriptor.path, promise)
-  }
-  await pending.get(descriptor.path)
+      } finally { emit({ loading: snapshot.loading - 1 }) }
+  })
 }
 
 export async function ensureApproximation(builtIns: readonly CelestialBody[], startUtcJd: number, endUtcJd = startUtcJd, signal?: AbortSignal) {
@@ -305,7 +284,7 @@ export async function ensureApproximation(builtIns: readonly CelestialBody[], st
 async function ensureWindow(builtIns: readonly CelestialBody[], startUtcJd: number, endUtcJd: number, signal?: AbortSignal) {
   signal?.throwIfAborted()
   if (endUtcJd < startUtcJd) throw new RangeError('Invalid approximation window')
-  await awaitConsumer(loadApproximationManifest(), signal)
+  await raceAbort(loadApproximationManifest(), signal)
   signal?.throwIfAborted()
   if (endUtcJd < 2441317.5) return
   startUtcJd = Math.max(startUtcJd, 2441317.5)
@@ -320,16 +299,10 @@ async function ensureWindow(builtIns: readonly CelestialBody[], startUtcJd: numb
   builtIns.forEach(body => { add(body.id); if (!bodies.has(body.id) && body.parentId) add(body.parentId) })
   const indices = [...required.values()]
   if (manifest!.bulkIndex && indices.filter(body => body.index && !loadedIndices.has(body.id)).length >= 128) {
-    await awaitConsumer(loadBulkIndex(), signal)
+    await raceAbort(loadBulkIndex(), signal)
     signal?.throwIfAborted()
   }
-  let nextIndex = 0
-  await Promise.all(Array.from({ length: Math.min(4, indices.length) }, async () => {
-    while (nextIndex < indices.length) {
-      signal?.throwIfAborted()
-      await awaitConsumer(loadBodyIndex(indices[nextIndex++]), signal)
-    }
-  }))
+  await mapBounded(indices, 4, body => raceAbort(loadBodyIndex(body), signal), signal)
   const descriptors = [...required.values()].flatMap(body => {
     const point = startEt === endEt ? descriptorAt(body, startEt) : null
     const selected = startEt === endEt ? point ? [point] : [] : body.chunks.filter(chunk => chunk.startEt <= endEt && chunk.endEt >= startEt)
@@ -339,10 +312,8 @@ async function ensureWindow(builtIns: readonly CelestialBody[], startUtcJd: numb
     const error = 'Selected approximation window exceeds the 128 MiB coefficient budget'
     emit({ error }); throw new Error(error)
   }
-  const requests = descriptors.map(({ body, chunk }) => () => loadChunk(body, chunk))
-  let next = 0
   try {
-    await Promise.all(Array.from({ length: Math.min(4, requests.length) }, async () => { while (next < requests.length) { signal?.throwIfAborted(); await awaitConsumer(requests[next++](), signal) } }))
+    await mapBounded(descriptors, 4, ({ body, chunk }) => raceAbort(loadChunk(body, chunk), signal), signal)
     signal?.throwIfAborted()
     // Publish one coherent requested window. Per-index/chunk invalidations
     // repeatedly rebuilt every selected trajectory during large cold loads.
@@ -356,7 +327,7 @@ export function approximationForBody(id: string, utcJd: number) {
   const et = utcJulianDayToEt(utcJd)
   if (body.index && !loadedIndices.has(id)) return { body, state: null, segment: null, forecast: null }
   const descriptor = descriptorAt(body, et)
-  const document = descriptor && chunks.get(descriptor.path)
+  const document = descriptor && chunks.peek(chunkKey(descriptor.path))?.document
   const segment = document ? segmentAt(document.segments, et) : null
   const forecast = !descriptor ? body.forecasts?.find(window => window.startEt <= et && window.endEt >= et) ?? null : null
   return { body, segment, forecast, state: segment ? evaluateApproximation(segment, et) : forecast

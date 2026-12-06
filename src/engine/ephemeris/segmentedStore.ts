@@ -2,6 +2,7 @@ import { readBoundedStream } from '../../data/cache/boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { lazyOnce, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 import { fetchImmutableArrayBuffer, parseMaybeGzipJson } from '../../data/cache/indexedDb'
 import { evaluateApproximation, segmentAt, type ApproximationSegment } from './segmentedApproximation'
 import { utcJulianDayToEt } from './timeScales'
@@ -48,9 +49,7 @@ export const getApproximationSnapshot = () => snapshot
 export const getApproximationManifest = () => manifest
 
 function descriptorAt(body: ApproximationBody, et: number) {
-  let low = 0, high = body.chunks.length
-  while (low < high) { const mid = (low + high) >>> 1; if (body.chunks[mid].startEt <= et) low = mid + 1; else high = mid }
-  const descriptor = body.chunks[low - 1]
+  const descriptor = body.chunks[upperBound(body.chunks, et, chunk => chunk.startEt) - 1]
   return descriptor && et <= descriptor.endEt ? descriptor : null
 }
 
@@ -67,9 +66,7 @@ export function approximationRequestKey(selected: readonly CelestialBody[], utcJ
     if (body.index) {
       // Descriptor readiness must not change the request key mid-transfer.
       // Small immutable window metadata identifies the delivery interval.
-      let low = 0, high = body.index.windows.length
-      while (low < high) { const mid = (low + high) >>> 1; if (body.index.windows[mid][0] <= et) low = mid + 1; else high = mid }
-      const number = low - 1, window = body.index.windows[number]
+      const number = upperBound(body.index.windows, et, bounds => bounds[0]) - 1, window = body.index.windows[number]
       paths.add(`${body.index.path}@${window && et <= window[1] ? number : 'gap'}`)
     } else {
       const descriptor = descriptorAt(body, et)

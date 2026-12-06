@@ -1,4 +1,5 @@
 import type { Vector3 } from '../../types'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 
 export type ApproximationSegment = {
   startEt: number; endEt: number; coefficients: number[][]
@@ -77,8 +78,6 @@ export function fitApproximationInterval(source: (et: number) => ApproximationSo
 }
 
 export function segmentAt(segments: readonly ApproximationSegment[], et: number) {
-  let low = 0, high = segments.length
-  while (low < high) { const mid = (low + high) >>> 1; if (segments[mid].startEt <= et) low = mid + 1; else high = mid }
-  const segment = segments[low - 1]
+  const segment = segments[upperBound(segments, et, item => item.startEt) - 1]
   return segment && et <= segment.endEt ? segment : null
 }

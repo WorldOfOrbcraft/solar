@@ -1,6 +1,7 @@
 import { EphemerisWindow } from './EphemerisWindow'
 import { startOccultationJob, type OccultationJob } from '../../lib/occultationJob'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { parseStellarLimbInput } from '../../engine/events/stellarLimbExperiment'
 import { projectLimbForDisplay, projectDirectionForLimbDisplay } from '../../engine/events/limbProjection'
 import type { StellarObserverRequest } from '../../lib/stellarObserver'
@@ -14,13 +15,13 @@ export function StellarLimbPanel({ request, originalResponseJson, zh }: {
 }) {
   const [target, setTarget] = useState('301'), [model, setModel] = useState<'CN' | 'NONE'>('CN'), [margin, setMargin] = useState('10')
   const [result, setResult] = useState<StellarLimbReceipt | null>(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const worker = useRef<OccultationJob | null>(null)
   const stop = () => {
     worker.current?.terminate(); worker.current = null
   }
-  const clear = () => { generation.current++; stop(); setResult(null); setError(''); setBusy(false) }
-  useEffect(() => () => { generation.current++; worker.current?.terminate(); worker.current = null }, [])
+  const clear = () => { generation.current.bump(); stop(); setResult(null); setError(''); setBusy(false) }
+  useEffect(() => () => { generation.current.bump(); worker.current?.terminate(); worker.current = null }, [])
   const projection = useMemo(() => {
     if (!result) return { view: null, sightline: null, error: '' }
     try {
@@ -81,7 +82,7 @@ export function StellarLimbPanel({ request, originalResponseJson, zh }: {
         <p>{zh ? '射线使用原报告的站点 BCRS 坐标方向；站点视差已计入，不重复施加。SPK J2000 轴按 ICRS 对齐约定处理。' : 'The ray uses the original station BCRS coordinate direction. Observer parallax is already included and is not applied again. SPK J2000 axes use the ICRS-aligned convention.'}</p>
         {result.limitations.map((text, index) => <p key={index}>{text}</p>)}
       </details>
-      <button type="button" className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(JSON.stringify({ ...result, displayProjection: projection.view, displaySightline: projection.sightline, build: BUILD_INFO }, null, 2), 'solar-stellar-limb.json', 'application/json').catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) }) }}>{zh ? '导出站点轮廓与原始报告' : 'Export station limb and original receipt'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(JSON.stringify({ ...result, displayProjection: projection.view, displaySightline: projection.sightline, build: BUILD_INFO }, null, 2), 'solar-stellar-limb.json', 'application/json').catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) }) }}>{zh ? '导出站点轮廓与原始报告' : 'Export station limb and original receipt'}</button>
     </div>}
   </section>
 }

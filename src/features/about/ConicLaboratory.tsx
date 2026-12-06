@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { useI18n } from '../../i18n/context'
 import { decodeSbdbConic } from '../../data/loaders/sbdbConic'
 import { sbdbConicExperiment } from '../../engine/ephemeris/sbdbConicExperiment'
@@ -11,26 +12,26 @@ export function ConicLaboratory() {
   const [bytes,setBytes] = useState<Uint8Array | null>(null), [name,setName] = useState('')
   const [epoch,setEpoch] = useState('2458853.5'), [busy,setBusy] = useState(false), [error,setError] = useState('')
   const [result,setResult] = useState<Awaited<ReturnType<typeof sbdbConicExperiment>> | null>(null)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
   const workTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const clear = () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined; setResult(null); setError(''); setBusy(false) }
-  useEffect(()=>()=>{generation.current++; sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined},[])
+  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined; setResult(null); setError(''); setBusy(false) }
+  useEffect(()=>()=>{generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined},[])
   const beginWork = () => {
-    const token = generation.current, controller = new AbortController(), deadline = performance.now()+30000
+    const token = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
     sourceRead.current = controller; setBusy(true)
     const finish = () => {
       if (sourceRead.current !== controller) return
       clearTimeout(workTimer.current); workTimer.current = undefined; sourceRead.current = null
     }
     const expire = () => {
-      if (generation.current !== token || sourceRead.current !== controller) return
-      generation.current++; controller.abort(); finish(); setBusy(false)
+      if (!generation.current.isCurrent(token) || sourceRead.current !== controller) return
+      generation.current.bump(); controller.abort(); finish(); setBusy(false)
       setError(zh ? '圆锥实验超过 30 秒时限，请重试。' : 'Conic experiment exceeded its 30-second limit; retry the operation.')
     }
     workTimer.current = setTimeout(expire,30000)
     const check = () => {
-      if (generation.current !== token || controller.signal.aborted) return false
+      if (!generation.current.isCurrent(token) || controller.signal.aborted) return false
       // A queued completion must not dismiss a timer delayed by synchronous work.
       if (performance.now() >= deadline) { expire(); return false }
       return true
@@ -80,7 +81,7 @@ export function ConicLaboratory() {
       <p>{zh?'速度（km/s）':'Velocity (km/s)'}: {Object.values(result.velocityKmPerSecond).map(v=>v.toPrecision(12)).join(', ')}</p>
       <p>{zh?'未采用的源拟合参数':'Omitted source fit parameters'}: {result.omittedSourceModelParameters.length}</p>
       <p>{zh?'不含行星摄动、相对论、非引力加速度或误差传播。物理不确定性未知，不能用作精确事件预测。':'No planetary perturbations, relativity, non-gravitational acceleration or uncertainty propagation. Physical uncertainty is unknown; this is not a precise event prediction.'}</p>
-      <button className="secondary-button" onClick={()=>{const current = generation.current; void saveTextExport(JSON.stringify({...result,build:BUILD_INFO},null,2),'solar-conic-experiment.json','application/json').catch(error=>{if(current === generation.current) setError(String(error))})}}>{zh?'导出圆锥计算与来源':'Export conic calculation and sources'}</button>
+      <button className="secondary-button" onClick={()=>{const current = generation.current.current; void saveTextExport(JSON.stringify({...result,build:BUILD_INFO},null,2),'solar-conic-experiment.json','application/json').catch(error=>{if(generation.current.isCurrent(current)) setError(String(error))})}}>{zh?'导出圆锥计算与来源':'Export conic calculation and sources'}</button>
       <p style={{fontSize:10}}>SBDB SHA-256 {result.source.sourceSha256}<br/>GM SHA-256 {result.adoptedSolarGM.sha256}</p>
     </div>}
   </section>

@@ -1,5 +1,6 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { useI18n } from '../../i18n/context'
 import type { GaiaManifest, GaiaSource } from '../../lib/gaiaChunks'
 import { saveJsonArrayExport } from '../../lib/platform'
@@ -33,14 +34,14 @@ export function GaiaSky() {
   const sixParameterCovariance = useMemo(() => source ? gaiaAstrometricCovariance(source,6) : null, [source])
   const astrometricCovariance = useMemo(() => source ? gaiaAstrometricCovariance(source) : null, [source])
   const uncertainty = useMemo(() => source ? gaiaPositionUncertainty(source) : null, [source])
-  const worker = useRef<Worker | null>(null), generation = useRef(0), sourceStore = useRef<GaiaSourceStore | null>(null)
+  const worker = useRef<Worker | null>(null), generation = useRef(new Generation()), sourceStore = useRef<GaiaSourceStore | null>(null)
   const idleWorker = useRef<Worker | null>(null)
   const uploadState = useRef<{ pending: Map<number, number>; pendingRows: number; acknowledged: number; acknowledgedOutOfOrder: Set<number> }>(
     { pending: new Map(), pendingRows: 0, acknowledged: 0, acknowledgedOutOfOrder: new Set() },
   )
   const clear = useCallback(() => {
-    generation.current++
-    setChartGeneration(generation.current)
+    generation.current.bump()
+    setChartGeneration(generation.current.current)
     worker.current?.terminate(); worker.current = null; sourceStore.current = null
     uploadState.current = { pending: new Map(), pendingRows: 0, acknowledged: 0, acknowledgedOutOfOrder: new Set() }
     setOriginalManifests([]); setRegionSources([]); setProjection(null)
@@ -66,21 +67,21 @@ export function GaiaSky() {
     } catch (error) { fail(String(error)) }
   }, [fail])
   const uploaded = useCallback((sequence: number) => {
-    if (generation.current !== chartGeneration || !worker.current) return
+    if (!generation.current.isCurrent(chartGeneration) || !worker.current) return
     acknowledgeUpload(sequence, worker.current)
   }, [acknowledgeUpload, chartGeneration])
   const presented = useCallback((rows: number) => {
-    if (generation.current === chartGeneration) setDrawnCount(rows)
+    if (generation.current.isCurrent(chartGeneration)) setDrawnCount(rows)
   }, [chartGeneration])
   const chartError = useCallback((message: string) => {
-    if (generation.current === chartGeneration) fail(message)
+    if (generation.current.isCurrent(chartGeneration)) fail(message)
   }, [chartGeneration, fail])
   const select = (index: number) => {
     const store = sourceStore.current
-    if (generation.current !== chartGeneration || !Number.isSafeInteger(index) || !store || index < 0 || index >= store.length) return
+    if (!generation.current.isCurrent(chartGeneration) || !Number.isSafeInteger(index) || !store || index < 0 || index >= store.length) return
     setSelected(index); setSource(store.get(index))
   }
-  useEffect(() => () => { generation.current++; worker.current?.terminate(); idleWorker.current?.terminate() }, [])
+  useEffect(() => () => { generation.current.bump(); worker.current?.terminate(); idleWorker.current?.terminate() }, [])
   const run = (input: GaiaLoadRequest) => {
     clear()
     try {
@@ -216,13 +217,13 @@ export function GaiaSky() {
     } catch (error) { fail(String(error)) }
   }
   const example = async (extended = false) => {
-    clear(); const token = generation.current
+    clear(); const token = generation.current.current
     try {
       const [m,c] = await Promise.all(extended
         ? [import('../../../resources/scientific-reference/gaia-six-20260923/manifest.json?raw'), import('../../../resources/scientific-reference/gaia-six-20260923/r11-d22.json?raw')]
         : [import('../../../resources/scientific-reference/gaia-pleiades-20260923/manifest.json?raw'), import('../../../resources/scientific-reference/gaia-pleiades-20260923/r11-d22.json?raw')])
-      if (generation.current === token) run({ files:[new File([m.default],'manifest.json'),new File([c.default],'r11-d22.json')] })
-    } catch (error) { if (generation.current === token) fail(String(error)) }
+      if (generation.current.isCurrent(token)) run({ files:[new File([m.default],'manifest.json'),new File([c.default],'r11-d22.json')] })
+    } catch (error) { if (generation.current.isCurrent(token)) fail(String(error)) }
   }
   const loadPackagedRegion = (directory: string) => {
     const manifestUrl = new URL(`${import.meta.env.BASE_URL}data/gaia/${directory}/manifest.json`, window.location.href).href
@@ -313,7 +314,7 @@ export function GaiaSky() {
         <p>{summary.selection.allManifestChunksVerified
           ? (zh ? '已校验全部输入清单及其全部分块；不代表覆盖全天或完整星表。' : 'All input manifests and their chunks were verified; this does not establish whole-sky or catalog completeness.')
           : (zh ? '仅校验与筛选天区相交的分块；未检查其余分块。' : 'Only intersecting chunks were verified; omitted chunks were not inspected.')}</p>
-        <button className="secondary-button" onClick={() => { const exportGeneration = generation.current; const catalogSources = manifests.map((manifest,index) => ({ manifest, manifestSha256:manifestHashes[index], originalManifest:originalManifests[index], source:regionSources[index] })); const metadata = { manifests:catalogSources, summary, build:BUILD_INFO, projection:{ method:'gnomonic-display-only', ...projection }, selectedSixParameterCovariance:source ? {sourceId:source.source_id,...sixParameterCovariance} : null, selectedAstrometricCovariance:source ? {sourceId:source.source_id,...astrometricCovariance} : null, selectedPositionUncertainty:source ? {sourceId:source.source_id,...uncertainty} : null }; void saveJsonArrayExport(metadata, 'sources', sourceStore.current?.records() ?? [], 'solar-gaia-sky.json').catch(error => { if (exportGeneration === generation.current) setError(String(error)) }) }}>{zh ? '导出 Gaia 记录与来源' : 'Export Gaia records and sources'}</button>
+        <button className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; const catalogSources = manifests.map((manifest,index) => ({ manifest, manifestSha256:manifestHashes[index], originalManifest:originalManifests[index], source:regionSources[index] })); const metadata = { manifests:catalogSources, summary, build:BUILD_INFO, projection:{ method:'gnomonic-display-only', ...projection }, selectedSixParameterCovariance:source ? {sourceId:source.source_id,...sixParameterCovariance} : null, selectedAstrometricCovariance:source ? {sourceId:source.source_id,...astrometricCovariance} : null, selectedPositionUncertainty:source ? {sourceId:source.source_id,...uncertainty} : null }; void saveJsonArrayExport(metadata, 'sources', sourceStore.current?.records() ?? [], 'solar-gaia-sky.json').catch(error => { if (generation.current.isCurrent(exportGeneration)) setError(String(error)) }) }}>{zh ? '导出 Gaia 记录与来源' : 'Export Gaia records and sources'}</button>
       </div>}
       <p>{zh ? '未应用自行传播、观测者视差、光行差、偏折或视差零点改正。星等筛选不是完整性保证；GPU 显示精度不是科学测量精度。' : 'No proper-motion propagation, observer parallax, aberration, deflection or parallax zero-point correction is applied. Magnitude selection is not a completeness guarantee; GPU display precision is not scientific measurement accuracy.'}</p>
       {manifestHashes.map((hash,index) => <p className="checksum" key={hash}>{zh ? '清单' : 'Manifest'} {index+1} · SHA-256 {hash}</p>)}

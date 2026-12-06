@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import pckText from '../../data/pck00011.tpc?raw'
 import { loadPckOrientation } from '../../data/loaders/pckOrientation'
 import { loadPckRadii, type BodyRadii } from '../../data/loaders/pckRadii'
@@ -17,12 +18,12 @@ export function PckOrientationPanel() {
   const [includeLimb, setIncludeLimb] = useState(false), [observer, setObserver] = useState(['1000000', '0', '0'])
   const [limb, setLimb] = useState<LimbResult | null>(null)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
-  const generation = useRef(0)
-  useEffect(() => () => { generation.current++ }, [])
-  const clear = () => { generation.current++; setResult(null); setLimb(null); setError(''); setBusy(false) }
+  const generation = useRef(new Generation())
+  useEffect(() => () => { generation.current.bump() }, [])
+  const clear = () => { generation.current.bump(); setResult(null); setLimb(null); setError(''); setBusy(false) }
   const calculate = async () => {
     clear()
-    const token = generation.current
+    const token = generation.current.current
     setBusy(true)
     try {
       if (!body.trim() || !seconds.trim()) throw new Error(zh ? '请填写来源编号和 TDB 秒。' : 'Enter the source ID and TDB seconds.')
@@ -38,10 +39,10 @@ export function PckOrientationPanel() {
         const observerJ2000Km = observer.map(Number) as [number, number, number]
         nextLimb = { shape, observerJ2000Km, geometry: ellipsoidLimb(shape.radiiKm, orientation.j2000ToBodyFixed, observerJ2000Km) }
       }
-      if (token !== generation.current) return
+      if (!generation.current.isCurrent(token)) return
       setModels(source); setResult(orientation); setLimb(nextLimb)
-    } catch (reason) { if (token === generation.current) setError(String(reason)) }
-    finally { if (token === generation.current) setBusy(false) }
+    } catch (reason) { if (generation.current.isCurrent(token)) setError(String(reason)) }
+    finally { if (generation.current.isCurrent(token)) setBusy(false) }
   }
   return <section className="evidence-module glass-panel" aria-label={zh ? '天体姿态' : 'Body orientation'}>
     <div className="module-heading"><span>{zh ? '天体姿态' : 'Body orientation'}</span><em>PCK · IAU</em></div>
@@ -71,7 +72,7 @@ export function PckOrientationPanel() {
         </dl>
         <p>{zh ? '轮廓点 = 中心 + 向量 1 × cos(θ) + 向量 2 × sin(θ)。生成向量不一定是主半轴。物理误差未知；不含光行时、像差、偏折、地形、大气或环。' : 'Limb point = center + generator 1 × cos(θ) + generator 2 × sin(θ). Generators are not necessarily principal axes. Physical uncertainty is unknown; light time, aberration, deflection, terrain, atmosphere and rings are excluded.'}</p>
       </div>}
-      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current; void saveTextExport(JSON.stringify({ schemaVersion: 1, source: models.source, orientation: result, limb, limitations: models.limitations, build: BUILD_INFO }, null, 2), 'solar-pck-orientation.json', 'application/json').catch(reason => { if (exportGeneration === generation.current) setError(String(reason)) }) }}>{zh ? '导出姿态与来源' : 'Export orientation and source'}</button>
+      <button className="secondary-button" onClick={() => { const exportGeneration = generation.current.current; void saveTextExport(JSON.stringify({ schemaVersion: 1, source: models.source, orientation: result, limb, limitations: models.limitations, build: BUILD_INFO }, null, 2), 'solar-pck-orientation.json', 'application/json').catch(reason => { if (generation.current.isCurrent(exportGeneration)) setError(String(reason)) }) }}>{zh ? '导出姿态与来源' : 'Export orientation and source'}</button>
       <details><summary>{zh ? '可用的原始 PCK 编号' : 'Available original PCK IDs'}</summary><p>{models.ids().join(', ')}</p></details>
     </div>}
     <p>{zh ? '这是 IAU 文本 PCK 模型，不是 SOFA/IERS 地球姿态或高精度月球姿态。前后 100 儒略年仅为计算范围，不表示物理精度有效期。物理姿态误差未知；尚未接入椭球掩星接触、地形、大气或环。' : 'IAU text-PCK model, not SOFA/IERS Earth orientation or high-precision lunar orientation. The ±100 Julian-year evaluation range is not a physical accuracy interval. Physical orientation uncertainty is unknown; ellipsoidal occultation contacts, terrain, atmosphere and rings are not included.'}</p>

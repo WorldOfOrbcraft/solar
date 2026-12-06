@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import gmText from '../../data/gm_de440.tpc?raw'
 import { parseSbdbCovariance, type SbdbCovariance } from '../../data/loaders/sbdbCovariance'
 import { cartesianCovarianceAtSolutionEpoch } from '../../engine/ephemeris/orbitCovariance'
@@ -28,7 +29,7 @@ export function OrbitUncertainty() {
   const [loaded, setLoaded] = useState<Loaded | null>(null), [result, setResult] = useState<Converted | null>(null)
   const [busy, setBusy] = useState(false), [error, setError] = useState('')
   const [inputBytes, setInputBytes] = useState<ArrayBuffer | null>(null)
-  const generation = useRef(0)
+  const generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
   const workTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   const ellipsoid = useMemo(() => {
@@ -36,27 +37,27 @@ export function OrbitUncertainty() {
     try { return covarianceEllipsoid(result.matrix, AU_KM) } catch { return null }
   }, [result])
   const stop = () => {
-    generation.current++; sourceRead.current?.abort(); sourceRead.current = null
+    generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null
     clearTimeout(workTimer.current); workTimer.current = undefined
   }
-  useEffect(() => () => { generation.current++; sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined }, [])
+  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined }, [])
   const clear = () => { stop(); setLoaded(null); setInputBytes(null); setResult(null); setError(''); setBusy(false) }
   const beginWork = () => {
     stop()
-    const current = generation.current, controller = new AbortController(), deadline = performance.now()+30000
+    const current = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
     sourceRead.current = controller; setBusy(true); setError(''); setResult(null)
     const finish = () => {
       if (sourceRead.current !== controller) return
       sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined; setBusy(false)
     }
     const expire = () => {
-      if (current !== generation.current || sourceRead.current !== controller) return
-      generation.current++; controller.abort(); finish()
+      if (!generation.current.isCurrent(current) || sourceRead.current !== controller) return
+      generation.current.bump(); controller.abort(); finish()
       setError(zh ? '协方差处理超过 30 秒时限，请重试。' : 'Covariance processing exceeded its 30-second limit; retry the operation.')
     }
     workTimer.current = setTimeout(expire,30000)
     const check = () => {
-      if (current !== generation.current || controller.signal.aborted) return false
+      if (!generation.current.isCurrent(current) || controller.signal.aborted) return false
       if (performance.now() >= deadline) { expire(); return false }
       return true
     }
@@ -79,15 +80,15 @@ export function OrbitUncertainty() {
   }
   const loadPinned67pExample = async () => {
     clear()
-    const requestGeneration = generation.current
+    const requestGeneration = generation.current.current
     setBusy(true)
     try {
       const { default: sourceText } = await import('../../../resources/scientific-reference/sbdb-67p-covariance.json?raw')
-      if (requestGeneration !== generation.current) return
+      if (!generation.current.isCurrent(requestGeneration)) return
       setBusy(false)
       await read(new File([sourceText], 'sbdb-67p-k284-1-covariance.json', { type: 'application/json' }))
     } catch (reason) {
-      if (requestGeneration === generation.current) {
+      if (generation.current.isCurrent(requestGeneration)) {
         setBusy(false)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
@@ -95,15 +96,15 @@ export function OrbitUncertainty() {
   }
   const loadPinnedBorisovExample = async () => {
     clear()
-    const requestGeneration = generation.current
+    const requestGeneration = generation.current.current
     setBusy(true)
     try {
       const { default: sourceText } = await import('../../../resources/scientific-reference/sbdb-borisov-covariance-20260929/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.json?raw')
-      if (requestGeneration !== generation.current) return
+      if (!generation.current.isCurrent(requestGeneration)) return
       setBusy(false)
       await read(new File([sourceText], 'sbdb-borisov-jpl54-covariance.json', { type: 'application/json' }))
     } catch (reason) {
-      if (requestGeneration === generation.current) {
+      if (generation.current.isCurrent(requestGeneration)) {
         setBusy(false)
         setError(reason instanceof Error ? reason.message : String(reason))
       }
@@ -191,7 +192,7 @@ export function OrbitUncertainty() {
       <div className="uncertainty-projections">{[[0, 1], [0, 2], [1, 2]].map(([a, b]) => <Projection key={`${a}${b}`} matrix={result.matrix} first={a} second={b} zh={zh} />)}</div>
       <p>{zh ? '椭圆为二维投影协方差的单位马氏距离轮廓。尚未随时间传播，不用于估计事件概率；形式协方差不包含全部物理模型误差。' : 'Ellipses are unit-Mahalanobis contours of the projected covariance. No time propagation or event probability is calculated; formal covariance does not cover every physical model error.'}</p>
       {ellipsoid ? <CovarianceEllipsoid geometry={ellipsoid} zh={zh} /> : <p>{zh ? '三维椭球无法可靠分解，未修补协方差。' : 'The 3D ellipsoid cannot be factored reliably; covariance has not been repaired.'}</p>}
-      <button type="button" className="secondary-button" onClick={() => { const current = generation.current; void saveTextExport(JSON.stringify({ schemaVersion: 1, calculation: 'solution-epoch-coordinate-covariance', ...loaded, adoptedGmSourceSha256: GM_SHA, result, positionEllipsoid: ellipsoid ? { ...ellipsoid, units: 'km', frame: result.frame } : null }, null, 2), `solar-covariance-${loaded.source.designation.replace(/[^\w-]/g, '_')}.json`, 'application/json').catch(reason => { if (current === generation.current) setError(String(reason)) }) }}>{zh ? '导出协方差与来源 JSON' : 'Export covariance and source JSON'}</button>
+      <button type="button" className="secondary-button" onClick={() => { const current = generation.current.current; void saveTextExport(JSON.stringify({ schemaVersion: 1, calculation: 'solution-epoch-coordinate-covariance', ...loaded, adoptedGmSourceSha256: GM_SHA, result, positionEllipsoid: ellipsoid ? { ...ellipsoid, units: 'km', frame: result.frame } : null }, null, 2), `solar-covariance-${loaded.source.designation.replace(/[^\w-]/g, '_')}.json`, 'application/json').catch(reason => { if (generation.current.isCurrent(current)) setError(String(reason)) }) }}>{zh ? '导出协方差与来源 JSON' : 'Export covariance and source JSON'}</button>
     </div>}
     {loaded && inputBytes && <CovarianceTimePropagation key={`covariance:${loaded.sourceSha256}`} bytes={inputBytes} dimension={loaded.source.labels.length}
       extraAxes={extraCovarianceAxes(loaded.source)} zh={zh} />}

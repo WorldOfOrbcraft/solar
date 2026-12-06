@@ -2,17 +2,10 @@ import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
 import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { deadlineSignal, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { assertSha256, isGzip, isSha256Hex, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
+import { PersistentByteStore } from '@dajiaohuang/orbcraft/data/persistent'
 import { acquireCatalogSlot, catalogAdmission, catalogAdmissionSlots } from './catalogAdmission'
 import { CatalogHttpError } from './catalogHttpError'
 
-const DATABASE_NAME = 'solar-atlas-data-v1'
-const DATABASE_VERSION = 3
-const STORE_NAME = 'immutable-responses'
-const ACCESS_STORE_NAME = 'immutable-access'
-const CACHE_TOTAL_KEY = '__solar_cache_total_v1__'
-const MAX_DATASET_CACHE_BYTES = 256 * 1024 * 1024
-const MIN_FREE_STORAGE_BYTES = 16 * 1024 * 1024
-const OPTIONAL_CACHE_PHASE_MS = 1500
 const CATALOG_ACQUISITION_MS = 60_000
 const CATALOG_VALIDATION_MS = 30_000
 // Shared downloads do not bound copies: every consumer owns its validator input.
@@ -20,48 +13,6 @@ const CATALOG_VALIDATION_MS = 30_000
 // retained caller results and other realms have separate lifetime/budget scopes.
 const validationAdmission = catalogAdmissionSlots(2)
 
-// Optional persistence must not retain every completed network buffer after
-// the acquisition lease is released. This is per realm, not browser-wide RSS.
-const MAX_PENDING_CACHE_WRITES = 4
-const MAX_RETAINED_CACHE_WRITE_BYTES = 64 * 1024 * 1024
-type PendingCacheWrite = { key: string; value: ArrayBuffer; bytes: number }
-const pendingCacheWrites = new Map<string, PendingCacheWrite>()
-let activeCacheWrite: PendingCacheWrite | null = null
-let retainedCacheWriteBytes = 0
-
-function scheduleCacheWrite(key: string, value: ArrayBuffer) {
-  if (activeCacheWrite?.key === key || pendingCacheWrites.has(key)) return
-  const bytes = value.byteLength
-  if (!bytes || bytes > MAX_RETAINED_CACHE_WRITE_BYTES - retainedCacheWriteBytes ||
-      pendingCacheWrites.size >= MAX_PENDING_CACHE_WRITES) return
-  pendingCacheWrites.set(key, { key, value, bytes })
-  retainedCacheWriteBytes += bytes
-  drainCacheWrites()
-}
-
-function drainCacheWrites() {
-  if (activeCacheWrite || !pendingCacheWrites.size) return
-  const entry = pendingCacheWrites.values().next().value!
-  pendingCacheWrites.delete(entry.key)
-  activeCacheWrite = entry
-  // Keep the reservation through quota checks, pruning and transaction
-  // completion. Sibling validated consumers share one queued write per URL.
-  void writeCache(entry.key, entry.value).catch(() => undefined).finally(() => {
-    retainedCacheWriteBytes -= entry.bytes
-    activeCacheWrite = null
-    drainCacheWrites()
-  })
-}
-
-type CacheRecord = {
-  buffer: ArrayBuffer
-  datasetVersion: string
-  byteLength: number
-  lastAccessed: number
-}
-
-let preparedVersion: string | null = null
-let preparePromise: Promise<void> | null = null
 type Payload = { buffer: ArrayBuffer; cached: boolean }
 // One acquisition per URL. Its catalog slot is released only after the transfer
 // settled and every consumer finished validating its own copy of the bytes.
@@ -105,268 +56,28 @@ export function isObsoleteDatasetVersion(storedVersion: string, activeVersion: s
   return storedVersion.startsWith('preview:') === activeVersion.startsWith('preview:')
 }
 
-function isCacheRecord(value: unknown): value is CacheRecord {
-  if (!value || typeof value !== 'object') return false
-  const candidate = value as Partial<CacheRecord>
-  return candidate.buffer instanceof ArrayBuffer &&
-    typeof candidate.datasetVersion === 'string' &&
-    candidate.byteLength === candidate.buffer.byteLength &&
-    Number.isFinite(candidate.lastAccessed)
-}
-
-function openDatabase() {
-  return new Promise<IDBDatabase | null>((resolve) => {
-    if (!('indexedDB' in globalThis)) {
-      resolve(null)
-      return
-    }
-    let settled = false
-    const finish = (database: IDBDatabase | null) => {
-      if (settled) { database?.close(); return }
-      settled = true
-      clearTimeout(timeout)
-      if (database) database.onversionchange = () => database.close()
-      resolve(database)
-    }
-    // Optional persistence must not block network delivery indefinitely, e.g.
-    // when another tab holds an old database open during an upgrade.
-    const timeout = setTimeout(() => finish(null), OPTIONAL_CACHE_PHASE_MS)
-    let request: IDBOpenDBRequest
-    try { request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION) }
-    catch { finish(null); return }
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE_NAME)) {
-        request.result.createObjectStore(STORE_NAME)
-      }
-      if (!request.result.objectStoreNames.contains(ACCESS_STORE_NAME)) request.result.createObjectStore(ACCESS_STORE_NAME)
-    }
-    request.onsuccess = () => finish(request.result)
-    request.onerror = () => finish(null)
-    request.onblocked = () => finish(null)
-  })
-}
-
-function boundedStorageEstimate(): Promise<StorageEstimate | undefined> {
-  return new Promise(resolve => {
-    let settled = false
-    const finish = (value?: StorageEstimate) => {
-      if (settled) return
-      settled = true; clearTimeout(timer); resolve(value)
-    }
-    const timer = setTimeout(() => finish(), OPTIONAL_CACHE_PHASE_MS)
-    try { Promise.resolve(globalThis.navigator?.storage?.estimate?.()).then(finish, () => finish()) }
-    catch { finish() }
-  })
-}
-
-async function storageBudget() {
-  try {
-    const estimate = await boundedStorageEstimate()
-    if (!estimate?.quota) return MAX_DATASET_CACHE_BYTES
-    return Math.min(MAX_DATASET_CACHE_BYTES, Math.floor(estimate.quota * 0.25))
-  } catch {
-    return MAX_DATASET_CACHE_BYTES
-  }
-}
-
-async function hasCapacityFor(byteLength: number) {
-  try {
-    const estimate = await boundedStorageEstimate()
-    if (estimate?.quota === undefined || estimate.usage === undefined) return true
-    return estimate.quota - estimate.usage >= byteLength + MIN_FREE_STORAGE_BYTES
-  } catch {
-    return true
-  }
-}
-
-async function pruneDatasetCache(activeVersion: string, maximumBytes: number, incoming?: { key: string; record: CacheRecord }) {
-  const database = await openDatabase()
-  if (!database) return
-  await new Promise<void>((resolve) => {
-    let settled = false
-    let transaction: IDBTransaction | undefined
-    const finish = () => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      try { transaction?.abort() } catch { /* Already complete. */ }
-      database.close()
-      resolve()
-    }
-    const timer = setTimeout(finish, OPTIONAL_CACHE_PHASE_MS)
-    try {
-      transaction = database.transaction([STORE_NAME, ACCESS_STORE_NAME], 'readwrite')
-      const store = transaction.objectStore(STORE_NAME)
-      const access = transaction.objectStore(ACCESS_STORE_NAME)
-      const scan = () => {
-        const activeEntries: Array<{ key: IDBValidKey; byteLength: number; lastAccessed: number }> = []
-        const times = new Map<IDBValidKey, number>()
-        const accessCursor = access.openCursor()
-        accessCursor.onsuccess = () => {
-          const cursor = accessCursor.result
-          if (!cursor) { scanPayloads(); return }
-          if (typeof cursor.value === 'number') times.set(cursor.primaryKey, cursor.value)
-          cursor.continue()
-        }
-        accessCursor.onerror = finish
-        const scanPayloads = () => {
-          const cursorRequest = store.openCursor()
-          cursorRequest.onsuccess = () => {
-            if (settled) return
-            const cursor = cursorRequest.result
-            if (!cursor) {
-              activeEntries.sort((left, right) => right.lastAccessed - left.lastAccessed)
-              // Reserve and replace in one transaction, including sibling tabs.
-              let retainedBytes = incoming?.record.byteLength ?? 0
-              for (const entry of activeEntries) {
-                if (retainedBytes + entry.byteLength > maximumBytes) { store.delete(entry.key); access.delete(entry.key) }
-                else retainedBytes += entry.byteLength
-              }
-              if (incoming) { store.put(incoming.record, incoming.key); access.put(incoming.record.lastAccessed, incoming.key) }
-              for (const key of times.keys()) access.delete(key)
-              store.put({ kind: 'cache-total-v1', activeVersion, totalBytes: retainedBytes }, CACHE_TOTAL_KEY)
-              return
-            }
-            if (cursor.primaryKey === CACHE_TOTAL_KEY) {
-              // Internal byte accounting is replaced atomically after this scan.
-            } else if (incoming && cursor.primaryKey === incoming.key) {
-              // Replacement bytes were reserved above; do not count the old copy.
-            } else if (!isCacheRecord(cursor.value) || isObsoleteDatasetVersion(cursor.value.datasetVersion, activeVersion)) {
-              cursor.delete()
-              access.delete(cursor.primaryKey)
-            } else {
-              // Keep metadata rather than retaining the complete cache buffers.
-              activeEntries.push({ key: cursor.primaryKey, byteLength: cursor.value.byteLength, lastAccessed: Math.max(cursor.value.lastAccessed, times.get(cursor.primaryKey) ?? 0) })
-            }
-            times.delete(cursor.primaryKey)
-            cursor.continue()
-          }
-          cursorRequest.onerror = finish
-        }
-      }
-      if (!incoming) scan()
-      else {
-        // All writers serialize in this same transaction. Below the quota,
-        // maintain the exact total without reading every cached ArrayBuffer
-        // again for each small immutable index/coefficient write.
-        const total = store.get(CACHE_TOTAL_KEY), previous = store.get(incoming.key)
-        let completed = 0
-        const update = () => {
-          if (++completed !== 2 || settled) return
-          const oldBytes = isCacheRecord(previous.result) ? previous.result.byteLength : 0
-          const receipt = total.result as { kind?: string; activeVersion?: string; totalBytes?: number } | undefined
-          const bytes = receipt?.totalBytes
-          if (receipt?.kind === 'cache-total-v1' && receipt.activeVersion === activeVersion
-            && Number.isSafeInteger(bytes) && bytes! >= oldBytes && bytes! <= MAX_DATASET_CACHE_BYTES
-            && bytes! - oldBytes + incoming.record.byteLength <= maximumBytes) {
-            store.put(incoming.record, incoming.key)
-            access.put(incoming.record.lastAccessed, incoming.key)
-            store.put({ kind: 'cache-total-v1', activeVersion, totalBytes: bytes! - oldBytes + incoming.record.byteLength }, CACHE_TOTAL_KEY)
-          } else scan()
-        }
-        total.onsuccess = update; previous.onsuccess = update
-        total.onerror = finish; previous.onerror = finish
-      }
-      transaction.oncomplete = finish
-      transaction.onerror = finish
-      transaction.onabort = finish
-    } catch {
-      finish()
-    }
-  })
-}
-
-async function prepareDatasetCache(datasetVersion: string) {
-  if (preparedVersion === datasetVersion && preparePromise) return preparePromise
-  preparedVersion = datasetVersion
-  preparePromise = storageBudget()
-    .then((budget) => pruneDatasetCache(datasetVersion, budget))
-    .catch(() => undefined)
-  return preparePromise
-}
-
-async function readCache(key: string, signal?: AbortSignal) {
-  const database = await openDatabase()
-  if (!database) return null
-  return new Promise<ArrayBuffer | null>((resolve) => {
-    let settled = false
-    let cached: ArrayBuffer | null = null
-    let transaction: IDBTransaction | undefined
-    const finish = (value: ArrayBuffer | null) => {
-      if (settled) return
-      settled = true
-      clearTimeout(timer)
-      signal?.removeEventListener('abort', cancel)
-      try { transaction?.abort() } catch { /* Already complete. */ }
-      database.close()
-      resolve(value)
-    }
-    const cancel = () => finish(null)
-    const timer = setTimeout(cancel, OPTIONAL_CACHE_PHASE_MS)
-    signal?.addEventListener('abort', cancel, { once: true })
-    if (signal?.aborted) { cancel(); return }
-    try {
-      transaction = database.transaction(STORE_NAME, 'readonly')
-      const store = transaction.objectStore(STORE_NAME)
-      const request = store.get(key)
-      request.onsuccess = () => {
-        if (settled) return
-        // Unversioned legacy buffers cannot establish the identity of a
-        // release URL. Reacquire instead of relabelling them as that release.
-        if (isCacheRecord(request.result) && request.result.datasetVersion === datasetVersionFromUrl(key) &&
-            request.result.byteLength > 0 && request.result.byteLength <= MAX_CATALOG_ARTIFACT_BYTES) {
-          cached = request.result.buffer
-        }
-      }
-      request.onerror = () => finish(null)
-      transaction.onabort = () => finish(null)
-      transaction.onerror = () => finish(null)
-      transaction.oncomplete = () => {
-        if (cached) {
-          // This separate metadata store never serializes payload readers or
-          // clones an ArrayBuffer merely to record an LRU cache hit.
-          try { database.transaction(ACCESS_STORE_NAME, 'readwrite').objectStore(ACCESS_STORE_NAME).put(Date.now(), key) } catch { /* Optional LRU touch. */ }
-        }
-        finish(cached)
-      }
-    } catch {
-      finish(null)
-    }
-  })
-}
-
-async function writeCache(key: string, value: ArrayBuffer) {
-  const datasetVersion = datasetVersionFromUrl(key)
-  await prepareDatasetCache(datasetVersion)
-  const budget = await storageBudget()
-  if (value.byteLength > budget) return
-  if (!await hasCapacityFor(value.byteLength)) return
-  await pruneDatasetCache(datasetVersion, budget, {
-    key,
-    record: { buffer: value, datasetVersion, byteLength: value.byteLength, lastAccessed: Date.now() },
-  })
-}
-
-async function invalidateCache(key: string) {
-  const database = await openDatabase()
-  if (!database) return
-  await new Promise<void>(resolve => {
-    let settled = false, transaction: IDBTransaction | undefined
-    const finish = () => {
-      if (settled) return
-      settled = true; clearTimeout(timer)
-      try { transaction?.abort() } catch { /* Already complete. */ }
-      database.close(); resolve()
-    }
-    const timer = setTimeout(finish, OPTIONAL_CACHE_PHASE_MS)
-    try {
-      transaction = database.transaction([STORE_NAME, ACCESS_STORE_NAME], 'readwrite')
-      transaction.objectStore(STORE_NAME).delete(key)
-      transaction.objectStore(ACCESS_STORE_NAME).delete(key)
-      transaction.oncomplete = finish; transaction.onabort = finish; transaction.onerror = finish
-    } catch { finish() }
-  })
-}
+// Records keep the database, store and receipt layout written by earlier Solar
+// releases, so existing users' cached artifacts stay readable. Every phase
+// times out and fails open; persistence never blocks or fails network delivery.
+// The write-behind queue holds at most 4 entries / 64 MiB per realm, so
+// completed network buffers are not retained after their acquisition lease.
+const persistentStore = new PersistentByteStore({
+  database: 'solar-atlas-data-v1',
+  version: 3,
+  payloadStore: 'immutable-responses',
+  accessStore: 'immutable-access',
+  totalKey: '__solar_cache_total_v1__',
+  maxBytes: 256 * 1024 * 1024,
+  minFreeBytes: 16 * 1024 * 1024,
+  timeoutMs: 1500,
+  // Unversioned legacy buffers cannot establish the identity of a release URL:
+  // a record is only returned under the namespace its URL names.
+  maxEntryBytes: MAX_CATALOG_ARTIFACT_BYTES,
+  namespaceOf: datasetVersionFromUrl,
+  isObsolete: isObsoleteDatasetVersion,
+  maxPendingWrites: 4,
+  maxPendingBytes: 64 * 1024 * 1024,
+})
 
 export function fetchImmutableArrayBuffer(url: string, validate?: (buffer: ArrayBuffer) => void | Promise<void>, signal?: AbortSignal) {
   // Keep the public callback single-argument: existing validators may have
@@ -402,12 +113,12 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
     }
     catch (error) {
       // Cancellation says nothing about the validity of a shared artifact.
-      if (cached && !validation.signal.aborted) await invalidateCache(url)
+      if (cached && !validation.signal.aborted) await persistentStore.delete(url)
       throw error
     } finally { validation.clear() }
     signal?.throwIfAborted()
     // Never persist a network payload before its caller's format validation.
-    if (!cached) scheduleCacheWrite(url, buffer)
+    if (!cached) persistentStore.schedule(url, buffer)
     return owned
   } finally {
     // The public promise may reject promptly on abort/timeout while a custom
@@ -421,12 +132,12 @@ async function fetchValidatedArrayBuffer(url: string, validate?: (buffer: ArrayB
 }
 
 async function loadImmutableArrayBuffer(url: string, signal: AbortSignal) {
-  await raceAbort(prepareDatasetCache(datasetVersionFromUrl(url)), signal)
+  // Pruning is shared once per active release; a cancelled caller does not wait for it.
+  await raceAbort(persistentStore.prepare(datasetVersionFromUrl(url)), signal)
   signal.throwIfAborted()
-  const cached = await readCache(url, signal)
+  const cached = await persistentStore.read(url, signal)
   signal.throwIfAborted()
-  if (cached && cached.byteLength <= MAX_CATALOG_ARTIFACT_BYTES) return { buffer: cached, cached: true }
-  if (cached) await invalidateCache(url)
+  if (cached) return { buffer: cached, cached: true }
   const response = await fetch(url, { signal })
   if (signal.aborted) {
     await response.body?.cancel().catch(() => undefined)

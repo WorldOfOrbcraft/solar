@@ -42,9 +42,18 @@ type CachedEventAnalysis = {
 
 const EVENT_CACHE_LIMIT = 8
 const EVENT_CACHE_BYTE_LIMIT = 16 * 1024 * 1024
-// Least recently used first; the weight is computed once, before the copy is admitted.
-const eventAnalysisCache = new ByteCache<{ analysis: CachedEventAnalysis; bytes: number }>(EVENT_CACHE_BYTE_LIMIT, entry => entry.bytes, { maxEntries: EVENT_CACHE_LIMIT })
-const cacheKeyOf = (key: string) => ({ resource: 'event-analysis', version: '1', part: key })
+type CachedEventEntry = { analysis: CachedEventAnalysis; bytes: number }
+// Least recently used first. Admission weighs the result once, before copying it:
+// cached nested objects must never alias UI state, and caching is optional, so an
+// oversized or uncloneable result is simply not stored (any previous copy stays).
+const eventAnalysisCache = new ByteCache<CachedEventEntry, string>(EVENT_CACHE_BYTE_LIMIT, entry => entry.bytes, {
+  maxEntries: EVENT_CACHE_LIMIT,
+  admit: (entry, key) => {
+    const bytes = cacheWeight(key, entry.analysis)
+    if (bytes > EVENT_CACHE_BYTE_LIMIT) return undefined
+    try { return { analysis: structuredClone(entry.analysis), bytes } } catch { return undefined }
+  },
+})
 
 // Conservative accounting policy for plain result objects, not a JS heap
 // measurement. Walk incrementally instead of serializing a second full copy.
@@ -68,10 +77,6 @@ function cacheWeight(key: string, entry: CachedEventAnalysis): number {
   }
   visit(entry, 0)
   return bytes
-}
-
-function deleteCachedAnalysis(key: string) {
-  eventAnalysisCache.delete(cacheKeyOf(key))
 }
 
 function cloneParams(params: RunEventAnalysisParams): RunEventAnalysisParams {
@@ -98,15 +103,9 @@ export function eventAnalysisCacheKey(params: RunEventAnalysisParams, ephemerisF
   })
 }
 
-function cacheEventAnalysis(key: string, entry: CachedEventAnalysis) {
-  const bytes = cacheWeight(key, entry)
-  if (bytes > EVENT_CACHE_BYTE_LIMIT) return
-  // Admission precedes the copy; cached nested objects must never alias UI state.
-  // Caching is optional, so an uncloneable entry must not fail a valid result.
-  let owned: CachedEventAnalysis
-  try { owned = structuredClone(entry) } catch { return }
+function cacheEventAnalysis(key: string, analysis: CachedEventAnalysis) {
   // Replaces any previous copy, then evicts the least recently used entries.
-  eventAnalysisCache.set(cacheKeyOf(key), { analysis: owned, bytes })
+  eventAnalysisCache.set(key, { analysis, bytes: 0 })
 }
 
 export function useConjunctionWorker() {
@@ -161,7 +160,7 @@ export function useConjunctionWorker() {
       assertEventRequestBudget(request)
     }
     catch (error) { fail(error); return }
-    const cached = eventAnalysisCache.peek(cacheKeyOf(cacheKey), { touch: true })?.analysis
+    const cached = eventAnalysisCache.peek(cacheKey, { touch: true })?.analysis
     if (cached) {
       try {
         assertEventResultBinding(request, { type: 'result', requestId, events: cached.events, ephemeris: cached.ephemeris ?? undefined, sampling: cached.sampling })
@@ -175,7 +174,7 @@ export function useConjunctionWorker() {
         setStatus('complete')
         return
       } catch {
-        deleteCachedAnalysis(cacheKey)
+        eventAnalysisCache.delete(cacheKey)
       }
     }
     let worker: Worker

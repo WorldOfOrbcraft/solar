@@ -1,3 +1,4 @@
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { GRID_LEVELS, projectPoint, type Projection } from './viewProjection'
 import type { CurrentPositions } from './currentPositions'
 import type { ScreenPointIndex } from './screenPointIndex'
@@ -61,7 +62,10 @@ const NEO_CLASSES = new Set(['APO', 'ATE', 'AMO', 'ATI'])
 const CATALOG_PHA_COLOR = [1, 0.35, 0.3, 0.82] as const
 const CATALOG_NEO_COLOR = [1, 0.62, 0.5, 0.76] as const
 const CATALOG_OTHER_COLOR = [0.62, 0.7, 0.76, 0.52] as const
-const rgbaColorCache = new Map<string, Map<number, number[]>>()
+// Two-level FIFO: 256 hex colours, each with its 16 most recently added alphas.
+// Entries never expire, so the paint path needs no clock reads.
+const neverExpires = { policy: 'fifo', now: () => 0 } as const
+const rgbaColorCache = ByteCache.count<ByteCache<number[], number>, string>(256, neverExpires)
 
 function isNeo(body: CelestialBody) {
   return body.orbitClassCode !== undefined && NEO_CLASSES.has(body.orbitClassCode)
@@ -103,8 +107,8 @@ function getMagnitudeScaledSize(body: CelestialBody) {
 }
 
 function hexToRgba(hexColor: string, alpha: number) {
-  let byAlpha = rgbaColorCache.get(hexColor)
-  const cached = byAlpha?.get(alpha)
+  let byAlpha = rgbaColorCache.peek(hexColor)
+  const cached = byAlpha?.peek(alpha)
   if (cached) return cached
 
   const normalized = hexColor.replace('#', '')
@@ -121,15 +125,8 @@ function hexToRgba(hexColor: string, alpha: number) {
 
   const rgba = [red, green, blue, alpha]
   if (!byAlpha) {
-    if (rgbaColorCache.size >= 256) {
-      const oldest = rgbaColorCache.keys().next().value
-      if (oldest !== undefined) rgbaColorCache.delete(oldest)
-    }
-    byAlpha = new Map()
+    byAlpha = ByteCache.count<number[], number>(16, neverExpires)
     rgbaColorCache.set(hexColor, byAlpha)
-  } else if (byAlpha.size >= 16) {
-    const oldestAlpha = byAlpha.keys().next().value
-    if (oldestAlpha !== undefined) byAlpha.delete(oldestAlpha)
   }
   byAlpha.set(alpha, rgba)
   return rgba

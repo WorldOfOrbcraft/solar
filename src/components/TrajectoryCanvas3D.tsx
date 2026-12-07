@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
 import { memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
+import { frameLoop } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
 import { catalogFramingRadius } from '../lib/catalogScenePresentation'
@@ -516,21 +517,19 @@ export function TrajectoryCanvas3D({
 
   useEffect(() => {
     if (!continuous) return
-    let animationFrame = 0
-    let previous: number | null = null
-    const renderFrame = (timestamp: number) => {
+    // A frame's duration counts only when the previous frame was rendered too.
+    let measure = false
+    const loop = frameLoop(elapsedMs => {
       const resources = resourcesRef.current
-      if (!resources) return
-      if (document.hidden) previous = null
+      if (!resources) return false
+      if (document.hidden) measure = false
       else {
         resources.invalidate()
-        if (previous !== null) onFrameDuration?.(timestamp - previous)
-        previous = timestamp
+        if (measure) onFrameDuration?.(elapsedMs)
+        measure = true
       }
-      animationFrame = window.requestAnimationFrame(renderFrame)
-    }
-    animationFrame = window.requestAnimationFrame(renderFrame)
-    return () => window.cancelAnimationFrame(animationFrame)
+    })
+    return () => loop.stop()
   }, [continuous, onFrameDuration])
 
   useEffect(() => {

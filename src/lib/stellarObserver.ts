@@ -2,8 +2,7 @@ import { tdbToTcb } from '../engine/ephemeris/barycentricTime.ts'
 import { validateGroundObservation, type GroundAtmosphere, type GroundObservation, type GroundStation } from './groundObservation.ts'
 import { validateStellarMotion, type StellarMotionExperiment, type StellarMotionRequest } from './stellarMotion.ts'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
-import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { backendStatusError, fetchBackendText, STATE_TILE_API_VERSION } from './stateTiles.ts'
 
 export type StellarObserverRequest = Omit<StellarMotionRequest, 'targetEpochJulianYearTCB' | 'covariancePolicy'> & { utc: string; station: GroundStation; atmosphere?: GroundAtmosphere }
 export type StellarObserverReport = {
@@ -110,26 +109,25 @@ export async function loadStellarObserverReceipt(base: string, request: StellarO
   const controller = new AbortController()
   const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new Error('Stellar observer deadline exceeded') })
   const check = () => expiry.check()
-  let response: Response | undefined
   try {
     check()
     const body = JSON.stringify(request)
     check()
-    response = await fetchRetryableResponse(fetcher, `${base.trim().replace(/\/+$/, '')}/v1/stellar/observer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: controller.signal, cache: 'no-store' }, controller.signal, ADVERTISED_QUEUE_RETRY)
-    check()
-    const originalResponseJson = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(await readBounded(response, 'application/json', 14<<20, controller.signal))
+    const originalResponseJson = await fetchBackendText(`${base.trim().replace(/\/+$/, '')}/v1/stellar/observer`, 'State tile', {
+      signal: controller.signal, fetcher, maximumBytes: 14 << 20, errorBody: 'json',
+      init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, cache: 'no-store' },
+      mapFailure: failure => failure.kind !== 'status' ? undefined : backendStatusError(() => {
+        // A body that is not JSON (e.g. a proxy's HTML page) reports the status.
+        if (failure.body === undefined) return new Error(`Stellar observer HTTP ${failure.status}`)
+        const error = object(object(failure.body).error)
+        return new Error(typeof error.message === 'string' ? error.message : `Stellar observer HTTP ${failure.status}`)
+      }),
+    })
     const raw: unknown = JSON.parse(originalResponseJson)
     check()
-    if (!response.ok) {
-      const error = object(object(raw).error)
-      throw new Error(typeof error.message === 'string' ? error.message : `Stellar observer HTTP ${response.status}`)
-    }
     if (object(raw).apiVersion !== STATE_TILE_API_VERSION) throw new Error('Unsupported stellar observer API')
     const report = await validateStellarObserver(raw, request, controller.signal)
     check()
     return { report, originalResponseJson }
-  } catch (error) {
-    if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
-    throw error
   } finally { expiry.clear() }
 }

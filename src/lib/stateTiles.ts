@@ -2,8 +2,8 @@ import { AU_IN_KM } from '../engine/units.ts'
 import type { BackendFrame, BackendStateEvidence, StateTileAudit } from './backendFrames'
 import type { BodyId, CelestialBody, Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
-import { retryAfterDelayMs } from './retryableHttpResponse'
-import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { ADVERTISED_QUEUE_RETRY, retryAfterDelayMs } from './retryableHttpResponse'
+import { fetchText, sha256Hex, isSha256Hex, type JsonFetchFailure } from '@dajiaohuang/orbcraft/data/verified'
 import { readDeclaredBody, type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
 import { linkSignals, mapBounded, retry } from '@dajiaohuang/orbcraft/data/concurrency'
 import { countSetBits } from '@dajiaohuang/orbcraft/terrain/grid'
@@ -324,8 +324,6 @@ class StateTileRetryableError extends Error {
 }
 
 function retryableStatus(status: number) { return status === 408 || status === 429 || status >= 500 }
-function normalizedContentType(response: Response) { return (response.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase() }
-
 const DECLARED_BODY_ERRORS: Record<DeclaredBodyFailure['kind'], string> = {
   'content-type': 'State tile content type is invalid',
   length: 'State tile content length is invalid',
@@ -348,26 +346,53 @@ export async function readBounded(response: Response, expectedType: string, limi
     createError: failure => new StateTileProtocolError(DECLARED_BODY_ERRORS[failure.kind]) })
 }
 
-export async function readStateTileJson(response: Response, name: string, maximumBytes = 4 * 1024 * 1024, signal?: AbortSignal) {
-  const cancel = () => response.body?.cancel().catch(() => undefined)
-  try {
-    signal?.throwIfAborted()
-    if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > 16 * 1024 * 1024) throw new StateTileProtocolError('Invalid JSON response byte limit')
-    if (!response.ok) throw new Error(`${name} HTTP ${response.status}`)
-    if (normalizedContentType(response) !== 'application/json') throw new StateTileProtocolError(`${name} content type is invalid`)
-    // A required declared length, within the limit and matching the body.
-    const bytes = await readBounded(response, 'application/json', maximumBytes, signal)
-    signal?.throwIfAborted()
-    // Validate the received bytes, not a lossy decode/re-encode of source IDs.
-    // readBounded also handles responses without an exposed stream.
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    signal?.throwIfAborted()
-    const result: unknown = JSON.parse(text)
-    signal?.throwIfAborted()
-    return result
-  } catch (error) {
-    await cancel()
-    throw error
+export type BackendJsonOptions = {
+  signal: AbortSignal
+  fetcher?: typeof fetch
+  init?: Omit<RequestInit, 'signal'>
+  /** Largest declared body (default 4 MiB). */
+  maximumBytes?: number
+  /** Error for an over-limit body (default: an invalid content length). */
+  tooLarge?: () => Error
+  /** Read a failed response's JSON body into the status failure (e.g. an API's `{error}`). */
+  errorBody?: 'json'
+  /** A failure the caller maps itself (e.g. a 404 meaning "not configured"); undefined falls through. */
+  mapFailure?: (failure: JsonFetchFailure) => unknown
+}
+
+/** A backend JSON document as its original text: one advertised queue retry,
+ * `application/json`, a required declared length within the limit, strict UTF-8
+ * over the received bytes. */
+export async function fetchBackendText(url: string, name: string, options: BackendJsonOptions): Promise<string> {
+  const maximumBytes = options.maximumBytes ?? 4 * 1024 * 1024
+  if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > 16 * 1024 * 1024) throw new StateTileProtocolError('Invalid JSON response byte limit')
+  return fetchText(url, {
+    signal: options.signal, fetch: options.fetcher, init: options.init, maximumBytes, errorBody: options.errorBody,
+    retry: ADVERTISED_QUEUE_RETRY, requireContentLength: true, contentType: 'application/json',
+    createError: failure => options.mapFailure?.(failure) ?? backendJsonError(name, failure, options.tooLarge),
+  })
+}
+
+/** `fetchBackendText`, parsed; a decode or parse error surfaces unchanged. */
+export async function fetchBackendJson(url: string, name: string, options: BackendJsonOptions): Promise<unknown> {
+  const text = await fetchBackendText(url, name, options)
+  options.signal.throwIfAborted()
+  return JSON.parse(text) as unknown
+}
+
+/** The error a failed response's JSON body describes, or why that body is unusable. */
+export function backendStatusError(build: () => Error): unknown {
+  try { return build() } catch (error) { return error }
+}
+
+function backendJsonError(name: string, failure: JsonFetchFailure, tooLarge?: () => Error): unknown {
+  switch (failure.kind) {
+    case 'status': return new Error(`${name} HTTP ${failure.status}`)
+    case 'contentType': return new StateTileProtocolError(`${name} content type is invalid`)
+    case 'length': return new StateTileProtocolError(DECLARED_BODY_ERRORS.length)
+    case 'limit': return tooLarge?.() ?? new StateTileProtocolError(DECLARED_BODY_ERRORS.length)
+    // Decode and parse errors surface unchanged, as before.
+    default: return failure.error
   }
 }
 

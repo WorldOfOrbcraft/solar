@@ -1,4 +1,4 @@
-import { throttle, type Throttled } from '@dajiaohuang/orbcraft/data/concurrency'
+import { frameLoop, throttle, type FrameLoop, type Throttled } from '@dajiaohuang/orbcraft/data/concurrency'
 import { todayJulianDay } from '../../lib/julianDate'
 
 export type ClockSnapshot = {
@@ -19,8 +19,9 @@ export class SimulationClock {
   private julianDay = todayJulianDay()
   private rateDaysPerSecond = 30
   private isPlaying = false
-  private lastTimestamp: number | null = null
-  private animationFrame: number | null = null
+  private loop: FrameLoop | null = null
+  // A seek restarts integration: the next frame's elapsed time is not applied.
+  private discardElapsed = false
   private revision = 0
   private seekRevision = 0
   private listeners = new Set<Listener>()
@@ -57,7 +58,7 @@ export class SimulationClock {
   seek(julianDay: number) {
     if (!Number.isFinite(julianDay)) return
     this.julianDay = julianDay
-    this.lastTimestamp = null
+    this.discardElapsed = true
     this.seekRevision += 1
     this.publish()
   }
@@ -71,19 +72,17 @@ export class SimulationClock {
   play() {
     if (this.isPlaying) return
     this.isPlaying = true
-    this.lastTimestamp = null
+    this.discardElapsed = false
     this.publish()
-    this.schedule()
+    // The first frame applies no elapsed time.
+    this.loop = frameLoop(this.tick)
   }
 
   pause() {
     if (!this.isPlaying) return
     this.isPlaying = false
-    if (this.animationFrame !== null) {
-      cancelAnimationFrame(this.animationFrame)
-      this.animationFrame = null
-    }
-    this.lastTimestamp = null
+    this.loop?.stop()
+    this.loop = null
     this.publishDuringPlayback.cancel()
     this.publish()
   }
@@ -99,22 +98,14 @@ export class SimulationClock {
     this.frameListeners.clear()
   }
 
-  private schedule() {
-    if (this.animationFrame !== null || !this.isPlaying) return
-    this.animationFrame = requestAnimationFrame(this.tick)
-  }
-
-  private tick = (timestamp: number) => {
-    this.animationFrame = null
-    if (!this.isPlaying) return
-    if (this.lastTimestamp !== null) {
-      const elapsedSeconds = Math.min((timestamp - this.lastTimestamp) / 1000, 0.25)
+  private tick = (elapsedMs: number) => {
+    if (this.discardElapsed) this.discardElapsed = false
+    else {
+      const elapsedSeconds = Math.min(elapsedMs / 1000, 0.25)
       this.julianDay += elapsedSeconds * this.rateDaysPerSecond
     }
-    this.lastTimestamp = timestamp
     for (const listener of this.frameListeners) listener(this.julianDay)
     this.publishDuringPlayback()
-    this.schedule()
   }
 
   private publish() {

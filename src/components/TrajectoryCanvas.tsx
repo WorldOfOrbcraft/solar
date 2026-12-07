@@ -7,6 +7,7 @@ import type { LagrangePoint } from '../lib/lagrange'
 import type { AsteroidRecord, CelestialBody, RenderedBodyPosition, TrajectorySample, Vector2 } from '../types'
 import type { CurrentPositions } from '../lib/currentPositions'
 import { memoLast, memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
+import { frameLoop } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
 import { usePointPickGesture } from '../hooks/usePointPickGesture'
@@ -524,19 +525,18 @@ export function TrajectoryCanvas({
 
   useEffect(() => {
     if ((!continuous && !sampleFrameCadence) || webglUnavailable) return
-    let handle = 0, previous: number | null = null
-    const frame = (timestamp: number) => {
+    // A frame's duration counts only when the previous frame was drawn too.
+    let measure = false
+    const loop = frameLoop(elapsedMs => {
       const resources = resourcesRef.current
-      if (document.hidden || !drawRef.current || !resources || resources.gl.isContextLost()) previous = null
+      if (document.hidden || !drawRef.current || !resources || resources.gl.isContextLost()) measure = false
       else {
         if (continuous) viewportRef.current?.flush()
-        if (previous !== null) onFrameDuration?.(timestamp - previous)
-        previous = timestamp
+        if (measure) onFrameDuration?.(elapsedMs)
+        measure = true
       }
-      handle = window.requestAnimationFrame(frame)
-    }
-    handle = window.requestAnimationFrame(frame)
-    return () => window.cancelAnimationFrame(handle)
+    })
+    return () => loop.stop()
   }, [continuous, onFrameDuration, sampleFrameCadence, webglUnavailable])
 
   useEffect(() => {

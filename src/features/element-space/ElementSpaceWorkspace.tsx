@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useDebouncedValue } from '@dajiaohuang/orbcraft/react/hooks'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
 import { TrajectoryCanvas3D } from '../../components/TrajectoryCanvas3D'
 import { createViewportContext, mountViewport, resizeViewportCanvas, type ViewportFrame } from '@dajiaohuang/orbcraft/view'
@@ -204,37 +205,36 @@ export function ElementSpaceWorkspace() {
   const clock = useSimulationClock()
   const { t, language } = useI18n()
 
+  // Scan once the catalog and filters have settled for 250 ms; a newer settled input aborts the scan.
+  const scanInput = useMemo(() => ({ manifest: catalog.manifest, filters: catalog.filters }), [catalog.manifest, catalog.filters])
+  const settledScanInput = useDebouncedValue(scanInput, 250)
   useEffect(() => {
-    if (!catalog.manifest || catalog.manifest.precomputedSamples) return
+    const { manifest, filters } = settledScanInput
+    if (!manifest || manifest.precomputedSamples) return
     const controller = new AbortController()
     const sampleLimit = EXACT_CATALOG_LOCATOR_LIMIT
-    const scanKey = createCatalogScanKey(catalog.manifest, catalog.filters, sampleLimit)
+    const scanKey = createCatalogScanKey(manifest, filters, sampleLimit)
     const isCurrent = () => {
       const current = catalogStore.getState()
-      return !controller.signal.aborted && current.manifest === catalog.manifest && current.manifest !== null &&
+      return !controller.signal.aborted && current.manifest === manifest && current.manifest !== null &&
         createCatalogScanKey(current.manifest, current.filters, sampleLimit) === scanKey
     }
-    const timer = window.setTimeout(() => {
-      if (!isCurrent()) return
-      catalogActions.patch({ isLoading: true, error: null, loadProgress: 0 })
-      void scanAsteroidCatalog({
-        manifest: catalog.manifest!,
-        filters: catalog.filters,
-        sampleLimit,
-        signal: controller.signal,
-        onProgress: (loadProgress) => { if (isCurrent()) catalogActions.patch({ loadProgress }) },
-      }).then((result) => {
-        if (!isCurrent() || result.scanKey !== scanKey) return
-        catalogActions.setExactResult(result.scanKey, result.records, result.total, result.hasMore)
-      }).catch((error: unknown) => {
-        if (isCurrent()) catalogActions.patch({ error: error instanceof Error ? error.message : String(error), isLoading: false })
-      })
-    }, 250)
-    return () => {
-      window.clearTimeout(timer)
-      controller.abort()
-    }
-  }, [catalog.filters, catalog.manifest])
+    if (!isCurrent()) return
+    catalogActions.patch({ isLoading: true, error: null, loadProgress: 0 })
+    void scanAsteroidCatalog({
+      manifest,
+      filters,
+      sampleLimit,
+      signal: controller.signal,
+      onProgress: (loadProgress) => { if (isCurrent()) catalogActions.patch({ loadProgress }) },
+    }).then((result) => {
+      if (!isCurrent() || result.scanKey !== scanKey) return
+      catalogActions.setExactResult(result.scanKey, result.records, result.total, result.hasMore)
+    }).catch((error: unknown) => {
+      if (isCurrent()) catalogActions.patch({ error: error instanceof Error ? error.message : String(error), isLoading: false })
+    })
+    return () => controller.abort()
+  }, [settledScanInput])
 
   const sampleLimit = EXACT_CATALOG_LOCATOR_LIMIT
   const scanKey = useMemo(() => catalog.manifest ? createCatalogScanKey(catalog.manifest, catalog.filters, sampleLimit) : '',

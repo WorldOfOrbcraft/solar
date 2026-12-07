@@ -1,8 +1,13 @@
 {
-  "contentPackDigest": "49c354259cef7c6c091c8864e300c4fe92adb45695186546c5450a4ed37f4987",
+  "contentPackDigest": "73146c8f4cf7230c4b589036166d2d94a9ceca8aa1181711949fd6d8b9c0fad8",
   "entities": 685,
   "relations": 688,
   "events": 19,
-  "frames": 82,
-  "dispersals": 1
+  "frames": 672,
+  "dispersals": 1,
+  "knownRadiusFrames": 82,
+  "unknownRadiusFrames": 581,
+  "inertialFrames": 9,
+  "ephemerides": 13,
+  "eventsWithEphemerides": 13
 }

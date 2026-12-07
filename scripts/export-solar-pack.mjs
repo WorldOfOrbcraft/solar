@@ -1,7 +1,9 @@
+import assert from 'node:assert/strict'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import {
-  claimFromSources, contentPackDigest, CONTENT_PACK_FORMAT, dispersalFeatures, fromDate, makeRef,
-  portalEndpoints, serializeContentPack, validateContentPack, worldPackFields,
+  claimFromSources, contentPackDigest, CONTENT_PACK_FORMAT, convertInstant, dispersalFeatures,
+  frameDistanceM, frameRadiusM, fromDate, makeRef, portalEndpoints, serializeContentPack,
+  validateContentPack, worldPackFields,
 } from '@dajiaohuang/orbcraft/content'
 import { majorBodies } from '../src/data/majorBodies.ts'
 import { bodyNaifId } from '../src/data/ephemerisTargets.ts'
@@ -12,6 +14,7 @@ import satelliteCatalog from '../src/data/satelliteCatalog.json' with { type: 'j
 import { bodyDisplayName } from '../src/lib/bodyNames.ts'
 import { defineSolarWorld, label } from '../src/content/solarWorld.ts'
 import { addedEntities, apolloSites, historySources, milestones, missions } from './lib/solar-history.mjs'
+import { missionEphemerides } from './lib/solar-mission-ephemerides.mjs'
 
 const ref = (type, id) => makeRef('solar', type, id)
 const entityRef = (id) => {
@@ -61,9 +64,9 @@ const pckRadiusOverrides = new Map([
   ['haumea', [Math.round(Math.cbrt(1161 * 852 * 513)) * 1000, 'haumea-radius', 'Volume-equivalent sphere from the 2017 occultation ellipsoid', '由 2017 年掩星椭球模型推导的等体积球']],
   ['makemake', [715000, 'makemake-radius', 'Spherical approximation using half the occultation’s shorter projected diameter (1,430 km)', '球面近似采用掩星投影短轴直径（1,430 千米）的一半']],
 ])
+const realBodies = majorBodies.filter(body => body.kind !== 'spacecraft' && body.kind !== 'sourceRecord' && body.source !== 'schematic')
 
-for (const body of majorBodies) {
-  if (body.source === 'schematic' || body.kind === 'sourceRecord') continue
+for (const body of realBodies) {
   const type = body.kind === 'dwarfPlanet' ? 'dwarf-planet' : body.kind
   const naif = bodyNaifId(body)
   const satellite = satelliteRecords.get(body.id)
@@ -89,13 +92,15 @@ for (const body of majorBodies) {
     const [radiusM, source, method, methodZh] = radius
     const claim = cite(entity.ref, `radius-${body.id}`, label(`${method}: ${radiusM} m.`, `${methodZh}，半径 ${radiusM} 米。`), [source])
     entity.claims.push(claim)
-    frames.push({ id: body.id, label: entity.name, shape: 'sphere', radiusM, nature: 'measured', claims: [claim] })
+    frames.push({ id: body.id, label: entity.name, shape: 'sphere', radiusM, radiusStatus: 'known', nature: 'measured', claims: [claim] })
+  } else {
+    frames.push({ id: body.id, label: entity.name, shape: 'sphere', radiusStatus: 'unknown', nature: 'editorial', claims: [entity.claims[0]] })
   }
 }
 
-for (const body of majorBodies) {
+for (const body of realBodies) {
   const entity = entities.get(body.id)
-  if (!entity || body.kind === 'star' || body.kind === 'spacecraft' || body.orbitClassCode === 'HYP') continue
+  if (body.kind === 'star' || body.orbitClassCode === 'HYP') continue
   const parentId = body.parentId ?? fallbacks.get(body.id)?.parentId ?? (body.kind === 'moon' ? undefined : 'sun')
   if (!parentId) throw new RangeError(`Missing primary for ${body.id}`)
   const parent = entities.get(parentId)
@@ -111,7 +116,10 @@ for (const { id, name, naifId } of SPACECRAFT_IDENTITIES) {
   const chinese = { voyager1: '旅行者 1 号', voyager2: '旅行者 2 号', cassini: '卡西尼号', juno: '朱诺号', newhorizons: '新视野号', messenger: '信使号' }
   addEntity(id, 'spacecraft', label(name, chinese[id]), ['naif-ids'], { sameAs: { naif: naifId } })
 }
-for (const [id, type, name, source] of addedEntities) addEntity(id, type, name, [source])
+for (const [id, type, name, source, naif] of addedEntities) {
+  addEntity(id, type, name, naif === undefined ? [source] : [source, 'naif-ids'],
+    naif === undefined ? undefined : { sameAs: { naif } })
+}
 
 // Namespaced lookup keys keep same-name missions and spacecraft distinct.
 for (const [id, name, source, spacecraft] of missions) {
@@ -150,16 +158,74 @@ const dispersals = [{
   subject: entityRef('mission-apollo-11'), subjectKind: 'mission', claims: [travelClaim],
   legs: [{
     id: 'outbound', from, to, time: fromDate('1969-07-16', '1969-07-20'), frame: { world: 'earth' },
-    // 0.12 requires an intermediate waypoint or line for evidenced-waypoints, even across frames.
-    mode: 'space', routeStatus: 'inferred', claims: [travelClaim],
+    mode: 'space', routeStatus: 'endpoints-only', claims: [travelClaim],
   }],
 }]
 
+// SPK ET is TDB seconds since J2000. Round inward at the ISO millisecond boundary.
+const etMillisecondsToTdbIso = (milliseconds) => new Date(Date.UTC(2000, 0, 1, 12) + milliseconds).toISOString()
+const inertiaById = new Map()
+const eventsById = new Map(events.map((event) => [event.id, event]))
+const coveredEvents = new Set()
+const apolloLanding = eventsById.get('apollo-landing')
+apolloLanding.claims.push(cite(apolloLanding.ref, 'apollo-descent-publication', label(
+  'NASA published a separate study reconstructing the final lunar descent.', 'NASA 另有研究报告重建登月最后下降阶段。',
+), ['apollo-reconstruction']))
+const huygensLanding = eventsById.get('huygens-titan')
+sources.get('huygens-descent-spk').locator = '496640 bytes; SHA-256 6d22bdbaec6294580a76d570591b9440019b600ad98e4eafd7bde896be310bd5'
+huygensLanding.claims.push(cite(huygensLanding.ref, 'huygens-titan-fixed-trajectory', label(
+  'ESA archives a reconstruction of the probe’s descent relative to Titan in the rotating IAU_TITAN frame (SPICE 10044).',
+  'ESA 归档的下降重建采用随土卫六自转的 IAU_TITAN 坐标框（SPICE 10044）。',
+), ['huygens-descent-spk']))
+const bodiesByNaif = new Map([...entities.values()].filter(entity => entity.sameAs?.naif !== undefined).map(entity => [entity.sameAs.naif, entity]))
+const ephemerides = missionEphemerides.map(record => {
+  const { id, actor, center, centerName, axes, url, sha256, bytes, startEt, endEt, eventIds, solution } = record
+  const spacecraft = entities.get(actor)
+  const target = spacecraft?.sameAs?.naif
+  assert.equal(target, record.target, `SPK target does not match ${actor}`)
+  assert.match(url, /^https:\/\/naif\.jpl\.nasa\.gov\/pub\/naif\/.+\.bsp$/)
+  assert.match(sha256, /^[a-f0-9]{64}$/)
+  const frame = `spk-${center}-${axes.toLowerCase()}`
+  if (!inertiaById.has(frame)) {
+    const centerEntity = bodiesByNaif.get(center)
+    const frameLabel = label(`${centerName.en} · ${axes}`, `${centerName.zh} · ${axes}`)
+    inertiaById.set(frame, { id: frame, label: frameLabel, shape: 'inertial', center: centerEntity?.ref ?? `naif:${center}`, axes, nature: 'measured', claims: [] })
+  }
+  const coverage = { start: etMillisecondsToTdbIso(Math.ceil(startEt * 1000)), end: etMillisecondsToTdbIso(Math.floor(endEt * 1000)), scale: 'TDB' }
+  const sourceId = `spk-${id}`
+  sources.set(sourceId, { id: sourceId, title: `NASA/JPL NAIF SPK · ${url.split('/').at(-1)}`, url, locator: `${bytes} bytes; SHA-256 ${sha256}` })
+  const claim = cite(spacecraft.ref, sourceId, label(
+    `${solution.en}. Continuous SPK descriptor coverage in ${axes}, relative to ${centerName.en} (NAIF ${center}), ${coverage.start} to ${coverage.end} TDB.`,
+    `${solution.zh}。SPK 描述符在 ${axes} 中相对${centerName.zh}（NAIF ${center}）连续覆盖 ${coverage.start} 至 ${coverage.end}（TDB）。`,
+  ), [sourceId])
+  spacecraft.claims.push(claim)
+  inertiaById.get(frame).claims.push(claim)
+  const startUtc = Date.parse(convertInstant(coverage.start, 'TDB', 'UTC'))
+  const endUtc = Date.parse(convertInstant(coverage.end, 'TDB', 'UTC'))
+  for (const eventId of eventIds) {
+    const event = eventsById.get(eventId)
+    assert.ok(event?.participants.some(participant => participant.ref === spacecraft.ref), `SPK target is not a participant in ${eventId}`)
+    const dayStart = Date.parse(event.time.dates.older)
+    assert.ok(startUtc < dayStart + 86_400_000 && endUtc >= dayStart, `SPK coverage misses ${eventId} UTC date`)
+    event.claims.push(claim)
+    coveredEvents.add(eventId)
+  }
+  return { id, kind: 'spk', target: String(target), center: String(center), frame, url, sha256, coverage, claims: [claim] }
+})
+
+const sphereFrames = frames.length
+const unknownFrames = frames.filter(frame => frame.radiusStatus === 'unknown')
+for (const frame of unknownFrames) {
+  assert.equal(frameRadiusM(frame), undefined)
+  assert.throws(() => frameDistanceM(frame, [0, 0], [1, 1]), RangeError)
+}
+assert.equal(sphereFrames, realBodies.length)
+frames.push(...inertiaById.values())
 const world = defineSolarWorld(frames)
 const pack = {
-  format: CONTENT_PACK_FORMAT, id: 'solar', producer: 'solar', version: '1.0.0',
+  format: CONTENT_PACK_FORMAT, id: 'solar', producer: 'solar', version: '1.1.0',
   generatedAt: '2026-12-07T00:00:00.000Z', title: world.title, ...worldPackFields(world),
-  entities: [...entities.values()], relations, events, dispersals, sources: [...sources.values()], claims,
+  entities: [...entities.values()], relations, events, dispersals, ephemerides, sources: [...sources.values()], claims,
 }
 
 const problems = validateContentPack(pack, { world })
@@ -174,6 +240,8 @@ const json = serializeContentPack(pack) + '\n'
 const manifest = JSON.stringify({
   contentPackDigest: await contentPackDigest(pack), entities: pack.entities.length,
   relations: relations.length, events: events.length, frames: frames.length, dispersals: dispersals.length,
+  knownRadiusFrames: sphereFrames - unknownFrames.length, unknownRadiusFrames: unknownFrames.length,
+  inertialFrames: inertiaById.size, ephemerides: ephemerides.length, eventsWithEphemerides: coveredEvents.size,
 }, null, 2) + '\n'
 if (process.argv.includes('--check')) {
   const readGenerated = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')

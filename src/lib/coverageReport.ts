@@ -1,8 +1,6 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
-import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
-import { readStateTileJson, validateStateTileManifest } from './stateTiles'
+import { fetchBackendJson, validateStateTileManifest } from './stateTiles'
 import type { StateTileManifest } from './stateTiles'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 
 const TIME_SCALE = 'TDB seconds past J2000'
 const MAX_SUMMARY_BYTES = 64 * 1024
@@ -144,10 +142,8 @@ export async function loadCoverageReport(baseUrl: string | null, profile: 'full'
   // preview build accidentally receives a full-backend environment variable.
   if (profile !== 'full' || !baseUrl?.trim()) throw new CoverageUnavailableError('Coverage requires a configured full backend')
   const base = baseUrl.trim().replace(/\/+$/, '')
-  const manifest = validateStateTileManifest(await readStateTileJson(await fetchRetryableResponse(fetch, `${base}/v1/catalog/manifest`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY), 'Coverage manifest', undefined, signal))
-  const response = await fetchRetryableResponse(fetch, `${base}/v1/coverage`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY)
-  if (response.status === 404) { await response.body?.cancel(); throw new CoverageUnavailableError('Coverage report is not configured') }
-  // readStateTileJson requires the declared length; reject an oversized one first.
-  await checkContentLength(response, MAX_SUMMARY_BYTES, () => new Error('Coverage summary exceeds its size contract'))
-  return validateCoverageReport(await readStateTileJson(response, 'Coverage summary', MAX_SUMMARY_BYTES, signal), manifest)
+  const manifest = validateStateTileManifest(await fetchBackendJson(`${base}/v1/catalog/manifest`, 'Coverage manifest', { signal, init: { cache: 'no-store' } }))
+  return validateCoverageReport(await fetchBackendJson(`${base}/v1/coverage`, 'Coverage summary', { signal, init: { cache: 'no-store' }, maximumBytes: MAX_SUMMARY_BYTES,
+    tooLarge: () => new Error('Coverage summary exceeds its size contract'),
+    mapFailure: failure => failure.kind === 'status' && failure.status === 404 ? new CoverageUnavailableError('Coverage report is not configured') : undefined }), manifest)
 }

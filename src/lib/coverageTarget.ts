@@ -1,8 +1,6 @@
-import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
 import { validateCoverageGaps } from './coverageGaps'
 import { CoverageUnavailableError, type CoverageReport } from './coverageReport'
-import { readStateTileJson } from './stateTiles'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { fetchBackendJson } from './stateTiles'
 
 // Matches the coverage-target endpoint, independently of the report-file cap.
 const MAX_TARGET_RESPONSE_BYTES = 16 * 1024 * 1024
@@ -22,9 +20,8 @@ export async function loadCoverageTarget(baseUrl: string, profile: 'full' | 'pre
   const expected = { reportSha256: report.reportSha256, catalogManifestSha256: report.catalogManifestSha256,
     inventoryManifestSha256: report.inventoryManifestSha256, auditEt: report.auditEt, timeScale: report.timeScale,
     frame: report.frame, requestedWindow: { ...report.requestedWindow } }
-  const response = await fetchRetryableResponse(fetch, `${baseUrl.trim().replace(/\/+$/, '')}/v1/coverage/targets?${new URLSearchParams({ ids: id })}`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY)
-  await checkContentLength(response, MAX_TARGET_RESPONSE_BYTES, () => new Error('Target coverage exceeds the 16 MiB response limit'))
-  const raw: unknown = await readStateTileJson(response, 'Target coverage', MAX_TARGET_RESPONSE_BYTES, signal)
+  const raw: unknown = await fetchBackendJson(`${baseUrl.trim().replace(/\/+$/, '')}/v1/coverage/targets?${new URLSearchParams({ ids: id })}`, 'Target coverage', {
+    signal, init: { cache: 'no-store' }, maximumBytes: MAX_TARGET_RESPONSE_BYTES, tooLarge: () => new Error('Target coverage exceeds the 16 MiB response limit') })
   signal.throwIfAborted()
   const value = object(raw), window = object(value.requestedWindow)
   if (value.apiVersion !== 'solar.api/v1' || value.reportSha256 !== expected.reportSha256 ||

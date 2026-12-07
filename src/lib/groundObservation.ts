@@ -1,6 +1,5 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
-import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { backendStatusError, fetchBackendJson, STATE_TILE_API_VERSION } from './stateTiles.ts'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export type GroundStation = { longitudeDeg: number; latitudeDeg: number; heightMeters: number }
@@ -129,28 +128,23 @@ export async function loadGroundPayload<T>(base: string | null, profile: 'full' 
   const controller = new AbortController()
   const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new GroundObservationError('deadline', 'Observation deadline exceeded') })
   const check = () => expiry.check()
-  let response: Response | undefined
   try {
     check()
     const body = JSON.stringify(request)
     check()
-    response = await fetchRetryableResponse(fetcher, `${base.trim().replace(/\/+$/, '')}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, signal: controller.signal, cache: 'no-store' }, controller.signal, ADVERTISED_QUEUE_RETRY)
+    const raw = await fetchBackendJson(`${base.trim().replace(/\/+$/, '')}${path}`, 'State tile', {
+      signal: controller.signal, fetcher, maximumBytes: 1024 * 1024, errorBody: 'json',
+      init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, cache: 'no-store' },
+      mapFailure: failure => failure.kind !== 'status' ? undefined : backendStatusError(() => {
+        // A body that is not JSON (e.g. a proxy's HTML page) reports the status.
+        if (failure.body === undefined) return new GroundObservationError('failed', `Observation HTTP ${failure.status}`)
+        const error = object(object(failure.body).error)
+        return new GroundObservationError(typeof error.code === 'string' ? error.code : 'failed', typeof error.message === 'string' ? error.message : `Observation HTTP ${failure.status}`)
+      }),
+    })
     check()
-    const bytes = await readBounded(response, 'application/json', 1024 * 1024, controller.signal)
-    check()
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    check()
-    const raw: unknown = JSON.parse(text)
-    check()
-    if (!response.ok) {
-      const error = object(object(raw).error)
-      throw new GroundObservationError(typeof error.code === 'string' ? error.code : 'failed', typeof error.message === 'string' ? error.message : `Observation HTTP ${response.status}`)
-    }
     const result = validate(raw)
     check()
     return result
-  } catch (error) {
-    if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
-    throw error
   } finally { expiry.clear() }
 }

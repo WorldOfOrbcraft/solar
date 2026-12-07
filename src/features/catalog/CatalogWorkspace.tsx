@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useDebouncedValue } from '@dajiaohuang/orbcraft/react/hooks'
 import { CatalogPointCanvas } from '../../components/CatalogPointCanvas'
 import { NumberDraftInput } from '../../components/NumberDraftInput'
 import { CatalogStreamCanvas } from '../../components/CatalogStreamCanvas'
@@ -303,25 +304,24 @@ export function CatalogWorkspace() {
         Boolean(mask[byte] & (1 << (locator.rowIndex & 7)))
     })
   }, [loadedSelection, streamRequest, prioritySources])
+  // Restart the stream with new priorities once they have settled for 250 ms.
+  const settledPrioritySourcesKey = useDebouncedValue(prioritySourcesKey, 250)
   useEffect(() => {
-    if (streamAppendRows || !streaming || !streamSelectedFirst || !streamRequest || stoppedStreamRequest === streamRequest || prioritiesAlreadyLoaded ||
+    if (settledPrioritySourcesKey !== prioritySourcesKey || streamAppendRows || !streaming || !streamSelectedFirst || !streamRequest || stoppedStreamRequest === streamRequest || prioritiesAlreadyLoaded ||
       JSON.stringify(streamRequest.prioritySources) === prioritySourcesKey) return
     const requested = streamRequest
-    const timer = window.setTimeout(() => {
-      if (activeStreamRef.current !== requested || stoppedStreamRef.current === requested ||
-        desiredPriorityRef.current !== prioritySourcesKey) return
-      try {
-        requireCatalogAccess('scan')
-        setStreamRequest(current => current === requested && activeStreamRef.current === requested && current.key === streamKey &&
-          stoppedStreamRef.current !== requested && desiredPriorityRef.current === prioritySourcesKey
-          ? { ...current, id: current.id + 1, prioritySources }
-          : current)
-      } catch (error: unknown) {
-        catalogActions.patch({ error: error instanceof Error ? error.message : String(error) })
-      }
-    }, 250)
-    return () => window.clearTimeout(timer)
-  }, [streaming, streamSelectedFirst, streamAppendRows, streamRequest, streamKey, prioritySourcesKey, prioritySources, prioritiesAlreadyLoaded, stoppedStreamRequest])
+    if (activeStreamRef.current !== requested || stoppedStreamRef.current === requested ||
+      desiredPriorityRef.current !== prioritySourcesKey) return
+    try {
+      requireCatalogAccess('scan')
+      setStreamRequest(current => current === requested && activeStreamRef.current === requested && current.key === streamKey &&
+        stoppedStreamRef.current !== requested && desiredPriorityRef.current === prioritySourcesKey
+        ? { ...current, id: current.id + 1, prioritySources }
+        : current)
+    } catch (error: unknown) {
+      catalogActions.patch({ error: error instanceof Error ? error.message : String(error) })
+    }
+  }, [streaming, streamSelectedFirst, streamAppendRows, streamRequest, streamKey, settledPrioritySourcesKey, prioritySourcesKey, prioritySources, prioritiesAlreadyLoaded, stoppedStreamRequest])
   const filtered = useMemo(() => filterCatalogRecords(displayedRecords, catalog.filters), [catalog.filters, displayedRecords])
   const exactResultIsPartial = catalog.activeResultScanKey === scanKey && catalog.exactFilteredTotal !== null &&
     catalog.exactFilteredTotal > catalog.activeResultRecords.length

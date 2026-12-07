@@ -1,4 +1,4 @@
-import { chunkStatePlanIds, fetchStateTiles, frameFromStateTileProjection, projectStateTileFrame, readStateTileJson, StateTileSnapshot, validateStateTileManifest,
+import { chunkStatePlanIds, fetchStateTiles, frameFromStateTileProjection, projectStateTileFrame, fetchBackendJson, StateTileSnapshot, validateStateTileManifest,
   MAX_STATE_PLAN_BODIES, STATE_TILE_CONCURRENCY, type StateTile, type StateTileFrameProjection, type StateTileManifest, type StateTileSnapshotTransfer } from './stateTiles'
 import { fetchStateTilePlan } from './stateTileClient'
 import { linkSignals } from '@dajiaohuang/orbcraft/data/concurrency'
@@ -6,7 +6,6 @@ import { createStateTileAdmissionPool } from './stateTileAdmission'
 import type { BackendFrame } from './backendFrames'
 import type { BodyId, CelestialBody } from '../types'
 import { requireSourcePin, type SourceScenePin } from './sourceScene'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 
 export type CurrentStateObservationRequest = {
   base: string
@@ -54,7 +53,7 @@ export async function loadCurrentStateObservation(params: CurrentStateObservatio
     requestedIds: new Map(params.requestedIds), sourcePin: params.sourcePin ? { ...params.sourcePin } : undefined }
   if (!Number.isFinite(params.epochTdbJd) || !Number.isFinite(params.epochUtcJd) || !params.requestedIds.size) throw new Error('Invalid current-state observation request')
   const fetcher = params.fetcher ?? fetch
-  const manifest = validateStateTileManifest(await readStateTileJson(await fetchRetryableResponse(fetcher, `${params.base}/v1/catalog/manifest`, { signal: params.signal }, params.signal, ADVERTISED_QUEUE_RETRY), 'State catalog manifest', undefined, params.signal))
+  const manifest = validateStateTileManifest(await fetchBackendJson(`${params.base}/v1/catalog/manifest`, 'State catalog manifest', { signal: params.signal, fetcher }))
   if (params.sourcePin) requireSourcePin(params.sourcePin, params.base, manifest)
   const chunks = chunkStatePlanIds([...params.requestedIds.values()], Math.min(MAX_STATE_PLAN_BODIES, manifest.maxPlanIds), manifest.maxPlanBytes, params.epochTdbJd)
   const firstPlanIds = new Set(chunks[0] ?? [])

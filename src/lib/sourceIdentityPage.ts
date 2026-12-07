@@ -1,7 +1,5 @@
-import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
 import { fetchStateTilePlan } from './stateTileClient'
-import { assembleStateTiles, fetchStateTiles, readStateTileJson, validateStateTileManifest, type StateTileManifest } from './stateTiles'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
+import { assembleStateTiles, fetchBackendJson, fetchStateTiles, validateStateTileManifest, type StateTileManifest } from './stateTiles'
 
 export const SOURCE_PAGE_SIZE = 50
 const MAX_PAGE_BYTES = 256 * 1024
@@ -56,7 +54,7 @@ function endpoint(params: Request) {
   return params.base.trim().replace(/\/+$/, '')
 }
 async function manifestFor(params: Request, base: string) {
-  return validateStateTileManifest(await readStateTileJson(await fetchRetryableResponse(params.fetcher ?? fetch, `${base}/v1/catalog/manifest`, { signal: params.signal, cache: 'no-store' }, params.signal, ADVERTISED_QUEUE_RETRY), 'Identity manifest', undefined, params.signal))
+  return validateStateTileManifest(await fetchBackendJson(`${base}/v1/catalog/manifest`, 'Identity manifest', { signal: params.signal, fetcher: params.fetcher, init: { cache: 'no-store' } }))
 }
 function sameInventory(a: StateTileManifest, b: StateTileManifest) {
   if (a.catalogVersion !== b.catalogVersion || a.catalogManifestSha256 !== b.catalogManifestSha256 || a.inventoryManifestSha256 !== b.inventoryManifestSha256) throw new Error('Source inventory changed; restart browsing')
@@ -76,9 +74,8 @@ export async function loadSourceIdentityPage(params: Request & { query: string; 
   if (previous) sameInventory(previous.manifest, manifest)
   const search = new URLSearchParams({ q: query, limit: String(SOURCE_PAGE_SIZE) })
   if (previous) search.set('pageToken', previous.nextPageToken)
-  const response = await fetchRetryableResponse(params.fetcher ?? fetch, `${base}/v1/identities?${search}`, { signal: params.signal, cache: 'no-store' }, params.signal, ADVERTISED_QUEUE_RETRY)
-  await checkContentLength(response, MAX_PAGE_BYTES, () => new Error('Identity page exceeds byte budget'))
-  const page = validateSourceIdentityPage(await readStateTileJson(response, 'Source identities', MAX_PAGE_BYTES, params.signal), manifest)
+  const page = validateSourceIdentityPage(await fetchBackendJson(`${base}/v1/identities?${search}`, 'Source identities', { signal: params.signal, fetcher: params.fetcher,
+    init: { cache: 'no-store' }, maximumBytes: MAX_PAGE_BYTES, tooLarge: () => new Error('Identity page exceeds byte budget') }), manifest)
   if (previous && page.nextPageToken && page.nextPageToken === previous.nextPageToken) throw new Error('Source cursor did not advance')
   if (previous && (page.totalRecords !== previous.totalRecords || !page.items.length || page.items.some(row => previous.ids.has(row.id)))) {
     throw new Error('Source continuation changed its inventory count or repeated the previous page')

@@ -1,9 +1,8 @@
 import capacity from '../data/gaiaCapacity.json'
-import { readBounded, STATE_TILE_API_VERSION } from './stateTiles.ts'
+import { backendStatusError, fetchBackendJson, STATE_TILE_API_VERSION } from './stateTiles.ts'
 import { selectedGaiaCsvSource } from './gaiaCsvSource.ts'
 import { validateStellarCovariance, type StellarCovariance } from './stellarCovariance.ts'
 import { tcbToTdb } from '../engine/ephemeris/barycentricTime.ts'
-import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import type { GaiaChunkDescriptor } from './gaiaChunks'
 import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
@@ -43,6 +42,13 @@ export type StellarMotionBatch = {
 export type StellarMotionTileReceipt = {
   manifestSha256: string; chunkPath: string; chunkSha256: string; provenanceBoundary: string; motion: StellarMotionBatch
 }
+/** A failed response's `{error: {message}}`, or why that body is unusable. */
+const stellarHttpError = (body: unknown, fallback: string) => backendStatusError(() => {
+  // A body that is not JSON (e.g. a proxy's HTML page) reports the status.
+  if (body === undefined) return new Error(fallback)
+  const error = object(object(body).error)
+  return new Error(typeof error.message === 'string' ? error.message : fallback)
+})
 const object = (value: unknown): Record<string, unknown> => {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid stellar response')
   return value as Record<string, unknown>
@@ -127,29 +133,19 @@ export async function loadStellarMotion(base: string, request: StellarMotionRequ
   const controller = new AbortController()
   const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new Error('Stellar request deadline exceeded') })
   const check = () => expiry.check()
-  let response: Response | undefined
   try {
     check()
     const body = JSON.stringify(request)
     check()
-    response = await fetchRetryableResponse(fetcher, `${base.trim().replace(/\/+$/, '')}/v1/stellar/motion`, { method: 'POST', headers: { 'Content-Type':'application/json' }, body, signal: controller.signal, cache: 'no-store' }, controller.signal, ADVERTISED_QUEUE_RETRY)
+    const raw = await fetchBackendJson(`${base.trim().replace(/\/+$/, '')}/v1/stellar/motion`, 'State tile', {
+      signal: controller.signal, fetcher, maximumBytes: 14 << 20, errorBody: 'json',
+      init: { method: 'POST', headers: { 'Content-Type':'application/json' }, body, cache: 'no-store' },
+      mapFailure: failure => failure.kind === 'status' ? stellarHttpError(failure.body, `Stellar HTTP ${failure.status}`) : undefined,
+    })
     check()
-    const bytes = await readBounded(response, 'application/json', 14 << 20, controller.signal)
-    check()
-    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-    check()
-    const raw: unknown = JSON.parse(text)
-    check()
-    if (!response.ok) {
-      const error = object(object(raw).error)
-      throw new Error(typeof error.message === 'string' ? error.message : `Stellar HTTP ${response.status}`)
-    }
     const result = await validateStellarMotion(raw, request, controller.signal)
     check()
     return result
-  } catch (error) {
-    if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
-    throw error
   } finally { expiry.clear() }
 }
 
@@ -184,7 +180,6 @@ export async function loadStellarMotionTile(base: string, request: {
   const controller = new AbortController()
   const expiry = deadlineSignal(40_000, { signal, controller, reason: () => new Error('Stellar batch request deadline exceeded') })
   const check = () => expiry.check()
-  let response: Response | undefined
   try {
     check()
     const [manifestSha256, chunkSha256] = await Promise.all([request.preparedManifest
@@ -198,18 +193,12 @@ export async function loadStellarMotionTile(base: string, request: {
       radialVelocityPolicy: request.radialVelocityPolicy,
     }
     check()
-    response = await fetchRetryableResponse(fetcher, `${base.trim().replace(/\/+$/, '')}/v1/stellar/motion/tile`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wire), signal: controller.signal, cache: 'no-store',
-    }, controller.signal, ADVERTISED_QUEUE_RETRY)
+    const raw = await fetchBackendJson(`${base.trim().replace(/\/+$/, '')}/v1/stellar/motion/tile`, 'State tile', {
+      signal: controller.signal, fetcher, maximumBytes: 14 << 20, errorBody: 'json',
+      init: { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wire), cache: 'no-store' },
+      mapFailure: failure => failure.kind === 'status' ? stellarHttpError(failure.body, `Stellar batch HTTP ${failure.status}`) : undefined,
+    })
     check()
-    const bytes = await readBounded(response, 'application/json', 14 << 20, controller.signal)
-    check()
-    const raw: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes))
-    check()
-    if (!response.ok) {
-      const error = object(object(raw).error)
-      throw new Error(typeof error.message === 'string' ? error.message : `Stellar batch HTTP ${response.status}`)
-    }
     const envelope = object(raw), experiment = object(envelope.experiment), motion = object(experiment.motion)
     const reject: () => never = () => { throw new Error('Gaia motion batch response does not match its source or model contract') }
     if (envelope.apiVersion !== STATE_TILE_API_VERSION || experiment.manifestSha256 !== request.manifestSha256
@@ -250,8 +239,5 @@ export async function loadStellarMotionTile(base: string, request: {
       || zeroRadialMotionRows !== (motion.zeroRadialMotionRows ?? 0)) reject()
     check()
     return experiment as unknown as StellarMotionTileReceipt
-  } catch (error) {
-    if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
-    throw error
   } finally { expiry.clear() }
 }

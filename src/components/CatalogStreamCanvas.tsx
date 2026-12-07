@@ -1,7 +1,7 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
-import { deadlineSignal, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
+import { deadlineSignal, frameCoalesce, frameLoop, type Deadline, type FrameLoop } from '@dajiaohuang/orbcraft/data/concurrency'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { useI18n } from '../i18n/context'
 import { createCatalogPointStyleTable } from '../lib/catalogPointAppearance'
@@ -203,16 +203,16 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     const pointStyles = createCatalogPointStyleTable(classCodes ?? [])
     const exportCounter = exportGeneration
     exportGeneration.current.bump()
-    let active = true, acceptingTiles = true, loading = true, stopped = false, failed = false, discardedSnapshot = false, worker: Worker | null = null, frameId = 0
-    let renderObservationFrame = 0, renderObservationPrevious: number | null = null
+    let active = true, acceptingTiles = true, loading = true, stopped = false, failed = false, discardedSnapshot = false, worker: Worker | null = null
+    let renderObservation: FrameLoop | null = null, renderObservationPrevious: number | null = null
     let renderObservationLastDrawAt = 0, renderObservationIdleFrames = 0
     let renderer: ReturnType<typeof createCatalogPointRenderer> | null = null
-    let restoring = false, restorationFrame = 0
+    let restoring = false
     let gl: WebGLRenderingContext | null = null
     let viewKey = '', selectionViewKey = ''
     const viewRequests = new Generation(), restorations = new Generation()
     let inFlightView: number | null = null, lastViewRequestedCount = 0
-    let epochReady = false, epochBusy = false, epochStarted = false, coherent = true, epochId = 0, epochFrame = 0
+    let epochReady = false, epochBusy = false, epochStarted = false, coherent = true, epochId = 0
     let awaitingPresentation = false, followFrame = 0
     let installedEpoch = julianDay, requestedEpoch = julianDay, updatedRows = 0, retainedTile = 0, retainedOffset = 0, snapshotComplete = false
     let sourceMaximumSpeed: number | null = null
@@ -268,13 +268,17 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       lastViewRequestedCount = 0
       post({ type: 'view-cancel' })
     }
-    const sampleActiveRenderFrames = (timestamp: number) => {
-      renderObservationFrame = 0
+    // Upload pumps: at most one run per animation frame; a run reschedules itself while work remains.
+    const scheduleTiles = frameCoalesce(() => flushTiles())
+    const scheduleEpochUpload = frameCoalesce(() => flushEpochTile())
+    const scheduleRestoration = frameCoalesce((step: () => void) => step())
+    const sampleActiveRenderFrames = (_elapsedMs: number, timestamp: number) => {
       if (!active || document.hidden || !activeRenderSamplingRef.current || !coherent || epochBusy ||
           awaitingPresentation || restoring || stopped || failed || discardedSnapshot) {
         renderObservationPrevious = null
         renderObservationIdleFrames = 0
-        return
+        renderObservation = null
+        return false
       }
       const previous = renderObservationPrevious
       const renderedDuringInterval = previous !== null && renderObservationLastDrawAt > previous
@@ -289,18 +293,18 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       if (renderObservationIdleFrames >= 2) {
         renderObservationPrevious = null
         renderObservationIdleFrames = 0
-        return
+        renderObservation = null
+        return false
       }
-      renderObservationFrame = requestAnimationFrame(sampleActiveRenderFrames)
     }
     const noteActiveCatalogDraw = () => {
       if (!count.drawnRows || !activeRenderSamplingRef.current || document.hidden || !coherent || epochBusy ||
           awaitingPresentation || restoring || stopped || failed || discardedSnapshot || !renderer) return
       renderObservationLastDrawAt = performance.now()
       renderObservationIdleFrames = 0
-      if (!renderObservationFrame) {
+      if (!renderObservation?.running) {
         renderObservationPrevious = renderObservationLastDrawAt
-        renderObservationFrame = requestAnimationFrame(sampleActiveRenderFrames)
+        renderObservation = frameLoop(sampleActiveRenderFrames)
       }
     }
     const terminateWorker = () => {
@@ -333,7 +337,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     }
     const stopRestoration = () => {
       restorations.bump()
-      if (restorationFrame) { cancelAnimationFrame(restorationFrame); restorationFrame = 0 }
+      scheduleRestoration.cancel()
       if (restoring) { renderer?.dispose(); renderer = null }
       restoring = false
       if (active) setRestoration(null)
@@ -358,7 +362,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       lastViewRequestedCount = 0
       epochReady = false; epochBusy = false; epochStarted = false; epochId++
       awaitingPresentation = false; if (followFrame) { cancelAnimationFrame(followFrame); followFrame = 0 }
-      if (epochFrame) { cancelAnimationFrame(epochFrame); epochFrame = 0 }
+      scheduleEpochUpload.cancel()
       epochTiles.length = 0; epochTileOffset = 0; nextEpochTileRow = 0
       if (!coherent) {
         // Epoch upload overwrites the restoration buffer incrementally. It is
@@ -380,7 +384,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       try { post({ type: 'cancel' }) }
       catch (error) { workerFailure(error instanceof Error ? error : new Error(String(error))); terminateWorker() }
       if (discardedSnapshot) terminateWorker()
-      if (frameId) { cancelAnimationFrame(frameId); frameId = 0 }
+      scheduleTiles.cancel()
       setStatus({ ...count, phase: 'cancelled' })
       viewKey = ''
       draw()
@@ -398,7 +402,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       loading = false
       epochReady = false; epochBusy = false; epochStarted = false; epochId++
       awaitingPresentation = false; if (followFrame) { cancelAnimationFrame(followFrame); followFrame = 0 }
-      if (epochFrame) { cancelAnimationFrame(epochFrame); epochFrame = 0 }
+      scheduleEpochUpload.cancel()
       epochTiles.length = 0; epochTileOffset = 0; nextEpochTileRow = 0
       // An upload error can leave attributes only partly replaced. Unlike a
       // user cancellation, failure does not retain a drawable snapshot or a
@@ -411,7 +415,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       setMaximumSpeed(null); setUnavailable(true)
       viewRequests.bump()
       pendingTiles.length = 0; pendingTileOffset = 0
-      if (frameId) { cancelAnimationFrame(frameId); frameId = 0 }
+      scheduleTiles.cancel()
       terminateWorker()
       setDisplay({ count: 0, visible: 0, pending: false })
       if (active) setStatus({ ...count, phase: 'error', error: error instanceof Error ? error.message : String(error) })
@@ -602,7 +606,6 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       return displayPositions
     }
     const flushEpochTile = () => {
-      epochFrame = 0
       if (!active || !epochTiles.length) return
       try {
         const started = performance.now()
@@ -634,12 +637,11 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
         }
         if (epochTiles.length) {
           if (gl?.isContextLost()) throw new Error('Catalog WebGL context is lost')
-          epochFrame = requestAnimationFrame(flushEpochTile)
+          scheduleEpochUpload()
         }
       } catch (error) { fail(error) }
     }
     const flushTiles = () => {
-      frameId = 0
       if (!active || !acceptingTiles) return
       try {
         if (!renderer) throw new Error('Catalog GPU context is unavailable')
@@ -697,7 +699,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           const message: CatalogStreamRequest = { type: 'ack', tileId: tile.tileId, positions: tile.positions }
           worker?.postMessage(message, [tile.positions.buffer])
         }
-        if (pendingTiles.length) frameId = requestAnimationFrame(flushTiles)
+        if (pendingTiles.length) scheduleTiles()
       } catch (error) { fail(error) }
     }
     const initialize = () => {
@@ -726,7 +728,6 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           setDisplay({ count: 0, visible: 0, pending: true })
           let tileIndex = 0, rowOffset = 0, restoredRows = 0
           const upload = () => {
-            restorationFrame = 0
             if (!active || !restoring || !restorations.isCurrent(generation) || renderer !== ownedRenderer) return
             try {
               const start = performance.now()
@@ -744,14 +745,14 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
               } while (tileIndex < retained.length && performance.now()-start < UPLOAD_FRAME_BUDGET_MS)
               if (gl?.isContextLost()) throw new Error('Catalog WebGL context is lost')
               setRestoration({ rows: restoredRows, total: count.drawnRows })
-              if (tileIndex < retained.length) restorationFrame = requestAnimationFrame(upload)
+              if (tileIndex < retained.length) scheduleRestoration(upload)
               else {
                 if (restoredRows !== count.drawnRows) throw new Error('Catalog restoration row count mismatch')
                 finish()
               }
             } catch (error) { fail(error) }
           }
-          restorationFrame = requestAnimationFrame(upload)
+          scheduleRestoration(upload)
         } else if (!finish()) return false
         return true
       } catch (error) {
@@ -909,7 +910,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
                 throw new Error('Invalid catalog epoch transfer window or coordinates')
               }
               epochTiles.push(response); nextEpochTileRow += response.count
-              if (!epochFrame) epochFrame = requestAnimationFrame(flushEpochTile)
+              scheduleEpochUpload()
             } else {
               if (epochTiles.length || response.count !== updatedRows || updatedRows !== count.drawnRows || nextEpochTileRow !== count.drawnRows ||
                   observedBlock !== epochBlockCounts.length || observedBlockRows !== 0) throw new Error('Catalog epoch completed before upload')
@@ -1000,7 +1001,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           if (!acceptingTiles) return
           if (pendingTiles.length >= CATALOG_TRANSFER_WINDOW) { fail(new Error('Catalog transfer window exceeded')); return }
           pendingTiles.push(response)
-          if (!frameId) frameId = requestAnimationFrame(flushTiles)
+          scheduleTiles()
         } else {
           // Cancellation/failure can happen after the worker posted its last
           // message. A queued terminal response must not revive that load.
@@ -1114,10 +1115,10 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       drawRef.current = null
       epochRef.current = null
       appendRef.current = null
-      if (epochFrame) cancelAnimationFrame(epochFrame)
+      scheduleEpochUpload.cancel()
       if (followFrame) cancelAnimationFrame(followFrame)
-      if (frameId) cancelAnimationFrame(frameId)
-      if (renderObservationFrame) cancelAnimationFrame(renderObservationFrame)
+      scheduleTiles.cancel()
+      renderObservation?.stop()
       terminateWorker()
       viewport.dispose()
       stopObservingContext()

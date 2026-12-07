@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import capacity from '../../data/gaiaCapacity.json'
 import { memoLast, type Memo } from '@dajiaohuang/orbcraft/data/cache'
+import { frameCoalesce } from '@dajiaohuang/orbcraft/data/concurrency'
 import { buildGaiaScreenPointIndex } from '../../lib/gaiaPointPicking'
 
 // These are allocation policies, not measured total GPU/driver memory bounds.
@@ -39,11 +40,13 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
     let texture: WebGLTexture | null = null, framebuffer: WebGLFramebuffer | null = null
     let stopObservingContext: (() => void) | undefined
     let hostViewport: ReturnType<typeof mountViewport> | undefined
-    let disposed = false, presentationFrame: number | undefined
+    let disposed = false, present: () => boolean = () => false
+    // At most one presentation per animation frame.
+    const presentation = frameCoalesce(() => { present() })
     const dispose = () => {
       if (disposed) return
       disposed = true
-      if (presentationFrame !== undefined) cancelAnimationFrame(presentationFrame)
+      presentation.cancel()
       hostViewport?.dispose(); stopObservingContext?.()
       state.current = null
       if (buffer) gl.deleteBuffer(buffer)
@@ -90,11 +93,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
       const location = gl.getAttribLocation(program, 'point'); gl.enableVertexAttribArray(location); gl.vertexAttribPointer(location,3,gl.FLOAT,false,0,0)
       const zoomLocation = gl.getUniformLocation(program,'zoom'), densityLocation = gl.getUniformLocation(program,'density')
       let targetWidth = 0, targetHeight = 0
-      const cancelPresentation = () => {
-        if (presentationFrame === undefined) return
-        cancelAnimationFrame(presentationFrame); presentationFrame = undefined
-      }
-      const present = () => {
+      present = () => {
         if (disposed) return false
         try {
           if (!framebuffer || targetWidth < 1 || targetHeight < 1) throw new Error('Gaia persistent render target is unavailable')
@@ -112,13 +111,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
           return true
         } catch (error) { fail(error); return false }
       }
-      const schedulePresentation = () => {
-        if (disposed || presentationFrame !== undefined) return
-        presentationFrame = requestAnimationFrame(() => {
-          presentationFrame = undefined
-          present()
-        })
-      }
+      const schedulePresentation = () => { if (!disposed) presentation() }
       const draw = (verifyGpu = true, appended?: { first: number; count: number }) => {
         if (disposed) return false
         try {
@@ -153,7 +146,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
           if (gl.isContextLost()) throw new Error('Gaia graphics context is lost')
           if (verifyGpu && gl.getError() !== gl.NO_ERROR) throw new Error('Gaia graphics draw failed; chunk was not acknowledged')
           if (resized || zoomChanged || !appended) {
-            cancelPresentation()
+            presentation.cancel()
             if (!present()) return false
             if (verifyGpu && gl.getError() !== gl.NO_ERROR) throw new Error('Gaia graphics composite failed; chunk was not acknowledged')
           } else schedulePresentation()

@@ -87,10 +87,6 @@ export default defineConfig(({ command }) => {
         test: (id) => id.replace(/\\/g, '/').includes('/node_modules/procedural-planets/'),
         includeDependenciesRecursively: false,
       }, {
-        name: 'orbcraft',
-        test: (id) => id.replace(/\\/g, '/').includes('/node_modules/@dajiaohuang/orbcraft/'),
-        includeDependenciesRecursively: false,
-      }, {
         // Both render libraries extend Three classes at module initialization.
         name: 'three',
         test: (id) => id.replace(/\\/g, '/').includes('/node_modules/three/'),

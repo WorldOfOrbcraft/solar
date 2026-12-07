@@ -45,7 +45,8 @@ export function useCatalogPointWorker(records: AsteroidRecord[], julianDay: numb
       })
       return () => { active = false }
     }
-    const scheduler = createCatalogPointWorkerScheduler((request, transfer) => worker.postMessage(request, transfer ?? []), {
+    // The scheduler owns the worker's messages and terminates it on release.
+    const scheduler = createCatalogPointWorkerScheduler(worker, {
       onProgress: (value) => setProgress(value),
       onResult: (result) => {
         setComputed({ ...result, records })
@@ -55,10 +56,8 @@ export function useCatalogPointWorker(records: AsteroidRecord[], julianDay: numb
       onError: (message) => fail(message),
     }, mode)
     const release = () => {
-      scheduler.reset(false)
       if (schedulerRef.current === scheduler) schedulerRef.current = null
-      worker.onmessage = null; worker.onerror = null; worker.onmessageerror = null
-      worker.terminate()
+      scheduler.dispose()
     }
     const fail = (message: string) => {
       if (!active || failed) return
@@ -69,13 +68,6 @@ export function useCatalogPointWorker(records: AsteroidRecord[], julianDay: numb
       setError(message)
     }
     schedulerRef.current = scheduler
-    worker.onmessage = (event: MessageEvent) => {
-      if (!active || failed) return
-      try { scheduler.handle(event.data) }
-      catch (error) { fail(error instanceof Error ? error.message : String(error)) }
-    }
-    worker.onerror = (event) => fail(event.message || 'Catalog point propagation failed')
-    worker.onmessageerror = () => fail('Catalog point worker response could not be decoded')
     try {
       const elements = new Float64Array(records.length * CATALOG_ELEMENT_STRIDE)
       let maximumSpeed = 0, hasCompleteSpeedBound = true

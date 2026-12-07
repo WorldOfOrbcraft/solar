@@ -292,9 +292,9 @@ export type CatalogSampleArtifact = {
   count: number
 }
 
+/** One scan call over orbcraft's WorkerRpc protocol; progress arrives as partial replies. */
 export type CatalogScanWorkerRequest = {
   type: 'scan'
-  requestId: number
   scanKey: string
   manifest: AsteroidManifest
   filters: CatalogFilters
@@ -302,20 +302,11 @@ export type CatalogScanWorkerRequest = {
   candidateLocators?: Uint32Array
 }
 
-export type CatalogScanWorkerCancelRequest = {
-  type: 'cancel'
-  requestId: number
-}
-
 export type CatalogScanWorkerResponse = {
-  type: 'progress' | 'result' | 'error'
-  requestId: number
   scanKey: string
-  progress?: number
-  total?: number
+  total: number
   records?: AsteroidRecord[]
   locators?: Uint32Array
-  error?: string
 }
 
 export type DatasetVersion = {

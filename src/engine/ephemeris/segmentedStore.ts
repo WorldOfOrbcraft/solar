@@ -1,4 +1,4 @@
-import { decodeGzipBytes, readMaybeGzip } from '@dajiaohuang/orbcraft/data/stream'
+import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { lazyOnce, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
@@ -8,7 +8,7 @@ import { utcJulianDayToEt } from './timeScales'
 import type { CelestialBody } from '../../types'
 import { propagateTwoBody, type ForecastWindow } from './twoBodyForecast'
 import { decodeApproximationBinary } from './approximationBinary'
-import { assertSha256, isGzip, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { assertSha256, fetchJson, isGzip, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 
 export type ApproximationChunk = { path: string; bytes: number; sha256: string; startEt: number; endEt: number;
   segmentCount: number; sampledPositionErrorKm: number; sampledVelocityErrorKmS: number; encoding?: 'binary-chebyshev-v1' }
@@ -76,15 +76,13 @@ export function approximationRequestKey(selected: readonly CelestialBody[], utcJ
   return JSON.stringify([...paths].sort())
 }
 
-async function responseBytes(path: string, limit: number) {
-  const response = await fetch(`${root()}${path.split('/').map(encodeURIComponent).join('/')}`, { redirect: 'error', cache: 'no-cache' })
-  if (!response.ok || !response.body) throw new Error(`Approximation HTTP ${response.status}: ${path}`)
-  // Handle both gzip files and hosts that already applied Content-Encoding.
-  return new Uint8Array(await readMaybeGzip(response.body, { maximumEncodedBytes: limit }))
-}
 // One shared manifest load; a failed load is retried by the next caller.
 const manifestLoad = lazyOnce(async () => {
-    const pointer = JSON.parse(new TextDecoder().decode(await responseBytes('index.json', 1024))) as { path: string; bytes: number; sha256: string }
+    // The mutable delivery pointer; everything it names is pinned by SHA-256.
+    const pointer = await fetchJson<{ path: string; bytes: number; sha256: string }>(`${root()}index.json`, {
+      maximumBytes: 1024, init: { redirect: 'error', cache: 'no-cache' },
+      createError: failure => new Error(failure.kind === 'status' ? `Approximation HTTP ${failure.status}: index.json` : 'Invalid approximation delivery index'),
+    })
     if (!/^manifests\/[a-f0-9]{64}\.json\.gz$/.test(pointer.path) || !isSha256Hex(pointer.sha256)
       || pointer.path !== `manifests/${pointer.sha256}.json.gz` || !Number.isSafeInteger(pointer.bytes)
       || pointer.bytes <= 0 || pointer.bytes > 16 * 1048576) throw new Error('Invalid approximation delivery index')

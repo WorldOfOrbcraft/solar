@@ -8,9 +8,8 @@ import type { CelestialBody } from '../../types'
 import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
-import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
-import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
-import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
+import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights, throttle } from '@dajiaohuang/orbcraft/data/concurrency'
+import { assertSha256, fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
 import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
@@ -59,13 +58,12 @@ const listeners = new Set<() => void>()
 let snapshot = { revision: 0, loading: 0, error: null as string | null }
 let pendingPublish: Partial<typeof snapshot> | null = null
 let pendingInvalidation = false
-let publishTimer: ReturnType<typeof setTimeout> | null = null
 const emit = (patch: Partial<typeof snapshot>, invalidates = false) => {
   snapshot = { ...snapshot, ...patch, revision: snapshot.revision + (invalidates ? 1 : 0) }
   listeners.forEach((listener) => listener())
 }
 const flushPendingPublish = () => {
-  if (publishTimer !== null) { clearTimeout(publishTimer); publishTimer = null }
+  publishLater.cancel()
   if (!pendingPublish) return
   const patch = pendingPublish
   pendingPublish = null
@@ -77,11 +75,12 @@ const publish = (patch: Partial<typeof snapshot> = {}, invalidates = false) => {
   flushPendingPublish()
   emit({ ...patch, loading: patch.loading ?? loadingCount }, invalidates)
 }
+// Coalesce load progress into one publish 100 ms after the first change.
+const publishLater = throttle(() => flushPendingPublish(), 100, { leading: false })
 const publishSoon = (patch: Partial<typeof snapshot> = {}, invalidates = false) => {
   pendingPublish = { ...pendingPublish, ...patch, loading: loadingCount }
   pendingInvalidation ||= invalidates
-  if (publishTimer !== null) return
-  publishTimer = setTimeout(flushPendingPublish, 100)
+  publishLater()
 }
 export const subscribeEphemerides = (listener: () => void) => { listeners.add(listener); return () => { listeners.delete(listener) } }
 export const getEphemerisSnapshot = () => snapshot
@@ -146,27 +145,16 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
   let retained = false
   try {
     release = reserveKernelBuffers(file.bytes)
-    const response = await fetch(`${import.meta.env.BASE_URL}data/ephemerides/${file.path}`, { signal: deadline.signal })
-    try {
-      checkDeadline()
-      if (!response.ok) throw new Error(`Ephemeris ${file.id}: HTTP ${response.status}`)
-    } catch (error) {
-      // Cleanup must not replace the original fetch failure.
-      await response.body?.cancel().catch(() => undefined)
-      throw error
-    }
-    if (!response.body) throw new Error(`Ephemeris ${file.id}: response body unavailable`)
-    let buffer: ArrayBuffer
-    try {
-      buffer = await readBoundedStream(response.body, file.bytes, deadline.signal, { expectedBytes: file.bytes })
-    } catch (error) {
-      if (error instanceof ByteLimitError) throw new Error(`Ephemeris ${file.id}: oversized response`, { cause: error })
-      throw error
-    }
+    // Size and SHA-256 are checked on the bytes as transmitted; a kernel is never gzip.
+    const buffer = await fetchVerified({ url: `${import.meta.env.BASE_URL}data/ephemerides/${file.path}`, sha256: file.sha256, sourceBytes: file.bytes }, {
+      maximumBytes: file.bytes, signal: deadline.signal, keepEncoded: true,
+      createError: failure => new Error(failure.kind === 'http' ? `Ephemeris ${file.id}: HTTP ${failure.status}`
+        : failure.kind === 'limit' ? `Ephemeris ${file.id}: oversized response`
+          : failure.kind === 'size' ? `Ephemeris ${file.id}: truncated response`
+            : failure.kind === 'sha256' ? `Ephemeris ${file.id}: checksum mismatch` : `Ephemeris ${file.id}: unexpected response`),
+    })
     checkDeadline()
-    if (buffer.byteLength !== file.bytes) throw new Error(`Ephemeris ${file.id}: truncated response`)
-    const digest = await assertSha256(buffer, file.sha256, `Ephemeris ${file.id}`, () => new Error(`Ephemeris ${file.id}: checksum mismatch`))
-    checkDeadline()
+    const digest = file.sha256
     const kernel = new SpkKernel(buffer)
     checkDeadline()
     // A direct installer may have supplied this identity while fetch awaited.

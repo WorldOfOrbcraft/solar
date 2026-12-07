@@ -1,12 +1,11 @@
 import type { CatalogPointMode } from '../engine/ephemeris/catalogPoints'
 
+/** Calls over orbcraft's WorkerRpc protocol. `initialize` replaces the worker's element
+ * set; `compute` propagates it to one epoch and reports progress as partial replies. */
 export type CatalogPointWorkerRequest =
-  | { type: 'initialize'; requestId: number; elements: Float64Array }
-  | { type: 'reset'; requestId: number }
-  | { type: 'compute'; requestId: number; julianDay: number; mode: CatalogPointMode }
+  | { op: 'initialize'; elements: Float64Array }
+  | { op: 'compute'; julianDay: number; mode: CatalogPointMode }
 
 export type CatalogPointWorkerResponse =
-  | { type: 'initialized'; requestId: number }
-  | { type: 'progress'; requestId: number; progress?: number }
-  | { type: 'result'; requestId: number; progress?: number; julianDay: number; mode: CatalogPointMode; positions: Float64Array }
-  | { type: 'error'; requestId: number; error?: string }
+  | { op: 'initialized' }
+  | { op: 'computed'; julianDay: number; mode: CatalogPointMode; positions: Float64Array }

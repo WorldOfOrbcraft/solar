@@ -2,6 +2,8 @@
 
 import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson } from '../data/cache/indexedDb'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { linkSignals } from '@dajiaohuang/orbcraft/data/concurrency'
+import { LatestRequestGate, serveWorkerRpc } from '@dajiaohuang/orbcraft/render/worker'
 import { validateBinaryElements } from '../lib/catalogLoader'
 import { validateCatalogMetadata, validateCatalogRecords } from '../lib/catalogRecordValidation'
 import { bindCatalogChecksums, catalogSha256 } from '../lib/catalogIntegrity'
@@ -12,17 +14,18 @@ import type {
   AsteroidIndexEntry,
   AsteroidRecord,
   CatalogLocator,
-  CatalogScanWorkerCancelRequest,
   CatalogScanWorkerRequest,
   CatalogScanWorkerResponse,
 } from '../types'
 
-const workerScope = self as DedicatedWorkerGlobalScope
 const MAX_COMPACT_INDEX_ENTRIES = 2
 // A stored buffer is revalidated on every hit; only a hit that passed refreshes it.
 const compactIndexCache = ByteCache.count<ArrayBuffer, string>(MAX_COMPACT_INDEX_ENTRIES)
-let activeRequestId = 0
-let activeController: AbortController | null = null
+// Latest only: a new scan stops the previous one, which then replies with an AbortError.
+const latest = new LatestRequestGate()
+const SUPERSEDED = 'Catalog scan was superseded'
+type ScanRun = { current(): boolean; progress(value: number): void; result?: CatalogScanWorkerResponse }
+const scans = new WeakMap<CatalogScanWorkerRequest, ScanRun>()
 
 function chunkId(index: number) {
   return `chunk-${String(index).padStart(4, '0')}`
@@ -33,7 +36,16 @@ function yieldToWorker() {
 }
 
 function isCancelled(request: CatalogScanWorkerRequest) {
-  return activeRequestId !== request.requestId
+  return !scans.get(request)?.current()
+}
+
+function report(request: CatalogScanWorkerRequest, progress: number) {
+  if (!isCancelled(request)) scans.get(request)!.progress(progress)
+}
+
+function finish(request: CatalogScanWorkerRequest, result: CatalogScanWorkerResponse) {
+  const run = scans.get(request)
+  if (run?.current()) run.result = result
 }
 
 function binaryValues(metadata: AsteroidIndexEntry[], buffer: ArrayBuffer) {
@@ -133,10 +145,7 @@ function postLocatorResult(request: CatalogScanWorkerRequest, total: number, sam
   const records = retained?.size === sampled.length
     ? sampled.map(locator => retained.get(`${locator.chunkIndex}:${locator.rowIndex}`)!)
     : undefined
-  workerScope.postMessage({
-    type: 'result', requestId: request.requestId, scanKey: request.scanKey,
-    progress: 1, total, locators, ...(records ? { records } : {}),
-  } satisfies CatalogScanWorkerResponse, [locators.buffer])
+  finish(request, { scanKey: request.scanKey, total, locators, ...(records ? { records } : {}) })
 }
 
 async function loadScanChecksums(request: CatalogScanWorkerRequest, signal: AbortSignal) {
@@ -221,10 +230,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
     if (coarse('', orbitClassCode, magnitudeValue, semiMajorAxisAU, 0, 0)) admittedChunks.add(chunkIndex)
     if (candidateIndex > 0 && candidateIndex % progressInterval === 0) {
       if (isCancelled(request)) return true
-      workerScope.postMessage({
-        type: 'progress', requestId: request.requestId, scanKey: request.scanKey,
-        progress: .25*candidateIndex / Math.max(candidateCount, 1),
-      } satisfies CatalogScanWorkerResponse)
+      report(request, .25*candidateIndex / Math.max(candidateCount, 1))
       await yieldToWorker()
     }
   }
@@ -263,8 +269,7 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
       retainedRecords.clear()
     }
     completedChunks++
-    workerScope.postMessage({ type: 'progress', requestId: request.requestId, scanKey: request.scanKey,
-      progress: .25+.75*completedChunks/Math.max(1, admittedChunks.size) } satisfies CatalogScanWorkerResponse)
+    report(request, .25+.75*completedChunks/Math.max(1, admittedChunks.size))
     await yieldToWorker()
   }
   if (!isCancelled(request)) postLocatorResult(request, total, sampler.values(), retainRecords ? retainedRecords : undefined)
@@ -272,7 +277,6 @@ async function scanCompactIndex(request: CatalogScanWorkerRequest, signal: Abort
 }
 
 async function scan(request: CatalogScanWorkerRequest, signal: AbortSignal) {
-  activeRequestId = request.requestId
   const { totalCount, chunkCount, chunkSize } = request.manifest
   if (!Number.isSafeInteger(totalCount) || totalCount < 0 || !Number.isSafeInteger(chunkSize) || chunkSize < 1 ||
       !Number.isSafeInteger(chunkCount) || chunkCount < 0 || chunkCount > 0x100000000 || chunkSize > 0x100000000 ||
@@ -314,10 +318,7 @@ async function scan(request: CatalogScanWorkerRequest, signal: AbortSignal) {
         retainRecords = false
         retainedRecords.clear()
       }
-      workerScope.postMessage({
-        type: 'progress', requestId: request.requestId, scanKey: request.scanKey,
-        progress: (index + 1) / Math.max(request.manifest.chunkCount, 1),
-      } satisfies CatalogScanWorkerResponse)
+      report(request, (index + 1) / Math.max(request.manifest.chunkCount, 1))
       await yieldToWorker()
     }
     if (!isCancelled(request)) postLocatorResult(request, total, sampler.values(), retainRecords ? retainedRecords : undefined)
@@ -341,35 +342,30 @@ async function scan(request: CatalogScanWorkerRequest, signal: AbortSignal) {
       total += 1
       sampler.add(record)
     }
-    workerScope.postMessage({
-      type: 'progress', requestId: request.requestId, scanKey: request.scanKey,
-      progress: (index + 1) / Math.max(request.manifest.chunkCount, 1),
-    } satisfies CatalogScanWorkerResponse)
+    report(request, (index + 1) / Math.max(request.manifest.chunkCount, 1))
     await yieldToWorker()
   }
-  if (!isCancelled(request)) workerScope.postMessage({
-    type: 'result', requestId: request.requestId, scanKey: request.scanKey,
-    progress: 1, total, records: sampler.values(),
-  } satisfies CatalogScanWorkerResponse)
+  finish(request, { scanKey: request.scanKey, total, records: sampler.values() })
 }
 
-workerScope.onmessage = (event: MessageEvent<CatalogScanWorkerRequest | CatalogScanWorkerCancelRequest>) => {
-  if (event.data.type === 'cancel') {
-    if (activeRequestId === event.data.requestId) { activeRequestId = 0; activeController?.abort(); activeController = null }
-    return
+serveWorkerRpc<CatalogScanWorkerRequest, CatalogScanWorkerResponse>(async (request, context) => {
+  const run = latest.begin()
+  // A cancel message from the page stops this scan too.
+  const link = linkSignals([context.signal], run.controller)
+  const job: ScanRun = { current: () => latest.isCurrent(run), progress: value => context.progress(value) }
+  scans.set(request, job)
+  try {
+    await scan(request, run.controller.signal)
+    if (!job.current() || !job.result) throw new Error(SUPERSEDED)
+    return job.result
+  } catch (error) {
+    if (!job.current()) throw new Error(SUPERSEDED, { cause: error })
+    throw error
+  } finally {
+    link.unlink()
+    // Also stops a sibling shard read when metadata or binary failed.
+    latest.cancel(run)
   }
-  const request = event.data
-  activeController?.abort()
-  const controller = new AbortController()
-  activeController = controller
-  void scan(request, controller.signal).catch((error: unknown) => {
-    controller.abort() // Also stop a sibling shard if metadata or binary fails.
-    if (isCancelled(request)) return
-    workerScope.postMessage({
-      type: 'error', requestId: request.requestId, scanKey: request.scanKey,
-      error: error instanceof Error ? error.message : String(error),
-    } satisfies CatalogScanWorkerResponse)
-  }).finally(() => { if (activeController === controller) activeController = null })
-}
+}, { transfer: result => (result as CatalogScanWorkerResponse).locators ? [(result as CatalogScanWorkerResponse).locators!.buffer] : [] })
 
 export {}

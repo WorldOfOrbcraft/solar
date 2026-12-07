@@ -4,7 +4,7 @@ import capacity from '../data/gaiaCapacity.json'
 import type { GaiaSourceCache } from './gaiaCache'
 import { fetchVerified, sha256Hex, type VerificationFailure, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { ByteLimitError } from '@dajiaohuang/orbcraft/data/stream'
-import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Admission, deadlineSignal, linkSignals, raceAbort, VectorAdmission } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export type GaiaChunkDescriptor = { path: string; sha256: string; bytes: number; rows: number; raRangeDeg: [number, number]; decRangeDeg: [number, number] }
 export type GaiaManifest = { schemaVersion: 1 | 2; catalog: 'Gaia DR3'; frame: 'ICRS'; referenceEpochJulianYear: 2016; referenceEpochTimeScale: 'TCB'; rows: number; chunks: GaiaChunkDescriptor[]; catalogCompletenessCertified: false; queryCountMatched?: true; rowCountEvidence?: { method: 'top-plus-one-sentinel'; limit: number; returnedRows: number; overflow: false }; settings: { raDeg: number; decDeg: number; radiusDeg: number; maxMagnitude: number; maxRows: number } }
@@ -42,19 +42,9 @@ function hasExactEnumerableColumns(row: object, keys: ReadonlySet<string>) {
  * but do not let it prevent cancellation. */
 function consumeUntilAbort(consume: () => Promise<void>, signal: AbortSignal): Promise<void> {
   cancelled(signal)
-  return new Promise<void>((resolve, reject) => {
-    let settled = false
-    const finish = (failed: boolean, error?: unknown) => {
-      if (settled) return
-      settled = true
-      signal.removeEventListener('abort', abort)
-      if (failed) reject(error)
-      else resolve()
-    }
-    const abort = () => finish(true, new DOMException('Gaia loading cancelled', 'AbortError'))
-    signal.addEventListener('abort', abort, { once: true })
-    if (signal.aborted) { abort(); return }
-    Promise.resolve().then(() => { cancelled(signal); return consume() }).then(() => finish(false), error => finish(true, error))
+  return raceAbort(Promise.resolve().then(() => { cancelled(signal); return consume() }), signal).catch(error => {
+    if (signal.aborted && error === signal.reason) cancelled(signal)
+    throw error
   })
 }
 export async function gaiaHash(bytes: Uint8Array) {
@@ -182,55 +172,28 @@ export async function streamGaiaChunks(options: {
   if (!['https:', 'http:'].includes(base.protocol) || base.username || base.password || base.search || base.hash || !base.pathname.endsWith('/')) throw new Error('Invalid Gaia chunk base URL')
   const selected = selectGaiaChunks(manifest, region), totalBytes = selected.reduce((sum,c) => sum+c.bytes, 0)
   if (totalBytes > maxTotalBytes || selected.some(c => c.bytes > maxInFlightBytes || c.rows > maxInFlightRows)) throw new Error('Selected Gaia data exceeds loading budget')
-  const controller = new AbortController(), abort = () => controller.abort()
-  signal.addEventListener('abort', abort, { once: true }); if (signal.aborted) abort()
+  // The deadlines below abort this controller too, so it is passed in explicitly.
+  const controller = new AbortController(), link = linkSignals([signal], controller), abort = () => link.abort()
   let verifiedRows = 0, verifiedChunks = 0, peakReservedBytes = 0, peakReservedRows = 0, cacheHits = 0
   let cacheHitBytes = 0, sourceReadChunks = 0, sourceReadBytes = 0
   const sourceIds = new Set<bigint>()
   const active = new Set<Promise<void>>()
-  const consumerSlotWaiters = new Set<() => void>()
-  let reservedBytes = 0, reservedRows = 0, peakActiveChunks = 0
-  let activeConsumers = 0
+  // One reservation per chunk job, kept through decoding and serial consumption.
+  const budget = new VectorAdmission({ bytes: maxInFlightBytes, rows: maxInFlightRows, count: concurrency })
+  const consumerSlots = new Admission(consumerConcurrency)
+  let peakActiveChunks = 0
   let failed = false, failure: unknown
   let consumerStarts = Promise.resolve()
-  const acquireConsumerSlot = async () => {
-    while (activeConsumers >= consumerConcurrency) {
-      controller.signal.throwIfAborted()
-      await new Promise<void>((resolve, reject) => {
-        let settled = false
-        const finish = (error?: unknown) => {
-          if (settled) return
-          settled = true
-          consumerSlotWaiters.delete(wake)
-          controller.signal.removeEventListener('abort', abort)
-          if (error !== undefined) reject(error)
-          else resolve()
-        }
-        const wake = () => finish()
-        const abort = () => finish(controller.signal.reason ?? new DOMException('Gaia chunk consumer cancelled', 'AbortError'))
-        consumerSlotWaiters.add(wake)
-        controller.signal.addEventListener('abort', abort, { once: true })
-        if (activeConsumers < consumerConcurrency) wake()
-        if (controller.signal.aborted) abort()
-      })
-    }
-    controller.signal.throwIfAborted()
-    activeConsumers++
-  }
-  const releaseConsumerSlot = () => {
-    activeConsumers--
-    for (const wake of [...consumerSlotWaiters]) wake()
-  }
-  const launch = (descriptor: GaiaChunkDescriptor) => {
+  const launch = (descriptor: GaiaChunkDescriptor, releaseReservation: () => void) => {
     // Reserve this descriptor's decode/callback start position at admission,
     // before its asynchronous read can finish out of order.
     const previousConsumerStart = consumerStarts
     let releaseConsumerStart!: () => void
     let consumerStartReleased = false
     consumerStarts = new Promise<void>(resolve => { releaseConsumerStart = resolve })
-    reservedBytes += descriptor.bytes; reservedRows += descriptor.rows
-    peakReservedBytes = Math.max(peakReservedBytes, reservedBytes)
-    peakReservedRows = Math.max(peakReservedRows, reservedRows)
+    const { used } = budget.diagnostics
+    peakReservedBytes = Math.max(peakReservedBytes, used.bytes)
+    peakReservedRows = Math.max(peakReservedRows, used.rows)
     const job = (async () => {
       // The deadline aborts the shared controller, so a late job also stops its peers.
       const deadline = deadlineSignal(30000, { controller, reason: () => new Error('Gaia chunk deadline exceeded') })
@@ -274,7 +237,7 @@ export async function streamGaiaChunks(options: {
           deadline.restart()
         }
         check()
-        await acquireConsumerSlot()
+        const releaseConsumerSlot = await consumerSlots.acquire(controller.signal)
         try {
           const chunk = await decodeVerifiedChunk(bytes!, descriptor, manifest.settings, controller.signal, manifest.schemaVersion, includeDirections, retainSourceIdStrings)
           check()
@@ -301,7 +264,7 @@ export async function streamGaiaChunks(options: {
       abort()
       if (!consumerStartReleased) { releaseConsumerStart(); consumerStartReleased = true }
     }).finally(() => {
-      reservedBytes -= descriptor.bytes; reservedRows -= descriptor.rows
+      releaseReservation()
       active.delete(job)
       onReservationChange?.(-descriptor.bytes, -descriptor.rows, -1)
     })
@@ -311,18 +274,17 @@ export async function streamGaiaChunks(options: {
   }
   try {
     let offset = 0
-    while (offset < selected.length || active.size) {
+    while (offset < selected.length) {
       if (failed) throw failure
       cancelled(controller.signal)
-      while (offset < selected.length && active.size < concurrency) {
-        const next = selected[offset]
-        if (reservedBytes+next.bytes > maxInFlightBytes || reservedRows+next.rows > maxInFlightRows) break
-        launch(next); offset++
-      }
-      // Each descriptor fits an empty budget. Keep its reservation through
-      // decoding and serial consumption, releasing it only when the job ends.
-      if (active.size) await Promise.race(active)
+      // Each descriptor fits an empty budget; admission keeps descriptor order.
+      const next = selected[offset]
+      let release: () => void
+      try { release = await budget.acquire({ bytes: next.bytes, rows: next.rows, count: 1 }, controller.signal) }
+      catch (error) { if (failed) throw failure; cancelled(controller.signal); throw error }
+      launch(next, release); offset++
     }
+    while (active.size) await Promise.race(active)
     if (failed) throw failure
     cancelled(controller.signal)
     return {
@@ -343,5 +305,5 @@ export async function streamGaiaChunks(options: {
       cacheRetainedBytes: cache?.retainedBytes ?? 0,
       epochJulianYear: 2016 as const, catalogCompletenessCertified: false as const,
     }
-  } finally { abort(); await Promise.all(active); signal.removeEventListener('abort', abort) }
+  } finally { abort(); await Promise.all(active) }
 }

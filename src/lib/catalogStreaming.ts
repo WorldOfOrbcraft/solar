@@ -15,8 +15,9 @@ import { bindCatalogChecksums, type CatalogChecksums } from './catalogIntegrity'
 import { validateCatalogMetadataRow } from './catalogRecordValidation'
 import type { AsteroidIndexEntry, AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
 import { assertSha256, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
-import { Admission, deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Admission, deadlineSignal, linkSignals } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { partitionPoint } from '@dajiaohuang/orbcraft/data/shards'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 
 export const CATALOG_STREAM_CONCURRENCY = 4
@@ -228,13 +229,8 @@ export function planCatalogStream(manifest: AsteroidManifest, requestedRows: num
   // Spatial winner priority uses one bit per possible representative. Solve
   // the small monotone capacity equation so its rounded bitmap is charged to
   // the admitted capacity, rather than over-reserving one byte per body.
-  let lowerCapacity = 0, upperCapacity = maximumCapacity
-  while (lowerCapacity < upperCapacity) {
-    const candidate = Math.ceil((lowerCapacity + upperCapacity) / 2)
-    if (fixed + Math.ceil(candidate / 8) + candidate * perPoint <= budgetBytes) lowerCapacity = candidate
-    else upperCapacity = candidate - 1
-  }
-  const capacity = lowerCapacity, winnerPriorityBytes = Math.ceil(capacity / 8)
+  const capacity = partitionPoint(maximumCapacity, index => fixed + Math.ceil((index + 1) / 8) + (index + 1) * perPoint <= budgetBytes)
+  const winnerPriorityBytes = Math.ceil(capacity / 8)
   const maximumEpochBlocks = retainEpochs
     ? Math.ceil(capacity/CATALOG_EPOCH_TILE_ROWS)+Math.min(chunkCount,capacity)+appendRows
     : chunkCount+appendRows
@@ -375,15 +371,14 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     }
   }
   const hasCandidate = (row: number) => !candidates || Boolean(candidates[row >> 3] & (1 << (row & 7)))
-  const controller = new AbortController(), abort = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', abort, { once: true })
+  const controller = linkSignals([signal])
   const sourceCache = options.sourceCache ? sourceCaches.get(options.sourceCache) : undefined
   let releaseSourceCache: (() => void) | undefined
   try {
     if (options.sourceCache && (!sourceCache || manifest.totalCount*24 > sourceCache.maximumIndexBytes)) throw unavailableSourceCache()
     releaseSourceCache = await sourceCache?.lease.acquire()
   } catch (error) {
-    signal.removeEventListener('abort',abort)
+    controller.unlink()
     throw error
   }
   const binaryWindow = createShardWindow<number, ArrayBuffer>({
@@ -738,7 +733,6 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     sourceCache?.clear()
     throw error
   } finally {
-    signal.removeEventListener('abort', abort)
     controller.abort()
     try {
       await binaryWindow.close()

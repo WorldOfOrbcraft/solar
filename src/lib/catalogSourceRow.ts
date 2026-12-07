@@ -1,17 +1,9 @@
 import type { CatalogLocator } from '../types'
+import { countSetBits } from '@dajiaohuang/orbcraft/terrain/grid'
 import type { CatalogSourceSelection } from './catalogStreaming'
 
-function population(value: number) {
-  const pairs = value-((value >>> 1)&0x55), groups = (pairs&0x33)+((pairs >>> 2)&0x33)
-  return (groups+(groups >>> 4))&0x0f
-}
-
-/** Number of set bits in a source-row bitmap. */
-export function countMaskRows(mask: Uint8Array) {
-  let count = 0
-  for (const value of mask) count += population(value)
-  return count
-}
+// Set bits per byte value, for scans that step one mask byte at a time.
+const BYTE_BITS = Uint8Array.from({ length: 256 }, (_, value) => countSetBits(Uint8Array.of(value)))
 
 export const CATALOG_SOURCE_RANK_BLOCK_BYTES = 256
 
@@ -22,7 +14,7 @@ export function catalogSourceLocator(selection: CatalogSourceSelection, ordinal:
   let remaining = ordinal
   for (const shard of selection.shards) {
     for (let byte = 0; byte < shard.selectedRows.length; byte++) {
-      const value = shard.selectedRows[byte], count = population(value)
+      const value = shard.selectedRows[byte], count = BYTE_BITS[value]
       if (remaining >= count) { remaining -= count; continue }
       for (let bit = 0; bit < 8; bit++) {
         if (value & (1 << bit)) {
@@ -48,9 +40,9 @@ export function createCatalogSourceRowLookup(selection: CatalogSourceSelection) 
     }
     const prefix = new Uint32Array(Math.ceil(mask.length / CATALOG_SOURCE_RANK_BLOCK_BYTES))
     let count = 0
-    for (let byte = 0; byte < mask.length; byte++) {
-      if (byte % CATALOG_SOURCE_RANK_BLOCK_BYTES === 0) prefix[byte / CATALOG_SOURCE_RANK_BLOCK_BYTES] = count
-      count += population(mask[byte])
+    for (let block = 0; block < prefix.length; block++) {
+      prefix[block] = count
+      count += countSetBits(mask.subarray(block * CATALOG_SOURCE_RANK_BLOCK_BYTES, (block + 1) * CATALOG_SOURCE_RANK_BLOCK_BYTES))
     }
     shards.set(shard.chunk, { mask, prefix, offset })
     offset += count
@@ -63,9 +55,9 @@ export function createCatalogSourceRowLookup(selection: CatalogSourceSelection) 
     const byte = Math.floor(locator.rowIndex / 8), bit = locator.rowIndex & 7
     if (byte >= shard.mask.length || !(shard.mask[byte] & (1 << bit))) return undefined
     const block = Math.floor(byte / CATALOG_SOURCE_RANK_BLOCK_BYTES)
-    let rank = shard.offset + shard.prefix[block]
-    for (let index = block * CATALOG_SOURCE_RANK_BLOCK_BYTES; index < byte; index++) rank += population(shard.mask[index])
-    return rank + population(shard.mask[byte] & ((1 << bit) - 1))
+    // Rows before this one inside its block (LSB-first, like the upload masks).
+    const blockStart = block * CATALOG_SOURCE_RANK_BLOCK_BYTES
+    return shard.offset + shard.prefix[block] + countSetBits(shard.mask.subarray(blockStart), locator.rowIndex - blockStart * 8)
   }
   return {
     count: offset,
@@ -85,10 +77,9 @@ export function catalogUploadedRow(selection: CatalogSourceSelection, locator: C
     if (shard.chunk === locator.chunkIndex) {
       const byte = Math.floor(locator.rowIndex/8), bit = locator.rowIndex&7
       if (byte >= shard.selectedRows.length || !(shard.selectedRows[byte] & (1 << bit))) return undefined
-      for (let index = 0; index < byte; index++) start += population(shard.selectedRows[index])
-      return start + population(shard.selectedRows[byte] & ((1 << bit)-1))
+      return start + countSetBits(shard.selectedRows, locator.rowIndex)
     }
-    for (const value of shard.selectedRows) start += population(value)
+    start += countSetBits(shard.selectedRows)
   }
   return undefined
 }
@@ -111,9 +102,9 @@ export function catalogUploadedRows(selection: CatalogSourceSelection, locators:
       const value = shard.selectedRows[byte]
       while (cursor < group.length && Math.floor(group[cursor].row/8) === byte) {
         const target = group[cursor++], bit = target.row&7
-        if (value & (1 << bit)) output[target.index] = offset+population(value & ((1 << bit)-1))
+        if (value & (1 << bit)) output[target.index] = offset+BYTE_BITS[value & ((1 << bit)-1)]
       }
-      offset += population(value)
+      offset += BYTE_BITS[value]
     }
   }
   return output

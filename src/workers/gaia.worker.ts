@@ -1,7 +1,7 @@
 /// <reference lib="webworker" />
 import { decodeGaiaManifest, gaiaFetchError, gaiaHash, streamGaiaChunks } from '../lib/gaiaChunks'
 import { fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
-import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { deadlineSignal, raceAbort, VectorAdmission } from '@dajiaohuang/orbcraft/data/concurrency'
 import { GaiaSourceCache } from '../lib/gaiaCache'
 import { packGaiaSourcesAndDisplay } from '../lib/gaiaPackedSources'
 import { planGaiaCollection } from '../lib/gaiaCollection'
@@ -14,7 +14,8 @@ const post = (message: GaiaWorkerResponse, transfer: Transferable[] = []) => sco
 const cache = new GaiaSourceCache()
 type PendingUpload = { finish: (error?: unknown) => void; promise: Promise<void>; rows: number }
 const pendingUploads = new Map<number, PendingUpload>()
-const uploadCreditWaiters: (() => void)[] = []
+// Upload credits: one slot and its rows from the chunk's packing until the page's ACK.
+const uploadBudget = new VectorAdmission({ count: GAIA_UPLOAD_SLOTS, rows: GAIA_UPLOAD_MAX_ROWS })
 let started = false, sequence = 0
 
 type RegionRecord = Extract<GaiaWorkerResponse, { type: 'manifest' }>['regions'][number]
@@ -63,21 +64,9 @@ function planReadGroups(regions: readonly PreparedRegion[]) {
   })
 }
 
-function waitForRegionTurn(turn: Promise<void>, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    let settled = false
-    const finish = (error?: unknown) => {
-      if (settled) return
-      settled = true
-      signal.removeEventListener('abort', cancel)
-      if (error !== undefined) reject(error)
-      else resolve()
-    }
-    const cancel = () => finish(signal.reason ?? new DOMException('Gaia loading cancelled', 'AbortError'))
-    signal.addEventListener('abort', cancel, { once: true })
-    if (signal.aborted) cancel()
-    void turn.then(() => signal.aborted ? cancel() : finish(), finish)
-  })
+async function waitForRegionTurn(turn: Promise<void>, signal: AbortSignal) {
+  await raceAbort(turn, signal)
+  signal.throwIfAborted()
 }
 
 async function fetchRegionManifest(value: string, signal: AbortSignal, checkDeadline: () => void): Promise<PreparedRegion> {
@@ -93,37 +82,15 @@ async function fetchRegionManifest(value: string, signal: AbortSignal, checkDead
     source: { kind: 'remote-url', url: url.href }, baseUrl: new URL('./', url).href }
 }
 
-function wakeUploadCreditWaiters() {
-  while (uploadCreditWaiters.length) uploadCreditWaiters.shift()?.()
-}
-
 function pendingUploadRows() {
   let rows = 0
   for (const upload of pendingUploads.values()) rows += upload.rows
   return rows
 }
 
-async function waitForUploadCredit(signal: AbortSignal, rows: number) {
+function waitForUploadCredit(signal: AbortSignal, rows: number) {
   if (!Number.isSafeInteger(rows) || rows < 1 || rows > GAIA_UPLOAD_MAX_ROWS) throw new Error('Gaia upload row reservation exceeds its budget')
-  while (pendingUploads.size >= GAIA_UPLOAD_SLOTS || pendingUploadRows() + rows > GAIA_UPLOAD_MAX_ROWS) {
-    await new Promise<void>((resolve, reject) => {
-      let settled = false
-      const finish = (error?: unknown) => {
-        if (settled) return
-        settled = true
-        signal.removeEventListener('abort', cancel)
-        const index = uploadCreditWaiters.indexOf(onCredit)
-        if (index >= 0) uploadCreditWaiters.splice(index, 1)
-        if (error !== undefined) reject(error)
-        else resolve()
-      }
-      const cancel = () => finish(signal.reason ?? new DOMException('Gaia loading cancelled', 'AbortError'))
-      const onCredit = () => finish()
-      uploadCreditWaiters.push(onCredit)
-      signal.addEventListener('abort', cancel, { once: true })
-      if (signal.aborted) cancel()
-    })
-  }
+  return uploadBudget.acquire({ count: 1, rows }, signal)
 }
 
 function waitForUpload(
@@ -132,6 +99,7 @@ function waitForUpload(
   signal: AbortSignal,
   controller: AbortController,
   peaks: { pendingChunks: number; pendingInputRows: number },
+  releaseCredit: () => void,
 ): Promise<void> {
   let resolvePromise!: () => void, rejectPromise!: (error: unknown) => void
   const promise = new Promise<void>((resolve, reject) => { resolvePromise = resolve; rejectPromise = reject })
@@ -141,7 +109,7 @@ function waitForUpload(
     settled = true; deadline.clear()
     deadline.signal.removeEventListener('abort', cancel)
     if (pendingUploads.get(sequenceNumber)?.finish === finish) pendingUploads.delete(sequenceNumber)
-    wakeUploadCreditWaiters()
+    releaseCredit()
     if (error !== undefined) rejectPromise(error)
     else resolvePromise()
   }
@@ -261,15 +229,18 @@ scope.onmessage = async event => {
             region: { raStartDeg: 0, raEndDeg: 360, decMinDeg: -90, decMaxDeg: 90, epochJulianYear: 2016 },
             onChunk: async (chunk, chunkSignal) => {
               chunkSignal.throwIfAborted()
-              await waitForUploadCredit(chunkSignal, chunk.descriptor.rows)
-              chunkSignal.throwIfAborted()
-              const packed = await packGaiaSourcesAndDisplay(chunk, region.manifest.schemaVersion,
-                { ...plan.projection, maximumRadiusDeg: capacity.maxProjectionRadiusDegrees }, chunkSignal, seenSourceIds)
+              const releaseCredit = await waitForUploadCredit(chunkSignal, chunk.descriptor.rows)
+              let packed: Awaited<ReturnType<typeof packGaiaSourcesAndDisplay>>
+              try {
+                chunkSignal.throwIfAborted()
+                packed = await packGaiaSourcesAndDisplay(chunk, region.manifest.schemaVersion,
+                  { ...plan.projection, maximumRadiusDeg: capacity.maxProjectionRadiusDegrees }, chunkSignal, seenSourceIds)
+              } catch (error) { releaseCredit(); throw error }
               uniqueRows += packed.sources.rowCount; duplicateRows += packed.duplicateRows
               sequence++
               // Upload ownership outlives the chunk reader, whose signal ends
               // when packing returns. Only the whole load may revoke its ACK.
-              const ack = waitForUpload(sequence, chunk.descriptor.rows, controller.signal, controller, uploadPeaks)
+              const ack = waitForUpload(sequence, chunk.descriptor.rows, controller.signal, controller, uploadPeaks, releaseCredit)
               try {
                 chunkSignal.throwIfAborted()
                 post({ type: 'chunk', catalogIndex, sequence, path: chunk.descriptor.path, inputRows: chunk.descriptor.rows,

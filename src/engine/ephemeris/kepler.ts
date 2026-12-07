@@ -1,3 +1,5 @@
+import { wrapSigned } from '@dajiaohuang/orbcraft'
+
 const TWO_PI = Math.PI * 2
 const MAX_ITERATIONS = 80
 
@@ -8,9 +10,7 @@ export function solveEllipticKeplerRadians(meanAnomaly: number, eccentricity: nu
     throw new RangeError('Elliptic Kepler inputs require a finite mean anomaly and 0 <= e < 1')
   }
   if (trigonometry && trigonometry.length !== 2) throw new RangeError('Kepler trigonometry output must have two values')
-  const wrappedMeanAnomaly = meanAnomaly % TWO_PI
-  const normalizedMeanAnomaly = wrappedMeanAnomaly > Math.PI ? wrappedMeanAnomaly - TWO_PI
-    : wrappedMeanAnomaly < -Math.PI ? wrappedMeanAnomaly + TWO_PI : wrappedMeanAnomaly
+  const normalizedMeanAnomaly = wrapSigned(meanAnomaly, TWO_PI)
   const reflected = normalizedMeanAnomaly < 0
   const reducedMeanAnomaly = Math.abs(normalizedMeanAnomaly)
   if (reducedMeanAnomaly === 0) {

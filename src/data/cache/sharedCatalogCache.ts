@@ -1,5 +1,5 @@
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
-import { mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
+import { linkSignals, mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
 
 /** Decoded catalog values keyed by a string, retained by entry count and an
  * optional deterministic weight (count-only without a budget). `prepare` (e.g.
@@ -27,16 +27,13 @@ export function sharedCatalogCache<T>(maximumEntries: number, prepare: (value: T
 export async function catalogBatch<T>(signal: AbortSignal | readonly AbortSignal[] | undefined, run: (signal: AbortSignal) => Promise<T>) {
   const signals: readonly AbortSignal[] = signal ? ('aborted' in signal ? [signal] : signal) : []
   for (const source of signals) source.throwIfAborted()
-  const controller = new AbortController()
-  const abort = () => controller.abort(signals.find(source => source.aborted)?.reason)
-  for (const source of signals) source.addEventListener('abort', abort, { once: true })
+  const batch = linkSignals(signals)
   try {
-    const result = await run(controller.signal)
-    controller.signal.throwIfAborted()
+    const result = await run(batch.signal)
+    batch.signal.throwIfAborted()
     return result
   } finally {
-    for (const source of signals) source.removeEventListener('abort', abort)
-    controller.abort()
+    batch.abort()
   }
 }
 

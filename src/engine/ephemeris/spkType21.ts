@@ -1,3 +1,5 @@
+import { partitionPoint } from '@dajiaohuang/orbcraft/data/shards';
+
 /** NAIF N0067 SPKR21/SPKE21 extended modified-difference records.
  * The disk tail contains MAXDIM,N; SPKR21's prepended workspace MAXDIM is
  * NOT part of the on-disk difference line. No trajectory refitting occurs.
@@ -64,11 +66,7 @@ function inspectDifferenceLines(read: ReadWord, start: number, end: number, endE
 
 export function evaluateType21(read: ReadWord, start: number, meta: Type21Metadata, et: number, scratch?: Type21Scratch): number[] {
   // First final epoch >= ET, including exact record/directory endpoints.
-  let low = 0, high = meta.recordCount;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (read(meta.epochsAddress + middle) < et) low = middle + 1; else high = middle;
-  }
+  const low = partitionPoint(meta.recordCount, index => read(meta.epochsAddress + index) < et);
   if (low === meta.recordCount) fail('epoch outside record coverage');
   const address = start + low * meta.recordSize, dimension = meta.dimension;
   const at = (offset: number) => read(address + offset);

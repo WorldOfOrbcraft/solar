@@ -3,6 +3,7 @@ import columnsV2 from '../data/gaiaColumnsV2.json'
 import capacity from '../data/gaiaCapacity.json'
 import type { GaiaChunk, GaiaSource } from './gaiaChunks'
 import { createGaiaDisplayPointWriter } from './gaiaProjection'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 
 export type GaiaPackedSourceBatch = {
   rowCount: number
@@ -186,13 +187,9 @@ export class GaiaSourceStore {
 
   get(index: number): GaiaSource {
     if (!Number.isSafeInteger(index) || index < 0 || index >= this.length) throw new RangeError('Gaia source index is outside the loaded catalog')
-    let low = 0, high = this.segments.length
-    while (low < high) {
-      const middle = low + ((high - low) >>> 1), segment = this.segments[middle]
-      if (index < segment.start) high = middle
-      else if (index >= segment.start + segment.batch.rowCount) low = middle + 1
-      else return this.materialize(segment.batch, index - segment.start)
-    }
+    // Last segment starting at or before the index.
+    const segment = this.segments[upperBound(this.segments, index, entry => entry.start) - 1]
+    if (segment && index < segment.start + segment.batch.rowCount) return this.materialize(segment.batch, index - segment.start)
     throw new Error('Gaia packed-source segment index is inconsistent')
   }
 

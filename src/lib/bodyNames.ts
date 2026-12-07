@@ -1,4 +1,4 @@
-import { BODY_ENGLISH_NAMES } from '../data/physical'
+import { BODY_ENGLISH_NAMES } from '../data/physical.ts'
 import type { CelestialBody } from '../types'
 
 export function bodyDisplayName(body: CelestialBody, language: 'zh' | 'en') {

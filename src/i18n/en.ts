@@ -175,6 +175,7 @@ export const en = {
   catalogSampleCountMismatch: 'Catalog sample count does not match the pinned dataset artifact',
   elements: 'Element Space',
   events: 'Events Lab',
+  timeline: 'Timeline',
   mission: 'Mission Lab',
   stories: 'Stories',
   about: 'Evidence',

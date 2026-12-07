@@ -148,7 +148,7 @@ export function decodeUrlState(search = typeof window === 'undefined' ? '' : win
   const versionPresent = params.has('v')
   if (versionPresent && encodedVersion !== String(SCENE_URL_VERSION)) return {}
   const state: AppUrlState = { version: SCENE_URL_VERSION, view: '3d' }
-  const routes: AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'mission', 'stories', 'about']
+  const routes: AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'timeline', 'mission', 'stories', 'about']
   const route = params.get('page') as AppRoute | null
   if (route && routes.includes(route)) state.route = route
   const dataset = params.get('dataset')

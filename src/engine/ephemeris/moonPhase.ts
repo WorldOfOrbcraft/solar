@@ -1,3 +1,4 @@
+import { wrapAngle } from '@dajiaohuang/orbcraft'
 import {
   crossVector3,
   dotVector3,
@@ -29,8 +30,7 @@ function clamp(value: number, min: number, max: number) {
 }
 
 function normalizeRadians(value: number) {
-  const wrapped = value % (Math.PI * 2)
-  return wrapped < 0 ? wrapped + Math.PI * 2 : wrapped
+  return wrapAngle(value, Math.PI * 2)
 }
 
 /** Computes physical illumination at the Moon and signed geocentric elongation. */

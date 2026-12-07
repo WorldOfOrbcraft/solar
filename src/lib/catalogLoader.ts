@@ -3,6 +3,7 @@ import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data
 import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { CacheGroup } from '@dajiaohuang/orbcraft/data/cache'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { fetchVerifiedJson, parseVerifiedJson, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { bindDatasetProvenance } from './datasetProvenance'
 import { bindCatalogSummary } from './catalogSummary'
@@ -74,7 +75,7 @@ const checksumCache = catalogCaches.add('checksums', sharedCatalogCache<CatalogC
   maximumWeight: 8 * 1024 * 1024, weigh: value => value.retainedWeight,
 }))
 let activeManifest: AsteroidManifest | null = null
-let manifestRequestGeneration = 0
+const manifestRequests = new Generation()
 const manifestCache = catalogCaches.add('manifests', sharedCatalogCache<{ manifest: AsteroidManifest; releaseRoot: string }>(4))
 
 function catalogCacheKey(root: string, manifest: AsteroidManifest | null, ...artifact: unknown[]) {
@@ -219,7 +220,7 @@ function getLegacyNumericBucketKey(bucketKey: string) {
 
 catalogCaches.onClear(() => {
   activeManifest = null
-  manifestRequestGeneration += 1
+  manifestRequests.bump()
 })
 
 export function resetDatasetLoader() {
@@ -234,8 +235,7 @@ export function isNameSearchTooShort(searchText: string, manifest = activeManife
 
 export async function loadAsteroidManifest(requestedVersion?: string) {
   requireProductAccess(sceneAvailability({ dataset: requestedVersion }))
-  const generation = manifestRequestGeneration + 1
-  manifestRequestGeneration = generation
+  const generation = manifestRequests.bump()
   // An actual release named "current" must not alias the unpinned pointer.
   const cacheKey = JSON.stringify([requestedVersion ?? null])
   const loaded = await manifestCache.get(cacheKey, async signal => {
@@ -268,7 +268,7 @@ export async function loadAsteroidManifest(requestedVersion?: string) {
       return { manifest: { ...manifest, releasePath: releaseRoot }, releaseRoot }
   }).catch(() => null)
   const manifest = loaded ? structuredClone(loaded.manifest) : null
-  if (generation !== manifestRequestGeneration) return manifest
+  if (!manifestRequests.isCurrent(generation)) return manifest
   activeManifest = manifest ? structuredClone(manifest) : null
   return manifest
 }

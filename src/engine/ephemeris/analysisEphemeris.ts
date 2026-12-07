@@ -1,4 +1,4 @@
-import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { ByteCache, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import { bodyNaifId } from '../../data/ephemerisTargets'
 import { createBodyPositionResolver, MissingBodyStateError, scaleVector3, subtractVector3 } from '../../lib/ephemeris'
 import type { BodyId, CelestialBody, Vector3 } from '../../types'
@@ -118,9 +118,11 @@ export function createAnalysisEphemeris(options: {
     let fallback: ReturnType<typeof createBodyPositionResolver> | undefined
     let before: ReturnType<typeof createBodyPositionResolver> | undefined
     let after: ReturnType<typeof createBodyPositionResolver> | undefined
-    const positions = new Map<BodyId, Vector3>()
-    const velocities = new Map<BodyId, Vector3>()
-    const preciseStates = new Map<BodyId, ReturnType<ReturnType<typeof createKernelResolver>['relative']>>()
+    // Per-epoch memos; their entries stay private (see the facade below).
+    const preciseStates = memoMap((bodyId: BodyId) => {
+      const target = bodyNaifId(bodiesById.get(bodyId)!)
+      return precise && target !== undefined ? precise.relative(target, 10) : null
+    })
     const bodyAndState = (bodyId: BodyId) => {
       const body = bodiesById.get(bodyId)
       if (!body) throw new Error(`Unknown body: ${bodyId}`)
@@ -129,28 +131,19 @@ export function createAnalysisEphemeris(options: {
         record(body, 'heliocentric-origin')
         return { body, state: null }
       }
-      if (!preciseStates.has(bodyId)) {
-        const target = bodyNaifId(body)
-        preciseStates.set(bodyId, precise && target !== undefined ? precise.relative(target, 10) : null)
-      }
-      const state = preciseStates.get(bodyId)!
+      const state = preciseStates(bodyId)
       if (!state && policy === 'require-spk') throw new MissingPreciseStateError(bodyId, julianDay)
       return { body, state }
     }
-    const position = (bodyId: BodyId): Vector3 => {
-      const cached = positions.get(bodyId)
-      if (cached) return cached
+    const position = memoMap((bodyId: BodyId): Vector3 => {
       const { body, state } = bodyAndState(bodyId)
       const value = bodyId === 'sun' ? { x: 0, y: 0, z: 0 } : state
         ? scaleVector3(state.position, 1 / AU_IN_KM)
         : (fallback ??= createBodyPositionResolver(bodiesById, julianDay, kernels))(bodyId)
       if (bodyId !== 'sun') record(body, state ? 'jpl-spk' : 'approximate-fallback')
-      positions.set(bodyId, value)
       return value
-    }
-    const velocity = (bodyId: BodyId): Vector3 => {
-      const cached = velocities.get(bodyId)
-      if (cached) return cached
+    })
+    const velocity = memoMap((bodyId: BodyId): Vector3 => {
       position(bodyId)
       const { state } = bodyAndState(bodyId)
       let value: Vector3
@@ -168,9 +161,8 @@ export function createAnalysisEphemeris(options: {
         if (!Number.isFinite(elapsedDays) || elapsedDays <= 0) throw new RangeError('Approximate velocity samples have no positive dynamical time interval')
         value = scaleVector3(subtractVector3(after(bodyId), before(bodyId)), 1 / elapsedDays)
       }
-      velocities.set(bodyId, value)
       return value
-    }
+    })
     // Keep cache entries private; callers own each returned vector. Freeze the
     // cached query facade so one consumer cannot replace another's methods.
     return Object.freeze({

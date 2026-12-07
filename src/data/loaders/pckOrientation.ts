@@ -1,9 +1,10 @@
+import { wrapAngle } from '@dajiaohuang/orbcraft'
 import { PCK_RADII_SOURCE, readPinnedPckData } from './pckRadii.ts'
 
 const DAY = 86400, CENTURY = 36525, RAD = Math.PI / 180
 type Model = { id: number; epoch: number; ra: number[]; dec: number[]; pm: number[]; phases: number[][]; raTerms: number[]; decTerms: number[]; pmTerms: number[] }
 const polynomial = (coefficients: number[], time: number) => coefficients.reduceRight((value, coefficient) => value * time + coefficient, 0)
-const wrap = (angle: number) => ((angle % 360) + 360) % 360
+const wrap = (angle: number) => wrapAngle(angle)
 // Exact polynomial translation through degree three, subject to Float64
 // arithmetic. Reduce the large base angle before adding the small correction.
 function splitPolynomial(coefficients: number[], time: number, offset: number) {

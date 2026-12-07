@@ -1,3 +1,4 @@
+import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
 import { validateCoverageGaps } from './coverageGaps'
 import { CoverageUnavailableError, type CoverageReport } from './coverageReport'
 import { readStateTileJson } from './stateTiles'
@@ -22,11 +23,7 @@ export async function loadCoverageTarget(baseUrl: string, profile: 'full' | 'pre
     inventoryManifestSha256: report.inventoryManifestSha256, auditEt: report.auditEt, timeScale: report.timeScale,
     frame: report.frame, requestedWindow: { ...report.requestedWindow } }
   const response = await fetchRetryableResponse(fetch, `${baseUrl.trim().replace(/\/+$/, '')}/v1/coverage/targets?${new URLSearchParams({ ids: id })}`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY)
-  const length = Number(response.headers.get('content-length'))
-  if (!Number.isSafeInteger(length) || length < 1 || length > MAX_TARGET_RESPONSE_BYTES) {
-    void response.body?.cancel().catch(() => undefined)
-    throw new Error('Target coverage exceeds the 16 MiB response limit')
-  }
+  await checkContentLength(response, MAX_TARGET_RESPONSE_BYTES, () => new Error('Target coverage exceeds the 16 MiB response limit'))
   const raw: unknown = await readStateTileJson(response, 'Target coverage', MAX_TARGET_RESPONSE_BYTES, signal)
   signal.throwIfAborted()
   const value = object(raw), window = object(value.requestedWindow)

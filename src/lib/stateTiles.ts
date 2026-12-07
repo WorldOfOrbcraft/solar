@@ -324,12 +324,6 @@ class StateTileRetryableError extends Error {
 
 function retryableStatus(status: number) { return status === 408 || status === 429 || status >= 500 }
 function normalizedContentType(response: Response) { return (response.headers.get('content-type') ?? '').split(';', 1)[0].trim().toLowerCase() }
-function contentLength(response: Response, limit: number) {
-  const raw = response.headers.get('content-length')
-  const value = raw === null ? NaN : Number(raw)
-  if (!Number.isSafeInteger(value) || value < 0 || value > limit) throw new StateTileProtocolError('State tile content length is invalid')
-  return value
-}
 
 const DECLARED_BODY_ERRORS: Record<DeclaredBodyFailure['kind'], string> = {
   'content-type': 'State tile content type is invalid',
@@ -360,10 +354,9 @@ export async function readStateTileJson(response: Response, name: string, maximu
     if (!Number.isSafeInteger(maximumBytes) || maximumBytes < 1 || maximumBytes > 16 * 1024 * 1024) throw new StateTileProtocolError('Invalid JSON response byte limit')
     if (!response.ok) throw new Error(`${name} HTTP ${response.status}`)
     if (normalizedContentType(response) !== 'application/json') throw new StateTileProtocolError(`${name} content type is invalid`)
-    const length = contentLength(response, maximumBytes)
+    // A required declared length, within the limit and matching the body.
     const bytes = await readBounded(response, 'application/json', maximumBytes, signal)
     signal?.throwIfAborted()
-    if (bytes.byteLength !== length) throw new StateTileProtocolError(`${name} content length mismatch`)
     // Validate the received bytes, not a lossy decode/re-encode of source IDs.
     // readBounded also handles responses without an exposed stream.
     const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)

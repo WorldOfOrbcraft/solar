@@ -1,32 +1,42 @@
+import { memoLastAsync } from '@dajiaohuang/orbcraft/data/cache'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { ScreenPointIndex } from './screenPointIndex'
 
-/** Build on demand in bounded batches; repeated clicks reuse completed indices.
- * A changed camera, epoch, draw range, or newer click cancels pending picks. */
+type Read = (row: number) => { x: number; y: number } | null
+
+/** Build on demand in bounded batches; repeated clicks reuse (or join) the index
+ * for the same source and key. A changed camera, epoch or draw range cancels the
+ * build; a newer click only stops an older click from answering. */
 export class CooperativeScreenPicker {
-  private generation = 0
-  private cache: { source: object; key: unknown; index: ScreenPointIndex } | null = null
-  supersede() { this.generation++ }
-  cancel() { this.supersede(); this.cache = null }
-  async nearest(source: object, key: unknown, width: number, height: number, count: number,
-    read: (row: number) => { x: number; y: number } | null, valid: () => boolean, x: number, y: number,
-    yieldBatch: () => Promise<void> = () => new Promise(resolve => setTimeout(resolve, 0))) {
-    const generation = ++this.generation
-    const current = () => generation === this.generation && valid()
-    if (!current()) return -1
-    let index = this.cache?.source === source && this.cache.key === key ? this.cache.index : null
-    if (!index) {
-      this.cache = null
-      index = new ScreenPointIndex(width, height, count)
-      for (let start = 0; start < count; start += 2048) {
-        if (!current()) return -1
-        for (let row = start; row < Math.min(start + 2048, count); row++) {
-          const point = read(row)
-          if (point) index.add(row, point.x, point.y)
-        }
-        if (start + 2048 < count) await yieldBatch()
+  private readonly clicks = new Generation()
+  private readonly build = memoLastAsync(async (signal: AbortSignal, _source: object, _key: unknown, width: number, height: number, count: number,
+    read: Read, valid: () => boolean, yieldBatch: () => Promise<void>) => {
+    const index = new ScreenPointIndex(width, height, count)
+    for (let start = 0; start < count; start += 2048) {
+      signal.throwIfAborted()
+      if (!valid()) throw new DOMException('Picking target was removed', 'AbortError')
+      for (let row = start; row < Math.min(start + 2048, count); row++) {
+        const point = read(row)
+        if (point) index.add(row, point.x, point.y)
       }
-      if (!current()) return -1
-      this.cache = { source, key, index }
+      if (start + 2048 < count) await yieldBatch()
+    }
+    return index
+  }, (previous, next) => previous[0] === next[0] && Object.is(previous[1], next[1]))
+
+  supersede() { this.clicks.bump() }
+  cancel() { this.supersede(); this.build.clear() }
+  async nearest(source: object, key: unknown, width: number, height: number, count: number,
+    read: Read, valid: () => boolean, x: number, y: number,
+    yieldBatch: () => Promise<void> = () => new Promise(resolve => setTimeout(resolve, 0))) {
+    const click = this.clicks.bump()
+    const current = () => this.clicks.isCurrent(click) && valid()
+    if (!current()) return -1
+    let index: ScreenPointIndex
+    try { index = await this.build(source, key, width, height, count, read, valid, yieldBatch) }
+    catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') return -1
+      throw error
     }
     return current() ? index.nearest(x, y, 7) : -1
   }

@@ -10,6 +10,7 @@ import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
 import { approximationRequestKey, ensureApproximation, getApproximationManifest, loadApproximationManifest, getApproximationSnapshot, subscribeApproximation } from '../engine/ephemeris/segmentedStore'
 import { NewestResultGate } from '@dajiaohuang/orbcraft/render/worker'
+import { retry } from '@dajiaohuang/orbcraft/data/concurrency'
 
 const builtInById = new Map(builtInSceneBodies.map(body => [body.id, body]))
 const subscribe = SEGMENTED_WEB ? subscribeApproximation : subscribeEphemerides
@@ -44,10 +45,8 @@ export function useEphemerisLoading() {
     let currentKey: string | null = null
     // Each load attempt owns an id; unmount rejects every attempt issued so far.
     const attempts = new NewestResultGate()
-    let retryCount = 0
     let active = true
     let pendingController: AbortController | null = null
-    let retryTimer: ReturnType<typeof setTimeout> | undefined
     const load = () => {
       if (!isOnboardingRendererReady() && uiStore.getState().route === 'explorer') return
       const selection = selectionStore.getState()
@@ -70,9 +69,6 @@ export function useEphemerisLoading() {
       if (currentKey !== key) {
         pendingController?.abort()
         pendingController = null
-        clearTimeout(retryTimer)
-        retryTimer = undefined
-        retryCount = 0
         currentKey = key
       }
       requested = key
@@ -82,22 +78,21 @@ export function useEphemerisLoading() {
       // URL restoration can change the scene while its manifest is loading.
       // Re-read the selected bodies afterwards, rather than downloading the
       // initial default scene that the user never requested.
-      const operation = SEGMENTED_WEB
-        ? getApproximationManifest() ? ensureApproximation(bodies, julianDay, julianDay, controller.signal) : loadApproximationManifest()
-        : ensureKernelFiles(ids, controller.signal)
+      // Clock/store updates cannot turn a persistent failure into a busy retry
+      // loop: three backed-off retries, stopped by a new scene or unmount.
+      // Manual loading remains available afterwards.
+      const operation = retry(async () => {
+        if (!SEGMENTED_WEB) await ensureKernelFiles(ids, controller.signal)
+        else if (getApproximationManifest()) await ensureApproximation(bodies, julianDay, julianDay, controller.signal)
+        else await loadApproximationManifest()
+      }, {
+        attempts: 4, signal: controller.signal, delayMs: (_error, retryIndex) => 1000 * 2 ** retryIndex,
+        retryIf: () => active && attempts.isLatest(attempt),
+      })
       void operation.then(() => {
         if (SEGMENTED_WEB && active && attempts.isLatest(attempt) && !controller.signal.aborted) load()
       }).catch(() => {
-        // Clock/store updates cannot turn a persistent failure into a busy
-        // retry loop. Manual loading remains available after these retries.
-        if (!active || !attempts.isLatest(attempt) || controller.signal.aborted || retryCount >= 3) return
-        const delay = 1000 * 2 ** retryCount++
-        retryTimer = setTimeout(() => {
-          retryTimer = undefined
-          if (!active || !attempts.isLatest(attempt)) return
-          requested = null
-          load()
-        }, delay)
+        // The last failure stays in the store snapshot.
       }).finally(() => {
         if (pendingController === controller) pendingController = null
       })
@@ -111,7 +106,6 @@ export function useEphemerisLoading() {
       attempts.cancel()
       pendingController?.abort()
       pendingController = null
-      clearTimeout(retryTimer)
       unsubscribe.forEach((fn) => fn())
       window.removeEventListener(ONBOARDING_RENDER_READY_EVENT, load)
     }

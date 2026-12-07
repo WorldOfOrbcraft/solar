@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { majorBodiesWithPhysicalData } from './bodyRegistry'
 import { fetchSbdbBody } from '../data/loaders/sbdb'
 import { simulationClock } from '../engine/clock/SimulationClock'
@@ -53,12 +54,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
   useEphemerisLoading()
   const initialized = useRef(false)
   const restoringHistory = useRef(false)
-  const datasetLoadGeneration = useRef(0)
+  const datasetLoadGeneration = useRef(new Generation())
   const catalogHydration = useRef<AbortController | null>(null)
 
   const applyUrlState = useCallback((initial: AppUrlState) => {
     // Even a rejected history entry invalidates work from the previous scene.
-    const loadGeneration = ++datasetLoadGeneration.current
+    const loadGeneration = datasetLoadGeneration.current.bump()
     catalogHydration.current?.abort()
     const controller = new AbortController()
     catalogHydration.current = controller
@@ -160,9 +161,9 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
     let manifestPublished = false
     void loadAsteroidManifest(initial.dataset).then(async (manifest) => {
-      if (controller.signal.aborted || datasetLoadGeneration.current !== loadGeneration) return
+      if (controller.signal.aborted || !datasetLoadGeneration.current.isCurrent(loadGeneration)) return
       const provenance = manifest ? await loadDatasetProvenance(manifest, controller.signal) : null
-      if (datasetLoadGeneration.current !== loadGeneration) return
+      if (!datasetLoadGeneration.current.isCurrent(loadGeneration)) return
       catalogActions.patch({
         manifest,
         provenance,
@@ -192,10 +193,10 @@ export function AppProviders({ children }: { children: ReactNode }) {
             catch (error) { if (signal.aborted) throw error; sbdbResults[index] = null }
           }).then(() => sbdbResults),
       ])
-      if (datasetLoadGeneration.current !== loadGeneration) return
+      if (!datasetLoadGeneration.current.isCurrent(loadGeneration)) return
       selectionActions.addCatalogBodies([...datasetBodies, ...sbdbBodies.filter((body) => body !== null)])
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted && datasetLoadGeneration.current === loadGeneration) {
+      if (!controller.signal.aborted && datasetLoadGeneration.current.isCurrent(loadGeneration)) {
         // Post-manifest identity hydration can overlap an independent catalog
         // query. Its failure cannot mark that query's loading state complete.
         catalogActions.patch({ ...(!manifestPublished ? { isLoading: false } : {}), error: error instanceof Error ? error.message : String(error) })

@@ -1,3 +1,4 @@
+import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
 import { fetchStateTilePlan } from './stateTileClient'
 import { assembleStateTiles, fetchStateTiles, readStateTileJson, validateStateTileManifest, type StateTileManifest } from './stateTiles'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
@@ -76,10 +77,7 @@ export async function loadSourceIdentityPage(params: Request & { query: string; 
   const search = new URLSearchParams({ q: query, limit: String(SOURCE_PAGE_SIZE) })
   if (previous) search.set('pageToken', previous.nextPageToken)
   const response = await fetchRetryableResponse(params.fetcher ?? fetch, `${base}/v1/identities?${search}`, { signal: params.signal, cache: 'no-store' }, params.signal, ADVERTISED_QUEUE_RETRY)
-  const size = Number(response.headers.get('content-length'))
-  if (!response.headers.has('content-length') || !Number.isSafeInteger(size) || size < 1 || size > MAX_PAGE_BYTES) {
-    await response.body?.cancel(); throw new Error('Identity page exceeds byte budget')
-  }
+  await checkContentLength(response, MAX_PAGE_BYTES, () => new Error('Identity page exceeds byte budget'))
   const page = validateSourceIdentityPage(await readStateTileJson(response, 'Source identities', MAX_PAGE_BYTES, params.signal), manifest)
   if (previous && page.nextPageToken && page.nextPageToken === previous.nextPageToken) throw new Error('Source cursor did not advance')
   if (previous && (page.totalRecords !== previous.totalRecords || !page.items.length || page.items.some(row => previous.ids.has(row.id)))) {

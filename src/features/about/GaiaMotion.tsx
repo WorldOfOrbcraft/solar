@@ -1,6 +1,7 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
 import { useI18n } from '../../i18n/context'
 import { GAIA_ZERO_RADIAL_MOTION_POLICY, loadStellarMotion, stellarSourceBase64, type StellarMotionExperiment } from '../../lib/stellarMotion'
 import { expandStellarMotionRow, expandStellarMotionTileReceipt, STELLAR_MOTION_ROW_STATUS_CODE, type CompactStellarMotionRows, type CompactStellarMotionTileReceipt } from '../../lib/stellarMotionResultStore'
@@ -220,13 +221,8 @@ export function GaiaMotion() {
   const batchProvenance = [...batchView.totals.provenance]
   const batchPlotRowAt = (index: number) => {
     if (!Number.isSafeInteger(index) || index < 0 || index >= batchView.plotCount) return null
-    let low = 0, high = batchView.results.length
-    while (low < high) {
-      const middle = low + ((high - low) >> 1), item = batchView.results[middle]
-      if (item.plotStart + item.plotRowOrdinals.length <= index) low = middle + 1
-      else high = middle
-    }
-    const item = batchView.results[low]
+    // The first batch whose plotted rows end after `index`.
+    const item = batchView.results[upperBound(batchView.results, index, result => result.plotStart + result.plotRowOrdinals.length)]
     if (!item || index < item.plotStart) return null
     const ordinal = item.plotRowOrdinals[index - item.plotStart]
     return ordinal === undefined ? null : expandStellarMotionRow(item.rows, ordinal)

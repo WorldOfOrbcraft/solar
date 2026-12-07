@@ -1,5 +1,4 @@
-import { readBoundedStream } from '../../data/cache/boundedStream'
-import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
+import { decodeGzipBytes, readMaybeGzip } from '@dajiaohuang/orbcraft/data/stream'
 import { lazyOnce, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
 import { upperBound } from '@dajiaohuang/orbcraft/data/shards'
@@ -80,11 +79,8 @@ export function approximationRequestKey(selected: readonly CelestialBody[], utcJ
 async function responseBytes(path: string, limit: number) {
   const response = await fetch(`${root()}${path.split('/').map(encodeURIComponent).join('/')}`, { redirect: 'error', cache: 'no-cache' })
   if (!response.ok || !response.body) throw new Error(`Approximation HTTP ${response.status}: ${path}`)
-  const bytes = new Uint8Array(await readBoundedStream(response.body, limit))
   // Handle both gzip files and hosts that already applied Content-Encoding.
-  if (!isGzip(bytes)) return bytes
-  if (typeof DecompressionStream === 'undefined') throw new Error('This browser does not support streamed gzip approximation delivery')
-  return new Uint8Array(await decodeGzipBytes(bytes, limit))
+  return new Uint8Array(await readMaybeGzip(response.body, { maximumEncodedBytes: limit }))
 }
 // One shared manifest load; a failed load is retried by the next caller.
 const manifestLoad = lazyOnce(async () => {

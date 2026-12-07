@@ -1,22 +1,21 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { memoWeak } from '@dajiaohuang/orbcraft/data/cache'
 import { createExplorerCatalogSession, planExplorerCatalog, type ExplorerCatalogSnapshot } from '../lib/explorerCatalogSession'
 import type { AsteroidManifest, CatalogFilters } from '../types'
 import type { CatalogStreamRequest, CatalogStreamResponse } from '../workers/catalog-stream.protocol'
 
-const planarSnapshots = new WeakMap<ExplorerCatalogSnapshot, ExplorerCatalogSnapshot>()
+// One planar view per 3D snapshot, released with the snapshot.
+const planarSnapshot = memoWeak((snapshot: ExplorerCatalogSnapshot): ExplorerCatalogSnapshot => {
+  const positions = new Float64Array(snapshot.count * 2)
+  for (let row = 0; row < snapshot.count; row++) {
+    positions[row * 2] = snapshot.positions[row * 3]
+    positions[row * 2 + 1] = snapshot.positions[row * 3 + 1]
+  }
+  return { ...snapshot, positions }
+})
 export function catalogSnapshotForMode(snapshot: ExplorerCatalogSnapshot | null, mode: '2d' | '3d') {
   if (!snapshot || mode === '3d') return snapshot
-  let planar = planarSnapshots.get(snapshot)
-  if (!planar) {
-    const positions = new Float64Array(snapshot.count * 2)
-    for (let row = 0; row < snapshot.count; row++) {
-      positions[row * 2] = snapshot.positions[row * 3]
-      positions[row * 2 + 1] = snapshot.positions[row * 3 + 1]
-    }
-    planar = { ...snapshot, positions }
-    planarSnapshots.set(snapshot, planar)
-  }
-  return planar
+  return planarSnapshot(snapshot)
 }
 
 export function useExplorerCatalog(manifest: AsteroidManifest | null, filters: CatalogFilters, mode: '2d' | '3d', rows: number | null, budgetBytes: number, julianDay: number) {

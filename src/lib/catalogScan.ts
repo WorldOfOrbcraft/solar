@@ -1,16 +1,16 @@
 import { loadAsteroidRecordsByLocators, loadAsteroidSearchLocators } from './catalogLoader'
 import { requireCatalogAccess } from './productAccess'
 import { catalogBatch } from '../data/cache/sharedCatalogCache'
+import { WorkerRpc } from '@dajiaohuang/orbcraft/render/worker'
 import type {
   AsteroidManifest,
   AsteroidRecord,
   CatalogFilters,
+  CatalogScanWorkerCancelRequest,
   CatalogScanWorkerRequest,
   CatalogScanWorkerResponse,
 } from '../types'
 
-let nextRequestId = 0
-let catalogWorker: Worker | null = null
 export const EXACT_CATALOG_LOCATOR_LIMIT = 2_000
 export const EXACT_HYDRATION_RECORD_LIMIT = 480
 export const EXACT_HYDRATION_CHUNK_LIMIT = 32
@@ -59,17 +59,26 @@ function recordsForLocatorPage(sampleLocators: Uint32Array, pageLocators: Uint32
   return page
 }
 
-type PendingScan = {
-  controller: AbortController
-  hydrating?: boolean
-  manifest: AsteroidManifest
-  scanKey: string
-  onProgress?: (progress: number) => void
-  resolve: (result: { scanKey: string; total: number; records: AsteroidRecord[]; hasMore: boolean }) => void
-  reject: (error: Error) => void
-}
-
-const pendingScans = new Map<number, PendingScan>()
+type ScanCall = { message: Omit<CatalogScanWorkerRequest, 'requestId'>; onProgress?: (progress: number) => void }
+// Progress side channel for calls awaiting their reply, by WorkerRpc id.
+const scanCalls = new Map<number, ScanCall>()
+const scanWorker = new WorkerRpc<ScanCall, CatalogScanWorkerResponse>({
+  create: () => new Worker(new URL('../workers/catalog-scan.worker.ts', import.meta.url), { type: 'module' }),
+  encode: (requestId, call) => { scanCalls.set(requestId, call); return { ...call.message, requestId } satisfies CatalogScanWorkerRequest },
+  cancel: requestId => { scanCalls.delete(requestId); return { type: 'cancel', requestId } satisfies CatalogScanWorkerCancelRequest },
+  decode: message => {
+    const reply = message as CatalogScanWorkerResponse
+    const call = scanCalls.get(reply.requestId)
+    if (!call || reply.scanKey !== call.message.scanKey) return undefined
+    if (reply.type === 'progress') { call.onProgress?.(reply.progress ?? 0); return undefined }
+    scanCalls.delete(reply.requestId)
+    return { id: reply.requestId, data: reply, error: reply.type === 'error' ? reply.error || 'Catalog scan failed' : undefined }
+  },
+  workerError: event => { scanCalls.clear(); return new Error(event.message || 'Catalog scan failed') },
+})
+// Aborted by a worker reset, which also stops scans still hydrating records.
+let resets = new AbortController()
+const cancelledScan = () => new DOMException('Catalog scan was cancelled', 'AbortError')
 
 export function createCatalogScanKey(source: string | AsteroidManifest, filters: CatalogFilters, sampleLimit: number) {
   // Legacy callers may still supply a version string. Production scans supply
@@ -78,63 +87,13 @@ export function createCatalogScanKey(source: string | AsteroidManifest, filters:
   return JSON.stringify({ datasetVersion, ...(typeof source === 'string' ? {} : { manifest: source }), filters, sampleLimit })
 }
 
-function ensureCatalogWorker() {
-  if (catalogWorker) return catalogWorker
-  const worker = new Worker(new URL('../workers/catalog-scan.worker.ts', import.meta.url), { type: 'module' })
-  worker.onmessage = (event: MessageEvent<CatalogScanWorkerResponse>) => {
-    const pending = pendingScans.get(event.data.requestId)
-    if (!pending || event.data.scanKey !== pending.scanKey) return
-    if (event.data.type === 'progress') pending.onProgress?.(event.data.progress ?? 0)
-    if (event.data.type === 'result') {
-      if (pending.hydrating) return
-      pending.hydrating = true
-      const page = event.data.locators ? takeCatalogLocatorPage(event.data.locators) : null
-      let transferredPage: AsteroidRecord[] | undefined
-      if (page && event.data.records) {
-        try { transferredPage = recordsForLocatorPage(event.data.locators!, page.locators, event.data.records) }
-        catch (error) {
-          pending.reject(error instanceof Error ? error : new Error(String(error)))
-          return
-        }
-      }
-      const hydrate = page
-        ? transferredPage ? Promise.resolve(transferredPage)
-          : loadAsteroidRecordsByLocators(pending.manifest, page.locators, pending.controller.signal)
-        : Promise.resolve(event.data.records ?? [])
-      void hydrate.then((records) => {
-        pending.controller.signal.throwIfAborted()
-        if (page?.remaining.length) {
-          hydrationQueues.set(pending.scanKey, { manifestIdentity: JSON.stringify(pending.manifest), remaining: page.remaining,
-            controller: pending.controller, loading: false })
-        }
-        pending.resolve({ scanKey: pending.scanKey, total: event.data.total ?? 0,
-          records, hasMore: Boolean(page?.remaining.length) })
-      }).catch((error: unknown) => {
-        pending.reject(error instanceof Error ? error : new Error(String(error)))
-      })
-    }
-    if (event.data.type === 'error') {
-      pendingScans.delete(event.data.requestId)
-      pending.reject(new Error(event.data.error ?? 'Catalog scan failed'))
-    }
-  }
-  worker.onerror = (event) => {
-    for (const pending of pendingScans.values()) pending.reject(new Error(event.message || 'Catalog scan failed'))
-    pendingScans.clear()
-    worker.terminate()
-    if (catalogWorker === worker) catalogWorker = null
-  }
-  catalogWorker = worker
-  return worker
-}
-
 export function resetCatalogScanWorker() {
   const error = new Error('Catalog worker was reset')
-  for (const pending of pendingScans.values()) pending.reject(error)
-  pendingScans.clear()
+  resets.abort(error)
+  resets = new AbortController()
+  scanWorker.fail(error)
+  scanCalls.clear()
   for (const key of hydrationQueues.keys()) discardCatalogScanPages(key)
-  catalogWorker?.terminate()
-  catalogWorker = null
 }
 
 export function discardCatalogScanPages(scanKey: string) {
@@ -175,40 +134,44 @@ export async function scanAsteroidCatalog(params: {
   const candidateLocators = params.filters.query.trim()
     ? await loadAsteroidSearchLocators(params.filters.query, params.manifest, params.signal)
     : null
-  if (params.signal?.aborted) throw new DOMException('Catalog scan was cancelled', 'AbortError')
-  const requestId = ++nextRequestId
-  const worker = ensureCatalogWorker()
-
+  if (params.signal?.aborted) throw cancelledScan()
   discardCatalogScanPages(scanKey)
-  return new Promise<{ scanKey: string; total: number; records: AsteroidRecord[]; hasMore: boolean }>((resolve, reject) => {
-    const controller = new AbortController()
-    const abort = () => {
-      worker.postMessage({ type: 'cancel', requestId })
-      pendingScans.get(requestId)?.reject(new DOMException('Catalog scan was cancelled', 'AbortError'))
+  const reset = resets.signal
+  const call: ScanCall = { onProgress: params.onProgress, message: {
+    type: 'scan', scanKey, manifest: params.manifest, filters: params.filters, sampleLimit: params.sampleLimit,
+    ...(candidateLocators ? { candidateLocators } : {}),
+  } }
+  let reply: CatalogScanWorkerResponse
+  try {
+    reply = await scanWorker.call(call, { signal: params.signal, abortError: cancelledScan, transfer: candidateLocators ? [candidateLocators.buffer] : [] })
+  } finally {
+    for (const [id, pending] of scanCalls) if (pending === call) scanCalls.delete(id)
+  }
+  // Hydration follows the caller and worker resets; its controller then owns
+  // the retained pages until they are discarded.
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  params.signal?.addEventListener('abort', stop, { once: true })
+  reset.addEventListener('abort', stop, { once: true })
+  if (params.signal?.aborted || reset.aborted) stop()
+  try {
+    const page = reply.locators ? takeCatalogLocatorPage(reply.locators) : null
+    const records = page
+      ? reply.records ? recordsForLocatorPage(reply.locators!, page.locators, reply.records)
+        : await loadAsteroidRecordsByLocators(params.manifest, page.locators, controller.signal)
+      : reply.records ?? []
+    controller.signal.throwIfAborted()
+    if (page?.remaining.length) {
+      hydrationQueues.set(scanKey, { manifestIdentity: JSON.stringify(params.manifest), remaining: page.remaining, controller, loading: false })
     }
-    params.signal?.addEventListener('abort', abort, { once: true })
-    pendingScans.set(requestId, {
-      controller,
-      manifest: params.manifest,
-      scanKey,
-      onProgress: params.onProgress,
-      resolve: (result) => {
-        pendingScans.delete(requestId)
-        params.signal?.removeEventListener('abort', abort)
-        resolve(result)
-      },
-      reject: (error) => {
-        controller.abort()
-        pendingScans.delete(requestId)
-        params.signal?.removeEventListener('abort', abort)
-        reject(error)
-      },
-    })
-    const request: CatalogScanWorkerRequest = {
-      type: 'scan', requestId, scanKey, manifest: params.manifest,
-      filters: params.filters, sampleLimit: params.sampleLimit,
-      ...(candidateLocators ? { candidateLocators } : {}),
-    }
-    worker.postMessage(request, candidateLocators ? [candidateLocators.buffer] : [])
-  })
+    return { scanKey, total: reply.total ?? 0, records, hasMore: Boolean(page?.remaining.length) }
+  } catch (error) {
+    controller.abort()
+    if (reset.aborted) throw reset.reason
+    if (params.signal?.aborted) throw cancelledScan()
+    throw error instanceof Error ? error : new Error(String(error))
+  } finally {
+    params.signal?.removeEventListener('abort', stop)
+    reset.removeEventListener('abort', stop)
+  }
 }

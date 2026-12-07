@@ -1,3 +1,4 @@
+import { wrapAngle } from '@dajiaohuang/orbcraft'
 import capacity from '../data/gaiaCapacity.json'
 import { decodeGaiaManifest, type GaiaManifest } from './gaiaChunks'
 
@@ -42,7 +43,7 @@ export function planGaiaCollection(input: readonly GaiaManifest[]): GaiaCollecti
     throw new Error('Combined Gaia regions do not define one stable tangent-plane center')
   }
   x /= centerLength; y /= centerLength; z /= centerLength
-  const centerRaDeg = Math.hypot(x, y) <= 1e-12 ? manifests[0].settings.raDeg : (Math.atan2(y, x) * radiansToDegrees + 360) % 360
+  const centerRaDeg = Math.hypot(x, y) <= 1e-12 ? manifests[0].settings.raDeg : wrapAngle(Math.atan2(y, x) * radiansToDegrees)
   const centerDecDeg = Math.asin(Math.max(-1, Math.min(1, z))) * radiansToDegrees
   let radiusDeg = 0
   for (const manifest of manifests) {

@@ -1,3 +1,4 @@
+import { wrapAngle } from '@dajiaohuang/orbcraft'
 import type { Vector3 } from '../../types'
 
 export interface OsculatingElements {
@@ -15,7 +16,7 @@ const deg = 180 / Math.PI
 const dot = (a: Vector3, b: Vector3) => a.x * b.x + a.y * b.y + a.z * b.z
 const cross = (a: Vector3, b: Vector3): Vector3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x })
 const magnitude = (v: Vector3) => Math.hypot(v.x, v.y, v.z)
-const angle = (value: number) => ((value % 360) + 360) % 360
+const angle = (value: number) => wrapAngle(value)
 
 /** Instantaneous Newtonian conic diagnostics for km, km/s and km^3/s^2.
  * Includes unbound conics. These are not constants of a perturbed/1PN orbit.

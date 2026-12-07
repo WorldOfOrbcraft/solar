@@ -2,6 +2,7 @@ import { readScientificSourceFile } from '../../lib/scientificSourceFile'
 import { EphemerisWindow } from './EphemerisWindow'
 import { useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { startOccultationJob, type OccultationJob } from '../../lib/occultationJob'
 import example from '../../data/venus-transit-reception-example.json'
 import { parseOccultationInput, type OccultationInput, type runOccultationExperiment } from '../../engine/events/occultationExperiment'
@@ -38,18 +39,16 @@ export function OccultationLaboratory() {
   const read = async (file: File) => {
     clear(); setInput(null); setSource(null)
     const current = generation.current.current, controller = new AbortController()
-    const deadline = performance.now()+30000
-    const check = () => {
-      controller.signal.throwIfAborted()
-      if (performance.now() >= deadline) throw new Error(zh ? '接触搜索条件导入超过 30 秒时限。' : 'Contact search input import exceeded its 30-second limit.')
-    }
+    // The import deadline also aborts the file read.
+    const deadline = deadlineSignal(30_000, { controller, reason: () => new Error(zh ? '接触搜索条件导入超过 30 秒时限。' : 'Contact search input import exceeded its 30-second limit.') })
+    const check = () => deadline.check()
     sourceRead.current = controller; setReading(true)
     try {
       if (file.size > 65536) throw new Error(zh ? '文件超过 64 KiB 上限。' : 'The file exceeds the 64 KiB limit.')
       const bytes = await readScientificSourceFile(file,controller.signal,65536)
       if (generation.current.isCurrent(current)) install(bytes, 'imported-file', file.name, check)
     } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
-    finally { if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
+    finally { deadline.clear(); if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()

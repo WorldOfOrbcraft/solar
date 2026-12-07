@@ -1,4 +1,5 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import type { SpkKernel, SpkSegment } from './spk'
 import type { Vector3 } from '../../types'
 
@@ -80,41 +81,39 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
   // Legacy unbound sources cannot acquire new dependency-only cores or new
   // explicitly bound satellite solutions merely because another body loaded.
   const legacy = kernels.filter(kernel => !kernel.dependencyOnly && kernel.solutionKernelIds === undefined)
-  const contexts = new Map<string, readonly LoadedKernel[] | null>([['legacy', legacy]])
-  const targetContexts = new Map<number, string>()
-  const observerCoverage = new Map<string, boolean>()
-  const cache = new Map<string, GeometricState | null>()
+  // Every memo below lives for this one epoch and pool snapshot.
+  // A context is 'legacy' or `root:<id>`; its pool is built on first use.
+  const contexts = memoMap((context: string): readonly LoadedKernel[] | null => {
+    if (context === 'legacy') return legacy
+    const root = byId.get(context.slice(5))!
+    const ids = root.solutionKernelIds!
+    if (ids.includes(root.id) || new Set(ids).size !== ids.length) throw new Error('Invalid explicit SPK dependency pool')
+    return ids.every(id => byId.has(id)) ? [...ids.map(id => byId.get(id)!), root] : null
+  })
   const visiting = new Set<string>()
-  const chainCache = new Map<string, readonly SourceChainSegment[] | null>()
   const chainVisiting = new Set<string>()
-  const contextFor = (target: number): string => {
-    const cached = targetContexts.get(target)
-    if (cached !== undefined) return cached
+  const contextFor = memoMap((target: number): string => {
     for (let index = kernels.length - 1; index >= 0; index--) {
       const root = kernels[index]
       if (root.dependencyOnly || !coversTargetAt(root.kernel, target, et)) continue
-      if (root.solutionKernelIds === undefined) {
-        targetContexts.set(target, 'legacy')
-        return 'legacy'
-      }
+      if (root.solutionKernelIds === undefined) return 'legacy'
       const key = `root:${root.id}`
-      if (!contexts.has(key)) {
-        const ids = root.solutionKernelIds
-        if (ids.includes(root.id) || new Set(ids).size !== ids.length) throw new Error('Invalid explicit SPK dependency pool')
-        contexts.set(key, ids.every(id => byId.has(id)) ? [...ids.map(id => byId.get(id)!), root] : null)
-      }
-      targetContexts.set(target, key)
+      // Validate the explicit pool when the target first selects it.
+      contexts(key)
       return key
     }
-    targetContexts.set(target, 'legacy')
     return 'legacy'
-  }
+  })
+  const observerCoverage = memoMap((context: string) => memoMap((observer: number) =>
+    contexts(context)?.some(({ kernel }) => coversTargetAt(kernel, observer, et)) ?? false))
   const resolveIn = (target: number, context: string): GeometricState | null => {
     if (target === 0) return { position: ZERO, velocity: ZERO }
-    const pool = contexts.get(context)
-    if (!pool) return null
+    if (!contexts(context)) return null
+    return states(context)(target)
+  }
+  const states = memoMap((context: string) => memoMap((target: number): GeometricState | null => {
+    const pool = contexts(context)!
     const key = `${context}/${target}`
-    if (cache.has(key)) return cache.get(key)!
     if (visiting.has(key) || visiting.size > 32) throw new Error('Cyclic or excessively deep SPK center chain')
     visiting.add(key)
     try {
@@ -124,23 +123,22 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
         const center = resolveIn(state.center, context)
         // A higher-priority segment with a missing center is not permission to
         // silently substitute a different model or an older kernel.
-        const result = center ? {
+        return center ? {
           position: add(center.position, toEcliptic(state.position, state.frame)),
           velocity: add(center.velocity, toEcliptic(state.velocity, state.frame)),
         } : null
-        cache.set(key, result)
-        return result
       }
-      cache.set(key, null)
       return null
     } finally { visiting.delete(key) }
-  }
+  }))
   const resolveChainIn = (target: number, context: string): readonly SourceChainSegment[] | null => {
     if (target === 0) return Object.freeze([])
-    const pool = contexts.get(context)
-    if (!pool) return null
+    if (!contexts(context)) return null
+    return chains(context)(target)
+  }
+  const chains = memoMap((context: string) => memoMap((target: number): readonly SourceChainSegment[] | null => {
+    const pool = contexts(context)!
     const key = `${context}/${target}`
-    if (chainCache.has(key)) return chainCache.get(key)!
     if (chainVisiting.has(key) || chainVisiting.size > 32) throw new Error('Cyclic or excessively deep SPK source chain')
     chainVisiting.add(key)
     try {
@@ -159,25 +157,16 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
             break
           }
         }
-        if (!selected || !loaded.sha256 || !isSha256Hex(loaded.sha256)) {
-          chainCache.set(key, null)
-          return null
-        }
+        if (!selected || !loaded.sha256 || !isSha256Hex(loaded.sha256)) return null
         const parent = resolveChainIn(state.center, context)
-        if (!parent) {
-          chainCache.set(key, null)
-          return null
-        }
-        const chain = Object.freeze([{ kernelId: loaded.id, kernelSha256: loaded.sha256, target,
+        if (!parent) return null
+        return Object.freeze([{ kernelId: loaded.id, kernelSha256: loaded.sha256, target,
           center: selected.center, frame: selected.frame, type: selected.type,
           startEt: selected.startEt, endEt: selected.endEt }, ...parent])
-        chainCache.set(key, chain)
-        return chain
       }
-      chainCache.set(key, null)
       return null
     } finally { chainVisiting.delete(key) }
-  }
+  }))
   const barycentric = (target: number): GeometricState | null => {
     const state = resolveIn(target, contextFor(target))
     // Public results are caller-owned; internal center-chain cache entries stay
@@ -193,7 +182,7 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
     /** The observer lineage chosen by relative(), including source-local centers. */
     relativeSourceChains(target: number, observer: number) {
       const context = contextFor(target)
-      const observerInPool = contexts.get(context)?.some(({ kernel }) => coversTargetAt(kernel, observer, et)) ?? false
+      const observerInPool = observerCoverage(context)(observer)
       return { target: resolveChainIn(target, context),
         observer: resolveChainIn(observer, observer === 0 || observerInPool ? context : contextFor(observer)) }
     },
@@ -203,12 +192,7 @@ export function createKernelResolver(sourceKernels: readonly LoadedKernel[], et:
       // Sun and included parent centers use the exact same source pool. An
       // unrelated observer may require its independently declared solution;
       // that comparison is not a claim of a single global dynamical fit.
-      const observerKey = `${context}/${observer}`
-      let observerInPool = observerCoverage.get(observerKey)
-      if (observerInPool === undefined) {
-        observerInPool = contexts.get(context)?.some(({ kernel }) => coversTargetAt(kernel, observer, et)) ?? false
-        observerCoverage.set(observerKey, observerInPool)
-      }
+      const observerInPool = observerCoverage(context)(observer)
       const center = observer === 0 || observerInPool ? resolveIn(observer, context) : resolveIn(observer, contextFor(observer))
       if (!body || !center) return null
       return { position: subtract(body.position, center.position), velocity: subtract(body.velocity, center.velocity) }

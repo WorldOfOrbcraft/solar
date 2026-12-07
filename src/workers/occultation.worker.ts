@@ -2,6 +2,7 @@
 import gmText from '../data/gm_de440.tpc?raw'
 import pckText from '../data/pck00011.tpc?raw'
 import { fetchDe440Bytes } from '../lib/fetchDe440Bytes'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { parseOccultationInput, runOccultationExperiment } from '../engine/events/occultationExperiment'
 import { parseSpkLimbInput, runSpkLimbExperiment } from '../engine/events/spkLimbExperiment'
 import { parseStellarLimbInput, runStellarLimbExperiment } from '../engine/events/stellarLimbExperiment'
@@ -17,7 +18,8 @@ scope.onmessage = (event: MessageEvent<OccultationWorkerRequest>) => {
   if (started) return
   started = true
   void (async () => {
-    const controller = new AbortController(), timer = setTimeout(() => controller.abort(), 30_000)
+    // The page's job deadline is authoritative; this one stops worker-side I/O.
+    const deadline = deadlineSignal(30_000)
     try {
       const data = event.data, { inputBytes } = data
       const calculation = data.calculation ?? 'contacts'
@@ -31,13 +33,13 @@ scope.onmessage = (event: MessageEvent<OccultationWorkerRequest>) => {
         validateStellarObserverRequest(data.observerRequest)
       }
       else parseOccultationInput(inputBytes)
-      const spkBytes = await fetchDe440Bytes(controller.signal)
-      const common = { inputBytes, spkBytes, takeSpkBytesOwnership: true, pckBytes: new TextEncoder().encode(pckText).buffer, gmText, signal: controller.signal }
+      const spkBytes = await fetchDe440Bytes(deadline.signal)
+      const common = { inputBytes, spkBytes, takeSpkBytesOwnership: true, pckBytes: new TextEncoder().encode(pckText).buffer, gmText, signal: deadline.signal }
       if (data.calculation === 'stellar-limb') send({ type: 'done', calculation: 'stellar-limb', receipt: await runStellarLimbExperiment({ ...common, observerResponseBytes: data.observerResponseBytes, observerRequest: data.observerRequest }) })
       else if (calculation === 'ellipsoid-ray-contacts') send({ type: 'done', calculation: 'ellipsoid-ray-contacts', receipt: await runEllipsoidRayContactExperiment(common) })
       else if (calculation === 'limb') send({ type: 'done', calculation: 'limb', receipt: await runSpkLimbExperiment(common) })
       else send({ type: 'done', calculation: 'contacts', receipt: await runOccultationExperiment(common) })
     } catch (error) { send({ type: 'error', error: error instanceof Error ? error.message : String(error) }) }
-    finally { clearTimeout(timer) }
+    finally { deadline.clear() }
   })()
 }

@@ -1,3 +1,4 @@
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import type { CatalogPointWorkerRequest, CatalogPointWorkerResponse } from '../workers/catalog-points.protocol'
 import { CATALOG_ELEMENT_STRIDE, type CatalogPointMode } from '../engine/ephemeris/catalogPoints'
 import { catalogMaximumSpeedAUPerTtDay, catalogTemporalDisplacementAU } from '../engine/ephemeris/catalogTemporalBudget'
@@ -25,7 +26,7 @@ export function createCatalogPointWorkerScheduler(
   let nextRequestId = 0
   let elementRequestId: number | null = null
   let activeComputeId: number | null = null
-  let generation = 0
+  const generations = new Generation()
   let activeComputeGeneration: number | null = null
   let activeComputeEpoch: number | null = null
   let elementCount = 0
@@ -58,7 +59,7 @@ export function createCatalogPointWorkerScheduler(
     if (completedEpoch === julianDay || maximumDriftAU > 0 && drift !== null && drift <= maximumDriftAU) return
     const requestId = ++nextRequestId
     activeComputeId = requestId
-    activeComputeGeneration = generation
+    activeComputeGeneration = generations.current
     activeComputeEpoch = julianDay
     safeSend({ type: 'compute', requestId, julianDay, mode })
   }
@@ -70,7 +71,7 @@ export function createCatalogPointWorkerScheduler(
         : knownMaximumSpeedAUPerTtDay
       completedEpoch = null
       elementCount = elements.length / CATALOG_ELEMENT_STRIDE
-      generation += 1
+      generations.bump()
       initialized = false
       activeComputeId = null
       activeComputeGeneration = null
@@ -104,7 +105,7 @@ export function createCatalogPointWorkerScheduler(
         callbacks.onError(response.error ?? 'Catalog point worker initialization failed')
         return
       }
-      if (response.requestId !== activeComputeId || activeComputeGeneration !== generation) return
+      if (response.requestId !== activeComputeId || activeComputeGeneration === null || !generations.isCurrent(activeComputeGeneration)) return
       if (response.type === 'progress') {
         callbacks.onProgress(response.progress ?? 0)
         return
@@ -138,7 +139,7 @@ export function createCatalogPointWorkerScheduler(
     },
     reset(sendReset = true) {
       if (sendReset) safeSend({ type: 'reset', requestId: ++nextRequestId })
-      generation += 1
+      generations.bump()
       elementRequestId = null
       activeComputeId = null
       activeComputeGeneration = null

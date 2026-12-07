@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createViewportContext, mountViewport, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { NewestResultGate } from '@dajiaohuang/orbcraft/render/worker'
+import { wrapAngle } from '@dajiaohuang/orbcraft'
 import { majorBodiesWithPhysicalData, useBodyRegistry } from '../../app/bodyRegistry'
 import { computeHohmann, type HohmannResult } from '../../engine/mission/hohmann'
 import { SOLAR_GM_AU3_PER_DAY2 } from '../../engine/units'
@@ -30,7 +31,6 @@ function orbitRadius(body: CelestialBody) {
   if (!body.orbit) return null
   return body.orbit.model === 'planetaryApprox' ? body.orbit.base.semiMajorAxisAU : body.orbit.semiMajorAxisAU
 }
-function normalizeDegrees(value: number) { const wrapped = value % 360; return wrapped < 0 ? wrapped + 360 : wrapped }
 
 async function solveMissionLambert(params: {
   policy: 'prefer-spk' | 'require-spk'
@@ -192,7 +192,7 @@ export function MissionWorkspace() {
     const arrivalMeanMotion = hohmann && arrivalRadius
       ? Math.sqrt(SOLAR_GM_AU3_PER_DAY2 / arrivalRadius ** 3) : null
     const required = hohmann && arrivalMeanMotion !== null
-      ? normalizeDegrees(180 - arrivalMeanMotion * hohmann.transferTimeDays * 180 / Math.PI) : null
+      ? wrapAngle(180 - arrivalMeanMotion * hohmann.transferTimeDays * 180 / Math.PI) : null
     try {
       const ephemeris = createAnalysisEphemeris({
         bodiesById,
@@ -207,7 +207,7 @@ export function MissionWorkspace() {
       // mixed with a planar cross product would skew it for inclined orbits.
       const departureLongitude = Math.atan2(depart.y, depart.x)
       const arrivalLongitude = Math.atan2(arrive.y, arrive.x)
-      const actual = normalizeDegrees((arrivalLongitude - departureLongitude) * 180 / Math.PI)
+      const actual = wrapAngle((arrivalLongitude - departureLongitude) * 180 / Math.PI)
       return { actual, required, evidence: ephemeris.evidence() }
     } catch {
       // Strict SPK mode must not leave an approximate phase visible beside a

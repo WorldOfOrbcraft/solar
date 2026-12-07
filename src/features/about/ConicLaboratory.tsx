@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
 import { useI18n } from '../../i18n/context'
 import { decodeSbdbConic } from '../../data/loaders/sbdbConic'
 import { sbdbConicExperiment } from '../../engine/ephemeris/sbdbConicExperiment'
@@ -14,27 +15,28 @@ export function ConicLaboratory() {
   const [result,setResult] = useState<Awaited<ReturnType<typeof sbdbConicExperiment>> | null>(null)
   const generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
-  const workTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined; setResult(null); setError(''); setBusy(false) }
-  useEffect(()=>()=>{generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined},[])
+  const workDeadline = useRef<Deadline | null>(null)
+  const clear = () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; workDeadline.current?.clear(); workDeadline.current = null; setResult(null); setError(''); setBusy(false) }
+  useEffect(()=>()=>{generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; workDeadline.current?.clear(); workDeadline.current = null},[])
   const beginWork = () => {
-    const token = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
-    sourceRead.current = controller; setBusy(true)
+    const token = generation.current.current, controller = new AbortController()
+    const timedOut = new Error(zh ? '圆锥实验超过 30 秒时限，请重试。' : 'Conic experiment exceeded its 30-second limit; retry the operation.')
+    const deadline = deadlineSignal(30_000, { controller, reason: () => timedOut })
+    sourceRead.current = controller; workDeadline.current = deadline; setBusy(true)
     const finish = () => {
       if (sourceRead.current !== controller) return
-      clearTimeout(workTimer.current); workTimer.current = undefined; sourceRead.current = null
+      workDeadline.current?.clear(); workDeadline.current = null; sourceRead.current = null
     }
     const expire = () => {
       if (!generation.current.isCurrent(token) || sourceRead.current !== controller) return
-      generation.current.bump(); controller.abort(); finish(); setBusy(false)
-      setError(zh ? '圆锥实验超过 30 秒时限，请重试。' : 'Conic experiment exceeded its 30-second limit; retry the operation.')
+      generation.current.bump(); finish(); setBusy(false)
+      setError(timedOut.message)
     }
-    workTimer.current = setTimeout(expire,30000)
+    controller.signal.addEventListener('abort', () => { if (controller.signal.reason === timedOut) expire() }, { once: true })
     const check = () => {
-      if (!generation.current.isCurrent(token) || controller.signal.aborted) return false
+      if (!generation.current.isCurrent(token)) return false
       // A queued completion must not dismiss a timer delayed by synchronous work.
-      if (performance.now() >= deadline) { expire(); return false }
-      return true
+      try { deadline.check(); return true } catch { return false }
     }
     return { controller, check, finish }
   }

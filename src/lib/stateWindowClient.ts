@@ -1,7 +1,7 @@
 import { assembleStateTiles, decodeStateTile, digestStateTileRequestIds, readStateTileJson, validateStateTileManifest, validateStateTilePlan, MAX_STATE_TILE_BYTES, type StateTile } from './stateTiles'
 import type { AcquireStateTile } from './stateTileAdmission'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
-import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { deadlineSignal, raceAbort, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const STATE_WINDOW_MEDIA_TYPE = 'application/vnd.solar.state-window+binary'
 
@@ -72,31 +72,22 @@ async function* fetchStateWindowWithSignal(params: StateWindowParams, setup: <T>
     if (!response.ok || response.headers.get('content-type')?.split(';')[0] !== STATE_WINDOW_MEDIA_TYPE || !response.body) throw new Error(`State window HTTP/protocol failure ${response.status}`)
     reader = response.body.getReader()
     let pending: Uint8Array = new Uint8Array(0), offset = 0
-    const checkReadDeadline = (deadline: number) => {
-      params.signal.throwIfAborted()
-      if (performance.now() >= deadline) throw new Error('State window frame read deadline exceeded')
+    // A frame deadline follows the window's signal; an expired read is left to
+    // the body cancellation below.
+    const frameDeadline = () => deadlineSignal(30_000, { signal: params.signal, reason: () => new Error('State window frame read deadline exceeded') })
+    const readNext = async (deadline: Deadline) => {
+      deadline.check()
+      const next = await raceAbort(reader!.read(), deadline.signal)
+      deadline.check()
+      return next
     }
-    const readNext = async (deadline: number) => {
-      checkReadDeadline(deadline)
-      let timer: ReturnType<typeof setTimeout> | undefined
-      try {
-        const next = await Promise.race([
-          reader!.read(),
-          new Promise<never>((_resolve, reject) => {
-            timer = setTimeout(() => reject(new Error('State window frame read deadline exceeded')), Math.max(0, deadline-performance.now()))
-          }),
-        ])
-        checkReadDeadline(deadline)
-        return next
-      } finally { clearTimeout(timer) }
-    }
-    const read = async (size: number, deadline: number) => {
-      checkReadDeadline(deadline)
+    const read = async (size: number, deadline: Deadline) => {
+      deadline.check()
       if (!Number.isInteger(size) || size < 1 || size > MAX_STATE_TILE_BYTES) throw new Error('State window frame exceeds byte limit')
       const output = new Uint8Array(size)
       let written = 0
       while (written < size) {
-        checkReadDeadline(deadline)
+        deadline.check()
         if (offset === pending.length) {
           const next = await readNext(deadline)
           if (next.done) throw new Error('Truncated state window')
@@ -107,17 +98,19 @@ async function* fetchStateWindowWithSignal(params: StateWindowParams, setup: <T>
         output.set(pending.subarray(offset, offset + count), written)
         offset += count; written += count
       }
-      checkReadDeadline(deadline)
+      deadline.check()
       return output
     }
     const frame = async (limit = MAX_STATE_TILE_BYTES) => {
       // One deadline spans prefix and payload, including empty/slow chunks.
       // Consumer pauses between yielded epochs do not spend this allowance.
-      const deadline = performance.now() + 30_000
-      const sizeBytes = await read(4, deadline)
-      const size = new DataView(sizeBytes.buffer).getUint32(0, true)
-      if (size > limit) throw new Error('State window metadata exceeds byte limit')
-      return read(size, deadline)
+      const deadline = frameDeadline()
+      try {
+        const sizeBytes = await read(4, deadline)
+        const size = new DataView(sizeBytes.buffer).getUint32(0, true)
+        if (size > limit) throw new Error('State window metadata exceeds byte limit')
+        return await read(size, deadline)
+      } finally { deadline.clear() }
     }
     const json = async (): Promise<Record<string, unknown>> => {
       return withTileAdmission(async () => {
@@ -153,7 +146,10 @@ async function* fetchStateWindowWithSignal(params: StateWindowParams, setup: <T>
     }
     const summary = await json()
     if (summary.kind !== 'complete' || summary.epochCount !== params.epochsTdbJd.length || summary.bodyCount !== params.bodyIds.length || summary.exactCount !== exact || summary.missingCount !== missing) throw new Error('State window completion mismatch')
-    const end = await withTileAdmission(() => readNext(performance.now()+30_000))
+    const end = await withTileAdmission(async () => {
+      const deadline = frameDeadline()
+      try { return await readNext(deadline) } finally { deadline.clear() }
+    })
     if (offset !== pending.length || !end.done) throw new Error('State window contains trailing data')
     params.signal.throwIfAborted()
   } finally {

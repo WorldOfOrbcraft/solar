@@ -102,14 +102,13 @@ export async function loadStellarObserver(base: string, request: StellarObserver
 }
 
 export async function loadStellarObserverReceipt(base: string, request: StellarObserverRequest, signal: AbortSignal, fetcher: typeof fetch = fetch) {
-  const deadline = performance.now() + 25_000
   validateStellarObserverRequest(request)
   // Validation after network awaits must use the same inputs as the wire.
   request = { ...request, station: { ...request.station }, ...(request.atmosphere ? { atmosphere: { ...request.atmosphere } } : {}) }
   if (!base.trim()) throw new Error('Stellar observer backend required')
-  // The caller's signal and the remaining budget since entry abort one controller.
+  // The caller's signal and the request budget abort one controller.
   const controller = new AbortController()
-  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new Error('Stellar observer deadline exceeded') })
+  const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new Error('Stellar observer deadline exceeded') })
   const check = () => expiry.check()
   let response: Response | undefined
   try {

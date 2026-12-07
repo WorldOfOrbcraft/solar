@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { useI18n } from '../../i18n/context'
 import type { runEllipsoidRayContactExperiment } from '../../engine/events/ellipsoidRayContactExperiment'
 import { parseEllipsoidRayContactInput, type EllipsoidRayContactInput } from '../../lib/ellipsoidRayContactInput'
@@ -27,8 +28,10 @@ export function EllipsoidRayContactsPanel() {
   useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; worker.current?.terminate(); worker.current = null }, [])
   const read = async (file: File) => {
     clear(); setInput(null); setSource(null)
-    const current = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
-    const check = () => { controller.signal.throwIfAborted(); if (performance.now() >= deadline) throw new Error(zh ? '读取实验文件超过 30 秒时限。' : 'Experiment file import exceeded its 30-second limit.') }
+    const current = generation.current.current, controller = new AbortController()
+    // The import deadline also aborts the file read.
+    const deadline = deadlineSignal(30_000, { controller, reason: () => new Error(zh ? '读取实验文件超过 30 秒时限。' : 'Experiment file import exceeded its 30-second limit.') })
+    const check = () => deadline.check()
     sourceRead.current = controller; setReading(true)
     try {
       if (file.size > 65536) throw new Error(zh ? '文件超过 64 KiB 上限。' : 'The file exceeds the 64 KiB limit.')
@@ -39,7 +42,7 @@ export function EllipsoidRayContactsPanel() {
       setInput(parsed); setSource({ name: file.name, bytes: bytes.byteLength, originalBase64: dynamicsSourceBase64(bytes) })
       setModel(parsed.aberration); setStep(String(parsed.maxStepSeconds)); setTolerance(String(parsed.toleranceSeconds))
     } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
-    finally { if (sourceRead.current === controller) sourceRead.current = null; if (generation.current.isCurrent(current)) setReading(false) }
+    finally { deadline.clear(); if (sourceRead.current === controller) sourceRead.current = null; if (generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()

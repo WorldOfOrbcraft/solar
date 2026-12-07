@@ -18,7 +18,8 @@ import { CATALOG_EPOCH_TILE_ROWS, CATALOG_EPOCH_TRANSFER_ROWS, CATALOG_EPOCH_UPL
 import { saveTextExport } from '../lib/platform'
 import { BUILD_INFO } from '../lib/buildInfo'
 import { encodeCatalogEpochs, encodeCatalogMask } from '../lib/catalogEvidenceEncoding'
-import { countMaskRows, createCatalogSourceRowLookup } from '../lib/catalogSourceRow'
+import { createCatalogSourceRowLookup } from '../lib/catalogSourceRow'
+import { countSetBits } from '@dajiaohuang/orbcraft/terrain/grid'
 import { createCatalogSourceAppendLookup } from '../lib/catalogSourceAppendLookup'
 import { checkCatalogAppendReceipt } from '../lib/catalogAppendReceipt'
 import { CATALOG_APPEND_TIMEOUT_MS } from '../lib/catalogAppendLimits'
@@ -659,7 +660,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             const mask = response.sourceRowMask
             if (!(mask instanceof Uint8Array) || mask.length !== Math.ceil(sourceCount/8) ||
                 sourceCount % 8 && mask[mask.length-1] >>> (sourceCount % 8)) throw new Error('Invalid upload source-row bitmap')
-            if (countMaskRows(mask) !== points) throw new Error('Upload source-row bitmap differs from position count')
+            if (countSetBits(mask) !== points) throw new Error('Upload source-row bitmap differs from position count')
           }
           const end = Math.min(points, pendingTileOffset+UPLOAD_SLICE_ROWS), rows = end-pendingTileOffset
           const tile: Attributes = { positions: new Float32Array(response.positions.subarray(pendingTileOffset*dimensions, end*dimensions)), colors: new Uint8Array(rows * 3), sizes: new Uint8Array(rows) }
@@ -1070,7 +1071,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
                 if (selectedOrder[chunks.size-1].chunk !== shard.chunk) { fail(new Error('Selected shard order differs from uploaded rows')); return }
                 const rows = Math.min(manifest.chunkSize, manifest.totalCount-shard.chunk*manifest.chunkSize)
                 if (!(shard.selectedRows instanceof Uint8Array) || shard.selectedRows.length !== Math.ceil(rows/8)) { fail(new Error('Invalid catalog source-row bitmap')); return }
-                const selectedCount = countMaskRows(shard.selectedRows)
+                const selectedCount = countSetBits(shard.selectedRows)
                 if (!selectedCount || rows % 8 && shard.selectedRows[shard.selectedRows.length-1] >>> (rows % 8)) { fail(new Error('Invalid catalog source-row bitmap padding')); return }
                 const uploadedMask = uploadedMasks.get(shard.chunk)
                 if (!uploadedMask || uploadedMask.length !== shard.selectedRows.length ||

@@ -1,4 +1,5 @@
-import { WeightedAdmission } from '@dajiaohuang/orbcraft/data/concurrency'
+import { linkSignals, WeightedAdmission } from '@dajiaohuang/orbcraft/data/concurrency'
+import { serveWorkerRpc, WorkerRpc } from '@dajiaohuang/orbcraft/render/worker'
 
 /** A permit covers one tile's HTTP body and integrity decoding, not retained
  * scientific snapshots or display budgets. Release only after that work ends. */
@@ -8,8 +9,7 @@ export type AcquireStateTile = (signal: AbortSignal, workload?: StateTileWorkloa
 export const WEB_STATE_TILE_IN_FLIGHT = 2
 export const WEB_STATE_TILE_QUEUED = 32
 export type StateTileAdmissionInit = { type: 'init-tile-admission'; port: MessagePort }
-type AdmissionRequest = { type: 'acquire'; id: number; workload?: StateTileWorkload } | { type: 'cancel' | 'release'; id: number }
-type AdmissionResponse = { type: 'granted'; id: number } | { type: 'rejected'; id: number; error: string }
+type AdmissionCall = { workload?: StateTileWorkload }
 const aborted = () => new DOMException('Aborted', 'AbortError')
 const ADMISSION_SCHEDULE: readonly StateTileWorkload[] = ['interactive', 'interactive', 'interactive', 'interactive', 'trajectory', 'trajectory', 'bulk']
 
@@ -36,96 +36,60 @@ export function createStateTileAdmissionPool(capacity = WEB_STATE_TILE_IN_FLIGHT
 }
 
 /** Main-thread endpoint. Only integer permit messages cross this channel;
- * all scientific fetch/parse/Float64 work remains inside the requesting worker. */
+ * all scientific fetch/parse/Float64 work remains inside the requesting worker.
+ * A permit is one RPC call: a partial reply grants it, and cancelling the call
+ * (or closing the endpoint) releases it. */
 export function serveStateTileAdmission(port: MessagePort, pool: ReturnType<typeof createStateTileAdmissionPool>) {
-  const requests = new Map<number, { controller: AbortController; release?: () => void }>()
+  const stop = serveWorkerRpc<AdmissionCall, never>(async ({ workload }, { signal, progress }) => {
+    if (workload !== undefined && !isWorkload(workload)) throw new Error('Invalid state-tile workload')
+    const release = await pool.acquire(signal, workload ?? 'interactive')
+    try {
+      progress(true)
+      await new Promise<void>(resolve => {
+        if (signal.aborted) resolve()
+        else signal.addEventListener('abort', () => resolve(), { once: true })
+      })
+    } finally { release() }
+    throw signal.reason
+  }, { scope: port, decode: message => {
+    const { id, cancel, workload } = (message ?? {}) as { id?: unknown; cancel?: unknown; workload?: unknown }
+    if (!Number.isSafeInteger(id) || (id as number) < 1) return undefined
+    return { id: id as number, cancel: cancel === true, request: { workload: workload as StateTileWorkload | undefined } }
+  } })
   let closed = false
-  const retire = (id: number) => {
-    const request = requests.get(id)
-    if (!request) return
-    requests.delete(id); request.controller.abort(); request.release?.()
-  }
-  port.onmessage = (event: MessageEvent<AdmissionRequest>) => {
-    const message = event.data
-    if (closed || !message || !Number.isSafeInteger(message.id) || message.id < 1) return
-    if (message.type === 'cancel' || message.type === 'release') { retire(message.id); return }
-    if (message.type !== 'acquire' || requests.has(message.id)) return
-    if (message.workload !== undefined && !isWorkload(message.workload)) {
-      try { port.postMessage({ type: 'rejected', id: message.id, error: 'Invalid state-tile workload' } satisfies AdmissionResponse) }
-      catch { /* No request was admitted; the worker can retire during teardown. */ }
-      return
-    }
-    const workload = message.workload ?? 'interactive'
-    const request: { controller: AbortController; release?: () => void } = { controller: new AbortController() }
-    requests.set(message.id, request)
-    void pool.acquire(request.controller.signal, workload).then(release => {
-      if (closed || requests.get(message.id) !== request) { release(); return }
-      request.release = release
-      try { port.postMessage({ type: 'granted', id: message.id } satisfies AdmissionResponse) }
-      catch { retire(message.id) }
-    }, error => {
-      if (closed || requests.get(message.id) !== request) return
-      requests.delete(message.id)
-      try { port.postMessage({ type: 'rejected', id: message.id, error: error instanceof Error ? error.message : String(error) } satisfies AdmissionResponse) }
-      catch { /* The request has already left the pool; owner teardown closes the channel. */ }
-    })
-  }
   return () => {
     if (closed) return
-    closed = true; port.onmessage = null; port.close()
-    for (const id of requests.keys()) retire(id)
+    closed = true; stop(); port.close()
   }
 }
 
 /** Worker endpoint. Cancelling a queued acquisition retires it immediately;
- * a racing late grant is returned without ever starting its HTTP request. */
+ * a racing late grant is released without ever starting its HTTP request. */
 export function createWorkerTileAdmission(port: MessagePort) {
-  const waiting = new Map<number, { resolve: (release: () => void) => void; reject: (error: unknown) => void; removeAbort: () => void }>()
-  let nextId = 0, closed = false
-  port.onmessage = (event: MessageEvent<AdmissionResponse>) => {
-    const response = event.data
-    if (closed || !response || !Number.isSafeInteger(response.id) || response.id < 1 ||
-        (response.type !== 'granted' && response.type !== 'rejected') ||
-        (response.type === 'rejected' && typeof response.error !== 'string')) return
-    const request = waiting.get(response.id)
-    if (!request) { if (response.type === 'granted') port.postMessage({ type: 'release', id: response.id } satisfies AdmissionRequest); return }
-    waiting.delete(response.id); request.removeAbort()
-    if (response.type === 'rejected') { request.reject(new Error(response.error)); return }
-    let released = false
-    request.resolve(() => {
-      if (released) return
-      released = true
-      if (!closed) port.postMessage({ type: 'release', id: response.id } satisfies AdmissionRequest)
-    })
-  }
+  let closed = false
+  const permits = new WorkerRpc<AdmissionCall, never>({ create: () => closed ? null : port })
   const acquire: AcquireStateTile = (signal, workload = 'interactive') => {
     if (closed) return Promise.reject(new Error('Web state-tile admission is closed'))
     if (signal.aborted) return Promise.reject(signal.reason ?? aborted())
-    if (nextId >= Number.MAX_SAFE_INTEGER) return Promise.reject(new Error('Web state-tile admission identifiers exhausted'))
     if (!isWorkload(workload)) return Promise.reject(new Error('Invalid state-tile workload'))
     return new Promise((resolve, reject) => {
-      const id = ++nextId
-      const abort = () => {
-        if (!waiting.delete(id)) return
-        try { port.postMessage({ type: 'cancel', id } satisfies AdmissionRequest) }
-        catch { /* Owner teardown retires remote permits if the channel has failed. */ }
-        finally { reject(signal.reason ?? aborted()) }
-      }
-      signal.addEventListener('abort', abort, { once: true })
-      waiting.set(id, { resolve, reject, removeAbort: () => signal.removeEventListener('abort', abort) })
-      try { port.postMessage({ type: 'acquire', id, workload } satisfies AdmissionRequest) }
-      catch (error) { waiting.delete(id); signal.removeEventListener('abort', abort); reject(error) }
+      // The call outlives the caller's signal once granted: it is the permit.
+      const permit = linkSignals([signal])
+      let granted = false
+      permits.call({ workload }, { signal: permit.signal, abortError: () => permit.signal.reason ?? aborted(), onProgress: () => {
+        if (granted) return
+        granted = true
+        permit.unlink()
+        resolve(() => permit.abort(new DOMException('Released', 'AbortError')))
+      } }).then(() => { if (!granted) reject(new Error('Invalid state-tile admission reply')) },
+        error => { if (!granted) reject(error) })
     })
   }
   return { acquire, dispose() {
     if (closed) return
     closed = true
-    for (const [id, request] of waiting) {
-      request.removeAbort(); request.reject(new DOMException('Disposed', 'AbortError'))
-      try { port.postMessage({ type: 'cancel', id } satisfies AdmissionRequest) }
-      catch { /* Continue rejecting other waiters even when this port cannot send. */ }
-    }
-    waiting.clear(); port.onmessage = null; port.close()
+    permits.fail(new DOMException('Disposed', 'AbortError'))
+    port.close()
   } }
 }
 

@@ -2,10 +2,10 @@ import { AU_IN_KM } from '../engine/units.ts'
 import type { BackendFrame, BackendStateEvidence, StateTileAudit } from './backendFrames'
 import type { BodyId, CelestialBody, Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
-import { retryAfterDelayMs, waitForRetry } from './retryableHttpResponse'
+import { retryAfterDelayMs } from './retryableHttpResponse'
 import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readDeclaredBody, type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
-import { mapBounded } from '@dajiaohuang/orbcraft/data/concurrency'
+import { linkSignals, mapBounded, retry } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
 export const STATE_TILE_VERSION = 2
@@ -520,22 +520,18 @@ export async function fetchStateTiles(params: { base: string; plan: StateTilePla
   params = { ...params, plan: { ...params.plan, requestIds: [...params.plan.requestIds], tiles: params.plan.tiles.map(tile => ({ ...tile })) } }
   const fetcher = params.fetcher ?? fetch
   const results = new Map<number, StateTile>()
-  const controller = new AbortController()
-  const cancel = () => controller.abort()
-  params.signal.addEventListener('abort', cancel, { once: true })
-  if (params.signal.aborted) cancel()
+  const transfers = linkSignals([params.signal])
+  const cancel = () => transfers.abort()
   const aborted = (signal: AbortSignal) => { if (signal.aborted) throw new DOMException('Aborted', 'AbortError') }
   let taskFailed = false
   const fetchTile = async (descriptor: StateTilePlan['tiles'][number], signal: AbortSignal) => {
     const checkCancellation = () => aborted(signal)
     checkCancellation()
-    let reason: unknown
-    let completed = false
-    for (let attempt = 0; attempt < 2; attempt += 1) {
+    // One retry for transport and transient HTTP failures; a protocol failure is final.
+    const attempt = async () => {
       checkCancellation()
       const release = await params.acquireTile?.(signal)
       let response: Response | undefined
-      let retryDelay = 100
       try {
         checkCancellation()
         response = await fetcher(descriptor.url ?? `${params.base}/v1/state/tiles`, {
@@ -561,22 +557,21 @@ export async function fetchStateTiles(params: { base: string; plan: StateTilePla
         const previous = results.get(tile.sequence)
         if (previous && previous.payloadSha256 !== tile.payloadSha256) fail('conflicting duplicate tile')
         results.set(tile.sequence, tile)
-        completed = true
-        break
-      } catch (error) {
-        reason = error
-        checkCancellation()
-        if (error instanceof StateTileProtocolError || !(error instanceof StateTileRetryableError) && attempt === 1) break
-        if (error instanceof StateTileRetryableError) retryDelay = error.retryAfterMs ?? retryDelay
       } finally {
         // Header/status rejection can leave an unread body. Keep admission
         // until its cancellation completes, including before a tile retry.
         await response?.body?.cancel().catch(() => undefined)
         release?.()
       }
-      if (attempt === 0) await waitForRetry(retryDelay, signal)
     }
-    if (!completed) throw reason
+    try {
+      await retry(attempt, { attempts: 2, signal, retryIf: error => !(error instanceof StateTileProtocolError),
+        delayMs: error => error instanceof StateTileRetryableError ? error.retryAfterMs ?? 100 : 100 })
+    } catch (error) {
+      // Cancellation during an attempt or the wait reports one plain AbortError.
+      checkCancellation()
+      throw error
+    }
   }
   try {
     // The first tile failure in time cancels peers with a plain AbortError.
@@ -585,14 +580,14 @@ export async function fetchStateTiles(params: { base: string; plan: StateTilePla
     try {
       await mapBounded(params.plan.tiles, STATE_TILE_CONCURRENCY, async (descriptor, _index, signal) => {
         try { await fetchTile(descriptor, signal) } catch (error) { taskFailed = true; throw error }
-      }, controller.signal, { waitForRunning: true, abortReason: () => undefined })
+      }, transfers.signal, { waitForRunning: true, abortReason: () => undefined })
     } catch (error) {
       // A lane stopped between tiles by the caller rejects with the signal's
       // reason; report the same cancellation error as a lane inside a tile.
-      if (!taskFailed) aborted(controller.signal)
+      if (!taskFailed) aborted(transfers.signal)
       throw error
     }
-    aborted(controller.signal)
+    aborted(transfers.signal)
     return assembleStateTiles([...results.values()], params.plan)
   } catch (error) {
     // A failed plan cannot publish a partial frame. Stop the other transfers
@@ -601,7 +596,7 @@ export async function fetchStateTiles(params: { base: string; plan: StateTilePla
     results.clear()
     throw error
   } finally {
-    params.signal.removeEventListener('abort', cancel)
+    transfers.unlink()
   }
 }
 

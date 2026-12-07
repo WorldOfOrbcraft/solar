@@ -23,6 +23,12 @@ import {
 } from "../lib/stellarMotion";
 import { validateGaiaLoadRequest } from "./gaia.protocol";
 import {
+  deadlineSignal,
+  linkSignals,
+  VectorAdmission,
+  type Deadline,
+} from "@dajiaohuang/orbcraft/data/concurrency";
+import {
   STELLAR_MOTION_UPLOAD_MAX_ROWS,
   STELLAR_MOTION_UPLOAD_SLOTS,
   type StellarMotionBatchRequest,
@@ -40,8 +46,11 @@ const pendingAcknowledgements = new Map<
   number,
   { rows: number; finish: (error?: unknown) => void }
 >();
-const acknowledgementSlotWaiters = new Set<() => void>();
-let pendingAcknowledgementRows = 0;
+// Upload slots and rows awaiting the page's acknowledgement.
+const acknowledgementBudget = new VectorAdmission({
+  count: STELLAR_MOTION_UPLOAD_SLOTS,
+  rows: STELLAR_MOTION_UPLOAD_MAX_ROWS,
+});
 
 type MotionRegion = {
   manifest: GaiaManifest;
@@ -53,10 +62,6 @@ type MotionRegion = {
   baseUrl: string;
   localFiles?: Map<string, File>;
 };
-
-function notifyAcknowledgementSlotWaiters() {
-  for (const wake of [...acknowledgementSlotWaiters]) wake();
-}
 
 async function reserveAcknowledgementSlot(
   sequence: number,
@@ -76,46 +81,23 @@ async function reserveAcknowledgementSlot(
       "Gaia motion chunk exceeds the upload acknowledgement row budget",
     );
   }
-  while (
-    pendingAcknowledgements.size >= STELLAR_MOTION_UPLOAD_SLOTS ||
-    pendingAcknowledgementRows + rows > STELLAR_MOTION_UPLOAD_MAX_ROWS
-  ) {
+  const wait = linkSignals([waitSignal, lifetimeSignal]);
+  let release: () => void;
+  try {
+    release = await acknowledgementBudget.acquire({ count: 1, rows }, wait.signal);
+  } finally {
+    wait.unlink();
+  }
+  try {
     waitSignal.throwIfAborted();
     lifetimeSignal.throwIfAborted();
-    await new Promise<void>((resolve, reject) => {
-      let settled = false;
-      const finish = (error?: unknown) => {
-        if (settled) return;
-        settled = true;
-        acknowledgementSlotWaiters.delete(wake);
-        waitSignal.removeEventListener("abort", abort);
-        lifetimeSignal.removeEventListener("abort", abort);
-        if (error !== undefined) reject(error);
-        else resolve();
-      };
-      const wake = () => finish();
-      const abort = () =>
-        finish(
-          waitSignal.reason ??
-            lifetimeSignal.reason ??
-            new DOMException("Gaia chart upload cancelled", "AbortError"),
-        );
-      acknowledgementSlotWaiters.add(wake);
-      waitSignal.addEventListener("abort", abort, { once: true });
-      lifetimeSignal.addEventListener("abort", abort, { once: true });
-      if (
-        pendingAcknowledgements.size < STELLAR_MOTION_UPLOAD_SLOTS &&
-        pendingAcknowledgementRows + rows <= STELLAR_MOTION_UPLOAD_MAX_ROWS
-      )
-        wake();
-      if (waitSignal.aborted || lifetimeSignal.aborted) abort();
-    });
+  } catch (error) {
+    release();
+    throw error;
   }
-  waitSignal.throwIfAborted();
-  lifetimeSignal.throwIfAborted();
   let resolveAcknowledgement!: () => void,
     rejectAcknowledgement!: (error: unknown) => void,
-    timer: ReturnType<typeof setTimeout> | undefined,
+    deadline: Deadline | undefined,
     settled = false;
   const acknowledgement = new Promise<void>((resolve, reject) => {
     resolveAcknowledgement = resolve;
@@ -124,11 +106,10 @@ async function reserveAcknowledgementSlot(
   const finish = (error?: unknown) => {
     if (settled) return;
     settled = true;
-    if (timer !== undefined) clearTimeout(timer);
+    deadline?.clear();
     lifetimeSignal.removeEventListener("abort", abort);
     pendingAcknowledgements.delete(sequence);
-    pendingAcknowledgementRows -= rows;
-    notifyAcknowledgementSlotWaiters();
+    release();
     if (error !== undefined) rejectAcknowledgement(error);
     else resolveAcknowledgement();
   };
@@ -137,20 +118,20 @@ async function reserveAcknowledgementSlot(
       lifetimeSignal.reason ??
         new DOMException("Gaia chart upload cancelled", "AbortError"),
     );
+  // The deadline starts once the chunk was actually posted to the page.
   const markPosted = () => {
-    if (settled || timer !== undefined) return;
-    timer = setTimeout(
-      () =>
-        finish(
-          new Error(
-            "Gaia page did not acknowledge a verified chunk within 30 seconds",
-          ),
+    if (settled || deadline) return;
+    const posted = (deadline = deadlineSignal(30_000, {
+      reason: () =>
+        new Error(
+          "Gaia page did not acknowledge a verified chunk within 30 seconds",
         ),
-      30_000,
-    );
+    }));
+    posted.signal.addEventListener("abort", () => finish(posted.signal.reason), {
+      once: true,
+    });
   };
   pendingAcknowledgements.set(sequence, { rows, finish });
-  pendingAcknowledgementRows += rows;
   lifetimeSignal.addEventListener("abort", abort, { once: true });
   if (lifetimeSignal.aborted) abort();
   return { acknowledgement, finish, markPosted };
@@ -720,9 +701,11 @@ async function runBatch(request: StellarMotionBatchRunRequest) {
     rawChunkBytes.clear();
     post({ type: "error", error: String(error) });
   } finally {
-    pendingAcknowledgements.clear();
-    pendingAcknowledgementRows = 0;
-    notifyAcknowledgementSlotWaiters();
+    // Return every slot still held, so the next batch starts with a full budget.
+    for (const pending of [...pendingAcknowledgements.values()])
+      pending.finish(
+        new DOMException("Gaia chart upload cancelled", "AbortError"),
+      );
     active = false;
   }
 }

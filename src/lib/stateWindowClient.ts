@@ -1,7 +1,7 @@
 import { assembleStateTiles, decodeStateTile, digestStateTileRequestIds, readStateTileJson, validateStateTileManifest, validateStateTilePlan, MAX_STATE_TILE_BYTES, type StateTile } from './stateTiles'
 import type { AcquireStateTile } from './stateTileAdmission'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
-import { deadlineSignal, raceAbort, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
+import { deadlineSignal, linkSignals, raceAbort, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const STATE_WINDOW_MEDIA_TYPE = 'application/vnd.solar.state-window+binary'
 
@@ -15,10 +15,8 @@ type StateWindowParams = {
 }
 
 export async function* fetchStateWindow(params: StateWindowParams) {
-  const parent = params.signal, controller = new AbortController()
-  const cancel = () => controller.abort(parent.reason)
-  parent.addEventListener('abort', cancel, { once: true })
-  if (parent.aborted) cancel()
+  // Setup deadlines abort this controller too, so it is passed in explicitly.
+  const controller = new AbortController(), link = linkSignals([params.signal], controller)
   const setup = async <T,>(run: () => Promise<T>): Promise<T> => {
     controller.signal.throwIfAborted()
     const deadline = deadlineSignal(30_000, { controller, reason: () => new Error('State window setup deadline exceeded') })
@@ -31,8 +29,7 @@ export async function* fetchStateWindow(params: StateWindowParams) {
   try {
     yield* fetchStateWindowWithSignal({ ...params, signal: controller.signal }, setup)
   } finally {
-    controller.abort()
-    parent.removeEventListener('abort', cancel)
+    link.abort()
   }
 }
 

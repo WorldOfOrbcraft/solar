@@ -1,4 +1,5 @@
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { partitionPoint } from '@dajiaohuang/orbcraft/data/shards'
 import { planCatalogStream } from './catalogStreaming'
 import type { CatalogStreamResult } from './catalogStreaming'
 import type { AsteroidManifest } from '../types'
@@ -12,14 +13,12 @@ export function planExplorerCatalog(manifest: AsteroidManifest, rows: number, bu
   // Includes the lazy xy projection and two panes' screen picking indices.
   const extraBytesPerRow = 208
   // Find a capacity whose additional scene storage fits beside the worker plan.
-  let low = 0, high = requested
-  while (low < high) {
-    const candidate = Math.ceil((low + high) / 2)
+  const fits = (candidate: number) => {
     const workerBudget = Math.min(512 * 1024 * 1024, budgetBytes - candidate * extraBytesPerRow)
-    const capacity = workerBudget > 0 ? planCatalogStream(manifest, candidate, workerBudget, mode, true).capacity : 0
-    if (capacity >= candidate) low = candidate
-    else high = candidate - 1
+    return (workerBudget > 0 ? planCatalogStream(manifest, candidate, workerBudget, mode, true).capacity : 0) >= candidate
   }
+  // Capacities 1..requested that fit form a prefix; count them.
+  const low = partitionPoint(requested, index => fits(index + 1))
   if (!low) throw new Error('Catalog reserves exceed the selected scene memory budget')
   return { capacity: low, workerBudget: Math.min(512 * 1024 * 1024, budgetBytes - low * extraBytesPerRow) }
 }

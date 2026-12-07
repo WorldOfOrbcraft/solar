@@ -1,11 +1,10 @@
-import type { CurrentStateObservation, CurrentStateObservationPartial, CurrentStateObservationRequest } from '../lib/currentStateObservation'
+import type { CurrentStateObservationRequest } from '../lib/currentStateObservation'
+
+/** One load call over orbcraft's WorkerRpc protocol: `{id, request}`, `{id, cancel}`
+ * from the page; `{id, progress}` (an initial partial), `{id, data}` or `{id, error}` back. */
+export type CurrentStateWorkerCall = { request: CurrentStateObservationRequest }
 
 export type CurrentStateWorkerRequest =
   | import('../lib/stateTileAdmission').StateTileAdmissionInit
-  | { type: 'load'; requestId: number; request: CurrentStateObservationRequest }
-  | { type: 'cancel'; requestId: number }
-
-export type CurrentStateWorkerResponse =
-  | { type: 'result'; requestId: number; result: CurrentStateObservation }
-  | { type: 'partial'; requestId: number; partial: CurrentStateObservationPartial }
-  | { type: 'error'; requestId: number; error: string }
+  | ({ id: number } & CurrentStateWorkerCall)
+  | { id: number; cancel: true }

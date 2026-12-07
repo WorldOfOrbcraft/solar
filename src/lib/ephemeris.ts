@@ -1,3 +1,4 @@
+import { wrapSigned } from '@dajiaohuang/orbcraft'
 import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import { J2000_JULIAN_DAY } from './julianDate'
 import { partitionEarthMoonBarycenter } from '../engine/ephemeris/earthMoonSystem'
@@ -94,7 +95,7 @@ function getPlanetaryElementsAtJulianDay(orbit: PlanetaryApproxOrbit, julianDay:
     inclinationDeg: elements.inclinationDeg,
     ascendingNodeDeg: elements.longitudeOfAscendingNodeDeg,
     argPeriapsisDeg: elements.longitudeOfPerihelionDeg - elements.longitudeOfAscendingNodeDeg,
-    meanAnomalyDeg: meanAnomalyDeg % 360,
+    meanAnomalyDeg: wrapSigned(meanAnomalyDeg),
   }
 }
 
@@ -113,7 +114,7 @@ function getKeplerianElementsAtJulianDay(orbit: KeplerianOrbit, julianDay: numbe
     inclinationDeg: orbit.inclinationDeg,
     ascendingNodeDeg: orbit.ascendingNodeDeg,
     argPeriapsisDeg: orbit.argPeriapsisDeg,
-    meanAnomalyDeg: meanAnomalyDeg % 360,
+    meanAnomalyDeg: wrapSigned(meanAnomalyDeg),
   }
 }
 

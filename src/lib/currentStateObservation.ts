@@ -1,6 +1,7 @@
 import { chunkStatePlanIds, fetchStateTiles, frameFromStateTileProjection, projectStateTileFrame, readStateTileJson, StateTileSnapshot, validateStateTileManifest,
   MAX_STATE_PLAN_BODIES, STATE_TILE_CONCURRENCY, type StateTile, type StateTileFrameProjection, type StateTileManifest, type StateTileSnapshotTransfer } from './stateTiles'
 import { fetchStateTilePlan } from './stateTileClient'
+import { linkSignals } from '@dajiaohuang/orbcraft/data/concurrency'
 import { createStateTileAdmissionPool } from './stateTileAdmission'
 import type { BackendFrame } from './backendFrames'
 import type { BodyId, CelestialBody } from '../types'
@@ -73,10 +74,7 @@ export async function loadCurrentStateObservation(params: CurrentStateObservatio
     && initialReferencesReady && initialSelectionReady
   const acquireTile = params.acquireTile ?? createStateTileAdmissionPool(STATE_TILE_CONCURRENCY).acquire
   const results: Array<{ recordCount: number; tiles: StateTile[] } | undefined> = new Array(chunks.length)
-  const planController = new AbortController()
-  const cancelPlans = () => planController.abort(params.signal.reason)
-  params.signal.addEventListener('abort', cancelPlans, { once: true })
-  if (params.signal.aborted) cancelPlans()
+  const planController = linkSignals([params.signal])
   let cursor = 0, failed = false, firstError: unknown, initialPublished = false
   const loadNextPlan = async () => {
     while (!failed && !planController.signal.aborted) {
@@ -119,7 +117,7 @@ export async function loadCurrentStateObservation(params: CurrentStateObservatio
     params.signal.throwIfAborted()
     if (failed) throw firstError
   } finally {
-    params.signal.removeEventListener('abort', cancelPlans)
+    planController.unlink()
   }
   const tiles: StateTile[] = [], planRecordCounts: number[] = []
   for (const result of results) {

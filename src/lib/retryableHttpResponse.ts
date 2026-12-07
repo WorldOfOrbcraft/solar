@@ -1,4 +1,3 @@
-import { abortableDelay } from '@dajiaohuang/orbcraft/data/concurrency'
 import { fetchWithRetry, retryAfterMs } from '@dajiaohuang/orbcraft/data/verified'
 
 const MAX_RETRY_AFTER_MS = 30_000
@@ -25,13 +24,6 @@ export const ADVERTISED_QUEUE_RETRY: RetryableHttpPolicy = Object.freeze({
 /** Retry-After as delta seconds or an HTTP date, capped at 30 s; undefined when absent or invalid. */
 export function retryAfterDelayMs(response: Response) {
   return retryAfterMs(response, MAX_RETRY_AFTER_MS)
-}
-
-export async function waitForRetry(milliseconds: number, signal: AbortSignal) {
-  signal.throwIfAborted()
-  if (milliseconds <= 0) return
-  await abortableDelay(milliseconds, signal)
-  signal.throwIfAborted()
 }
 
 /** Retry a transient response once. The failed response is cancelled before

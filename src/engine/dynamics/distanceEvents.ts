@@ -1,5 +1,6 @@
 import { findTrajectoryEvents, trajectoryScanIntervals, TrajectoryEventBudgetError } from '../events/trajectoryEvents.ts'
 import { integrateAdaptive } from './adaptiveIntegrator.ts'
+import { lowerBound } from '@dajiaohuang/orbcraft/data/shards'
 import type { createDe440Dynamics } from './de440Dynamics'
 
 /** Geometric sphere-boundary crossings for one restricted-dynamics trajectory.
@@ -48,12 +49,7 @@ export async function findDynamicsDistanceEvents(
   }
   const checkpoints: { elapsedSeconds: number; state: Float64Array }[] = [{ elapsedSeconds: 0, state: initial.slice() }]
   const nearestCheckpoint = (time: number) => {
-    let low=0, high=checkpoints.length
-    while (low<high) {
-      const middle=low+Math.floor((high-low)/2)
-      if (checkpoints[middle].elapsedSeconds<time) low=middle+1
-      else high=middle
-    }
+    const low=lowerBound(checkpoints, time, checkpoint => checkpoint.elapsedSeconds)
     if (low<checkpoints.length && checkpoints[low].elapsedSeconds===time) return checkpoints[low]
     if (low===0) return checkpoints[0]
     if (low===checkpoints.length) return checkpoints[checkpoints.length-1]
@@ -61,12 +57,7 @@ export async function findDynamicsDistanceEvents(
     return time-before.elapsedSeconds<=after.elapsedSeconds-time ? before : after
   }
   const rememberScanEndpoint = (time: number, state: Float64Array) => {
-    let low=0, high=checkpoints.length
-    while (low<high) {
-      const middle=low+Math.floor((high-low)/2)
-      if (checkpoints[middle].elapsedSeconds<time) low=middle+1
-      else high=middle
-    }
+    const low=lowerBound(checkpoints, time, checkpoint => checkpoint.elapsedSeconds)
     if (low<checkpoints.length && checkpoints[low].elapsedSeconds===time) return
     checkpoints.splice(low,0,{ elapsedSeconds:time, state:state.slice() })
   }

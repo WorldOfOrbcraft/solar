@@ -1,4 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { debounce } from '@dajiaohuang/orbcraft/data/concurrency'
 import { TrajectoryCanvas } from '../../components/TrajectoryCanvas'
 import { SceneTooltip } from '../../components/SceneTooltip'
 import { SPACECRAFT } from '../../data/spacecraft'
@@ -498,7 +499,8 @@ export function ExplorerWorkspace() {
     samplingActive: clock.isPlaying && simulation.showCatalogCloud && catalogEpochAligned && catalogPointCloud.readyCount > 0,
   })
   const [interacting, setInteracting] = useState(false)
-  const wheelTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Wheel interaction ends 1.5 s after the last wheel event.
+  const [endWheelInteraction] = useState(() => debounce(() => setInteracting(false), 1500))
   useEffect(() => {
     const stop = () => setInteracting(false)
     window.addEventListener('pointerup', stop)
@@ -506,9 +508,9 @@ export function ExplorerWorkspace() {
     window.addEventListener('blur', stop)
     return () => {
       window.removeEventListener('pointerup', stop); window.removeEventListener('pointercancel', stop); window.removeEventListener('blur', stop)
-      if (wheelTimer.current !== null) clearTimeout(wheelTimer.current)
+      endWheelInteraction.cancel()
     }
-  }, [])
+  }, [endWheelInteraction])
   const stateSamplingActive = currentStates.configured && (simulation.viewMode === '2d' || render3DReady) && (clock.isPlaying || interacting)
   const stateBudget = useStateDisplayBudget({ viewMode: simulation.viewMode, quality: simulation.renderQuality,
     comparison: simulation.comparisonEnabled, active: stateSamplingActive,
@@ -630,7 +632,7 @@ export function ExplorerWorkspace() {
         </button>
         <div className={`frames-grid ${simulation.comparisonEnabled ? 'split' : ''}`} data-story-target="scene"
           onPointerDownCapture={() => setInteracting(true)}
-          onWheelCapture={() => { setInteracting(true); if (wheelTimer.current !== null) clearTimeout(wheelTimer.current); wheelTimer.current = setTimeout(() => setInteracting(false), 1500) }}>
+          onWheelCapture={() => { setInteracting(true); endWheelInteraction() }}>
           <FrameView
             referenceId={simulation.referenceId}
             selectedBodies={selectedBodies}

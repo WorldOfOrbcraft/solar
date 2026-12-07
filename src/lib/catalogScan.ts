@@ -7,7 +7,6 @@ import type {
   AsteroidManifest,
   AsteroidRecord,
   CatalogFilters,
-  CatalogScanWorkerCancelRequest,
   CatalogScanWorkerRequest,
   CatalogScanWorkerResponse,
 } from '../types'
@@ -60,17 +59,11 @@ function recordsForLocatorPage(sampleLocators: Uint32Array, pageLocators: Uint32
   return page
 }
 
-type ScanCall = Omit<CatalogScanWorkerRequest, 'requestId'>
-// The worker keeps its requestId protocol; progress messages become partial replies.
-const scanWorker = new WorkerRpc<ScanCall, CatalogScanWorkerResponse>({
+// The worker serves scans with serveWorkerRpc and keeps only the newest one;
+// an older scan it stopped replies with the superseded message.
+const scanWorker = new WorkerRpc<CatalogScanWorkerRequest, CatalogScanWorkerResponse>({
   create: () => new Worker(new URL('../workers/catalog-scan.worker.ts', import.meta.url), { type: 'module' }),
-  encode: (requestId, call) => ({ ...call, requestId }) satisfies CatalogScanWorkerRequest,
-  cancel: requestId => ({ type: 'cancel', requestId }) satisfies CatalogScanWorkerCancelRequest,
-  decode: message => {
-    const reply = message as CatalogScanWorkerResponse
-    if (reply.type === 'progress') return { id: reply.requestId, progress: reply }
-    return { id: reply.requestId, data: reply, error: reply.type === 'error' ? reply.error || 'Catalog scan failed' : undefined }
-  },
+  replyError: error => error === 'Catalog scan was superseded' ? new DOMException(error, 'AbortError') : new Error(error || 'Catalog scan failed'),
   workerError: event => new Error(event.message || 'Catalog scan failed'),
 })
 // Aborted by a worker reset, which also stops scans still hydrating records.
@@ -133,15 +126,12 @@ export async function scanAsteroidCatalog(params: {
   if (params.signal?.aborted) throw cancelledScan()
   discardCatalogScanPages(scanKey)
   const reset = resets.signal
-  const call: ScanCall = {
+  const call: CatalogScanWorkerRequest = {
     type: 'scan', scanKey, manifest: params.manifest, filters: params.filters, sampleLimit: params.sampleLimit,
     ...(candidateLocators ? { candidateLocators } : {}),
   }
   const reply = await scanWorker.call(call, { signal: params.signal, abortError: cancelledScan, transfer: candidateLocators ? [candidateLocators.buffer] : [],
-    onProgress: progress => {
-      const update = progress as CatalogScanWorkerResponse
-      if (update.scanKey === scanKey) params.onProgress?.(update.progress ?? 0)
-    } })
+    onProgress: progress => params.onProgress?.(progress as number) })
   if (reply.scanKey !== scanKey) throw new Error('Catalog scan reply does not match its request')
   // Hydration follows the caller and worker resets; its controller then owns
   // the retained pages until they are discarded.

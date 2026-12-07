@@ -6,6 +6,7 @@ import { retryAfterDelayMs } from './retryableHttpResponse'
 import { sha256Hex, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { readDeclaredBody, type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
 import { linkSignals, mapBounded, retry } from '@dajiaohuang/orbcraft/data/concurrency'
+import { countSetBits } from '@dajiaohuang/orbcraft/terrain/grid'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
 export const STATE_TILE_VERSION = 2
@@ -505,11 +506,11 @@ export function assembleStateTiles(tiles: readonly StateTile[], plan: StateTileP
     // Plan totals are scientific coverage claims, not optional display hints.
     for (let row = 0; row < tile.recordCount; row += 1) {
       if (tile.metadata.idAt(row) !== plan.requestIds[tile.ordinalStart + row]) fail('tile metadata ordinal mismatch')
-      const byte = row >> 3, bit = 1 << (row % 8)
-      if (tile.exactBitmap[byte] & bit) exactCount++
-      if (tile.approximateBitmap[byte] & bit) approximateCount++
-      if (tile.missingBitmap[byte] & bit) missingCount++
     }
+    // Row bitmaps are LSB-first; bits past the record count are not rows.
+    exactCount += countSetBits(tile.exactBitmap, tile.recordCount)
+    approximateCount += countSetBits(tile.approximateBitmap, tile.recordCount)
+    missingCount += countSetBits(tile.missingBitmap, tile.recordCount)
   })
   if (exactCount !== plan.exactCount || approximateCount !== plan.approximateCount || missingCount !== plan.missingCount) fail('plan precision count mismatch')
   return ordered

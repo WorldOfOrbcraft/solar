@@ -1,9 +1,7 @@
-import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { LatestFrameScheduler, WorkerRpc, type RpcEndpoint } from '@dajiaohuang/orbcraft/render/worker'
 import type { CatalogPointWorkerRequest, CatalogPointWorkerResponse } from '../workers/catalog-points.protocol'
 import { CATALOG_ELEMENT_STRIDE, type CatalogPointMode } from '../engine/ephemeris/catalogPoints'
 import { catalogMaximumSpeedAUPerTtDay, catalogTemporalDisplacementAU } from '../engine/ephemeris/catalogTemporalBudget'
-
-type Send = (request: CatalogPointWorkerRequest, transfer?: Transferable[]) => void
 
 export type CatalogPointResult = {
   requestId: number
@@ -13,9 +11,13 @@ export type CatalogPointResult = {
   maximumSpeedAUPerTtDay?: number | null
 }
 
-/** Keeps one element set in the worker and coalesces clock updates while busy. */
+type Computed = Extract<CatalogPointWorkerResponse, { op: 'computed' }>
+const message = (error: unknown) => error instanceof Error ? error.message : String(error)
+
+/** Keeps one element set in the worker and coalesces clock updates while busy:
+ * one compute runs at a time and only the newest waiting epoch is kept. */
 export function createCatalogPointWorkerScheduler(
-  send: Send,
+  worker: RpcEndpoint,
   callbacks: {
     onProgress: (progress: number) => void
     onResult: (result: CatalogPointResult) => void
@@ -23,130 +25,100 @@ export function createCatalogPointWorkerScheduler(
   },
   mode: CatalogPointMode,
 ) {
-  let nextRequestId = 0
-  let elementRequestId: number | null = null
-  let activeComputeId: number | null = null
-  const generations = new Generation()
-  let activeComputeGeneration: number | null = null
-  let activeComputeEpoch: number | null = null
-  let elementCount = 0
-  let initialized = false
-  let queuedJulianDay: number | null = null
-  let completedEpoch: number | null = null, latestEpoch: number | null = null
-  let maximumSpeed: number | null = null, maximumDriftAU = 0
-
-  const safeSend = (request: CatalogPointWorkerRequest, transfer?: Transferable[]) => {
-    try {
-      send(request, transfer)
-      return true
-    } catch (error) {
-      activeComputeId = null
-      activeComputeGeneration = null
-      activeComputeEpoch = null
-      initialized = false
-      queuedJulianDay = null
-      completedEpoch = null
-      callbacks.onError(error instanceof Error ? error.message : String(error))
-      return false
-    }
-  }
-
-  const flush = () => {
-    if (!initialized || activeComputeId !== null || queuedJulianDay === null) return
-    const julianDay = queuedJulianDay
-    queuedJulianDay = null
+  let given = false, disposed = false
+  const rpc = new WorkerRpc<CatalogPointWorkerRequest, CatalogPointWorkerResponse>({
+    // One worker per scheduler; a crashed worker is not replaced.
+    create: () => given ? null : (given = true, worker),
+    workerError: event => new Error(event.message || 'Catalog point propagation failed'),
+    terminated: reason => { if (!disposed) callbacks.onError(message(reason)) },
+  })
+  let elements: AbortController | null = null, initialized = false
+  let elementCount = 0, maximumSpeed: number | null = null, maximumDriftAU = 0
+  let completedEpoch: number | null = null, latestEpoch: number | null = null, waitingEpoch: number | null = null
+  const computes = new Map<number, AbortController>()
+  // The displayed epoch is close enough: skip the compute.
+  const unnecessary = (julianDay: number) => {
+    if (completedEpoch === julianDay) return true
     const drift = completedEpoch === null ? null : catalogTemporalDisplacementAU(completedEpoch, julianDay, maximumSpeed)
-    if (completedEpoch === julianDay || maximumDriftAU > 0 && drift !== null && drift <= maximumDriftAU) return
-    const requestId = ++nextRequestId
-    activeComputeId = requestId
-    activeComputeGeneration = generations.current
-    activeComputeEpoch = julianDay
-    safeSend({ type: 'compute', requestId, julianDay, mode })
+    return maximumDriftAU > 0 && drift !== null && drift <= maximumDriftAU
+  }
+  const failCurrent = (text: string) => { completedEpoch = null; waitingEpoch = null; callbacks.onError(text) }
+  const frames: LatestFrameScheduler<number, Computed, number> = new LatestFrameScheduler<number, Computed, number>({
+    send(id, julianDay) {
+      // Checked when the compute would start, against the newest completed epoch.
+      if (unnecessary(julianDay)) { frames.fail(id); return }
+      const controller = new AbortController()
+      computes.set(id, controller)
+      rpc.call({ op: 'compute', julianDay, mode }, { signal: controller.signal, onProgress: value => frames.report(id, value as number) })
+        .then(response => frames.complete(id, response as Computed),
+          error => { if (frames.fail(id)) failCurrent(message(error) || 'Catalog point propagation failed') })
+        .finally(() => computes.delete(id))
+    },
+    progress: value => callbacks.onProgress(value),
+    // A finished epoch is shown even while a newer one waits; the scene keeps moving.
+    canPresent: () => true,
+    abort: id => computes.get(id)?.abort(),
+    present(response, julianDay, id) {
+      if (!(response?.positions instanceof Float64Array) || response.mode !== mode || response.julianDay !== julianDay ||
+          response.positions.length !== elementCount * (mode === '2d' ? 2 : 3)) {
+        failCurrent('Catalog point result does not match the requested precision, mode, epoch or record count')
+        return
+      }
+      completedEpoch = response.julianDay
+      callbacks.onResult({ requestId: id, julianDay: response.julianDay, positions: response.positions, mode: response.mode, maximumSpeedAUPerTtDay: maximumSpeed })
+    },
+  })
+  const request = (julianDay: number | null) => {
+    if (julianDay === null) return
+    if (!initialized) { waitingEpoch = julianDay; return }
+    frames.request(julianDay)
+  }
+  // Forget every compute and the worker's element set; running work stops at its next checkpoint.
+  const invalidate = () => {
+    frames.cancel({ abort: true })
+    elements?.abort(); elements = null
+    initialized = false
+    completedEpoch = null; waitingEpoch = null
   }
 
   return {
-    setElements(elements: Float64Array, knownMaximumSpeedAUPerTtDay?: number | null) {
-      maximumSpeed = knownMaximumSpeedAUPerTtDay === undefined
-        ? catalogMaximumSpeedAUPerTtDay(elements)
-        : knownMaximumSpeedAUPerTtDay
-      completedEpoch = null
-      elementCount = elements.length / CATALOG_ELEMENT_STRIDE
-      generations.bump()
-      initialized = false
-      activeComputeId = null
-      activeComputeGeneration = null
-      activeComputeEpoch = null
-      elementRequestId = ++nextRequestId
-      safeSend({ type: 'initialize', requestId: elementRequestId, elements }, [elements.buffer])
+    setElements(next: Float64Array, knownMaximumSpeedAUPerTtDay?: number | null) {
+      invalidate()
+      maximumSpeed = knownMaximumSpeedAUPerTtDay === undefined ? catalogMaximumSpeedAUPerTtDay(next) : knownMaximumSpeedAUPerTtDay
+      elementCount = next.length / CATALOG_ELEMENT_STRIDE
+      const controller = elements = new AbortController()
+      rpc.call({ op: 'initialize', elements: next }, { signal: controller.signal, transfer: [next.buffer] }).then(() => {
+        if (elements !== controller) return
+        initialized = true
+        const epoch = waitingEpoch
+        waitingEpoch = null
+        request(epoch)
+      }, error => {
+        if (elements !== controller) return
+        elements = null
+        failCurrent(message(error) || 'Catalog point worker initialization failed')
+      })
     },
     requestJulianDay(julianDay: number) {
       latestEpoch = julianDay
-      queuedJulianDay = julianDay
-      flush()
+      request(julianDay)
     },
     setTemporalBudget(maximumAU: number) {
       if (!Number.isFinite(maximumAU) || maximumAU < 0 || maximumAU > 1) throw new RangeError('Invalid catalog temporal display budget')
       maximumDriftAU = maximumAU
-      if (latestEpoch !== null) queuedJulianDay = latestEpoch
-      flush()
+      request(latestEpoch)
     },
-    handle(response: CatalogPointWorkerResponse) {
-      if (response.type === 'initialized') {
-        if (response.requestId !== elementRequestId) return
-        initialized = true
-        flush()
-        return
-      }
-      if (response.type === 'error' && response.requestId === elementRequestId) {
-        completedEpoch = null
-        initialized = false
-        elementRequestId = null
-        queuedJulianDay = null
-        callbacks.onError(response.error ?? 'Catalog point worker initialization failed')
-        return
-      }
-      if (response.requestId !== activeComputeId || activeComputeGeneration === null || !generations.isCurrent(activeComputeGeneration)) return
-      if (response.type === 'progress') {
-        callbacks.onProgress(response.progress ?? 0)
-        return
-      }
-      const expectedEpoch = activeComputeEpoch
-      activeComputeId = null
-      activeComputeGeneration = null
-      activeComputeEpoch = null
-      if (response.type === 'error') {
-        completedEpoch = null
-        queuedJulianDay = null
-        callbacks.onError(response.error ?? 'Catalog point propagation failed')
-        return
-      }
-      if (!(response.positions instanceof Float64Array) || response.mode !== mode || response.julianDay !== expectedEpoch ||
-          response.positions.length !== elementCount * (mode === '2d' ? 2 : 3)) {
-        completedEpoch = null
-        queuedJulianDay = null
-        callbacks.onError('Catalog point result does not match the requested precision, mode, epoch or record count')
-        return
-      }
-      completedEpoch = response.julianDay
-      callbacks.onResult({
-          requestId: response.requestId,
-          julianDay: response.julianDay,
-          positions: response.positions,
-          mode: response.mode,
-          maximumSpeedAUPerTtDay: maximumSpeed,
-        })
-      flush()
+    reset() {
+      invalidate()
+      latestEpoch = null; maximumSpeed = null
     },
-    reset(sendReset = true) {
-      if (sendReset) safeSend({ type: 'reset', requestId: ++nextRequestId })
-      generations.bump()
-      elementRequestId = null
-      activeComputeId = null
-      activeComputeGeneration = null
-      activeComputeEpoch = null
-      initialized = false
-      queuedJulianDay = null
-      completedEpoch = null; latestEpoch = null; maximumSpeed = null
+    /** Reset and terminate the worker. */
+    dispose() {
+      if (disposed) return
+      this.reset()
+      disposed = true
+      frames.dispose()
+      rpc.fail(new DOMException('Catalog point worker was released', 'AbortError'))
     },
   }
 }

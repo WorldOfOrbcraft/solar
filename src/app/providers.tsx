@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { debounce } from '@dajiaohuang/orbcraft/data/concurrency'
 import { majorBodiesWithPhysicalData } from './bodyRegistry'
 import { fetchSbdbBody } from '../data/loaders/sbdb'
 import { simulationClock } from '../engine/clock/SimulationClock'
@@ -213,7 +214,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
   }, [applyUrlState])
 
   useEffect(() => {
-    let timeout: number | null = null
     let pendingPush = false
     let discreteFlushQueued = false
     let active = true
@@ -221,7 +221,6 @@ export function AppProviders({ children }: { children: ReactNode }) {
     let lastUrl = currentRelativeUrl()
 
     const flush = () => {
-      timeout = null
       if (!active || restoringHistory.current || availabilityStore.getState().preserveLocation) return
       const url = nextRelativeUrl()
       const discreteKey = discreteSceneKey()
@@ -234,11 +233,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
       pendingPush = false
     }
 
+    // Continuous changes replace the URL once they have settled for 500 ms.
+    const settle = debounce(flush, 500)
+
     const schedule = () => {
       if (restoringHistory.current) return
       pendingPush = pendingPush || discreteSceneKey() !== lastDiscreteKey
-      if (timeout !== null) window.clearTimeout(timeout)
-      timeout = null
+      settle.cancel()
       if (pendingPush) {
         // Coalesce one synchronous scene action, never separate user actions.
         // A timer can swallow a fast Catalog -> Mission transition and make
@@ -247,12 +248,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
           discreteFlushQueued = true
           queueMicrotask(() => { discreteFlushQueued = false; flush() })
         }
-      } else timeout = window.setTimeout(flush, 500)
+      } else settle()
     }
 
     const handlePopState = () => {
-      if (timeout !== null) window.clearTimeout(timeout)
-      timeout = null
+      settle.cancel()
       pendingPush = false
       restoringHistory.current = true
       applyUrlState(decodeUrlState())
@@ -275,7 +275,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     window.addEventListener('popstate', handlePopState)
     return () => {
       active = false
-      if (timeout !== null) window.clearTimeout(timeout)
+      settle.cancel()
       window.removeEventListener('popstate', handlePopState)
       unsubscribers.forEach((unsubscribe) => unsubscribe())
     }

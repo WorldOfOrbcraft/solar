@@ -1,3 +1,4 @@
+import { throttle, type Throttled } from '@dajiaohuang/orbcraft/data/concurrency'
 import { todayJulianDay } from '../../lib/julianDate'
 
 export type ClockSnapshot = {
@@ -20,12 +21,12 @@ export class SimulationClock {
   private isPlaying = false
   private lastTimestamp: number | null = null
   private animationFrame: number | null = null
-  private lastPublishedAt = 0
   private revision = 0
   private seekRevision = 0
   private listeners = new Set<Listener>()
   private frameListeners = new Set<(julianDay: number) => void>()
-  private readonly publishIntervalMs: number
+  // Playback publishes at most once per interval, with a trailing publish of the latest state.
+  private readonly publishDuringPlayback: Throttled<[]>
   private snapshot: ClockSnapshot = {
     julianDay: this.julianDay,
     isPlaying: this.isPlaying,
@@ -35,7 +36,7 @@ export class SimulationClock {
   }
 
   constructor(publishIntervalMs = 125) {
-    this.publishIntervalMs = publishIntervalMs
+    this.publishDuringPlayback = throttle(() => this.publish(), publishIntervalMs)
   }
 
   getJulianDay = () => this.julianDay
@@ -83,6 +84,7 @@ export class SimulationClock {
       this.animationFrame = null
     }
     this.lastTimestamp = null
+    this.publishDuringPlayback.cancel()
     this.publish()
   }
 
@@ -111,10 +113,7 @@ export class SimulationClock {
     }
     this.lastTimestamp = timestamp
     for (const listener of this.frameListeners) listener(this.julianDay)
-    if (timestamp - this.lastPublishedAt >= this.publishIntervalMs) {
-      this.lastPublishedAt = timestamp
-      this.publish()
-    }
+    this.publishDuringPlayback()
     this.schedule()
   }
 

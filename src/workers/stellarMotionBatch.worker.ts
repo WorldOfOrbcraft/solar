@@ -2,11 +2,12 @@
 import capacity from "../data/gaiaCapacity.json";
 import {
   decodeGaiaManifest,
+  gaiaFetchError,
   gaiaHash,
   streamGaiaChunks,
   type GaiaManifest,
 } from "../lib/gaiaChunks";
-import { readBounded } from "../lib/stateTiles";
+import { fetchVerified } from "@dajiaohuang/orbcraft/data/verified";
 import { createGaiaDisplayPointWriter } from "../lib/gaiaProjection";
 import { planGaiaCollection } from "../lib/gaiaCollection";
 import { readScientificSourceFile } from "../lib/scientificSourceFile";
@@ -153,17 +154,16 @@ async function readManifestUrls(
   let totalManifestBytes = 0;
   for (const manifestUrl of validUrls) {
     signal.throwIfAborted();
-    const response = await fetch(manifestUrl, { signal, redirect: "error" });
-    if (!response.ok) {
-      await response.body?.cancel().catch(() => undefined);
-      throw new Error(`Gaia manifest HTTP ${response.status}`);
-    }
     const bytes = new Uint8Array(
-      await readBounded(
-        response,
-        "application/json",
-        capacity.maxManifestBytes,
-        signal,
+      await fetchVerified(
+        { url: manifestUrl },
+        {
+          maximumBytes: capacity.maxManifestBytes,
+          contentType: "application/json",
+          init: { redirect: "error" },
+          signal,
+          createError: gaiaFetchError("manifest"),
+        },
       ),
     );
     totalManifestBytes += bytes.byteLength;
@@ -421,20 +421,17 @@ async function runBatch(request: StellarMotionBatchRunRequest) {
                 );
               bytes = new Uint8Array(buffer);
             } else {
-              const response = await fetch(new URL(path, region.baseUrl), {
-                signal,
-                redirect: "error",
-              });
-              if (!response.ok) {
-                await response.body?.cancel().catch(() => undefined);
-                throw new Error(`Gaia chunk HTTP ${response.status}`);
-              }
+              // The chunk's hash is checked by streamGaiaChunks.
               bytes = new Uint8Array(
-                await readBounded(
-                  response,
-                  "application/json",
-                  expectedBytes,
-                  signal,
+                await fetchVerified(
+                  { url: new URL(path, region.baseUrl).href, bytes: expectedBytes },
+                  {
+                    maximumBytes: expectedBytes,
+                    contentType: "application/json",
+                    init: { redirect: "error" },
+                    signal,
+                    createError: gaiaFetchError("chunk"),
+                  },
                 ),
               );
             }

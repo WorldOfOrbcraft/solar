@@ -1,10 +1,10 @@
 import type { CelestialBody, ElementSet } from '../types'
-import ephemerisBodies from './ephemerisBodies.json'
-import { additionalSatelliteBodies } from './satelliteIdentities'
+import ephemerisBodies from './ephemerisBodies.json' with { type: 'json' }
+import { additionalSatelliteBodies } from './satelliteIdentities.ts'
 import {
   jplHorizonsGiantSatelliteEvidence,
   jplHorizonsGiantSatelliteOrbit,
-} from './satelliteEpochElements'
+} from './satelliteEpochElements.ts'
 
 const J2000 = 2451545
 const DEFAULT_SMALL_BODY_EPOCH = 2461000.5

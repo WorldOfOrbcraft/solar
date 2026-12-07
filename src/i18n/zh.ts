@@ -177,6 +177,7 @@ export const zh: Record<TranslationKey, string> = {
   catalogSampleCountMismatch: '目录样本数量与固定数据集产物不一致',
   elements: '轨道元素空间',
   events: '事件实验室',
+  timeline: '时间线',
   mission: '任务实验室',
   stories: '引导故事',
   about: '证据与数据',

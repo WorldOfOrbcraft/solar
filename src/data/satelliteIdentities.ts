@@ -1,5 +1,5 @@
-import satelliteCatalog from './satelliteCatalog.json'
-import { bodyNaifId } from './ephemerisTargets'
+import satelliteCatalog from './satelliteCatalog.json' with { type: 'json' }
+import { bodyNaifId } from './ephemerisTargets.ts'
 import type { CelestialBody } from '../types'
 
 export const SATELLITE_IDENTITIES = satelliteCatalog.bodies

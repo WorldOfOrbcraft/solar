@@ -2,7 +2,7 @@ import { createStore } from './createStore'
 import { routeAvailability, storyAvailability } from '../lib/productAvailability'
 import { availabilityActions } from './availability-store'
 
-export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'mission' | 'stories' | 'about'
+export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'mission' | 'stories' | 'about'
 export type Language = 'zh' | 'en'
 export type ElementPlotMode = 'a-e' | 'a-i' | 'a-H' | 'q-Q' | 'a-period'
 

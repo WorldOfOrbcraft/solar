@@ -5,8 +5,10 @@ export const historySources = {
   'apollo-11': ['NASA Apollo 11 Mission Overview', 'https://www.nasa.gov/missions/apollo/apollo-11/apollo-11-mission-overview/'],
   'apollo-pad': ['NASA Apollo by the Numbers · Apollo 11 launch data', 'https://www.nasa.gov/wp-content/uploads/2023/04/sp-4029.pdf#page=276'],
   'apollo-site': ['NASA NSSDC Apollo 11 · Landing site', 'https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo11info.html'],
+  'apollo-reconstruction': ['NASA · Reconstruction of the Apollo 11 Moon Landing Final Descent Trajectory', 'https://ntrs.nasa.gov/citations/20220007267'],
   'cassini-huygens': ['NASA Cassini mission timeline', `${nasa}mission/cassini/the-journey/timeline/`],
   'cassini-orbit': ['NASA NSSDC Huygens mission chronology', `${nasa}mission/cassini-huygens/`],
+  'huygens-descent-spk': ['ESA Huygens reconstructed descent kernel', 'https://spiftp.esac.esa.int/data/SPICE/HUYGENS/kernels/spk/HUYGENS_DESCENT_V03.BSP'],
   'juno': ['NASA Juno Orbits · UTC dates', `${nasa}mission/juno/juno-orbits/`],
   'messenger': ['NASA MESSENGER mission chronology', `${nasa}mission/messenger/`],
   'new-horizons': ['NASA New Horizons mission chronology', `${nasa}mission/new-horizons/`],
@@ -55,8 +57,8 @@ export const milestones = [
 
 export const addedEntities = [
   ['eagle', 'spacecraft', label('Eagle lunar module', '鹰号登月舱'), 'apollo-11'],
-  ['huygens', 'spacecraft', label('Huygens probe', '惠更斯号探测器'), 'cassini-huygens'],
-  ['dawn', 'spacecraft', label('Dawn spacecraft', '黎明号探测器'), 'dawn'],
+  ['huygens', 'spacecraft', label('Huygens probe', '惠更斯号探测器'), 'cassini-huygens', -150],
+  ['dawn', 'spacecraft', label('Dawn spacecraft', '黎明号探测器'), 'dawn', -203],
   ['piazzi', 'discoverer', label('Giuseppe Piazzi', '朱塞佩·皮亚齐'), 'ceres-discovery'],
   ['tombaugh', 'discoverer', label('Clyde Tombaugh', '克莱德·汤博'), 'pluto-discovery'],
   ['new-horizons-team', 'discoverer', label('New Horizons discovery team', '新视野号发现团队'), 'arrokoth-discovery'],

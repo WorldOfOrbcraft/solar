@@ -124,11 +124,10 @@ export async function loadGroundObservation(base: string | null, profile: 'full'
 }
 
 export async function loadGroundPayload<T>(base: string | null, profile: 'full' | 'preview', path: string, request: unknown, signal: AbortSignal, validate: (raw: unknown) => T, fetcher: typeof fetch = fetch): Promise<T> {
-  const deadline = performance.now() + 25_000
   if (profile !== 'full' || !base?.trim()) throw new GroundObservationError('backend_unavailable', 'Ground observations require a configured full backend')
-  // The caller's signal and the remaining budget since entry abort one controller.
+  // The caller's signal and the request budget abort one controller.
   const controller = new AbortController()
-  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new GroundObservationError('deadline', 'Observation deadline exceeded') })
+  const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new GroundObservationError('deadline', 'Observation deadline exceeded') })
   const check = () => expiry.check()
   let response: Response | undefined
   try {

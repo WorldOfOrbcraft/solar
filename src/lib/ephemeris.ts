@@ -1,3 +1,4 @@
+import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import { J2000_JULIAN_DAY } from './julianDate'
 import { partitionEarthMoonBarycenter } from '../engine/ephemeris/earthMoonSystem'
 import { solveEllipticKeplerRadians } from '../engine/ephemeris/kepler'
@@ -45,11 +46,6 @@ export function bodyPositionOrNull(resolve: (bodyId: BodyId) => Vector3, bodyId:
     if (error instanceof MissingBodyStateError) return null
     throw error
   }
-}
-
-export function normalizeDegrees(angle: number) {
-  const wrapped = angle % 360
-  return wrapped < 0 ? wrapped + 360 : wrapped
 }
 
 function toRadians(angleDeg: number) {
@@ -207,15 +203,11 @@ export function crossVector3(a: Vector3, b: Vector3): Vector3 {
 }
 
 export function createBodyPositionResolver(bodiesById: Map<BodyId, CelestialBody>, julianDay: number, kernels: readonly LoadedKernel[] = loadedKernels()) {
-  const cache = new Map<BodyId, Vector3>()
   const precise = kernels.length && julianDay >= 2441317.5
     ? createKernelResolver(kernels, utcJulianDayToEt(julianDay)) : null
 
-  const resolveEarthMoonSystem = () => {
-    const cachedEarth = cache.get('earth')
-    const cachedMoon = cache.get('moon')
-    if (cachedEarth && cachedMoon) return
-
+  // One partition serves both Earth and the Moon.
+  const resolveEarthMoonSystem = memoLast(() => {
     const earth = bodiesById.get('earth')
     const moon = bodiesById.get('moon')
     if (!earth?.orbit || earth.orbitRepresents !== 'earth-moon-barycenter') {
@@ -227,17 +219,11 @@ export function createBodyPositionResolver(bodiesById: Map<BodyId, CelestialBody
 
     const embHeliocentric = orbitToHeliocentricVector(earth.orbit, julianDay)
     const earthToMoon = orbitToHeliocentricVector(moon.orbit, julianDay)
-    const partition = partitionEarthMoonBarycenter(embHeliocentric, earthToMoon)
-    cache.set('earth', partition.earthGeocenter)
-    cache.set('moon', partition.moonCenter)
-  }
+    return partitionEarthMoonBarycenter(embHeliocentric, earthToMoon)
+  })
 
-  const resolve = (bodyId: BodyId): Vector3 => {
-    const cached = cache.get(bodyId)
-    if (cached) {
-      return cached
-    }
-
+  // Per-epoch scope: parents resolve once for every child that needs them.
+  const resolve = memoMap((bodyId: BodyId): Vector3 => {
     const body = bodiesById.get(bodyId)
     if (!body) {
       throw new Error(`Unknown body: ${bodyId}`)
@@ -252,44 +238,33 @@ export function createBodyPositionResolver(bodiesById: Map<BodyId, CelestialBody
       if (approximation.body || !isDynamicOrbitBody(body)) {
         if (!approximation.state) throw new MissingBodyStateError(bodyId, julianDay)
         const local = scaleVector3(approximation.state.position, 1 / AU_IN_KM)
-        const position = addVector3(resolve(approximation.body!.parentId), local)
-        cache.set(bodyId, position)
-        return position
+        return addVector3(resolve(approximation.body!.parentId), local)
       }
     }
 
     const target = bodyNaifId(body)
     const state = precise && target !== undefined ? precise.relative(target, 10) : null
-    if (state) {
-      const position = scaleVector3(state.position, 1 / AU_IN_KM)
-      cache.set(bodyId, position)
-      return position
-    }
+    if (state) return scaleVector3(state.position, 1 / AU_IN_KM)
 
     const earth = bodiesById.get('earth')
     if (
       (bodyId === 'earth' || bodyId === 'moon') &&
       earth?.orbitRepresents === 'earth-moon-barycenter'
     ) {
-      resolveEarthMoonSystem()
-      return cache.get(bodyId)!
+      const partition = resolveEarthMoonSystem()
+      return bodyId === 'earth' ? partition.earthGeocenter : partition.moonCenter
     }
 
     if (!body.orbit) {
       if (bodyId !== 'sun') throw new MissingBodyStateError(bodyId, julianDay)
-      const origin = { x: 0, y: 0, z: 0 }
-      cache.set(bodyId, origin)
-      return origin
+      return { x: 0, y: 0, z: 0 }
     }
 
     const localPosition = orbitToHeliocentricVector(body.orbit, julianDay)
-    const absolutePosition = body.parentId ? addVector3(resolve(body.parentId), localPosition) : localPosition
+    return body.parentId ? addVector3(resolve(body.parentId), localPosition) : localPosition
+  })
 
-    cache.set(bodyId, absolutePosition)
-    return absolutePosition
-  }
-
-  return resolve
+  return (bodyId: BodyId): Vector3 => resolve(bodyId)
 }
 
 export function createBodyVelocityResolver(
@@ -304,19 +279,14 @@ export function createBodyVelocityResolver(
   const derivativeKernels = kernelsForWindow(julianDay - stepDays, julianDay + stepDays, kernels.map((kernel) => kernel.id))
   const before = createBodyPositionResolver(bodiesById, julianDay - stepDays, derivativeKernels)
   const after = createBodyPositionResolver(bodiesById, julianDay + stepDays, derivativeKernels)
-  const velocities = new Map<BodyId, Vector3>()
-
-  const resolveVelocity = (bodyId: BodyId): Vector3 => {
-    const cached = velocities.get(bodyId)
-    if (cached) return cached
+  // Per-epoch scope: parents resolve once for every child that needs them.
+  const resolveVelocity = memoMap((bodyId: BodyId): Vector3 => {
     if (SEGMENTED_WEB) {
       if (bodyId === 'sun') return { x: 0, y: 0, z: 0 }
       const approximation = approximationForBody(bodyId, julianDay)
       if (approximation.body) {
         if (!approximation.state) throw new MissingBodyStateError(bodyId, julianDay)
-        const velocity = addVector3(resolveVelocity(approximation.body.parentId), scaleVector3(approximation.state.velocity, SECONDS_PER_DAY / AU_IN_KM))
-        velocities.set(bodyId, velocity)
-        return velocity
+        return addVector3(resolveVelocity(approximation.body.parentId), scaleVector3(approximation.state.velocity, SECONDS_PER_DAY / AU_IN_KM))
       }
     }
     const body = bodiesById.get(bodyId)
@@ -325,8 +295,8 @@ export function createBodyVelocityResolver(
     if (state) return scaleVector3(state.velocity, SECONDS_PER_DAY / AU_IN_KM)
     const delta = subtractVector3(after(bodyId), before(bodyId))
     return scaleVector3(delta, 1 / (2 * stepDays))
-  }
-  return resolveVelocity
+  })
+  return (bodyId: BodyId): Vector3 => resolveVelocity(bodyId)
 }
 
 export function estimateAphelionDistance(body: CelestialBody, bodiesById: Map<BodyId, CelestialBody>): number {

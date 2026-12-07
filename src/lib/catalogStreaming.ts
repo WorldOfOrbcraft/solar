@@ -15,7 +15,9 @@ import { bindCatalogChecksums, type CatalogChecksums } from './catalogIntegrity'
 import { validateCatalogMetadataRow } from './catalogRecordValidation'
 import type { AsteroidIndexEntry, AsteroidManifest, CatalogFilters, CatalogLocator } from '../types'
 import { assertSha256, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
-import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Admission, deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { ByteCache } from '@dajiaohuang/orbcraft/data/cache'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 
 export const CATALOG_STREAM_CONCURRENCY = 4
 export const CATALOG_STREAM_ARTIFACT_TIMEOUT_MS = 30_000
@@ -98,10 +100,24 @@ function compactIndexMayMatchFilters(filters: CatalogFilters, semiMajorAxisAU: n
 }
 
 export type CatalogStreamSourceCache = Readonly<{ kind: 'catalog-stream-source-cache' }>
-type SourceCacheEntry = { key: string; indexBuffer: ArrayBuffer; hash: CatalogChecksums;
-  binary?: { path: string; hash: string; buffer: ArrayBuffer } }
-type SourceCacheState = { maximumIndexBytes: number; maximumBinaryBytes: number; busy: boolean; generation: number;
-  entry?: SourceCacheEntry }
+type SourceIndexEntry = { indexBuffer: ArrayBuffer; hash: CatalogChecksums }
+const unavailableSourceCache = () => new Error('Catalog source cache is unavailable, busy or too small')
+class SourceCacheState {
+  /** One stream at a time; a second one is refused at once rather than queued. */
+  readonly lease = new Admission(1, { maxWaiting: 0, queueFullError: unavailableSourceCache })
+  /** One verified index/checksum map, keyed by the complete manifest. */
+  readonly index = ByteCache.count<SourceIndexEntry, string>(1)
+  /** At most one verified binary shard of that release, keyed by path and hash. */
+  readonly binary: ByteCache<ArrayBuffer, string>
+  /** Bumped by every clear: a stream that started earlier stores nothing more. */
+  readonly generation = new Generation()
+  readonly maximumIndexBytes: number
+  constructor(maximumIndexBytes: number, maximumBinaryBytes: number) {
+    this.maximumIndexBytes = maximumIndexBytes
+    this.binary = new ByteCache<ArrayBuffer, string>(maximumBinaryBytes, buffer => buffer.byteLength, { maxEntries: 1 })
+  }
+  clear() { this.index.clear(); this.binary.clear(); this.generation.bump() }
+}
 const sourceCaches = new WeakMap<CatalogStreamSourceCache, SourceCacheState>()
 
 /** Opaque worker-local cache: callers cannot mutate or transfer verified bytes.
@@ -114,13 +130,12 @@ export function createCatalogStreamSourceCache(maximumIndexBytes: number, maximu
     throw new RangeError('Invalid catalog binary cache capacity')
   }
   const cache = Object.freeze({ kind: 'catalog-stream-source-cache' as const })
-  sourceCaches.set(cache,{ maximumIndexBytes, maximumBinaryBytes, busy: false, generation: 0 })
+  sourceCaches.set(cache, new SourceCacheState(maximumIndexBytes, maximumBinaryBytes))
   return cache
 }
 
 export function clearCatalogStreamSourceCache(cache: CatalogStreamSourceCache) {
-  const state = sourceCaches.get(cache)
-  if (state) { state.entry = undefined; state.generation++ }
+  sourceCaches.get(cache)?.clear()
 }
 
 export function planCatalogStream(manifest: AsteroidManifest, requestedRows: number, budgetBytes: number, mode: '2d' | '3d' = '2d', retainEpochs = false, appendRows = 0, candidateLocatorCount?: number): CatalogStreamPlan {
@@ -363,11 +378,14 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
   const controller = new AbortController(), abort = () => controller.abort(signal.reason)
   signal.addEventListener('abort', abort, { once: true })
   const sourceCache = options.sourceCache ? sourceCaches.get(options.sourceCache) : undefined
-  if (options.sourceCache && (!sourceCache || sourceCache.busy || manifest.totalCount*24 > sourceCache.maximumIndexBytes)) {
+  let releaseSourceCache: (() => void) | undefined
+  try {
+    if (options.sourceCache && (!sourceCache || manifest.totalCount*24 > sourceCache.maximumIndexBytes)) throw unavailableSourceCache()
+    releaseSourceCache = await sourceCache?.lease.acquire()
+  } catch (error) {
     signal.removeEventListener('abort',abort)
-    throw new Error('Catalog source cache is unavailable, busy or too small')
+    throw error
   }
-  if (sourceCache) sourceCache.busy = true
   const binaryWindow = createShardWindow<number, ArrayBuffer>({
     capacity: CATALOG_STREAM_CONCURRENCY, signal: controller.signal, diagnostics: options.capturePerformanceReceipt,
   })
@@ -396,9 +414,11 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
   try {
     signal.throwIfAborted()
     const sourceKey = JSON.stringify(manifest)
-    if (sourceCache?.entry && sourceCache.entry.key !== sourceKey) sourceCache.entry = undefined
-    const cacheGeneration = sourceCache?.generation
-    let entry: SourceCacheEntry | undefined = sourceCache?.entry
+    const cacheGeneration = sourceCache?.generation.current ?? 0
+    const cacheCurrent = () => sourceCache !== undefined && sourceCache.generation.isCurrent(cacheGeneration)
+    // Never across releases: another manifest's index and shard are dropped.
+    if (sourceCache && !sourceCache.index.has(sourceKey)) { sourceCache.index.clear(); sourceCache.binary.clear() }
+    let entry = sourceCache?.index.peek(sourceKey)
     if (entry) { reads.indexCacheHits++; reads.indexReusedBytes += entry.indexBuffer.byteLength }
     if (!entry) {
       const checksums = parseVerifiedJson<Checksums>(await read('checksums',`${root}/checksums.json`, 2 * MIB, undefined, controller.signal))
@@ -406,28 +426,25 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
       const indexBuffer = await read('index',`${root}/${compact.path}`, manifest.totalCount * 24, hash(compact.path), controller.signal)
       if (indexBuffer.byteLength !== manifest.totalCount * 24) throw new Error('Incomplete compact catalog index')
       signal.throwIfAborted()
-      entry = { key: sourceKey, indexBuffer, hash }
+      entry = { indexBuffer, hash }
       // Existing stream reserves cover the index read/concatenation and 8 MiB
       // checksum headroom. Do not retain a larger estimated map between calls.
-      if (sourceCache && sourceCache.generation === cacheGeneration && hash.retainedWeight+sourceKey.length*2 <= 8*MIB) sourceCache.entry = entry
+      if (cacheCurrent() && hash.retainedWeight+sourceKey.length*2 <= 8*MIB) sourceCache!.index.set(sourceKey, entry)
     }
     const { hash, indexBuffer } = entry
-    const verifiedEntry = entry
     const loadBinary = async (path: string, count: number, artifactSignal: AbortSignal) => {
       artifactSignal.throwIfAborted()
       const expectedHash = hash(path), expectedBytes = count*64
-      const cached = verifiedEntry.binary
-      if (sourceCache && sourceCache.entry === verifiedEntry && sourceCache.generation === cacheGeneration &&
-          cached?.path === path && cached.hash === expectedHash && cached.buffer.byteLength === expectedBytes) {
-        reads.binaryCacheHits++; reads.binaryReusedBytes += cached.buffer.byteLength
-        return cached.buffer
+      const binaryKey = `${path}\n${expectedHash}`
+      const cached = cacheCurrent() && sourceCache!.index.has(sourceKey) ? sourceCache!.binary.peek(binaryKey) : undefined
+      if (cached?.byteLength === expectedBytes) {
+        reads.binaryCacheHits++; reads.binaryReusedBytes += cached.byteLength
+        return cached
       }
       const buffer = await read('binary',`${root}/${path}`,expectedBytes,expectedHash,artifactSignal)
       if (buffer.byteLength !== expectedBytes) throw new Error('Incomplete catalog element shard')
-      if (sourceCache && sourceCache.generation === cacheGeneration && sourceCache.entry === verifiedEntry &&
-          buffer.byteLength <= sourceCache.maximumBinaryBytes) {
-        verifiedEntry.binary = { path, hash: expectedHash, buffer }
-      }
+      // A shard larger than the binary budget is simply not stored.
+      if (cacheCurrent() && sourceCache!.index.has(sourceKey)) sourceCache!.binary.set(binaryKey, buffer)
       return buffer
     }
     const index = new DataView(indexBuffer)
@@ -718,7 +735,7 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
     if (reservedRows.size || capacityOmitted) throw new Error('Catalog priority reservation did not complete')
     return result(true)
   } catch (error) {
-    if (sourceCache) { sourceCache.entry = undefined; sourceCache.generation++ }
+    sourceCache?.clear()
     throw error
   } finally {
     signal.removeEventListener('abort', abort)
@@ -732,10 +749,8 @@ export async function streamCatalogPoints(options: StreamOptions): Promise<Catal
       // Include all admitted prefetch outcomes, including aborts on capacity.
       for (const counters of Object.values(reads.artifacts)) Object.freeze(counters)
       Object.freeze(reads.artifacts); Object.freeze(reads)
-      if (sourceCache) {
-        if (signal.aborted) { sourceCache.entry = undefined; sourceCache.generation++ }
-        sourceCache.busy = false
-      }
+      if (signal.aborted) sourceCache?.clear()
+      releaseSourceCache?.()
     }
     // A return from the main loop still awaits speculative reads above. The
     // caller can cancel during that drain; never publish its stale success.

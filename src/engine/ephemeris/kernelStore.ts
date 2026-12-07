@@ -11,7 +11,7 @@ import { SEGMENTED_WEB } from '../../lib/webExecution'
 import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { ByteLimitError, readBoundedStream } from '@dajiaohuang/orbcraft/data/stream'
 import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
-import { memoLast } from '@dajiaohuang/orbcraft/data/cache'
+import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
 export const EPHEMERIS_MANIFEST = manifestData as { schemaVersion: number; id: string; profile?: string; files: KernelFile[] }
@@ -34,8 +34,9 @@ const currentResolver = memoLast((et: number) => createKernelResolver(loadedKern
 // One shared load per file; the last caller to leave aborts an unsettled load.
 const flights = new SharedFlights<string, void>()
 // An abandoned load leaves `flights` at once but may still be unwinding; a
-// later load of the same file starts only after it settled.
-const runningLoads = new Map<string, Promise<void>>()
+// later load of the same file starts only after it settled. One turn per file
+// (bounded by the manifest), granted in arrival order.
+const fileTurns = memoMap<string, Admission>(() => new Admission(1))
 const failures = new Map<string, string>()
 const failureMessage = () => [...failures.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([, message]) => message).join('\n') || null
 let loadingCount = 0
@@ -180,9 +181,9 @@ async function loadFile(source: KernelFile, signal: AbortSignal) {
 }
 
 async function loadKernelFile(file: KernelFile, signal: AbortSignal) {
-  const previous = runningLoads.get(file.id)
-  if (previous) await previous
-  throwIfAborted(signal)
+  let releaseTurn: () => void
+  try { releaseTurn = await fileTurns(file.id).acquire(signal) }
+  catch (error) { throw signal.aborted ? abortReason(signal) : error }
   loadingCount += 1
   if (loadingCount === 1) publish({ loading: loadingCount })
   else publishSoon()
@@ -197,11 +198,8 @@ async function loadKernelFile(file: KernelFile, signal: AbortSignal) {
   }).finally(() => {
     loadingCount = Math.max(0, loadingCount - 1)
     publishSoon({ error: failureMessage() })
+    releaseTurn()
   })
-  const settled = load.catch(() => undefined).finally(() => {
-    if (runningLoads.get(file.id) === settled) runningLoads.delete(file.id)
-  })
-  runningLoads.set(file.id, settled)
   return load
 }
 

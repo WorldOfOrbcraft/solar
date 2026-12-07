@@ -1,4 +1,5 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { checkContentLength } from '@dajiaohuang/orbcraft/data/stream'
 import { readStateTileJson, validateStateTileManifest } from './stateTiles'
 import type { StateTileManifest } from './stateTiles'
 import { ADVERTISED_QUEUE_RETRY, fetchRetryableResponse } from './retryableHttpResponse'
@@ -146,10 +147,7 @@ export async function loadCoverageReport(baseUrl: string | null, profile: 'full'
   const manifest = validateStateTileManifest(await readStateTileJson(await fetchRetryableResponse(fetch, `${base}/v1/catalog/manifest`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY), 'Coverage manifest', undefined, signal))
   const response = await fetchRetryableResponse(fetch, `${base}/v1/coverage`, { signal, cache: 'no-store' }, signal, ADVERTISED_QUEUE_RETRY)
   if (response.status === 404) { await response.body?.cancel(); throw new CoverageUnavailableError('Coverage report is not configured') }
-  const length = Number(response.headers.get('content-length'))
-  if (!response.headers.has('content-length') || !Number.isSafeInteger(length) || length < 1 || length > MAX_SUMMARY_BYTES) {
-    await response.body?.cancel()
-    throw new Error('Coverage summary exceeds its size contract')
-  }
+  // readStateTileJson requires the declared length; reject an oversized one first.
+  await checkContentLength(response, MAX_SUMMARY_BYTES, () => new Error('Coverage summary exceeds its size contract'))
   return validateCoverageReport(await readStateTileJson(response, 'Coverage summary', MAX_SUMMARY_BYTES, signal), manifest)
 }

@@ -1,6 +1,7 @@
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import { useI18n } from '../i18n/context'
 import { createCatalogPointStyleTable } from '../lib/catalogPointAppearance'
@@ -17,7 +18,7 @@ import { CATALOG_EPOCH_TILE_ROWS, CATALOG_EPOCH_TRANSFER_ROWS, CATALOG_EPOCH_UPL
 import { saveTextExport } from '../lib/platform'
 import { BUILD_INFO } from '../lib/buildInfo'
 import { encodeCatalogEpochs, encodeCatalogMask } from '../lib/catalogEvidenceEncoding'
-import { createCatalogSourceRowLookup } from '../lib/catalogSourceRow'
+import { countMaskRows, createCatalogSourceRowLookup } from '../lib/catalogSourceRow'
 import { createCatalogSourceAppendLookup } from '../lib/catalogSourceAppendLookup'
 import { checkCatalogAppendReceipt } from '../lib/catalogAppendReceipt'
 import { CATALOG_APPEND_TIMEOUT_MS } from '../lib/catalogAppendLimits'
@@ -216,9 +217,9 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
     let sourceMaximumSpeed: number | null = null
     let completedEpochEvidence: CatalogEpochResult | null = null
     let appendLookup: ReturnType<typeof createCatalogSourceAppendLookup> | null = null
-    let appendBase: CatalogSourceSelection | null = null, appendId = 0, appendRemaining = plan.appendCapacity
-    let appendPending: { request: Extract<CatalogStreamRequest, { type: 'append' }>; maximumRows: number; deadline: number;
-      timer?: ReturnType<typeof setTimeout>;
+    let appendBase: CatalogSourceSelection | null = null, appendRemaining = plan.appendCapacity
+    const appendIds = new Generation()
+    let appendPending: { request: Extract<CatalogStreamRequest, { type: 'append' }>; maximumRows: number; deadline: Deadline;
       reservation?: ReturnType<ReturnType<typeof createCatalogSourceAppendLookup>['prepareAppend']>;
       result?: CatalogStreamResult; addedRows?: number } | null = null
     let epochBlockCounts: number[] = []
@@ -302,7 +303,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       }
     }
     const terminateWorker = () => {
-      clearTimeout(appendPending?.timer)
+      appendPending?.deadline.clear()
       appendPending?.reservation?.cancel(); appendPending = null
       const owned = worker
       worker = null
@@ -561,14 +562,14 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
         if (unique.size === 256) break
       }
       if (!unique.size) { setAppendNotice('no-missing'); return }
-      if (appendId >= Number.MAX_SAFE_INTEGER) { fail(new Error('Catalog append request identifiers exhausted')); return }
-      const request: Extract<CatalogStreamRequest, { type: 'append' }> = { type: 'append', requestId: ++appendId,
+      if (appendIds.current >= Number.MAX_SAFE_INTEGER) { fail(new Error('Catalog append request identifiers exhausted')); return }
+      const request: Extract<CatalogStreamRequest, { type: 'append' }> = { type: 'append', requestId: appendIds.bump(),
         startRow: count.drawnRows, julianDay: installedEpoch, locators: [...unique.values()] }
-      appendPending = { request, maximumRows: appendRemaining, deadline: performance.now()+CATALOG_APPEND_TIMEOUT_MS }
-      const ownedAppend = appendPending
-      ownedAppend.timer = setTimeout(() => {
-        if (appendPending === ownedAppend && active && !stopped) fail(new Error('Catalog append exceeded its 300-second resource limit'))
-      },CATALOG_APPEND_TIMEOUT_MS)
+      const deadline = deadlineSignal(CATALOG_APPEND_TIMEOUT_MS, { reason: () => new Error('Catalog append exceeded its 300-second resource limit') })
+      const ownedAppend = appendPending = { request, maximumRows: appendRemaining, deadline }
+      deadline.signal.addEventListener('abort', () => {
+        if (appendPending === ownedAppend && active && !stopped) fail(deadline.signal.reason)
+      }, { once: true })
       setAppendNotice(null); setLastAppendAttempt(null)
       coherent = false; inFlightView = null; viewRequests.bump(); viewKey = ''; selectionViewKey = ''
       exportGeneration.current.bump(); setEpochEvidence(null); setComputedEpoch(null)
@@ -658,12 +659,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
             const mask = response.sourceRowMask
             if (!(mask instanceof Uint8Array) || mask.length !== Math.ceil(sourceCount/8) ||
                 sourceCount % 8 && mask[mask.length-1] >>> (sourceCount % 8)) throw new Error('Invalid upload source-row bitmap')
-            let selectedCount = 0
-            for (const value of mask) {
-              const pairs = value-((value >>> 1)&0x55), groups = (pairs&0x33)+((pairs >>> 2)&0x33)
-              selectedCount += (groups+(groups >>> 4))&0x0f
-            }
-            if (selectedCount !== points) throw new Error('Upload source-row bitmap differs from position count')
+            if (countMaskRows(mask) !== points) throw new Error('Upload source-row bitmap differs from position count')
           }
           const end = Math.min(points, pendingTileOffset+UPLOAD_SLICE_ROWS), rows = end-pendingTileOffset
           const tile: Attributes = { positions: new Float32Array(response.positions.subarray(pendingTileOffset*dimensions, end*dimensions)), colors: new Uint8Array(rows * 3), sizes: new Uint8Array(rows) }
@@ -802,9 +798,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           const pending = appendPending
           if (stopped || !pending || pending.request.requestId !== response.requestId) return
           try {
-            const checkAppendDeadline = () => {
-              if (performance.now() >= pending.deadline) throw new Error('Catalog append exceeded its 300-second resource limit')
-            }
+            const checkAppendDeadline = () => pending.deadline.check()
             checkAppendDeadline()
             if (response.type === 'append-error') throw new Error(response.error)
             if (!renderer || restoring || !appendLookup || !appendBase || response.startRow !== pending.request.startRow ||
@@ -858,7 +852,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
               setAppendReceipts(previous => [...previous,{ ...response, requestedLocators: pending.request.locators }])
             }
             checkAppendDeadline()
-            clearTimeout(pending.timer)
+            pending.deadline.clear()
             setLastAppendAttempt({ ...response, requestedLocators: pending.request.locators })
             appendPending = null; coherent = true
             if (response.addedRows) {
@@ -1076,11 +1070,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
                 if (selectedOrder[chunks.size-1].chunk !== shard.chunk) { fail(new Error('Selected shard order differs from uploaded rows')); return }
                 const rows = Math.min(manifest.chunkSize, manifest.totalCount-shard.chunk*manifest.chunkSize)
                 if (!(shard.selectedRows instanceof Uint8Array) || shard.selectedRows.length !== Math.ceil(rows/8)) { fail(new Error('Invalid catalog source-row bitmap')); return }
-                let selectedCount = 0
-                for (const value of shard.selectedRows) {
-                  const pairs = value-((value >>> 1)&0x55), groups = (pairs&0x33)+((pairs >>> 2)&0x33)
-                  selectedCount += (groups+(groups >>> 4))&0x0f
-                }
+                const selectedCount = countMaskRows(shard.selectedRows)
                 if (!selectedCount || rows % 8 && shard.selectedRows[shard.selectedRows.length-1] >>> (rows % 8)) { fail(new Error('Invalid catalog source-row bitmap padding')); return }
                 const uploadedMask = uploadedMasks.get(shard.chunk)
                 if (!uploadedMask || uploadedMask.length !== shard.selectedRows.length ||

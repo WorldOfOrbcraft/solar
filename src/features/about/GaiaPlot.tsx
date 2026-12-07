@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
 import capacity from '../../data/gaiaCapacity.json'
+import { memoLast, type Memo } from '@dajiaohuang/orbcraft/data/cache'
 import { buildGaiaScreenPointIndex } from '../../lib/gaiaPointPicking'
 
 // These are allocation policies, not measured total GPU/driver memory bounds.
@@ -9,12 +10,22 @@ const MAX_DRAWING_SIDE = 2048
 
 export type GaiaDisplayBatch = { sequence: number; display: Float32Array }
 type GaiaBatchQueue = { current: GaiaDisplayBatch[] }
+type PickingArgs = [width: number, height: number, zoom: number, presentedCount: number, processed: number, batches: readonly GaiaDisplayBatch[]]
+/** The picking index of the presented rows, rebuilt when the view, row count or processed batches change. */
+const createGaiaPicking = () => memoLast((width: number, height: number, zoom: number, presentedCount: number, processed: number, batches: readonly GaiaDisplayBatch[]) => {
+  let visibleRows = 0, visibleBatches = 0
+  while (visibleRows < presentedCount && visibleBatches < processed) {
+    visibleRows += batches[visibleBatches].display.length/3; visibleBatches++
+  }
+  if (visibleRows !== presentedCount) return null
+  return buildGaiaScreenPointIndex(batches.slice(0, visibleBatches).map(batch => batch.display), width, height, zoom, presentedCount)
+}, (previous, next) => previous.every((value, index) => index === 5 || Object.is(value, next[index])))
 export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel = 'Gaia ICRS tangent-plane star chart at J2016.0', onUploaded, onPresented, onError, onSelect }: {
   capacity: number; batchQueue: GaiaBatchQueue; batchVersion: number; zoom: number; ariaLabel?: string; onUploaded: (sequence: number) => void; onPresented: (rows: number) => void; onError: (error: string) => void; onSelect: (index: number) => void
 }) {
   const canvas = useRef<HTMLCanvasElement>(null)
   const state = useRef<{ gl: WebGL2RenderingContext; buffer: WebGLBuffer; program: WebGLProgram; count: number; presentedCount: number; processed: number; drawnZoom: number;
-    picking: { key: string; index: ReturnType<typeof buildGaiaScreenPointIndex> } | null;
+    picking: Memo<PickingArgs, ReturnType<typeof buildGaiaScreenPointIndex> | null>;
     draw: (verifyGpu?: boolean, appended?: { first: number; count: number }) => boolean; dispose: () => void } | null>(null)
   const latest = useRef({ zoom, onUploaded, onPresented, onError }); latest.current = { zoom, onUploaded, onPresented, onError }
   useEffect(() => {
@@ -150,7 +161,7 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
           return true
         } catch (error) { fail(error); return false }
       }
-      state.current = { gl, buffer, program, count: 0, presentedCount: 0, processed: 0, drawnZoom: Math.fround(latest.current.zoom), picking: null, draw, dispose }
+      state.current = { gl, buffer, program, count: 0, presentedCount: 0, processed: 0, drawnZoom: Math.fround(latest.current.zoom), picking: createGaiaPicking(), draw, dispose }
       hostViewport = mountViewport(element, { render: () => draw(false) })
       stopObservingContext = observeContextLoss(element, { lost, restored: () => {} })
       hostViewport.flush()
@@ -194,16 +205,9 @@ export function GaiaPlot({ capacity, batchQueue, batchVersion, zoom, ariaLabel =
     const s = state.current, rect = event.currentTarget.getBoundingClientRect()
     if (!s || s.gl.isContextLost() || rect.width <= 0 || rect.height <= 0) return
     const clickX = event.clientX-rect.left, clickY = event.clientY-rect.top
-    const key = `${rect.width}:${rect.height}:${s.drawnZoom}:${s.presentedCount}`
-    if (s.picking?.key !== key) {
-      let visibleRows = 0, visibleBatches = 0
-      while (visibleRows < s.presentedCount && visibleBatches < s.processed) {
-        visibleRows += batches[visibleBatches].display.length/3; visibleBatches++
-      }
-      if (visibleRows !== s.presentedCount) return
-      s.picking = { key, index: buildGaiaScreenPointIndex(batches.slice(0, visibleBatches).map(batch => batch.display), rect.width, rect.height, s.drawnZoom, s.presentedCount) }
-    }
-    const nearest = s.picking.index.nearest(clickX, clickY, 12) // CSS pixels, independent of density.
+    const index = s.picking(rect.width, rect.height, s.drawnZoom, s.presentedCount, s.processed, batches)
+    if (!index) return
+    const nearest = index.nearest(clickX, clickY, 12) // CSS pixels, independent of density.
     if (nearest >= 0) onSelect(nearest)
   }} />
 }

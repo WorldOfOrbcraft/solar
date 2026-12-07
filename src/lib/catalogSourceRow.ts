@@ -6,6 +6,13 @@ function population(value: number) {
   return (groups+(groups >>> 4))&0x0f
 }
 
+/** Number of set bits in a source-row bitmap. */
+export function countMaskRows(mask: Uint8Array) {
+  let count = 0
+  for (const value of mask) count += population(value)
+  return count
+}
+
 export const CATALOG_SOURCE_RANK_BLOCK_BYTES = 256
 
 /** Inverse upload-order lookup for an explicitly picked point. Metadata is

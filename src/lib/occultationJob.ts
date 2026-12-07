@@ -5,6 +5,7 @@ import { reserveKernelBuffers } from '../engine/ephemeris/kernelBufferBudget'
 import { DE440_DYNAMICS_SOURCE } from '../engine/dynamics/de440Source'
 import type { OccultationWorkerRequest, OccultationWorkerResponse } from '../workers/occultation.protocol'
 import { sha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 
 export const OCCULTATION_JOB_TIMEOUT_MS = 30_000
 export type OccultationJob = { terminate: () => void }
@@ -18,7 +19,6 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
   done: (response: Completed) => void
   error: (message: string) => void
 }): OccultationJob {
-  const deadline = performance.now() + OCCULTATION_JOB_TIMEOUT_MS
   const timeoutMessage = 'Occultation calculation exceeded its 30-second resource limit.'
   const calculation = message.calculation ?? 'contacts'
   if (!['contacts', 'limb', 'stellar-limb', 'ellipsoid-ray-contacts'].includes(calculation) ||
@@ -31,13 +31,15 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
   let worker: Worker
   try { worker = new Worker(new URL('../workers/occultation.worker.ts', import.meta.url), { type: 'module' }) }
   catch (error) { releaseKernelBudget(); throw error }
+  // check() rechecks the clock: a timer cannot fire during synchronous work.
+  const deadline = deadlineSignal(OCCULTATION_JOB_TIMEOUT_MS, { reason: () => new Error(timeoutMessage) })
   let terminal = false, checking = false
   let binding: Promise<OccultationInputBinding>
 
   const terminate = () => {
     if (terminal) return
     terminal = true
-    clearTimeout(timer)
+    deadline.clear()
     worker.onmessage = null; worker.onerror = null; worker.onmessageerror = null
     worker.terminate()
     releaseKernelBudget()
@@ -48,10 +50,9 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
     callbacks.error(message)
   }
   const expired = () => {
-    if (performance.now() < deadline) return false
-    fail(timeoutMessage)
-    return true
+    try { deadline.check(); return false } catch { return true }
   }
+  deadline.signal.addEventListener('abort', () => fail(timeoutMessage), { once: true })
   worker.onmessage = (event: MessageEvent<unknown>) => {
     if (terminal || expired() || checking) return
     const response = event.data as { type?: unknown; calculation?: unknown; receipt?: unknown; error?: unknown } | null
@@ -74,7 +75,6 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
   }
   worker.onerror = event => { event.preventDefault(); fail(event.message || 'Occultation worker failed') }
   worker.onmessageerror = () => fail('Occultation worker response could not be decoded')
-  const timer = setTimeout(() => fail(timeoutMessage), Math.max(0, deadline-performance.now()))
   try {
     // Capture originals before transfer detaches buffers. Both digest promises
     // are owned by the job and covered by its deadline and cancellation.
@@ -96,7 +96,7 @@ export function startOccultationJob(message: OccultationWorkerRequest, transfer:
       input: { sha256, bytes: inputBytes.byteLength, originalBase64, payloadJson }, ...(observer ? { observer } : {}),
     }))
     void binding.catch(error => fail(error instanceof Error ? error.message : String(error)))
-    if (performance.now() >= deadline) throw new Error(timeoutMessage)
+    if (!deadline.remaining()) throw new Error(timeoutMessage)
     worker.postMessage(message, transfer)
   }
   catch (error) { terminate(); throw error }

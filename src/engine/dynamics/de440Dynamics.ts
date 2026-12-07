@@ -6,7 +6,7 @@ import { parseDe440MassPlan } from './de440Gm.ts'
 
 import { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
 import { assertSha256 } from '@dajiaohuang/orbcraft/data/verified'
-import { memoLast } from '@dajiaohuang/orbcraft/data/cache'
+import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
 export { DE440_DYNAMICS_SOURCE, DE440_FORCE_IDS } from './de440Source.ts'
 // Error-free addition of two finite doubles (provided the sum stays finite).
 function twoSum(a: number, b: number): readonly [number, number] {
@@ -58,11 +58,9 @@ export async function createDe440Dynamics(options: {
   // One epoch only: Newtonian forces, optional 1PN and accepted-node sampling
   // can share the same center chains without an unbounded trajectory cache.
   const epochResolver = memoLast((et: number, offsetSeconds: number) => {
-    const cache = new Map<number, Float64Array>([[0, new Float64Array(6)]])
     const visiting = new Set<number>()
-    const resolve = (id: number): Float64Array => {
-      const cached = cache.get(id)
-      if (cached) return cached
+    const resolve = memoMap((id: number): Float64Array => {
+      if (id === 0) return new Float64Array(6)
       if (!Number.isSafeInteger(id) || visiting.has(id) || visiting.size > 8) throw new Error('Invalid DE440 center chain')
       visiting.add(id)
       try {
@@ -71,11 +69,10 @@ export async function createDe440Dynamics(options: {
         const center = resolve(value.center)
         const state = Float64Array.of(value.position.x, value.position.y, value.position.z, value.velocity.x, value.velocity.y, value.velocity.z)
         for (let i = 0; i < 6; i++) state[i] += center[i]
-        cache.set(id, state)
         return state
       } finally { visiting.delete(id) }
-    }
-    return resolve
+    })
+    return (id: number) => resolve(id)
   }, (previous, next) => previous[0] === next[0] && previous[1] === next[1])
   const resolver = ([et, offsetSeconds]: readonly [number, number]) => epochResolver(et, offsetSeconds)
   const ephemeris: PrescribedEphemeris = {

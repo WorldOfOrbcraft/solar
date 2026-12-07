@@ -6,12 +6,14 @@ import { SVG_PADDING, createProjection, projectPoint, unprojectPoint, type Proje
 import type { LagrangePoint } from '../lib/lagrange'
 import type { AsteroidRecord, CelestialBody, RenderedBodyPosition, TrajectorySample, Vector2 } from '../types'
 import type { CurrentPositions } from '../lib/currentPositions'
+import { memoLast, memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
 import { usePointPickGesture } from '../hooks/usePointPickGesture'
 import { bodyDisplayName } from '../lib/bodyNames'
 import { buildGeometry, createGeometryBufferPool, type Geometry, type GeometryBufferPool, type OrbitEllipse } from '../lib/trajectoryGeometry2d'
 
+type PointStreams = Pick<Geometry, 'pointPositions' | 'pointColors' | 'pointSizes'>
 
 type Props = {
   language?: 'zh' | 'en'
@@ -385,11 +387,15 @@ export function TrajectoryCanvas({
   const catalogPickingKey = useMemo(() => ({ positions: catalogPositions, count: catalogDrawCount, projection,
     x: catalogOrigin.x, y: catalogOrigin.y }), [catalogPositions, catalogDrawCount, projection, catalogOrigin.x, catalogOrigin.y])
   useEffect(() => { catalogPicker.cancel() }, [catalogPicker, catalogPickingKey])
-  const pointGeometryCacheRef = useRef<{
-    geometryKey: object
-    positionKey: object
-    points: Pick<Geometry, 'pointPositions' | 'pointColors' | 'pointSizes'>
-  } | null>(null)
+  // Point streams follow the styling key. Inside a rebuild, projected positions
+  // (and their sizes, which share point ordering) follow the position key.
+  const [pointStreams] = useState(() => memoLastReuse((previous: { positionKey: object; points: PointStreams; reusedPositions: boolean } | undefined,
+    _geometryKey: object, positionKey: object, build: (positions?: Float32Array, sizes?: Float32Array) => PointStreams) => {
+    const reusable = previous?.positionKey === positionKey ? previous.points : undefined
+    return { positionKey, points: build(reusable?.pointPositions, reusable?.pointSizes), reusedPositions: reusable !== undefined }
+  }, (previous, next) => previous[0] === next[0]))
+  const [pickingIndex] = useState(() => memoLast((width: number, height: number, cellSize: number, count: number) =>
+    new ScreenPointIndex(width, height, count, cellSize)))
 
   const labels = useMemo(() => {
     const majorBodies: RenderedBodyPosition[] = [], asteroidBodies: RenderedBodyPosition[] = []
@@ -458,20 +464,11 @@ export function TrajectoryCanvas({
     }
 
     const pickCellSize = Math.max(18, Math.ceil(projection.drawableRadius * 0.1))
-    const previousPicking = pickingRef.current
-    const pointIndex = previousPicking?.index.width === width && previousPicking.index.height === height &&
-      previousPicking.index.cellSize === pickCellSize && previousPicking.index.count === currentPositions.length
-      ? previousPicking.index
-      : new ScreenPointIndex(width, height, currentPositions.length, pickCellSize)
-    const cachedPointGeometry = pointGeometryCacheRef.current
-    const reusablePoints = cachedPointGeometry?.geometryKey === pointGeometryKey ? cachedPointGeometry.points : undefined
-    const reusablePositions = cachedPointGeometry?.positionKey === pointPositionKey ? cachedPointGeometry.points.pointPositions : undefined
-    const reusePoints = reusablePoints !== undefined
-    const reusePositions = reusablePositions !== undefined
+    const pointIndex = pickingIndex(width, height, pickCellSize, currentPositions.length)
 
     // Build into retained arrays only after React commits this prop set. This
     // keeps an interrupted render from mutating buffers used by the live frame.
-    const geometry = buildGeometry(
+    const build = (cachedPoints?: PointStreams, cachedPositions?: Float32Array, cachedSizes?: Float32Array) => buildGeometry(
       projection,
       referenceBody,
       trajectories,
@@ -488,18 +485,19 @@ export function TrajectoryCanvas({
       catalogOrigin,
       geometryBuffersRef.current!,
       pointIndex,
-      reusablePoints,
-      reusePoints ? undefined : reusablePositions,
-      reusePoints || !reusePositions ? undefined : cachedPointGeometry?.points.pointSizes,
+      cachedPoints,
+      cachedPositions,
+      cachedSizes,
       catalogAppearance,
     )
-    if (!reusePoints) {
-      pointGeometryCacheRef.current = {
-        geometryKey: pointGeometryKey,
-        positionKey: pointPositionKey,
-        points: { pointPositions: geometry.pointPositions, pointColors: geometry.pointColors, pointSizes: geometry.pointSizes },
-      }
-    }
+    const rebuilt: { geometry?: Geometry } = {}
+    const streams = pointStreams(pointGeometryKey, pointPositionKey, (positions, sizes) => {
+      const next = rebuilt.geometry = build(undefined, positions, sizes)
+      return { pointPositions: next.pointPositions, pointColors: next.pointColors, pointSizes: next.pointSizes }
+    })
+    const reusePoints = rebuilt.geometry === undefined
+    const reusePositions = reusePoints || streams.reusedPositions
+    const geometry = rebuilt.geometry ?? build(streams.points)
     pickingRef.current = { positions: currentPositions, projection, index: pointIndex }
 
     const drawFrame = (pixelRatio: number, uploadLines: boolean, uploadPointPositions: boolean, uploadPointColors: boolean, uploadPointSizes: boolean) => {
@@ -522,7 +520,7 @@ export function TrajectoryCanvas({
     }
     viewport.flush()
     return () => { drawRef.current = null }
-  }, [asteroidOpacity, catalogAppearance, catalogDrawCount, catalogOrigin, catalogPositions, catalogRecords, currentPositions, moonOpacity, orbitEllipses, pixelRatioLimit, planetOpacity, pointGeometryKey, pointPositionKey, projection, referenceBody, showEcliptic, showOrbits, size.height, size.width, trajectories, webglUnavailable])
+  }, [asteroidOpacity, catalogAppearance, catalogDrawCount, catalogOrigin, catalogPositions, catalogRecords, currentPositions, moonOpacity, orbitEllipses, pickingIndex, pixelRatioLimit, planetOpacity, pointGeometryKey, pointPositionKey, pointStreams, projection, referenceBody, showEcliptic, showOrbits, size.height, size.width, trajectories, webglUnavailable])
 
   useEffect(() => {
     if ((!continuous && !sampleFrameCadence) || webglUnavailable) return

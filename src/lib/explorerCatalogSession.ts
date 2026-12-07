@@ -1,3 +1,4 @@
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { planCatalogStream } from './catalogStreaming'
 import type { CatalogStreamResult } from './catalogStreaming'
 import type { AsteroidManifest } from '../types'
@@ -37,7 +38,8 @@ export function createExplorerCatalogSession(capacity: number, mode: '2d' | '3d'
   let front = new Float64Array(capacity * dimensions), back = new Float64Array(capacity * dimensions)
   const appearance = new Uint8Array(capacity * 2)
   let count = 0, sourceRows = 0, revision = 0, epoch = initialEpoch, requestedEpoch = initialEpoch
-  let result: CatalogStreamResult | null = null, active = true, busy = false, started = false, nextRow = 0, requestId = 0
+  let result: CatalogStreamResult | null = null, active = true, busy = false, started = false, nextRow = 0
+  const epochRequests = new Generation()
   const publishSnapshot = () => {
     const previous = front; front = back; back = previous
     epoch = requestedEpoch
@@ -53,7 +55,7 @@ export function createExplorerCatalogSession(capacity: number, mode: '2d' | '3d'
       if (!active || busy || !result || julianDay === epoch) return
       if (!Number.isFinite(julianDay)) throw new Error('Invalid Explorer catalog epoch')
       busy = true; started = false; nextRow = 0; requestedEpoch = julianDay
-      send({ type: 'epoch', requestId: ++requestId, julianDay, maximumDriftAU: 0 })
+      send({ type: 'epoch', requestId: epochRequests.bump(), julianDay, maximumDriftAU: 0 })
     },
     dispose() { active = false; front = new Float64Array(); back = new Float64Array(); result = null },
     handle(message: CatalogStreamResponse) {
@@ -69,7 +71,7 @@ export function createExplorerCatalogSession(capacity: number, mode: '2d' | '3d'
         if (result || !message.retainedEpochs || message.drawnRows !== count || !Number.isSafeInteger(message.sourceRows) || message.sourceRows < sourceRows) throw new Error('Invalid Explorer catalog completion')
         result = message; publishSnapshot()
       } else if (message.type.startsWith('epoch-')) {
-        if (!('requestId' in message) || message.requestId !== requestId || !busy || !('julianDay' in message) || message.julianDay !== requestedEpoch) throw new Error('Explorer catalog epoch identity mismatch')
+        if (!('requestId' in message) || !epochRequests.isCurrent(message.requestId) || !busy || !('julianDay' in message) || message.julianDay !== requestedEpoch) throw new Error('Explorer catalog epoch identity mismatch')
         if (message.type === 'epoch-start') {
           if (started || message.count !== count) throw new Error('Invalid Explorer catalog epoch start')
           started = true
@@ -78,12 +80,12 @@ export function createExplorerCatalogSession(capacity: number, mode: '2d' | '3d'
           if (message.type === 'epoch-tile') {
             if (message.startRow !== nextRow || message.count < 1 || nextRow + message.count > count) throw new Error('Noncontiguous Explorer catalog epoch')
             copy(message.positions, nextRow, message.count); nextRow += message.count
-            send({ type: 'epoch-ack', requestId, startRow: message.startRow, positions: message.positions }, [message.positions.buffer])
+            send({ type: 'epoch-ack', requestId: epochRequests.current, startRow: message.startRow, positions: message.positions }, [message.positions.buffer])
           } else if (message.type === 'epoch-reuse') {
             if (message.startRow !== nextRow || message.count < 1 || nextRow + message.count > count || message.displacementAU !== 0 || message.computedJulianDay !== requestedEpoch || epoch !== requestedEpoch) throw new Error('Explorer catalog cannot reuse a different epoch')
             back.set(front.subarray(nextRow * dimensions, (nextRow + message.count) * dimensions), nextRow * dimensions)
             nextRow += message.count
-            send({ type: 'epoch-reuse-ack', requestId, startRow: message.startRow, count: message.count })
+            send({ type: 'epoch-reuse-ack', requestId: epochRequests.current, startRow: message.startRow, count: message.count })
           } else if (message.type === 'epoch-done') {
             if (message.count !== count || nextRow !== count || message.maximumDisplacementAU !== 0 || message.maximumDriftAU !== 0 || message.recomputedRows + message.reusedRows !== count || count > 0 && (message.computedEpochRange?.[0] !== requestedEpoch || message.computedEpochRange?.[1] !== requestedEpoch)) throw new Error('Incomplete Explorer catalog epoch')
             busy = false; publishSnapshot()

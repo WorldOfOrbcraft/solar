@@ -10,8 +10,36 @@ import { prepareCatalogAppendBatch } from '../lib/catalogAppendBatch'
 import { createCatalogSourceAppendLookup } from '../lib/catalogSourceAppendLookup'
 import { CATALOG_APPEND_TIMEOUT_MS } from '../lib/catalogAppendLimits'
 import type { CatalogStreamRequest, CatalogStreamResponse } from './catalog-stream.protocol'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
+import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 
 const scope = self as DedicatedWorkerGlobalScope
+
+/** Wait for the page to acknowledge a posted transfer within 30 seconds. `post`
+ * registers the receiver and posts; a late acknowledgement still fails, and
+ * `unregister` runs exactly once however the wait settles. */
+function awaitAcknowledgement<T>(signal: AbortSignal, timeoutMessage: string,
+  post: (finish: (value: T) => void, fail: (error: unknown) => void) => void, unregister: () => void): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const deadline = deadlineSignal(30_000, { signal, reason: () => new Error(timeoutMessage) })
+    let settled = false
+    const clean = () => {
+      if (settled) return false
+      settled = true
+      deadline.clear(); deadline.signal.removeEventListener('abort', abort); unregister()
+      return true
+    }
+    const fail = (error: unknown) => { if (clean()) reject(error) }
+    const abort = () => fail(deadline.signal.reason)
+    const finish = (value: T) => {
+      try { deadline.check() } catch (error) { fail(error); return }
+      if (clean()) resolve(value)
+    }
+    deadline.signal.addEventListener('abort', abort, { once: true })
+    if (deadline.signal.aborted) { abort(); return }
+    try { post(finish, fail) } catch (error) { fail(error) }
+  })
+}
 let controller: AbortController | null = null
 let transfers: ReturnType<typeof createCatalogTransferWindow> | null = null
 const transferredPositions = new Map<number, number>()
@@ -22,10 +50,12 @@ let spatialIndex: ReturnType<typeof createCatalogSpatialIndex> | undefined
 let epochs: ReturnType<typeof createCatalogEpochStore> | null = null
 let pendingEpoch: Extract<CatalogStreamRequest, { type: 'epoch' }> | null = null
 let epochGeneration = 0, computingEpoch = false, spatialCoherent = true
-const epochUploads = new Map<string, { requestId: number; startRow: number; elements: number; resolve: (buffer: Float64Array) => void; reject: (error: unknown) => void }>()
+type EpochUpload = { requestId: number; startRow: number; elements: number; resolve: (buffer: Float64Array) => void; reject: (error: unknown) => void }
+const epochUploads = new Map<string, EpochUpload>()
 let epochReuse: { requestId: number; startRow: number; count: number; resolve: () => void; reject: (error: unknown) => void } | null = null
 let pendingView: Extract<CatalogStreamRequest, { type: 'view' }> | null = null
-let selecting = false, viewGeneration = 0
+let selecting = false
+const viewGenerations = new Generation()
 let terminalFailure = false
 let appendState: { start: Extract<CatalogStreamRequest, { type: 'start' }>; lookup: ReturnType<typeof createCatalogSourceAppendLookup>;
   contentSha256: string; indexSha256: string; remaining: number; sourceCache: CatalogStreamSourceCache } | null = null
@@ -49,7 +79,7 @@ const discardFailedSnapshot = () => {
   if (appendState) clearCatalogStreamSourceCache(appendState.sourceCache)
   appendState = null
   spatialPositions = new Float32Array(); spatialIndex = undefined; availablePoints = 0
-  spatialCoherent = false; viewGeneration++; pendingView = null
+  spatialCoherent = false; viewGenerations.bump(); pendingView = null
 }
 const channel = new MessageChannel(), continuations: (() => void)[] = []
 channel.port1.onmessage = () => continuations.shift()?.()
@@ -75,20 +105,20 @@ async function selectViews() {
   selecting = true
   try {
     while (pendingView) {
-      const request = pendingView, generation = viewGeneration
+      const request = pendingView, generation = viewGenerations.current
       pendingView = null
       try {
         if (!spatialCoherent) throw new Error('Spatial view requires a completed catalog epoch')
         if (request.count > availablePoints) throw new Error('Catalog view exceeds computed source rows')
         if (Boolean(request.view.rotation) !== (dimensions === 3)) throw new Error('Catalog view dimension does not match its source snapshot')
         const selectionStarted = performance.now()
-        const cancelled = () => generation !== viewGeneration
+        const cancelled = () => !viewGenerations.isCurrent(generation)
         const result: (NonNullable<Awaited<ReturnType<typeof selectCatalogAllPoints>>> & Partial<NonNullable<Awaited<ReturnType<typeof selectCatalogSpatialPoints>>>>) | null = request.view.mode === 'all'
           ? await selectCatalogAllPoints(request.count, request.view.maximumPoints, request.view.focusedRow,
             request.view.selectedRows, cancelled, yieldToMessages)
           : await selectCatalogSpatialPoints(spatialPositions, request.count, request.view, cancelled, yieldToMessages, spatialIndex)
         const selectionMs = performance.now() - selectionStarted
-        if (result && generation === viewGeneration) {
+        if (result && viewGenerations.isCurrent(generation)) {
           const countOverlay = result.countOverlay
           const transfer: Transferable[] = [result.indices.buffer]
           if (countOverlay) transfer.push(countOverlay.counts.buffer as ArrayBuffer)
@@ -97,7 +127,7 @@ async function selectViews() {
             ...(result.testedRows !== undefined ? { testedRows: result.testedRows, skippedRows: result.skippedRows } : {}) } satisfies CatalogStreamResponse, transfer)
         }
       } catch (error) {
-        if (generation === viewGeneration) scope.postMessage({ type: 'selection-error', requestId: request.requestId, count: request.count,
+        if (viewGenerations.isCurrent(generation)) scope.postMessage({ type: 'selection-error', requestId: request.requestId, count: request.count,
           error: error instanceof Error ? error.message : String(error) } satisfies CatalogStreamResponse)
       }
     }
@@ -111,7 +141,7 @@ async function computeEpochs() {
     while (pendingEpoch && epochs?.ready && controller && !controller.signal.aborted) {
       const request = pendingEpoch, store = epochs, signal = controller.signal
       pendingEpoch = null
-      spatialCoherent = false; viewGeneration++; pendingView = null
+      spatialCoherent = false; viewGenerations.bump(); pendingView = null
       try {
         scope.postMessage({ type: 'epoch-start', requestId: request.requestId, julianDay: request.julianDay, count: store.count } satisfies CatalogStreamResponse)
         const result = await store.computeEpoch({ julianDay: request.julianDay, signal, tileRows: CATALOG_EPOCH_TRANSFER_ROWS, superseded: () => epochGeneration !== request.requestId,
@@ -119,59 +149,23 @@ async function computeEpochs() {
           yieldControl: yieldCatalogStreamMessages,
           // Zero drift still admits blocks computed at exactly this epoch.
           // Keep their ownership/receipt handshake when tightening the budget.
-          onReuse: block => new Promise<void>((resolve, reject) => {
-            let settled = false
-            const deadline = performance.now() + 30_000
-            const clean = () => {
-              if (settled) return false
-              settled = true
-              clearTimeout(timer); signal.removeEventListener('abort', abort); epochReuse = null
-              return true
-            }
-            const fail = (error: unknown) => { if (clean()) reject(error) }
-            const timeout = () => fail(new Error('Catalog reused-block ACK exceeded 30 seconds'))
-            const finish = () => {
-              if (performance.now() >= deadline) { timeout(); return }
-              if (clean()) resolve()
-            }
-            const abort = () => fail(signal.reason ?? new DOMException('Catalog epoch cancelled', 'AbortError'))
-            const timer = setTimeout(timeout, 30_000)
-            epochReuse = { requestId: request.requestId, startRow: block.startRow, count: block.count, resolve: finish, reject: fail }
-            signal.addEventListener('abort', abort, { once: true })
-            if (signal.aborted) { abort(); return }
-            try { scope.postMessage({ type: 'epoch-reuse', requestId: request.requestId, ...block } satisfies CatalogStreamResponse) }
-            catch (error) { fail(error) }
-          }),
-          onTile: tile => new Promise<Float64Array>((resolve, reject) => {
+          onReuse: block => awaitAcknowledgement<void>(signal, 'Catalog reused-block ACK exceeded 30 seconds', (finish, fail) => {
+            epochReuse = { requestId: request.requestId, startRow: block.startRow, count: block.count, resolve: () => finish(), reject: fail }
+            scope.postMessage({ type: 'epoch-reuse', requestId: request.requestId, ...block } satisfies CatalogStreamResponse)
+          }, () => { epochReuse = null }),
+          onTile: tile => {
             const key = `${request.requestId}:${tile.startRow}`
             if (epochUploads.size >= CATALOG_EPOCH_UPLOAD_SLOTS || epochUploads.has(key)) {
-              reject(new Error('Catalog epoch upload exceeded its bounded tile window')); return
+              return Promise.reject(new Error('Catalog epoch upload exceeded its bounded tile window'))
             }
-            let settled = false
-            const deadline = performance.now() + 30_000
-            const clean = () => {
-              if (settled) return false
-              settled = true
-              clearTimeout(timer); signal.removeEventListener('abort', abort)
-              if (epochUploads.get(key)?.resolve === finish) epochUploads.delete(key)
-              return true
-            }
-            const fail = (error: unknown) => { if (clean()) reject(error) }
-            const timeout = () => fail(new Error('Catalog epoch upload ACK exceeded 30 seconds'))
-            const finish = (positions: Float64Array) => {
-              if (performance.now() >= deadline) { timeout(); return }
-              if (clean()) resolve(positions)
-            }
-            const abort = () => fail(signal.reason ?? new DOMException('Catalog epoch cancelled', 'AbortError'))
-            const timer = setTimeout(timeout, 30_000)
-            epochUploads.set(key, { requestId: request.requestId, startRow: tile.startRow, elements: tile.positions.length, resolve: finish, reject: fail })
-            signal.addEventListener('abort', abort, { once: true })
-            if (signal.aborted) { abort(); return }
-            try {
+            let entry: EpochUpload | undefined
+            return awaitAcknowledgement<Float64Array>(signal, 'Catalog epoch upload ACK exceeded 30 seconds', (finish, fail) => {
+              entry = { requestId: request.requestId, startRow: tile.startRow, elements: tile.positions.length, resolve: finish, reject: fail }
+              epochUploads.set(key, entry)
               installSpatialPositions(tile.positions,tile.startRow)
               scope.postMessage({ type: 'epoch-tile', requestId: request.requestId, ...tile } satisfies CatalogStreamResponse, [tile.positions.buffer])
-            } catch (error) { fail(error) }
-          }),
+            }, () => { if (entry && epochUploads.get(key) === entry) epochUploads.delete(key) })
+          },
         })
         if (result && request.requestId === epochGeneration) {
           completedJulianDay = result.julianDay
@@ -199,15 +193,11 @@ async function appendSources(request: Extract<CatalogStreamRequest, { type: 'app
     return
   }
   appendGeneration = request.requestId; appending = true
-  viewGeneration++; pendingView = null; spatialCoherent = false
-  const activeController = controller!
-  const deadline = performance.now()+CATALOG_APPEND_TIMEOUT_MS
-  const timeoutError = () => new Error('Catalog append exceeded its 300-second resource limit')
-  const timeout = setTimeout(() => activeController.abort(timeoutError()),CATALOG_APPEND_TIMEOUT_MS)
-  const checkDeadline = () => {
-    if (performance.now() >= deadline && !signal.aborted) activeController.abort(timeoutError())
-    signal.throwIfAborted()
-  }
+  viewGenerations.bump(); pendingView = null; spatialCoherent = false
+  // Aborts the active stream controller, so a late append also stops its peers.
+  const deadline = deadlineSignal(CATALOG_APPEND_TIMEOUT_MS, { controller: controller!,
+    reason: () => new Error('Catalog append exceeded its 300-second resource limit') })
+  const checkDeadline = () => deadline.check()
   let reservation: ReturnType<typeof state.lookup.prepareAppend> | undefined
   try {
     checkDeadline()
@@ -224,30 +214,16 @@ async function appendSources(request: Extract<CatalogStreamRequest, { type: 'app
       // Tail storage is not visible to selection until ACK. Preserve original
       // Float64 positions for transport; Float32 is exclusively the culling copy.
       installSpatialPositions(batch.positions,request.startRow)
-      await new Promise<void>((resolve, reject) => {
-        const deadline = performance.now()+30_000
-        let settled = false
-        const clean = () => {
-          if (settled) return false
-          settled = true; clearTimeout(timer); signal.removeEventListener('abort',abort); appendUpload = null
-          return true
-        }
-        const fail = (error: unknown) => { if (clean()) reject(error) }
-        const abort = () => fail(signal.reason ?? new DOMException('Catalog append cancelled','AbortError'))
-        const timer = setTimeout(() => fail(new Error('Catalog append upload ACK exceeded 30 seconds')),30_000)
+      await awaitAcknowledgement<void>(signal, 'Catalog append upload ACK exceeded 30 seconds', (finish, fail) => {
         appendUpload = { requestId: request.requestId, startRow: request.startRow, count,
           resolve: () => {
             try { checkDeadline() } catch (error) { fail(error); return }
-            if (performance.now() >= deadline) { fail(new Error('Catalog append upload ACK exceeded 30 seconds')); return }
-            if (clean()) resolve()
+            finish()
           }, reject: fail }
-        signal.addEventListener('abort',abort,{once:true})
-        if (signal.aborted) { abort(); return }
-        try { scope.postMessage({ type: 'append-tile', requestId: request.requestId, startRow: request.startRow,
+        scope.postMessage({ type: 'append-tile', requestId: request.requestId, startRow: request.startRow,
           count, julianDay: request.julianDay, positions: batch.positions, appearance: batch.appearance,
-          result: batch.result } satisfies CatalogStreamResponse,[batch.positions.buffer,batch.appearance.buffer]) }
-        catch (error) { fail(error) }
-      })
+          result: batch.result } satisfies CatalogStreamResponse,[batch.positions.buffer,batch.appearance.buffer])
+      }, () => { appendUpload = null })
       checkDeadline()
       store.appendUploaded(batch.prepared,request.startRow,batch.result.maximumSpeedAUPerTtDay ?? null,request.julianDay)
       checkDeadline()
@@ -264,7 +240,7 @@ async function appendSources(request: Extract<CatalogStreamRequest, { type: 'app
     // never claim rollback or keep a main/worker layout with different row counts.
     controller?.abort(); discardFailedSnapshot()
     scope.postMessage({ type: 'error', error: error instanceof Error ? error.message : String(error) } satisfies CatalogStreamResponse)
-  } finally { clearTimeout(timeout); appending = false }
+  } finally { deadline.clear(); appending = false }
 }
 
 scope.onmessage = (event: MessageEvent<CatalogStreamRequest>) => {
@@ -305,12 +281,12 @@ scope.onmessage = (event: MessageEvent<CatalogStreamRequest>) => {
       return
     }
     epochGeneration = request.requestId; pendingEpoch = request
-    viewGeneration++; pendingView = null; spatialCoherent = false
+    viewGenerations.bump(); pendingView = null; spatialCoherent = false
     void computeEpochs(); return
   }
-  if (request.type === 'view-cancel') { viewGeneration++; pendingView = null; return }
-  if (request.type === 'view') { viewGeneration++; pendingView = request; void selectViews(); return }
-  if (request.type === 'cancel') { controller?.abort(); if (appendState) clearCatalogStreamSourceCache(appendState.sourceCache); appendState = null; recycledPositions = null; transferredPositions.clear(); epochs = null; pendingEpoch = null; viewGeneration++; pendingView = null; return }
+  if (request.type === 'view-cancel') { viewGenerations.bump(); pendingView = null; return }
+  if (request.type === 'view') { viewGenerations.bump(); pendingView = request; void selectViews(); return }
+  if (request.type === 'cancel') { controller?.abort(); if (appendState) clearCatalogStreamSourceCache(appendState.sourceCache); appendState = null; recycledPositions = null; transferredPositions.clear(); epochs = null; pendingEpoch = null; viewGenerations.bump(); pendingView = null; return }
   if (request.type === 'ack') {
     const elements = transferredPositions.get(request.tileId)
     if (elements === undefined || controller?.signal.aborted) return

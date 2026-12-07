@@ -1,5 +1,5 @@
 import { MAX_CATALOG_ARTIFACT_BYTES, readBoundedStream } from './boundedStream'
-import { decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
+import { checkContentLength, decodeGzipBytes } from '@dajiaohuang/orbcraft/data/stream'
 import { deadlineSignal, raceAbort, SharedFlights } from '@dajiaohuang/orbcraft/data/concurrency'
 import { assertSha256, isGzip, isSha256Hex, parseVerifiedJson } from '@dajiaohuang/orbcraft/data/verified'
 import { PersistentByteStore } from '@dajiaohuang/orbcraft/data/persistent'
@@ -22,12 +22,10 @@ function acquireRequest(url: string, signal?: AbortSignal) {
   return inFlight.join(url, async (shared, onDone) => {
     onDone(await acquireCatalogSlot(catalogAdmission, shared))
     shared.throwIfAborted()
-    const controller = new AbortController()
-    const abort = () => controller.abort(shared.reason)
-    shared.addEventListener('abort', abort, { once: true })
-    const timeout = setTimeout(() => controller.abort(new DOMException('Catalog acquisition exceeded 60 seconds', 'TimeoutError')), CATALOG_ACQUISITION_MS)
-    try { return await loadImmutableArrayBuffer(url, controller.signal) }
-    finally { clearTimeout(timeout); shared.removeEventListener('abort', abort) }
+    const deadline = deadlineSignal(CATALOG_ACQUISITION_MS, { signal: shared,
+      reason: () => new DOMException('Catalog acquisition exceeded 60 seconds', 'TimeoutError') })
+    try { return await loadImmutableArrayBuffer(url, deadline.signal) }
+    finally { deadline.clear() }
   }, signal)
 }
 
@@ -147,10 +145,7 @@ async function loadImmutableArrayBuffer(url: string, signal: AbortSignal) {
     await response.body?.cancel().catch(() => undefined)
     throw new CatalogHttpError(url, response.status)
   }
-  if (Number(response.headers.get('content-length')) > MAX_CATALOG_ARTIFACT_BYTES) {
-    await response.body?.cancel().catch(() => undefined)
-    throw new Error(`Catalog artifact exceeds ${MAX_CATALOG_ARTIFACT_BYTES} bytes`)
-  }
+  await checkContentLength(response, MAX_CATALOG_ARTIFACT_BYTES, () => new Error(`Catalog artifact exceeds ${MAX_CATALOG_ARTIFACT_BYTES} bytes`))
   const buffer = response.body ? await readBoundedStream(response.body, MAX_CATALOG_ARTIFACT_BYTES, signal) : new ArrayBuffer(0)
   return { buffer, cached: false }
 }

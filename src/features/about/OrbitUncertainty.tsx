@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal, type Deadline } from '@dajiaohuang/orbcraft/data/concurrency'
 import gmText from '../../data/gm_de440.tpc?raw'
 import { parseSbdbCovariance, type SbdbCovariance } from '../../data/loaders/sbdbCovariance'
 import { cartesianCovarianceAtSolutionEpoch } from '../../engine/ephemeris/orbitCovariance'
@@ -31,35 +32,36 @@ export function OrbitUncertainty() {
   const [inputBytes, setInputBytes] = useState<ArrayBuffer | null>(null)
   const generation = useRef(new Generation())
   const sourceRead = useRef<AbortController | null>(null)
-  const workTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const workDeadline = useRef<Deadline | null>(null)
   const ellipsoid = useMemo(() => {
     if (!result) return null
     try { return covarianceEllipsoid(result.matrix, AU_KM) } catch { return null }
   }, [result])
   const stop = () => {
     generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null
-    clearTimeout(workTimer.current); workTimer.current = undefined
+    workDeadline.current?.clear(); workDeadline.current = null
   }
-  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined }, [])
+  useEffect(() => () => { generation.current.bump(); sourceRead.current?.abort(); sourceRead.current = null; workDeadline.current?.clear(); workDeadline.current = null }, [])
   const clear = () => { stop(); setLoaded(null); setInputBytes(null); setResult(null); setError(''); setBusy(false) }
   const beginWork = () => {
     stop()
-    const current = generation.current.current, controller = new AbortController(), deadline = performance.now()+30000
-    sourceRead.current = controller; setBusy(true); setError(''); setResult(null)
+    const current = generation.current.current, controller = new AbortController()
+    const timedOut = new Error(zh ? '协方差处理超过 30 秒时限，请重试。' : 'Covariance processing exceeded its 30-second limit; retry the operation.')
+    const deadline = deadlineSignal(30_000, { controller, reason: () => timedOut })
+    sourceRead.current = controller; workDeadline.current = deadline; setBusy(true); setError(''); setResult(null)
     const finish = () => {
       if (sourceRead.current !== controller) return
-      sourceRead.current = null; clearTimeout(workTimer.current); workTimer.current = undefined; setBusy(false)
+      sourceRead.current = null; workDeadline.current?.clear(); workDeadline.current = null; setBusy(false)
     }
     const expire = () => {
       if (!generation.current.isCurrent(current) || sourceRead.current !== controller) return
-      generation.current.bump(); controller.abort(); finish()
-      setError(zh ? '协方差处理超过 30 秒时限，请重试。' : 'Covariance processing exceeded its 30-second limit; retry the operation.')
+      generation.current.bump(); finish()
+      setError(timedOut.message)
     }
-    workTimer.current = setTimeout(expire,30000)
+    controller.signal.addEventListener('abort', () => { if (controller.signal.reason === timedOut) expire() }, { once: true })
     const check = () => {
-      if (!generation.current.isCurrent(current) || controller.signal.aborted) return false
-      if (performance.now() >= deadline) { expire(); return false }
-      return true
+      if (!generation.current.isCurrent(current)) return false
+      try { deadline.check(); return true } catch { return false }
     }
     return { controller, check, finish }
   }

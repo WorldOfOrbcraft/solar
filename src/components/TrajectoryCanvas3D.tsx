@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
+import { memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
 import { ScreenPointIndex } from '../lib/screenPointIndex'
 import { CooperativeScreenPicker } from '../lib/cooperativeScreenPicker'
 import { catalogFramingRadius } from '../lib/catalogScenePresentation'
@@ -219,7 +220,23 @@ export function TrajectoryCanvas3D({
   const catalogPositionKey = useMemo(() => ({ source: catalogPositions3D, x: catalogOrigin.x, y: catalogOrigin.y, z: catalogOrigin.z }),
     [catalogPositions3D, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
   const raycasterRef = useRef(new THREE.Raycaster())
-  const pickingRef = useRef<{ key: string; positions: unknown; width: number; height: number; count: number; index: ScreenPointIndex } | null>(null)
+  // Rebuilt when the drawn points, viewport or camera change; an index of the
+  // same size and capacity is cleared and refilled instead of reallocated.
+  const [pickingIndex] = useState(() => memoLastReuse((previous: ScreenPointIndex | undefined, _key: string,
+    positions: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, width: number, height: number, count: number, camera: THREE.Camera) => {
+    let index: ScreenPointIndex
+    if (previous && previous.width === width && previous.height === height && previous.count === count) {
+      index = previous
+      index.clear()
+    } else index = new ScreenPointIndex(width, height, count)
+    const projected = new THREE.Vector3()
+    for (let ordinal = 0; ordinal < count; ordinal++) {
+      projected.fromBufferAttribute(positions, ordinal).project(camera)
+      if (projected.z < -1 || projected.z > 1) continue
+      index.add(ordinal, (projected.x + 1) * width / 2, (1 - projected.y) * height / 2)
+    }
+    return index
+  }))
   const [catalogPicker] = useState(() => new CooperativeScreenPicker())
   const pickGesture = usePointPickGesture()
   useEffect(() => () => catalogPicker.cancel(), [catalogPicker])
@@ -774,27 +791,12 @@ export function TrajectoryCanvas3D({
     const positions = resources.currentPoints.geometry.getAttribute('position')
     const version = positions instanceof THREE.BufferAttribute ? positions.version : positions.data.version
     const key = `${rect.width}:${rect.height}:${version}:${resources.pointBodyOrdinals.length}:${resources.camera.matrixWorld.elements.join(',')}:${resources.camera.projectionMatrix.elements.join(',')}`
-    let picking = pickingRef.current
-    if (!picking || picking.key !== key || picking.positions !== positions) {
-      const count = resources.pointBodyOrdinals.length
-      let index: ScreenPointIndex
-      if (picking && picking.width === rect.width && picking.height === rect.height && picking.count === count) {
-        index = picking.index
-        index.clear()
-      } else index = new ScreenPointIndex(rect.width, rect.height, count)
-      const projected = new THREE.Vector3()
-      for (let ordinal = 0; ordinal < count; ordinal++) {
-        projected.fromBufferAttribute(positions, ordinal).project(resources.camera)
-        if (projected.z < -1 || projected.z > 1) continue
-        index.add(ordinal, (projected.x + 1) * rect.width / 2, (1 - projected.y) * rect.height / 2)
-      }
-      picking = { key, positions, width: rect.width, height: rect.height, count, index }; pickingRef.current = picking
-    }
-    const nearest = picking.index.nearest(event.clientX - rect.left, event.clientY - rect.top)
+    const index = pickingIndex(key, positions, rect.width, rect.height, resources.pointBodyOrdinals.length, resources.camera)
+    const nearest = index.nearest(event.clientX - rect.left, event.clientY - rect.top)
     if (nearest < 0) return null
     const positionIndex = resources.pointBodyOrdinals[nearest]
     return { id: positionsRef.current.bodyAt(positionIndex).id, positionIndex }
-  }, [])
+  }, [pickingIndex])
 
   return (
     <div

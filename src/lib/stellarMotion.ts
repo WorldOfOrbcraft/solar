@@ -115,7 +115,6 @@ export async function validateStellarMotion(raw: unknown, request: StellarMotion
   return e as StellarMotionExperiment
 }
 export async function loadStellarMotion(base: string, request: StellarMotionRequest, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<StellarMotionExperiment> {
-  const deadline = performance.now() + 25_000
   request = { ...request }
   if (!base.trim()) throw new Error('A configured backend is required for stellar motion')
   if (!/^[1-9][0-9]{0,18}$/.test(request.sourceId) || BigInt(request.sourceId) > 9223372036854775807n
@@ -124,9 +123,9 @@ export async function loadStellarMotion(base: string, request: StellarMotionRequ
     || (request.covariancePolicy !== undefined && request.covariancePolicy !== 'independent-spectroscopic-rv')
     || !request.originalManifestBase64.length || request.originalManifestBase64.length > 4 * Math.ceil(capacity.maxManifestBytes / 3)
     || !request.originalRowsCsvBase64.length || request.originalRowsCsvBase64.length > 4 * Math.ceil((16 << 20) / 3)) throw new Error('Invalid stellar request or source budget')
-  // The caller's signal and the remaining budget since entry abort one controller.
+  // The caller's signal and the request budget abort one controller.
   const controller = new AbortController()
-  const expiry = deadlineSignal(Math.max(0, deadline-performance.now()), { signal, controller, reason: () => new Error('Stellar request deadline exceeded') })
+  const expiry = deadlineSignal(25_000, { signal, controller, reason: () => new Error('Stellar request deadline exceeded') })
   const check = () => expiry.check()
   let response: Response | undefined
   try {
@@ -162,12 +161,7 @@ export async function loadStellarMotionTile(base: string, request: {
   radialVelocityPolicy: StellarMotionRadialVelocityPolicy
   preparedManifest?: PreparedStellarMotionManifest
 }, signal: AbortSignal, fetcher: typeof fetch = fetch): Promise<StellarMotionTileReceipt> {
-  const deadline = performance.now() + 40_000
-  const check = () => {
-    if (performance.now() >= deadline) throw new Error('Stellar batch request deadline exceeded')
-    signal.throwIfAborted()
-  }
-  check()
+  signal.throwIfAborted()
   const configuredBase = new URL(base)
   if (!base.trim() || request.manifestBytes.byteLength < 1 || request.manifestBytes.byteLength > capacity.maxManifestBytes
     || request.chunkBytes.byteLength !== request.descriptor.bytes || request.chunkBytes.byteLength > capacity.maxChunkBytes
@@ -186,10 +180,10 @@ export async function loadStellarMotionTile(base: string, request: {
       || (request.radialVelocityAvailability[index] !== 0 && request.radialVelocityAvailability[index] !== 1)) throw new Error('Gaia motion source IDs or radial-velocity availability differ from the verified row budget')
     previous = id
   }
-  const controller = new AbortController(), cancel = () => controller.abort(signal.reason)
-  signal.addEventListener('abort', cancel, { once: true })
-  if (signal.aborted) cancel()
-  const timer = setTimeout(() => controller.abort(new Error('Stellar batch request deadline exceeded')), Math.max(0, deadline - performance.now()))
+  // The caller's signal and the batch budget abort one controller.
+  const controller = new AbortController()
+  const expiry = deadlineSignal(40_000, { signal, controller, reason: () => new Error('Stellar batch request deadline exceeded') })
+  const check = () => expiry.check()
   let response: Response | undefined
   try {
     check()
@@ -259,5 +253,5 @@ export async function loadStellarMotionTile(base: string, request: {
   } catch (error) {
     if (!response?.body?.locked) await response?.body?.cancel().catch(() => undefined)
     throw error
-  } finally { clearTimeout(timer); signal.removeEventListener('abort', cancel) }
+  } finally { expiry.clear() }
 }

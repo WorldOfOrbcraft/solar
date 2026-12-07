@@ -1,3 +1,4 @@
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { utcJulianDayToTdb } from '../engine/ephemeris/timeScales'
 import { backendBodyId } from './currentStateIdentity'
 import { fetchStateWindow } from './stateWindowClient'
@@ -58,7 +59,6 @@ export async function loadBackendTrajectories(params: {
   acquireTile?: import('./stateTileAdmission').AcquireStateTile
   onProgress?: (progress: number) => void
 }): Promise<BackendTrajectoryResult> {
-  const deadline = performance.now() + TRAJECTORY_DEADLINE_MS
   if (!Number.isFinite(params.centerUtcJd) || !Number.isFinite(params.historyDays) || params.historyDays <= 0 || params.historyDays > 365_250 || params.sampleCount < 2) throw new Error('Invalid backend trajectory window')
   // Validate the detail ceiling before allocating or starting any network I/O.
   const accumulator = createTrajectoryAccumulator(params.bodies, params.sampleCount)
@@ -67,11 +67,6 @@ export async function loadBackendTrajectories(params: {
   const bodyIds = [...requested.keys()], backendIds = [...requested.values()]
   const uniqueBackendIds = [...new Set(backendIds)]
   const controller = new AbortController()
-  const cancel = () => controller.abort(params.signal.reason)
-  const check = () => {
-    if (performance.now() >= deadline) controller.abort(new Error('Backend trajectory deadline exceeded'))
-    controller.signal.throwIfAborted()
-  }
   // This opt-in can only lower state requests into the existing trajectory
   // queue, never promote directory/bulk traffic to an interactive priority.
   const fetcher: typeof fetch = (input, init) => {
@@ -93,9 +88,9 @@ export async function loadBackendTrajectories(params: {
     if (auditTextBytes > TRAJECTORY_AUDIT_TEXT_BYTES) throw new Error('Backend trajectory provenance budget exceeded')
   }
   // Register external resources only after synchronous allocations succeed.
-  params.signal.addEventListener('abort', cancel, { once: true })
-  if (params.signal.aborted) cancel()
-  const timer = setTimeout(() => controller.abort(new Error('Backend trajectory deadline exceeded')), Math.max(0, deadline-performance.now()))
+  // The caller's signal and the deadline abort one controller.
+  const deadline = deadlineSignal(TRAJECTORY_DEADLINE_MS, { signal: params.signal, controller, reason: () => new Error('Backend trajectory deadline exceeded') })
+  const check = () => deadline.check()
   try {
     check()
     charge(JSON.stringify({ referenceId: audit.referenceId, bodyIds, backendIds }))
@@ -171,8 +166,7 @@ export async function loadBackendTrajectories(params: {
     check()
     return { packed, audit }
   } finally {
-    clearTimeout(timer)
-    params.signal.removeEventListener('abort', cancel)
+    deadline.clear()
     controller.abort()
   }
 }

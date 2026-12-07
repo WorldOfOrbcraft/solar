@@ -138,26 +138,28 @@ function waitForUpload(
   let settled = false
   const finish = (error?: unknown) => {
     if (settled) return
-    settled = true; clearTimeout(timeout)
-    signal.removeEventListener('abort', cancel)
+    settled = true; deadline.clear()
+    deadline.signal.removeEventListener('abort', cancel)
     if (pendingUploads.get(sequenceNumber)?.finish === finish) pendingUploads.delete(sequenceNumber)
     wakeUploadCreditWaiters()
     if (error !== undefined) rejectPromise(error)
     else resolvePromise()
   }
-  const cancel = () => finish(signal.reason ?? new DOMException('Gaia loading cancelled', 'AbortError'))
-  const timeout = setTimeout(() => {
-    const error = new Error('Gaia display upload acknowledgement timed out after 30 seconds')
-    finish(error); controller.abort(error)
-  }, 30000)
-  signal.addEventListener('abort', cancel, { once: true })
+  const timedOut = new Error('Gaia display upload acknowledgement timed out after 30 seconds')
+  const deadline = deadlineSignal(30_000, { signal, reason: () => timedOut })
+  const cancel = () => {
+    const reason = deadline.signal.reason ?? new DOMException('Gaia loading cancelled', 'AbortError')
+    finish(reason)
+    if (reason === timedOut) controller.abort(timedOut)
+  }
+  deadline.signal.addEventListener('abort', cancel, { once: true })
   pendingUploads.set(sequenceNumber, { finish, promise, rows })
   peaks.pendingChunks = Math.max(peaks.pendingChunks, pendingUploads.size)
   peaks.pendingInputRows = Math.max(peaks.pendingInputRows, pendingUploadRows())
   // The load drains this promise after streaming. Handle cancellation before
   // that drain without surfacing an unhandled rejection in the worker.
   void promise.catch(() => undefined)
-  if (signal.aborted) cancel()
+  if (deadline.signal.aborted) cancel()
   return promise
 }
 

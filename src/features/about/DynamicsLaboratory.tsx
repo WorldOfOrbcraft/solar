@@ -4,6 +4,7 @@ import { readScientificSourceFile } from '../../lib/scientificSourceFile'
 import { startDynamicsJob, type DynamicsJob } from '../../lib/dynamicsJob'
 import { useEffect, useRef, useState } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
+import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import example from '../../data/dynamics-eros-example.json'
 import { parseDynamicsInitial, type integrateDynamicsExperiment } from '../../engine/dynamics/experiment'
 import { useI18n } from '../../i18n/context'
@@ -38,18 +39,16 @@ export function DynamicsLaboratory() {
   const read = async (file: File) => {
     clear(); setInput(null)
     const current = generation.current.current, controller = new AbortController()
-    const deadline = performance.now()+30000
-    const check = () => {
-      controller.signal.throwIfAborted()
-      if (performance.now() >= deadline) throw new Error(zh ? '初始条件导入超过 30 秒时限。' : 'Initial condition import exceeded its 30-second limit.')
-    }
+    // The import deadline also aborts the file read.
+    const deadline = deadlineSignal(30_000, { controller, reason: () => new Error(zh ? '初始条件导入超过 30 秒时限。' : 'Initial condition import exceeded its 30-second limit.') })
+    const check = () => deadline.check()
     sourceRead.current = controller; setReading(true)
     try {
       if (file.size > 2 * 1024 * 1024) throw new Error(zh ? '文件超过 2 MiB 上限。' : 'The file exceeds the 2 MiB limit.')
       const bytes = await readScientificSourceFile(file,controller.signal)
       if (generation.current.isCurrent(current)) install(bytes, file.name, check)
     } catch (reason) { if (generation.current.isCurrent(current)) setError(String(reason)) }
-    finally { if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
+    finally { deadline.clear(); if(sourceRead.current === controller) sourceRead.current = null; if(generation.current.isCurrent(current)) setReading(false) }
   }
   const run = () => {
     clear()

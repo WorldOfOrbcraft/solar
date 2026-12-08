@@ -1,23 +1,23 @@
 import { wrapSigned } from '@dajiaohuang/orbcraft'
-import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
+import { memoLast,memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import { J2000_JULIAN_DAY } from './julianDate'
 import { partitionEarthMoonBarycenter } from '../engine/ephemeris/earthMoonSystem'
 import { solveEllipticKeplerRadians } from '../engine/ephemeris/kepler'
-import { loadedKernels, kernelsForWindow } from '../engine/ephemeris/kernelStore'
-import { createKernelResolver, type LoadedKernel } from '../engine/ephemeris/kernelPool'
-import { utcJulianDayToEt, utcJulianDayToTdb, utcJulianDayToTt } from '../engine/ephemeris/timeScales'
+import { loadedKernels } from '../engine/ephemeris/kernelStore'
+import { createKernelResolver,type LoadedKernel } from '../engine/ephemeris/kernelPool'
+import { utcJulianDayToEt,utcJulianDayToTdb,utcJulianDayToTt } from '../engine/ephemeris/timeScales'
 import { bodyNaifId } from '../data/ephemerisTargets'
-import { SEGMENTED_WEB, isDynamicOrbitBody } from './webExecution'
+import { SEGMENTED_WEB,isDynamicOrbitBody } from './webExecution'
 import { approximationForBody } from '../engine/ephemeris/segmentedStore'
-import { AU_IN_KM, SECONDS_PER_DAY } from '../engine/units'
+import { AU_IN_KM } from '../engine/units'
 import type {
-  BodyId,
-  CelestialBody,
-  ElementSet,
-  KeplerianOrbit,
-  OrbitDefinition,
-  PlanetaryApproxOrbit,
-  Vector3,
+BodyId,
+CelestialBody,
+ElementSet,
+KeplerianOrbit,
+OrbitDefinition,
+PlanetaryApproxOrbit,
+Vector3,
 } from '../types'
 
 const DEG_TO_RAD = Math.PI / 180
@@ -266,38 +266,6 @@ export function createBodyPositionResolver(bodiesById: Map<BodyId, CelestialBody
   })
 
   return (bodyId: BodyId): Vector3 => resolve(bodyId)
-}
-
-export function createBodyVelocityResolver(
-  bodiesById: Map<BodyId, CelestialBody>,
-  julianDay: number,
-  stepDays = 0.01,
-  kernels: readonly LoadedKernel[] = loadedKernels(),
-) {
-  const precise = kernels.length && julianDay >= 2441317.5
-    ? createKernelResolver(kernels, utcJulianDayToEt(julianDay)) : null
-  if (!Number.isFinite(stepDays) || stepDays <= 0) throw new RangeError('Velocity step must be positive and finite')
-  const derivativeKernels = kernelsForWindow(julianDay - stepDays, julianDay + stepDays, kernels.map((kernel) => kernel.id))
-  const before = createBodyPositionResolver(bodiesById, julianDay - stepDays, derivativeKernels)
-  const after = createBodyPositionResolver(bodiesById, julianDay + stepDays, derivativeKernels)
-  // Per-epoch scope: parents resolve once for every child that needs them.
-  const resolveVelocity = memoMap((bodyId: BodyId): Vector3 => {
-    if (SEGMENTED_WEB) {
-      if (bodyId === 'sun') return { x: 0, y: 0, z: 0 }
-      const approximation = approximationForBody(bodyId, julianDay)
-      if (approximation.body) {
-        if (!approximation.state) throw new MissingBodyStateError(bodyId, julianDay)
-        return addVector3(resolveVelocity(approximation.body.parentId), scaleVector3(approximation.state.velocity, SECONDS_PER_DAY / AU_IN_KM))
-      }
-    }
-    const body = bodiesById.get(bodyId)
-    const target = body ? bodyNaifId(body) : undefined
-    const state = precise && target !== undefined ? precise.relative(target, 10) : null
-    if (state) return scaleVector3(state.velocity, SECONDS_PER_DAY / AU_IN_KM)
-    const delta = subtractVector3(after(bodyId), before(bodyId))
-    return scaleVector3(delta, 1 / (2 * stepDays))
-  })
-  return (bodyId: BodyId): Vector3 => resolveVelocity(bodyId)
 }
 
 export function estimateAphelionDistance(body: CelestialBody, bodiesById: Map<BodyId, CelestialBody>): number {

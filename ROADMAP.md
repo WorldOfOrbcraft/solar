@@ -17,6 +17,11 @@ See the bilingual [product direction and acceptance criteria](./docs/product-dir
 - **In development:** the Go backend serves exact current states and sampled histories from staged original SPKs, with live loopback HTTP checks against the Web decoder. There is no public full-Web backend endpoint. Android and iOS remain first-slice prototypes; both have CI simulator/emulator evidence for rendering responses from a real SPK-backed Go HTTPS server. Physical devices, full feature parity and signed releases remain unverified.
 - **Audit improvements:** startup rejects invalid configured catalogs/inventories; concurrent browser cache writes obey the global byte budget; narrow viewports fit their actual available width. Patched JavaScript and Go dependencies and the Chromium/Firefox/WebKit matrix are enforced by the pull-request gate. See [the September 22 audit](./docs/audit-20260922.md) for evidence and limits.
 
+## Status update (2026-12-08)
+
+- Done: reviewed content batch (events, cited parameters, IAU features) with source quotes; timeline ↔ Observation Deck links; body comparison; data downloads with checksums; site-wide search over events and features; URL state for timeline events and comparisons; ephemeris loading limited to position routes; performance budgets and a one-command check.
+- Still open: events, parameters and features listed as gaps in [docs/content-review-20261208.md](./docs/content-review-20261208.md); 21 pre-batch event/coordinate claims without source quotes; lazy loading of the satellite registry chunk (92 KiB brotli on every first screen); manual assistive-technology testing.
+
 ## Next delivery priorities
 
 Actual deployment and release are paused by owner direction on 2026-09-22. The application deployment and asteroid dataset publication workflows are manually disabled; PR quality, security, browser and native checks remain active. Resume publication only after a new explicit owner instruction. The [follow-up audit](./docs/deep-audit-20260922.md) records non-deployment correctness and performance work.

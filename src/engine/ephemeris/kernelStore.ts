@@ -1,16 +1,16 @@
 import { selectedEphemerisManifest as manifestData } from '../../data/selectedEphemerisManifest'
 import { bodyNaifId } from '../../data/ephemerisTargets'
-import { exactEphemerisFiles, selectEphemerisFiles } from '../../data/ephemerisSelection'
+import { exactEphemerisFiles,selectEphemerisFiles } from '../../data/ephemerisSelection'
 import { SpkKernel } from './spk'
-import { createKernelResolver, kernelsCoveringInterval, type LoadedKernel } from './kernelPool'
+import { createKernelResolver,kernelsCoveringInterval,type LoadedKernel } from './kernelPool'
 import { utcJulianDayToEt } from './timeScales'
 import type { CelestialBody } from '../../types'
 import type { RuntimeKernelFile } from './runtimeManifest'
 import { reserveKernelBuffers } from './kernelBufferBudget'
 import { SEGMENTED_WEB } from '../../lib/webExecution'
-import { Admission, deadlineSignal, mapBounded, raceAbort, SharedFlights, throttle } from '@dajiaohuang/orbcraft/data/concurrency'
-import { assertSha256, fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
-import { memoLast, memoMap } from '@dajiaohuang/orbcraft/data/cache'
+import { Admission,deadlineSignal,mapBounded,raceAbort,SharedFlights,throttle } from '@dajiaohuang/orbcraft/data/concurrency'
+import { fetchVerified } from '@dajiaohuang/orbcraft/data/verified'
+import { memoLast,memoMap } from '@dajiaohuang/orbcraft/data/cache'
 
 export type KernelFile = RuntimeKernelFile & { sourceIdentity?: unknown }
 export const EPHEMERIS_MANIFEST = manifestData as { schemaVersion: number; id: string; profile?: string; files: KernelFile[] }
@@ -91,31 +91,6 @@ export function kernelsForWindow(startUtcJd: number, endUtcJd: number, ids = loa
     const wanted = new Set(ids)
     return kernelsCoveringInterval(loadedKernels().filter((kernel) => wanted.has(kernel.id)), utcJulianDayToEt(startUtcJd), utcJulianDayToEt(endUtcJd))
   } catch { return [] }
-}
-
-export async function installKernel(id: string, buffer: ArrayBuffer, publishNow = true) {
-  // Replacements can remain referenced by existing resolvers. Do not treat
-  // their old buffer as reclaimable before those consumers have released it.
-  if (installed.has(id)) throw new Error(`Ephemeris ${id}: already installed`)
-  const source = EPHEMERIS_MANIFEST.files.find(file => file.id === id)
-  if (!source) throw new Error(`Unknown ephemeris file ${id}`)
-  const file = { ...source, solutionKernelIds: source.solutionKernelIds?.slice() }
-  if (!Number.isSafeInteger(file.bytes) || file.bytes <= 0 || file.bytes > 128 * 1024 * 1024 || buffer.byteLength !== file.bytes) throw new Error(`Ephemeris ${id}: unexpected size`)
-  const release = reserveKernelBuffers(buffer.byteLength)
-  let retained = false
-  try {
-    // Own the bytes before the first await: callers cannot mutate or detach
-    // the scientific source while hashing or after registration.
-    const owned = buffer.slice(0)
-    const digest = await assertSha256(owned, file.sha256, `Ephemeris ${id}`, () => new Error(`Ephemeris ${id}: checksum mismatch`))
-    if (installed.has(id)) throw new Error(`Ephemeris ${id}: already installed`)
-    const kernel = new SpkKernel(owned)
-    registerKernel(file, kernel, digest, false)
-    retained = true
-    if (publishNow) publish({ error: failureMessage() }, true)
-  } finally {
-    if (!retained) release()
-  }
 }
 
 function registerKernel(file: KernelFile, kernel: SpkKernel, verifiedSha256: string, publishNow: boolean) {

@@ -50,11 +50,6 @@ export function concatCurrentPositions(first: CurrentPositions, second: CurrentP
     (index, axis) => index < first.length ? first.coordinateAt(index, axis) : second.coordinateAt(index - first.length, axis))
 }
 
-/** Source-order ordinal selection, retaining the original scalar storage. */
-export function selectCurrentPositions(source: CurrentPositions, ordinals: Uint32Array) {
-  return adoptCurrentPositionOrdinals(source, ordinals.slice())
-}
-
 /** Adopt fresh ordinal storage when the caller transfers exclusive ownership. */
 export function adoptCurrentPositionOrdinals(source: CurrentPositions, selected: Uint32Array) {
   for (const ordinal of selected) if (ordinal >= source.length) throw new RangeError('Selected position ordinal is out of range')

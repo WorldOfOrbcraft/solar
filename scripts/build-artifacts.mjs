@@ -36,6 +36,14 @@ function gitSha() {
   try { return execFileSync('git', ['rev-parse', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim() } catch { return 'unknown' }
 }
 
+// Reproducible builds: the build time is SOURCE_DATE_EPOCH when set, otherwise the
+// commit time of HEAD, so the same commit produces byte-identical bundles.
+function reproducibleBuildTime() {
+  const epoch = Number(process.env.SOURCE_DATE_EPOCH)
+  if (Number.isFinite(epoch) && epoch > 0) return new Date(epoch * 1000).toISOString()
+  try { return new Date(execFileSync('git', ['show', '-s', '--format=%cI', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim()).toISOString() } catch { return new Date(0).toISOString() }
+}
+
 async function prepareBuildInfo() {
   const packageJson = await readJson(join(ROOT, 'package.json'))
   const pinPath = join(ROOT, '.github', 'asteroid-dataset.json')
@@ -47,7 +55,7 @@ async function prepareBuildInfo() {
   const info = {
     version: packageJson.version,
     commitSha: gitSha(),
-    buildTime: new Date().toISOString(),
+    buildTime: reproducibleBuildTime(),
     environment: process.env.SOLAR_ATLAS_BUILD_ENV ?? (process.env.GITHUB_ACTIONS ? 'github-pages' : 'local'),
     datasetVersion: candidatePointer?.activeVersion ?? pin?.version ?? null,
     ephemerisProfile: EPHEMERIS_PROFILE,

@@ -4,6 +4,33 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-08 — reviewed content, comparison and data downloads
+
+- Content: 108 mission/discovery events, 317 body parameters with printed
+  uncertainties and 48 IAU surface features, each written by a sub-agent,
+  re-read from the original page by an independent checker and reviewed by the
+  lead; SBDB elements re-read at full precision with epoch, Gazetteer coordinates
+  re-read from the page default and converted to east-positive longitude. Pack
+  events 19 → 127; Cassini's Phoebe flyby and MESSENGER's impact join the SPK
+  evidence. See docs/content-review-20261208.md.
+- Features: timeline kind/target/text filters, `event` deep links and an
+  "open this day in the Observation Deck" link; side-by-side body comparison
+  (`?page=compare&cmp=…`); a data download page with CSV exports and published
+  SHA-256 checksums; cited parameters and IAU features in the inspector's
+  Physical tab; timeline events and surface features in global search.
+- Performance: ephemeris manifests and coefficients load only on routes that
+  show positions (timeline/catalog/stories/about no longer make 19–20 ephemeris
+  requests); mobile layout shift on catalog 0.29 → 0.02 and about 0.38 → 0;
+  timeline axis drags no longer re-render or repaint the event list (desktop
+  frame p95 317 → 17 ms); incremental `tsc -b` (warm type check 10.2 s →
+  0.1 s); measurement scripts in `scripts/perf/` and a `perf:check` budget gate.
+  Before/after tables are in PERFORMANCE.md.
+- Repository health: `npm run check` runs every check; explicit `strict`;
+  removed unreferenced modules and exports; minor dependency upgrades; the build
+  time comes from `SOURCE_DATE_EPOCH` or the commit time so identical inputs give
+  identical bytes; a chunk-initialisation cycle between the ephemeris registry
+  and its decoder is prevented by keeping the decoder in the registry chunk.
+
 - Replace the removed 510-row current-state JSON adapter with exact-only,
   hash-bound binary state tiles: plans cover up to 32,768 identities, resolve
   real exact/missing counts before publication, and make retries byte-stable.

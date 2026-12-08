@@ -390,16 +390,3 @@ majorBodies.push({
 majorBodies.push(...additionalSatelliteBodies(majorBodies))
 
 export const majorBodiesById = new Map(majorBodies.map((body) => [body.id, body]))
-
-export const defaultSelectedBodyIds = majorBodies
-  .filter((body) => body.id !== 'sun' && body.source !== 'jpl-spk-osculating-fallback' && body.source !== 'jpl-satellite-inventory')
-  .map((body) => body.id)
-
-export const defaultHistoryOptions = [
-  { label: '90 天', value: 90 },
-  { label: '1 年', value: 365 },
-  { label: '5 年', value: 365 * 5 },
-  { label: '12 年', value: 365 * 12 },
-  { label: '33 年', value: 365 * 33 },
-  { label: '120 年', value: 365 * 120 },
-]

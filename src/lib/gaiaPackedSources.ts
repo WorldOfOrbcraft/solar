@@ -120,15 +120,6 @@ async function packGaiaPresentation(
   return { sources: { rowCount: outputRows, sourceIds: outputSourceIds, values, nullFlags }, display }
 }
 
-/** Convert validated Gaia rows into transferable exact-number columns. */
-export async function packGaiaSources(
-  chunk: Pick<GaiaChunk, 'sources' | 'sourceIds'> & Partial<Pick<GaiaChunk, 'sourceIdStringsOmitted'>>,
-  schemaVersion: 1 | 2,
-  signal: AbortSignal,
-): Promise<GaiaPackedSourceBatch> {
-  return (await packGaiaPresentation(chunk, schemaVersion, signal)).sources
-}
-
 /** Build display coordinates and transferable source columns with one row traversal. */
 export async function packGaiaSourcesAndDisplay(
   chunk: GaiaChunk,

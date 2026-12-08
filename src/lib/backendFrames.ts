@@ -62,6 +62,4 @@ export function createBackendPositionResolver(readPosition: (bodyId: BodyId) => 
     return position
   }
 }
-
-export function kmToAu(value: number) { return value / AU_IN_KM }
 export function kmPerSecondToAuPerDay(value: number) { return value * SECONDS_PER_DAY / AU_IN_KM }

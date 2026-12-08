@@ -89,6 +89,12 @@ Mission evidence links to public NASA/JPL SPK files for Voyager 1 and 2, Cassini
 
 The [digest manifest](./public/packs/solar.manifest.json) records the release counts and content digest. Regenerate with `npm run data:solar-world` and verify the published files with `npm run check:solar-world`.
 
+The 2026-12-08 review batch added 108 sourced mission and discovery events, 317 body parameters with printed uncertainties, and 48 IAU surface features. Every value carries its source URL and quoted text; the procedure, per-package counts and remaining gaps are in [docs/content-review-20261208.md](./docs/content-review-20261208.md), and the data sources and licences in [docs/DATA_SOURCES.md](./docs/DATA_SOURCES.md).
+
+- **Timeline** — kind, target and text filters; `?page=timeline&event=<id>` deep links; each dated event opens its day (12:00 UTC) in the Observation Deck focused on the target body.
+- **Compare bodies** — cited parameters for up to six bodies side by side, kept in the URL as `?page=compare&cmp=earth,mars`. The body inspector's Physical tab lists the same cited parameters and the body's IAU features.
+- **Data downloads** — `?page=data` lists the content pack and CSV exports of the reviewed events, parameters and features with byte lengths and SHA-256 checksums published in the manifest.
+
 - **Observation Deck** — 2D/3D spatial views, bounded simulation clock, arbitrary loaded-body reference frames, split-frame comparison, searchable focus selection, trajectories, camera controls, distance measurement, Lagrange points, Hill spheres, Laplace SOIs, and optional catalog point clouds.
 - **Small-Body Catalog** — immutable MPCORB releases, name/number/designation search, exact compact-index filters, NEO/PHA and orbit-class filters, bounded locator hydration, and IndexedDB caches isolated by dataset version.
 - **All-source directory** — a collapsed Catalog panel queries the configured Go inventory in 50-record pages, preserving original source IDs, aliases and explicit assertions. An explicit TDB epoch check retrieves this page's verified Float64 states or missing reasons through the state-tile protocol. Source totals are not unique-body or exact-coverage totals; this inspection does not add records to the Observation Deck. Pages keeps the Catalog entry visible but blocks the full workspace with an explanation before any full-backend request.
@@ -98,7 +104,7 @@ The [digest manifest](./public/packs/solar.manifest.json) records the release co
 - **Guided Stories** — eight six-stage, observation-first courses. The core course separates historical geocentrism from the modern use of a geocentric reference frame.
 - **Object atlas and Evidence** — five-section body profiles, source links, model validity, dataset provenance, build identity, scientific validation, and release evidence.
 
-Global object/story/term search is available with `Ctrl/⌘ K` or `/`. Browser Back/Forward, bilingual route titles, keyboard scene controls, a four-button mobile navigation surface, and reduced-motion behavior are part of the supported interface.
+Global search (`Ctrl/⌘ K` or `/`) covers workspaces, objects, stories, glossary terms, timeline events and IAU surface features. Browser Back/Forward, bilingual route titles, keyboard scene controls, a four-button mobile navigation surface, and reduced-motion behavior are part of the supported interface.
 
 ## Reproducible scenes
 
@@ -305,6 +311,28 @@ The simulation clock is external to React and publishes throttled snapshots. Tra
 ## Build and deployment
 
 Run `npm run lint` for local linting and `npm run build` for the standard Web build. For the production segmented Web edition, follow the [Vercel build guide](./docs/vercel-delivery.md) to prepare the pinned scientific data and run `npm run build:vercel`. Production deployments are started manually.
+
+### Scripts
+
+| Command | What it does |
+| --- | --- |
+| `npm run check` | Every repository check in one command: lint, strict type check, content-pack freshness, pack audit, hosted build and performance budgets. `npm run check:fast` skips the build and checks the existing `dist/`. |
+| `npm run check:interactions` | Focused browser checks of the timeline, comparison, data downloads, search and inspector panels against `dist/` (or a deployed origin given as an argument). Needs a local Chrome (`CHROME_PATH`). |
+| `npm run perf:check` | Fails when `dist/` exceeds a budget (first-screen requests and brotli bytes, entry chunk, total JS, largest chunk, CSS, content pack). |
+| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the 2026-12-08 before/after comparison are in [PERFORMANCE.md](./PERFORMANCE.md). |
+| `npm run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
+| `npm run perf:compare` | Prints the before/after tables of the 2026-12-08 pass from `docs/benchmarks/perf-20261208/`. |
+| `npm run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |
+| `npm run content:apply` | Rebuild `scripts/lib/solar-content.json` from the review batch (drafts, checker results and lead decisions). |
+| `npm run content:gazetteer` / `content:sbdb` | Lead machine re-reads of IAU Gazetteer pages and full-precision SBDB elements. |
+| `npm run content:spot-check` / `content:audit` | Re-fetch a ≥20% sample of every package; audit references, bilingual labels, quotes and duplicates. |
+
+The build is reproducible: the embedded build time is `SOURCE_DATE_EPOCH` when set, otherwise the commit time of `HEAD`. A Vercel upload has no Git metadata, so pass both values when deploying:
+
+```bash
+vercel deploy --prod --build-env DEPLOYMENT_COMMIT_SHA=$(git rev-parse HEAD) \
+  --build-env SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+```
 
 ## Installable app and offline boundary
 

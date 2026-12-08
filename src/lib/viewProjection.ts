@@ -1,6 +1,4 @@
 import type { Vector2 } from '../types'
-
-export const SVG_SIZE = 880
 export const SVG_PADDING = 56
 export const GRID_LEVELS = [0.25, 0.5, 0.75]
 
@@ -51,8 +49,4 @@ export function unprojectPoint(point: Vector2, projection: Projection) {
     x: projection.offsetXAU + (point.x - projection.centerX) / projection.scale,
     y: projection.offsetYAU - (point.y - projection.centerY) / projection.scale,
   }
-}
-
-export function toSvgPoint(point: Vector2, viewRadiusAU: number) {
-  return projectPoint(point, createProjection(viewRadiusAU, SVG_SIZE, SVG_SIZE))
 }

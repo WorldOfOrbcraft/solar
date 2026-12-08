@@ -1,4 +1,3 @@
-import type { GaiaChunk } from './gaiaChunks'
 import capacity from '../data/gaiaCapacity.json'
 
 export type GaiaDisplayPointWriter = (directions: Float64Array, directionOffset: number, magnitude: number, display: Float32Array, displayOffset: number) => void
@@ -21,16 +20,4 @@ export function createGaiaDisplayPointWriter(centerRaDeg: number, centerDecDeg: 
       throw new Error('Gaia display values exceed finite Float32 representation')
     }
   }
-}
-
-/** Gnomonic tangent projection. Only display offsets are rounded to Float32;
- * the original ICRS source rows and direction vectors remain untouched. */
-export function projectGaiaDisplay(chunk: GaiaChunk, centerRaDeg: number, centerDecDeg: number, radiusDeg: number) {
-  if (chunk.sources.length > capacity.maxChunkRows || chunk.directionsICRS.length !== chunk.sources.length*3) throw new Error('Invalid Gaia projection row budget or direction shape')
-  const writePoint = createGaiaDisplayPointWriter(centerRaDeg, centerDecDeg, radiusDeg)
-  const display = new Float32Array(chunk.sources.length*3)
-  for (let i = 0; i < chunk.sources.length; i++) {
-    writePoint(chunk.directionsICRS, i*3, chunk.sources[i].phot_g_mean_mag, display, i*3)
-  }
-  return display
 }

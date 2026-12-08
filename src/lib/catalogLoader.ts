@@ -1,32 +1,32 @@
-import { fetchImmutableArrayBuffer, fetchImmutableGzipJson, fetchImmutableJson } from '../data/cache/indexedDb'
-import { catalogBatch, catalogForEachBounded, sharedCatalogCache } from '../data/cache/sharedCatalogCache'
-import { CatalogHttpError, isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
+import { fetchImmutableArrayBuffer,fetchImmutableGzipJson,fetchImmutableJson } from '../data/cache/indexedDb'
+import { catalogBatch,catalogForEachBounded,sharedCatalogCache } from '../data/cache/sharedCatalogCache'
+import { CatalogHttpError,isMissingCatalogArtifact } from '../data/cache/catalogHttpError'
 import { deadlineSignal } from '@dajiaohuang/orbcraft/data/concurrency'
 import { CacheGroup } from '@dajiaohuang/orbcraft/data/cache'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
-import { fetchVerifiedJson, parseVerifiedJson, isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
+import { fetchVerifiedJson,parseVerifiedJson,isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { bindDatasetProvenance } from './datasetProvenance'
 import { bindCatalogSummary } from './catalogSummary'
-import { bindCatalogChecksums, catalogSha256 } from './catalogIntegrity'
+import { bindCatalogChecksums,catalogSha256 } from './catalogIntegrity'
 import type { CatalogChecksums } from './catalogIntegrity'
-import { bindCatalogIndexRecord, validateCatalogMetadata, validateCatalogRecords } from './catalogRecordValidation'
+import { bindCatalogIndexRecord,validateCatalogMetadata,validateCatalogRecords } from './catalogRecordValidation'
 import { normalizeCatalogAbsoluteMagnitude } from './catalogMagnitude'
 import type {
-  AsteroidIndexEntry,
-  AsteroidManifest,
-  AsteroidRecord,
-  AsteroidSectionCursor,
-  BodyId,
-  CatalogSummary,
-  CatalogSampleProfile,
-  CelestialBody,
-  DatasetProvenance,
-  DatasetVersion,
-  OrbitClassCode,
+AsteroidIndexEntry,
+AsteroidManifest,
+AsteroidRecord,
+AsteroidSectionCursor,
+BodyId,
+CatalogSummary,
+CatalogSampleProfile,
+CelestialBody,
+DatasetProvenance,
+DatasetVersion,
+OrbitClassCode,
 } from '../types'
 import { CATALOG_DATA_ROOT } from './platform'
 import { sceneAvailability } from './productAvailability'
-import { requireCatalogAccess, requireProductAccess } from './productAccess'
+import { requireCatalogAccess,requireProductAccess } from './productAccess'
 
 export const dataRoot = CATALOG_DATA_ROOT
 const PERMANENT_NUMBER_BUCKET_SIZE = 10_000
@@ -222,10 +222,6 @@ catalogCaches.onClear(() => {
   activeManifest = null
   manifestRequests.bump()
 })
-
-export function resetDatasetLoader() {
-  catalogCaches.clear()
-}
 
 export function isNameSearchTooShort(searchText: string, manifest = activeManifest) {
   const requiredLength = manifest?.searchIndex?.tokenPrefixLength ?? 1
@@ -632,10 +628,6 @@ function getChunkIdFromIndex(index: number) {
   return `chunk-${String(index).padStart(4, '0')}`
 }
 
-function filterChunkByOrbitClass(chunk: AsteroidRecord[], orbitClassCode: string) {
-  return orbitClassCode === 'all' ? chunk : chunk.filter((record) => record.orbitClassCode === orbitClassCode)
-}
-
 function getOrbitClassName(code: OrbitClassCode) {
   const names: Record<string, string> = {
     MBA: 'Main-belt Asteroid', TNO: 'Trans-Neptunian Object', APO: 'Apollo',
@@ -676,10 +668,6 @@ export function asteroidRecordToBody(record: AsteroidRecord): CelestialBody {
   }
 }
 
-export function getBodyIds(records: AsteroidRecord[]): BodyId[] {
-  return records.map((record) => record.id)
-}
-
 export async function loadAsteroidSectionPage(params: {
   manifest: AsteroidManifest
   orbitClassCode: string
@@ -711,34 +699,4 @@ export async function loadAsteroidSectionPage(params: {
     recordOffset = 0
   }
   return { records, startCursor, endCursor: { chunkIndex, recordOffset: 0 } }
-}
-
-export async function loadAsteroidSectionPreviousPage(params: {
-  manifest: AsteroidManifest
-  orbitClassCode: string
-  cursor: AsteroidSectionCursor
-  pageSize: number
-  signal?: AbortSignal
-}) {
-  const { orbitClassCode, pageSize } = params
-  const manifest = structuredClone(params.manifest), cursor = { ...params.cursor }
-  const records: AsteroidRecord[] = []
-  if (manifest.chunkCount === 0) return { records, startCursor: { chunkIndex: 0, recordOffset: 0 }, endCursor: cursor }
-  let chunkIndex = Math.min(cursor.chunkIndex, manifest.chunkCount - 1)
-  let recordOffset = cursor.chunkIndex >= manifest.chunkCount ? 0 : cursor.recordOffset
-  if (cursor.chunkIndex >= manifest.chunkCount) {
-    recordOffset = filterChunkByOrbitClass(await loadAsteroidChunk(getChunkIdFromIndex(chunkIndex), manifest, params.signal), orbitClassCode).length
-  }
-  while (chunkIndex >= 0 && records.length < pageSize) {
-    const filtered = filterChunkByOrbitClass(await loadAsteroidChunk(getChunkIdFromIndex(chunkIndex), manifest, params.signal), orbitClassCode)
-    const available = filtered.slice(0, recordOffset)
-    const sliceStart = Math.max(available.length - (pageSize - records.length), 0)
-    records.unshift(...available.slice(sliceStart))
-    if (sliceStart > 0) return { records, startCursor: { chunkIndex, recordOffset: sliceStart }, endCursor: cursor }
-    chunkIndex -= 1
-    if (chunkIndex >= 0) {
-      recordOffset = filterChunkByOrbitClass(await loadAsteroidChunk(getChunkIdFromIndex(chunkIndex), manifest, params.signal), orbitClassCode).length
-    }
-  }
-  return { records, startCursor: { chunkIndex: 0, recordOffset: 0 }, endCursor: cursor }
 }

@@ -96,10 +96,6 @@ export function validateStellarObserverRequest(request: StellarObserverRequest):
       !request.originalRowsCsvBase64.length || request.originalRowsCsvBase64.length > 4*Math.ceil((16<<20)/3)) throw new Error('Invalid stellar observer request or source budget')
 }
 
-export async function loadStellarObserver(base: string, request: StellarObserverRequest, signal: AbortSignal, fetcher: typeof fetch = fetch) {
-  return (await loadStellarObserverReceipt(base, request, signal, fetcher)).report
-}
-
 export async function loadStellarObserverReceipt(base: string, request: StellarObserverRequest, signal: AbortSignal, fetcher: typeof fetch = fetch) {
   validateStellarObserverRequest(request)
   // Validation after network awaits must use the same inputs as the wire.

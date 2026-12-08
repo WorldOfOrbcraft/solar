@@ -1,0 +1,26 @@
+// One command for every repository check, in the order a failure is cheapest to fix:
+// lint → strict type check → content pack freshness → pack audit → hosted build → performance budgets.
+// Usage: node scripts/check.mjs [--skip-build]   (npm run check)
+import { execFileSync } from 'node:child_process'
+
+const skipBuild = process.argv.includes('--skip-build')
+const steps = [
+  ['lint', ['node_modules/eslint/bin/eslint.js', '.']],
+  ['type check (strict)', ['node_modules/typescript/bin/tsc', '-b']],
+  ['content pack is current', ['scripts/export-solar-pack.mjs', '--check']],
+  ['content pack audit', ['scripts/content/audit-pack.mjs']],
+  ...(skipBuild ? [] : [['hosted build', ['scripts/build-hosted-app.mjs']]]),
+  ['performance budgets', ['scripts/perf/check.mjs']],
+]
+for (const [name, args] of steps) {
+  const started = performance.now()
+  process.stdout.write(`\n▶ ${name}\n`)
+  try {
+    execFileSync(process.execPath, args, { stdio: 'inherit' })
+  } catch {
+    console.error(`\n✗ ${name} failed`)
+    process.exit(1)
+  }
+  console.log(`✓ ${name} (${((performance.now() - started) / 1000).toFixed(1)} s)`)
+}
+console.log('\nAll checks passed.')

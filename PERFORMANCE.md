@@ -9,6 +9,155 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.14.1 pass, 2026-12-09
+
+Third pass, after upgrading to orbcraft 0.14.1. "Before" is commit `7233f51` (0.14.0);
+"after" is `f4a798a` and the documentation commit after it. Every page figure is the
+median of three separate `perf:pages` runs measured alternately (before, after, before,
+after, before, after). Raw outputs: [docs/benchmarks/perf-20261209-orbcraft0141](docs/benchmarks/perf-20261209-orbcraft0141/);
+`npm run perf:compare` prints these tables.
+
+**What changed.** No number, date or source changed. `perf:screens` finds all 17 views
+identical, and `check:interactions` passes 39 of 39 checks. The deck's first-run, 2D and
+3D pictures are pixel-identical at rest and after a drag and a zoom.
+
+- **One shell chunk.** The `shell` group of `vite.config.ts` (`tags: ['$initial']`) puts
+  everything the entry imports statically into one chunk. The first screen goes from 14
+  requests and 145.4 KiB to 4 requests and 141.9 KiB brotli. Pages make 6 to 27 fewer
+  requests, most of them 9 to 11 fewer, and none loads more script.
+- **Catalog.** The release manifest, provenance and checksum map are preloaded while the
+  app script loads. The pinned manifest is fetched alongside the dataset pointer. The
+  dataset summary shows as soon as it arrives, and the rows render 40 a frame
+  (`useProgressiveCount`) after a `yieldToEventLoop`. Mobile LCP is 3544 → 1604 ms, with
+  the same final list and card markup.
+- **About.** The laboratories that cannot start on the first screen mount when the reader
+  scrolls within a screen of them. On mobile, requests go from 62 to 35 and TBT from 96 to 0 ms.
+  On desktop, all laboratories still start at once.
+- **Deck.** `useStateTiles` returned a new empty frame map on every render. The position
+  resolver built from it changed each time, so the scene re-rendered in an endless loop
+  even with time paused and the camera still. At rest on desktop 3D, script time went from
+  966 ms/s to 0, and WebGL draws from 690/s to 0. While playing, script went from 947 to
+  74 ms/s. The renderer already drew on demand once that loop was gone.
+- **Search.** The global search uses `createScanSearch`, which matches a phrase through a
+  private-use fold. `npm run perf:search` compares it with the former substring filter on
+  5,943 English and Chinese queries over 888 entries: hits and order are the same. The
+  library's word rules are off unless `localStorage['solar-atlas-search'] = 'words'`.
+- **Pack chunks.** `splitContentPack` gets `chunkOf: null` for claims and sources, which
+  replaces the hand-built maps. The four chunks are byte for byte unchanged; the largest
+  is `moons` at 33,160 bytes brotli, and there is no default chunk.
+- **Outline.** The fields the timeline reads, and the bytes it does not read, are listed in
+  `outline-fields.json`:
+  - The timeline does not read 11,069 of the outline's 35,504 brotli bytes. These are frame
+    labels and radii, entity aliases, `sameAs`, attributes and places, relation times, and
+    ephemeris details.
+  - Excluding the attributes (read by compare) and places (read by search), 7,419 bytes are
+    read by no outline user.
+  - The library has no leaner outline option yet, so the outline is unchanged.
+
+**Budgets** are tightened to this build plus a margin:
+
+- first-screen requests ≤ 5;
+- first screen ≤ 145 KiB;
+- entry chunk ≤ 130 KiB;
+- all JS ≤ 1150 KiB;
+- largest chunk ≤ 550 KiB raw;
+- CSS ≤ 15 KiB;
+- content pack ≤ 88 KiB;
+- outline ≤ 36 KiB;
+- mobile pages LCP ≤ 2400 ms and TBT ≤ 300 ms;
+- desktop pages LCP ≤ 1600 ms.
+
+Desktop TBT goes from 700 to 900 ms: deck-3d desktop TBT is bimodal, see below.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 194 | 184 | -5.2% |
+| Total raw (KiB) | 12543.6 | 12540.7 | -0.0% |
+| Total gzip (KiB) | 5129.4 | 5126.8 | -0.1% |
+| Total brotli (KiB) | 4699.7 | 4695.7 | -0.1% |
+| JS files | 107 | 97 | -9.3% |
+| JS brotli (KiB) | 1129.3 | 1126.0 | -0.3% |
+| CSS brotli (KiB) | 14.2 | 14.2 | +0.0% |
+| First-screen requests | 14 | 4 | -71.4% |
+| First-screen raw (KiB) | 544.8 | 544.4 | -0.1% |
+| First-screen gzip (KiB) | 172.7 | 170.9 | -1.1% |
+| First-screen brotli (KiB) | 145.4 | 141.9 | -2.4% |
+
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 213 | 200 | -6.1% |
+| artifacts prepare | 119 | 103 | -13.4% |
+| tsc -b | 82 | 70 | -14.6% |
+| vite build | 621 | 564 | -9.2% |
+| artifacts finalize-hosted | 271 | 213 | -21.4% |
+| total | 1306 | 1149 | -12.0% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 596 → 592 (-0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 51 → 40 (-21.6%) | 413 → 409 (-1.0%) | 19 → 19 (+0.0%) | 65.0 → 11.1 (-82.9%) | — → — |
+| deck-3d | 876 → 900 (+2.7%) | 0.00 → 0.00 | 370 → 816 (+120.5%) | 71 → 60 (-15.5%) | 611 → 607 (-0.7%) | 20 → 20 (+0.0%) | 58.8 → 15.3 (-74.0%) | 33/50/50 → 33/50/50 |
+| timeline | 400 → 424 (+6.0%) | 0.01 → 0.01 | 0 → 0 (0%) | 26 → 17 (-34.6%) | 314 → 313 (-0.5%) | 6 → 6 (+0.0%) | 8.9 → 9.5 (+6.7%) | 17/17/33 → 17/17/33 |
+| catalog | 632 → 652 (+3.2%) | 0.01 → 0.01 | 92 → 238 (+158.7%) | 36 → 25 (-30.6%) | 1358 → 1354 (-0.3%) | 7 → 7 (+0.0%) | 14.0 → 15.7 (+12.1%) | — → — |
+| elements | 1200 → 1348 (+12.3%) | 0.00 → 0.00 | 579 → 532 (-8.1%) | 65 → 54 (-16.9%) | 1880 → 1876 (-0.2%) | 23 → 23 (+0.0%) | 13.5 → 15.9 (+17.8%) | — → — |
+| events | 508 → 520 (+2.4%) | 0.00 → 0.00 | 0 → 0 (0%) | 54 → 43 (-20.4%) | 546 → 541 (-0.9%) | 19 → 19 (+0.0%) | 9.7 → 9.7 (+0.0%) | — → — |
+| mission | 536 → 532 (-0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 57 → 46 (-19.3%) | 557 → 552 (-0.9%) | 19 → 19 (+0.0%) | 10.4 → 10.0 (-3.8%) | — → — |
+| stories | 652 → 664 (+1.8%) | 0.00 → 0.00 | 0 → 0 (0%) | 21 → 11 (-47.6%) | 209 → 205 (-2.0%) | 3 → 3 (+0.0%) | 5.2 → 5.2 (+0.0%) | — → — |
+| about | 544 → 540 (-0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 62 → 51 (-17.7%) | 349 → 346 (-0.9%) | 4 → 4 (+0.0%) | 10.9 → 10.2 (-6.4%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 1036 → 836 (-19.3%) | 0.00 → 0.00 | 101 → 114 (+12.9%) | 51 → 40 (-21.6%) | 365 → 360 (-1.3%) | 19 → 19 (+0.0%) | 24.0 → 11.7 (-51.3%) | — → — |
+| deck-3d | 2172 → 1840 (-15.3%) | 0.00 → 0.00 | 154 → 183 (+18.8%) | 66 → 60 (-9.1%) | 539 → 558 (+3.6%) | 30 → 35 (+16.7%) | 57.4 → 21.5 (-62.5%) | 17/33/683 → 17/33/667 |
+| timeline | 1192 → 1028 (-13.8%) | 0.01 → 0.01 | 0 → 0 (0%) | 26 → 17 (-34.6%) | 314 → 313 (-0.5%) | 6 → 6 (+0.0%) | 8.4 → 8.5 (+1.2%) | 17/17/17 → 17/17/17 |
+| catalog | 3544 → 1604 (-54.7%) | 0.02 → 0.02 | 145 → 90 (-37.9%) | 37 → 26 (-29.7%) | 1325 → 1320 (-0.3%) | 7 → 7 (+0.0%) | 12.2 → 14.6 (+19.7%) | — → — |
+| elements | 2088 → 1732 (-17.0%) | 0.00 → 0.00 | 234 → 73 (-68.8%) | 65 → 55 (-15.4%) | 1876 → 1871 (-0.2%) | 23 → 23 (+0.0%) | 14.7 → 14.6 (-0.7%) | — → — |
+| events | 1548 → 1396 (-9.8%) | 0.00 → 0.00 | 67 → 7 (-89.6%) | 54 → 43 (-20.4%) | 536 → 531 (-0.9%) | 19 → 19 (+0.0%) | 8.9 → 9.7 (+9.0%) | — → — |
+| mission | 1748 → 1584 (-9.4%) | 0.01 → 0.01 | 0 → 0 (0%) | 57 → 46 (-19.3%) | 544 → 549 (+0.9%) | 19 → 19 (+0.0%) | 10.8 → 11.0 (+1.9%) | — → — |
+| stories | 1340 → 1128 (-15.8%) | 0.00 → 0.00 | 0 → 0 (0%) | 21 → 11 (-47.6%) | 209 → 205 (-2.0%) | 3 → 3 (+0.0%) | 5.1 → 5.1 (+0.0%) | — → — |
+| about | 1332 → 1136 (-14.7%) | 0.00 → 0.00 | 96 → 0 (-100.0%) | 62 → 35 (-43.5%) | 339 → 335 (-1.3%) | 4 → 4 (+0.0%) | 9.7 → 7.7 (-20.6%) | — → — |
+
+
+**Reading the regressions.**
+
+- **deck-3d desktop TBT (370 → 816 ms).** The figure is bimodal in both builds: about
+  370 ms, or about 810 ms when WebGL setup splits into a fourth long task. Six further
+  alternating runs gave a median of 377 ms before and 376 ms after.
+- **catalog desktop TBT (92 → 238 ms).** There is one long task in both builds. Almost all
+  of it is `canvas.getContext` for the plot's WebGL context under SwiftShader, which took
+  115 ms before and 225 ms after; the script in the task went from about 30 to 9 ms. The
+  canvas is now created about 85 ms earlier, while the GPU process is still busy. The task
+  counts towards TBT only when the browser is warm (first paint at about 170 ms). Run cold
+  and alone, catalog TBT is 0 in both builds.
+- **elements desktop LCP (1200 → 1348 ms).** This does not reproduce. Measured alone, the
+  after build is faster (992–1068 vs 1068–1088 ms). Measured after catalog, the two builds
+  match (720/720/704 vs 768/684/704 ms).
+- **deck-3d mobile transfer (+19.5 KiB) and data requests (30 → 35).** These are the same
+  files. Before, the render loop held up the 4×-throttled main thread, so six ephemeris
+  chunks and indices were still outstanding when the measurement window closed.
+- **mobile deck and deck-3d TBT (+13 and +29 ms).** These are within run-to-run noise:
+  0/109/101 vs 199/107/114 ms and 53/194/154 vs 183/248/121 ms.
+- **Heap on catalog and elements (+1.7 to +2.4 MiB).** This is uncollected garbage from the
+  preloaded responses. After a forced GC, mobile catalog holds 8.8 MiB before and
+  8.9–9.0 MiB after.
+
+**Remaining limits.**
+
+- Catalog mobile LCP is now bound by the first rows (1.6 s). Desktop catalog TBT is bound
+  by WebGL context creation under SwiftShader.
+- Desktop deck-3d TBT (about 370 or 810 ms) is WebGL and shader setup in the 3D view's
+  first frames.
+- The outline still carries the 11,069 brotli bytes the timeline does not read.
+- All runs are on one Windows desktop under SwiftShader; they are not field data.
+
 ## orbcraft 0.14.0 pass, 2026-12-08
 
 Second pass of the day, after upgrading to orbcraft 0.14.0. "Before" is commit

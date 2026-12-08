@@ -22,6 +22,9 @@ export function sampleStateTileEpoch(epochUtcJd: number, isPlaying: boolean) { i
 export function shouldStartStateTileSample(params: { isPlaying: boolean; requestActive: boolean; latestSample: number; requestedSample: number }) { return params.isPlaying && !params.requestActive && params.latestSample > params.requestedSample }
 
 function apiBase() { if (SEGMENTED_WEB) return null; const configured = import.meta.env.VITE_SOLAR_API_BASE_URL; return typeof configured === 'string' && configured.trim() ? configured.trim().replace(/\/+$/, '') : null }
+// One empty map for every render without frames: a new one each time changed the identity of
+// everything derived from it, and the scene re-rendered in a loop while nothing moved.
+const NO_FRAMES: ReadonlyMap<BodyId, BackendFrame> = new Map()
 export type StateTileFrameSnapshot = { frames: ReadonlyMap<BodyId, BackendFrame>; publishedEpochUtcJd: number; identityKey?: string; complete?: boolean }
 
 export function useStateTiles(params: { bodies: CelestialBody[]; resolutionBodies: CelestialBody[]; referenceIds: BodyId[]; epochUtcJd: number; isPlaying?: boolean; seekRevision?: number; includeSunDependency?: boolean; sourcePin?: SourceScenePin }) {
@@ -80,5 +83,5 @@ export function useStateTiles(params: { bodies: CelestialBody[]; resolutionBodie
     return () => { if (activeRequestRef.current === request) activeRequestRef.current = null; gate.current!.cancel(request) }
   }, [base, requestKey, identityKey, isPlaying, params.seekRevision, publishSnapshot])
   useEffect(() => () => { clientRef.current?.dispose(); clientRef.current = null }, [])
-  return { configured: PRODUCT_PROFILE === 'full' && base !== null, frames: snapshot.identityKey === identityKey ? snapshot.frames : new Map<BodyId, BackendFrame>(), error, loading, publishedEpochUtcJd: snapshot.identityKey === identityKey && Number.isFinite(snapshot.publishedEpochUtcJd) ? snapshot.publishedEpochUtcJd : null }
+  return { configured: PRODUCT_PROFILE === 'full' && base !== null, frames: snapshot.identityKey === identityKey ? snapshot.frames : NO_FRAMES, error, loading, publishedEpochUtcJd: snapshot.identityKey === identityKey && Number.isFinite(snapshot.publishedEpochUtcJd) ? snapshot.publishedEpochUtcJd : null }
 }

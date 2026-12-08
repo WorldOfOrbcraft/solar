@@ -304,10 +304,12 @@ scripts/               数据集与构建工具
 | --- | --- |
 | `npm run check` | 一条命令跑完全部检查：lint、严格类型检查、内容包是否最新、内容包审计、托管构建与性能预算。`npm run check:fast` 跳过构建，检查现有 `dist/`。 |
 | `npm run check:interactions` | 在浏览器中聚焦检查时间线、对比、数据下载、搜索和天体详情面板（默认针对 `dist/`，也可传入已部署的地址）。需要本机 Chrome（`CHROME_PATH`）。 |
-| `npm run perf:check` | `dist/` 超出预算时失败（首屏请求数与 brotli 字节、入口 chunk、JS 总量、最大 chunk、CSS、内容包）。 |
+| `npm run perf:check` | `dist/` 超出预算时失败（首屏请求数与 brotli 字节、入口 chunk、JS 总量、最大 chunk、CSS、内容包、内容大纲）。 |
 | `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | 测量包体、数据文件大小与解析时间、构建各步耗时，以及桌面与节流移动端的 LCP/CLS/TBT、帧时间与内存。结果与 2026-12-08 前后对比见 [PERFORMANCE.md](./PERFORMANCE.md)。 |
 | `npm run perf:reproducible` | 构建两次，`dist/` 中任一文件不同即失败。 |
-| `npm run perf:compare` | 从 `docs/benchmarks/perf-20261208/` 输出 2026-12-08 优化前后的对比表。 |
+| `npm run perf:compare` | 从 `docs/benchmarks/perf-20261208-orbcraft0140/` 输出 orbcraft 0.14.0 这一轮优化前后的对比表。 |
+| `npm run perf:screens -- --before <dist>` | 同时启动两个构建，对 17 个固定视图逐像素比较元素截图并比较标记；有任何差异即失败。 |
+| `npm run perf:profile -- --path '/?page=about'` | 一次页面加载中各脚本、各函数的 CPU 自耗时（默认移动端配置）。 |
 | `npm run data:solar-world` / `check:solar-world` | 导出内容包、CSV 下载与清单 / 校验其为最新。 |
 | `npm run content:apply` | 由审定批次（草稿、核对结果与 lead 决定）重建 `scripts/lib/solar-content.json`。 |
 | `npm run content:gazetteer` / `content:sbdb` | lead 对 IAU 地名辞典页面与 SBDB 全精度根数的机器重读。 |

@@ -20,15 +20,20 @@ function once<T>(load: () => Promise<T>): () => Promise<T> {
 export const loadSolarPack = once(() => fetchVerifiedJson<ContentPack>({ url: SOLAR_PACK_URL }, { maximumBytes: LIMIT })
   .then(pack => parseContentPack(pack, { registry: solarRegistry })))
 
+const loadChunkManifest = once(() => fetchVerifiedJson<PackManifest>({ url: CHUNKS_URL }, { maximumBytes: LIMIT }))
+
 /**
  * The outline (`outlineContentPack` at build time): every item without its sources, claims
  * and long text. It says that something exists, never how well it is supported: show
  * evidence only from `useSolarItems`.
  */
-export const loadSolarOutline = once(() => fetchVerifiedJson<ContentPack>({ url: OUTLINE_URL }, { maximumBytes: LIMIT })
-  .then(pack => parseContentPack(pack, { registry: solarRegistry })))
+export const loadSolarOutline = once(() => {
+  // Every outline view asks for full items next: fetch their chunk index alongside.
+  void loadChunkManifest().catch(() => undefined)
+  return fetchVerifiedJson<ContentPack>({ url: OUTLINE_URL }, { maximumBytes: LIMIT })
+    .then(pack => parseContentPack(pack, { registry: solarRegistry }))
+})
 
-const loadChunkManifest = once(() => fetchVerifiedJson<PackManifest>({ url: CHUNKS_URL }, { maximumBytes: LIMIT }))
 const chunkLoads = new Map<string, () => Promise<ContentPack>>()
 const loadedChunks = new Map<string, ContentPack>()
 

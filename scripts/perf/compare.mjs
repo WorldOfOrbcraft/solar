@@ -1,5 +1,5 @@
 // Prints Markdown before/after tables from two sets of scripts/perf outputs.
-// Usage: node scripts/perf/compare.mjs docs/benchmarks/perf-20261208
+// Usage: node scripts/perf/compare.mjs docs/benchmarks/perf-20261208-orbcraft0140
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 

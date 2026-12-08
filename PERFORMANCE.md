@@ -9,6 +9,126 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.14.0 pass, 2026-12-08
+
+Second pass of the day, after upgrading to orbcraft 0.14.0. "Before" is commit
+`b4b7d6e` (0.13.0); "after" is the build of the commits that follow it. Every page
+figure is the median of three separate `perf:pages` runs measured alternately
+(before, after, before, after), because single runs on this machine vary by about
+±100 ms TBT. Raw outputs: [docs/benchmarks/perf-20261208-orbcraft0140](docs/benchmarks/perf-20261208-orbcraft0140/);
+`npm run perf:compare` prints these tables.
+
+**What changed.** Visible results are unchanged: `npm run perf:screens -- --before <old dist>`
+compares 17 views pixel by pixel and by markup, and `check:interactions` now has 39 checks.
+
+- The timeline, search, comparison and inspector read `packs/solar.outline.json`
+  (`outlineContentPack`, 34.7 KiB brotli) instead of the 85.8 KiB pack. They fetch
+  the full items they show from four SHA-256-checked chunks (`splitContentPack` and
+  `contentPackManifest`, served immutable) and merge them with `fillContentOutline`.
+  The chunk index is fetched alongside the outline. The evidence panel says
+  "Loading evidence…" until its chunk is in, and never shows an outline item's
+  empty claims as "no sources". `packs/solar.json` and its download manifest are
+  unchanged.
+- The satellite registry (92 KiB brotli) loads only on explorer, mission, events,
+  elements and the home deck, or when a URL or search needs it
+  (`src/app/bodyRegistryLoader.ts`).
+- The command palette and the guided story overlay load on first use.
+- The initial route is set before the first render, so a deep link no longer
+  fetches the Explorer chunk.
+- `julianDate` creates its `Intl.DateTimeFormat` on first use, which saves 27 ms
+  of mobile module initialisation.
+
+**Budgets** are tightened to this build plus a margin:
+
+- first-screen requests ≤ 15;
+- first screen ≤ 155 KiB;
+- entry chunk ≤ 123 KiB;
+- all JS ≤ 1160 KiB;
+- largest chunk ≤ 560 KiB raw;
+- CSS ≤ 15 KiB;
+- content pack ≤ 90 KiB;
+- outline ≤ 38 KiB;
+- mobile page TBT ≤ 500 ms.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 179 | 194 | +8.4% |
+| Total raw (KiB) | 10606.9 | 12543.6 | +18.3% |
+| Total gzip (KiB) | 4897.6 | 5129.4 | +4.7% |
+| Total brotli (KiB) | 4545.8 | 4699.8 | +3.4% |
+| JS files | 98 | 107 | +9.2% |
+| JS brotli (KiB) | 1117.0 | 1129.4 | +1.1% |
+| CSS brotli (KiB) | 14.2 | 14.2 | +0.0% |
+| First-screen requests | 19 | 14 | -26.3% |
+| First-screen raw (KiB) | 1062.8 | 544.8 | -48.7% |
+| First-screen gzip (KiB) | 312.9 | 172.7 | -44.8% |
+| First-screen brotli (KiB) | 252.9 | 145.5 | -42.5% |
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 241 | 195 | -19.1% |
+| artifacts prepare | 146 | 102 | -30.1% |
+| tsc -b | 100 | 71 | -29.0% |
+| vite build | 846 | 555 | -34.4% |
+| artifacts finalize-hosted | 283 | 229 | -19.1% |
+| total | 1617 | 1153 | -28.7% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 236 → 216 (-8.5%) | 0.00 → 0.00 | 0 → 0 (0%) | 45 → 51 (+13.3%) | 412 → 413 (+0.1%) | 19 → 19 (+0.0%) | 50.2 → 61.5 (+22.5%) | — → — |
+| deck-3d | 1316 → 1164 (-11.6%) | 0.00 → 0.00 | 798 → 577 (-27.7%) | 65 → 71 (+9.2%) | 734 → 734 (+0.1%) | 20 → 20 (+0.0%) | 57.7 → 64.0 (+10.9%) | 33/50/67 → 33/50/67 |
+| timeline | 432 → 440 (+1.9%) | 0.01 → 0.01 | 0 → 0 (0%) | 49 → 26 (-46.9%) | 526 → 314 (-40.3%) | 4 → 6 (+50.0%) | 10.8 → 9.0 (-16.7%) | 17/17/33 → 17/17/33 |
+| catalog | 600 → 576 (-4.0%) | 0.01 → 0.01 | 141 → 115 (-18.4%) | 51 → 36 (-29.4%) | 1545 → 1358 (-12.1%) | 7 → 7 (+0.0%) | 17.4 → 14.0 (-19.5%) | — → — |
+| elements | 1164 → 1128 (-3.1%) | 0.00 → 0.00 | 521 → 483 (-7.3%) | 71 → 65 (-8.5%) | 1916 → 1880 (-1.9%) | 23 → 23 (+0.0%) | 14.0 → 13.6 (-2.9%) | — → — |
+| events | 540 → 512 (-5.2%) | 0.00 → 0.00 | 0 → 0 (0%) | 62 → 54 (-12.9%) | 620 → 546 (-12.0%) | 19 → 19 (+0.0%) | 10.2 → 9.8 (-3.9%) | — → — |
+| mission | 564 → 564 (+0.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 63 → 57 (-9.5%) | 622 → 557 (-10.6%) | 19 → 19 (+0.0%) | 12.0 → 10.3 (-14.2%) | — → — |
+| stories | 596 → 568 (-4.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 45 → 21 (-53.3%) | 412 → 209 (-49.3%) | 3 → 3 (+0.0%) | 7.4 → 5.2 (-29.7%) | — → — |
+| about | 572 → 544 (-4.9%) | 0.00 → 0.00 | 0 → 0 (0%) | 69 → 62 (-10.1%) | 426 → 349 (-18.1%) | 4 → 4 (+0.0%) | 11.8 → 10.8 (-8.5%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 1332 → 1012 (-24.0%) | 0.00 → 0.00 | 0 → 11 (new) | 45 → 51 (+13.3%) | 364 → 365 (+0.4%) | 19 → 19 (+0.0%) | 18.8 → 25.6 (+36.2%) | — → — |
+| deck-3d | 2116 → 2128 (+0.6%) | 0.00 → 0.00 | 224 → 88 (-60.7%) | 60 → 65 (+8.3%) | 538 → 533 (-0.8%) | 30 → 29 (-3.3%) | 58.0 → 46.0 (-20.7%) | 17/33/50 → 17/33/50 |
+| timeline | 1828 → 1192 (-34.8%) | 0.01 → 0.01 | 24 → 0 (-100.0%) | 49 → 26 (-46.9%) | 490 → 314 (-35.9%) | 4 → 6 (+50.0%) | 15.8 → 8.3 (-47.5%) | 17/17/17 → 17/17/17 |
+| catalog | 4064 → 3544 (-12.8%) | 0.02 → 0.02 | 136 → 156 (+14.7%) | 52 → 37 (-28.8%) | 1463 → 1325 (-9.5%) | 7 → 7 (+0.0%) | 14.6 → 12.2 (-16.4%) | — → — |
+| elements | 2372 → 1848 (-22.1%) | 0.00 → 0.00 | 262 → 109 (-58.4%) | 71 → 65 (-8.5%) | 1896 → 1876 (-1.1%) | 23 → 23 (+0.0%) | 15.0 → 14.7 (-2.0%) | — → — |
+| events | 1844 → 1532 (-16.9%) | 0.00 → 0.00 | 63 → 64 (+1.6%) | 62 → 54 (-12.9%) | 562 → 536 (-4.7%) | 19 → 19 (+0.0%) | 10.0 → 8.9 (-11.0%) | — → — |
+| mission | 1908 → 1772 (-7.1%) | 0.01 → 0.01 | 10 → 0 (-100.0%) | 63 → 57 (-9.5%) | 572 → 554 (-3.0%) | 19 → 19 (+0.0%) | 11.6 → 10.8 (-6.9%) | — → — |
+| stories | 1892 → 1364 (-27.9%) | 0.00 → 0.00 | 0 → 0 (0%) | 45 → 21 (-53.3%) | 361 → 209 (-42.2%) | 3 → 3 (+0.0%) | 7.3 → 5.2 (-28.8%) | — → — |
+| about | 1648 → 1320 (-19.9%) | 0.00 → 0.00 | 0 → 93 (new) | 69 → 62 (-10.1%) | 376 → 339 (-9.9%) | 4 → 4 (+0.0%) | 9.4 → 9.7 (+3.2%) | — → — |
+
+**Reading the TBT columns.** TBT counts long tasks after first paint. Where first
+paint moved earlier (mobile about and deck), startup tasks that used to come before
+it are now counted. Total blocking time measures all long animation frames in the
+first 5 s. Measured the same alternating way, it fell on both pages:
+
+- about: about 330 → 300 ms;
+- deck: 287 → 232 ms.
+
+The earlier "events/mission ≈50 → ≈100 ms" and "deck 0 → 163 ms" regressions do not
+reproduce in medians: events went 63 → 64 ms and mission 10 → 0 ms. Deck heap varies
+between 18 and 32 MiB from run to run in both builds.
+
+**Remaining limits.**
+
+- Deck and deck-3d make more requests (45 → 51 and 60 → 65), because rolldown splits
+  the shell into smaller shared chunks.
+- Catalog mobile LCP is still 3.5 s: the dataset manifest loads first, then the
+  first tile.
+- The outline carries frames and attributes that the timeline does not read.
+- Mobile deck CPU is spent on continuous clock-driven rendering.
+- `dist/` grows by the outline and the chunks (+1.9 MiB raw, +0.15 MiB brotli); visitors
+  download them only when a view needs them.
+- All runs are on one Windows desktop under SwiftShader; they are not field data.
+
 ## Web front-end pass, 2026-12-08
 
 Every figure below is reproducible from the current checkout with the scripts in

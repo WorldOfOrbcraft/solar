@@ -37,7 +37,7 @@
     "content:spot-check": "node ./scripts/content/spot-check.mjs",
     "content:audit": "node ./scripts/content/audit-pack.mjs",
     "check:interactions": "node ./scripts/perf/interactions.mjs",
-    "perf:compare": "node ./scripts/perf/compare.mjs docs/benchmarks/perf-20261208-orbcraft0140",
+    "perf:compare": "node ./scripts/perf/compare.mjs docs/benchmarks/perf-20261209-orbcraft0141",
     "perf:screens": "node ./scripts/perf/screens.mjs",
     "perf:profile": "node ./scripts/perf/profile.mjs",
     "perf:search": "node ./scripts/perf/search.mjs"

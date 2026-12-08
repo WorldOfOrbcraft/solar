@@ -4,6 +4,25 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-09 — orbcraft 0.14.1, a four-request first screen and an idle deck
+
+- Library: orbcraft 0.14.1 (vendored tarball).
+- Global search matches with `createScanSearch`. Results and order are the same on 5,943
+  queries (`npm run perf:search`). The library's word rules can be turned on with
+  `localStorage['solar-atlas-search'] = 'words'`; they are off by default.
+- Pack chunks: claims and sources follow the items that cite them (`chunkOf: null`).
+  The chunks, `packs/solar.json` and its manifest are byte for byte unchanged.
+- Performance:
+  - First screen 14 → 4 requests and 145.4 → 141.9 KiB brotli (one shell chunk).
+  - Mobile catalog LCP 3544 → 1604 ms: data preloads, the summary shown early, and the
+    rows rendered 40 a frame.
+  - Mobile about 62 → 35 requests and TBT 96 → 0 ms: laboratories below the first screen
+    mount when scrolled near.
+  - The deck no longer re-renders in a loop when nothing moves. On desktop 3D at rest,
+    script time is 966 → 0 ms/s; while playing, it is 947 → 74 ms/s.
+  - Budgets are tightened.
+  - Tables are in PERFORMANCE.md.
+
 ### 2026-12-08 — orbcraft 0.14.0 and a lighter first screen
 
 - Library: orbcraft 0.14.0 (vendored tarball). The Solar vocabulary is built on

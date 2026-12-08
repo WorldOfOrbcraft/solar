@@ -319,11 +319,12 @@ Run `npm run lint` for local linting and `npm run build` for the standard Web bu
 | `npm run check` | Every repository check in one command: lint, strict type check, content-pack freshness, pack audit, hosted build and performance budgets. `npm run check:fast` skips the build and checks the existing `dist/`. |
 | `npm run check:interactions` | Focused browser checks of the timeline, comparison, data downloads, search and inspector panels against `dist/` (or a deployed origin given as an argument). Needs a local Chrome (`CHROME_PATH`). |
 | `npm run perf:check` | Fails when `dist/` exceeds a budget (first-screen requests and brotli bytes, entry chunk, total JS, largest chunk, CSS, content pack, content outline). |
-| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the 2026-12-08 before/after comparison are in [PERFORMANCE.md](./PERFORMANCE.md). |
+| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the before/after comparisons of each pass are in [PERFORMANCE.md](./PERFORMANCE.md). |
 | `npm run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
-| `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.0 pass from `docs/benchmarks/perf-20261208-orbcraft0140/`. |
+| `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.1 pass from `docs/benchmarks/perf-20261209-orbcraft0141/` (give another directory as an argument for an earlier pass). |
 | `npm run perf:screens -- --before <dist>` | Serves two builds and compares 17 fixed views by element screenshot (pixel by pixel) and markup; fails on any difference. |
 | `npm run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
+| `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode and in the opt-in word mode. |
 | `npm run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |
 | `npm run content:apply` | Rebuild `scripts/lib/solar-content.json` from the review batch (drafts, checker results and lead decisions). |
 | `npm run content:gazetteer` / `content:sbdb` | Lead machine re-reads of IAU Gazetteer pages and full-precision SBDB elements. |

@@ -22,6 +22,13 @@ Unlike the archived backend harness above, the front-end scripts in
 `npm run check`). The before/after record of the 2026-12-08 pass, its method
 and its remaining regressions are in [PERFORMANCE.md](./PERFORMANCE.md#web-front-end-pass-2026-12-08);
 raw outputs are in [docs/benchmarks/perf-20261208](./docs/benchmarks/perf-20261208/).
+The later passes are recorded the same way:
+- orbcraft 0.14.0, 2026-12-08: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0140-pass-2026-12-08)
+  and [docs/benchmarks/perf-20261208-orbcraft0140](./docs/benchmarks/perf-20261208-orbcraft0140/);
+- orbcraft 0.14.1, 2026-12-09: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0141-pass-2026-12-09)
+  and [docs/benchmarks/perf-20261209-orbcraft0141](./docs/benchmarks/perf-20261209-orbcraft0141/),
+  with the search equivalence record (`search.json`) and the outline field audit
+  (`outline-fields.json`).
 
 ## Focused SPK Type 21 construction reference
 

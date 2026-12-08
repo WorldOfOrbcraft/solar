@@ -1,0 +1,32 @@
+{
+  "file": "dist/packs/solar.outline.json",
+  "method": "The parsed outline wrapped in a recording Proxy in a development build; timeline loaded, four events selected, axis dragged. Reads by fillContentOutline (copy and id index) and React development prop diffing are not counted as timeline reads.",
+  "timelineReads": {
+    "events[]": ["id", "ref", "kind", "title", "participants[].ref", "participants[].role", "time.older", "time.younger", "time.dates.older", "time.display", "time.qualifier", "time.olderUncertainty", "time.openOlder", "time.openYounger"],
+    "entities[]": ["id", "ref", "type", "name"],
+    "relations[]": ["from", "to", "type"],
+    "frames[]": ["id", "shape"],
+    "dispersals[]": ["id", "ref", "subject", "legs[].id", "legs[].from", "legs[].to", "legs[].routeStatus", "legs[].time.older", "legs[].time.younger"],
+    "timeAxis": ["kind", "system.id", "system.preferred[]", "system.calendars[]"],
+    "ephemerides[]": ["id (by fillContentOutline only)"]
+  },
+  "notReadByTimeline": {
+    "frames[]": ["label", "nature", "radiusM", "radiusStatus", "axes", "center"],
+    "entities[]": ["sameAs", "aliases", "attributes (read by compare and reference panels)", "places (read by search)"],
+    "relations[]": ["time"],
+    "ephemerides[]": ["kind", "target", "center", "frame", "coverage", "sha256", "url"],
+    "events[]": ["frame"]
+  },
+  "bytes": {
+    "outline": { "raw": 458352, "gzip9": 57970, "brotli11": 35504 },
+    "notReadByTimeline": { "raw": 149867, "gzip9": 21038, "brotli11": 11069 },
+    "notReadByAnyOutlineUser": { "raw": 124861, "gzip9": 16053, "brotli11": 7419, "note": "keeps entities[].attributes and entities[].places" },
+    "byPart": {
+      "frames extra fields": { "raw": 67768, "gzip9": 7216, "brotli11": 3605 },
+      "entities extra fields": { "raw": 58375, "gzip9": 9202, "brotli11": 6323 },
+      "relations time": { "raw": 17295, "gzip9": 2605, "brotli11": 241 },
+      "ephemerides extra fields": { "raw": 4382, "gzip9": 1451, "brotli11": 1186 },
+      "events frame": { "raw": 2047, "gzip9": 309, "brotli11": 181 }
+    }
+  }
+}

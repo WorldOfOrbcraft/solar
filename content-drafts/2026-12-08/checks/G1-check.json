@@ -1,0 +1,168 @@
+{
+  "package": "G1",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "mare-tranquillitatis",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3691",
+      "checkedQuote": "Feature Name Mare Tranquillitatis; Feature ID 3691; Target Moon; Feature Type Mare, maria; Coordinate System Planetographic, +East, -180 - 180; Center Latitude 8.35 ° Center Longitude 30.83 °; Diameter 875.75 km (LOLA 2011); Approval Status Adopted by IAU; Approval Date 1935; Origin \"Sea of Tranquility.\"",
+      "corrections": {},
+      "comment": "Feature, body, centre (8.35 / 30.83 E, LOLA 2011 selected block), diameter 875.75 km, 1935 and origin all match. 静海 is the established Chinese name."
+    },
+    {
+      "key": "mare-imbrium",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3678",
+      "checkedQuote": "Feature Name Mare Imbrium; Feature ID 3678; Target Moon; Coordinate System Planetographic, +East, -180 - 180; Center Latitude 34.72 ° Center Longitude -14.91 °; Diameter 1145.53 km; Approval Date 1935; Origin \"Sea of Showers.\"",
+      "corrections": {},
+      "comment": "All fields match. 雨海 is a sound translation of Sea of Showers."
+    },
+    {
+      "key": "mare-serenitatis",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3686",
+      "checkedQuote": "Feature Name Mare Serenitatis; Feature ID 3686; Target Moon; Coordinate System Planetographic, +East, -180 - 180; Center Latitude 27.29 ° Center Longitude 18.36 °; Diameter 674.28 km; Approval Date 1935; Origin \"Sea of Serenity.\"",
+      "corrections": {},
+      "comment": "All fields match. 澄海 is the established Chinese name for Serenitatis."
+    },
+    {
+      "key": "mare-crisium",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3671",
+      "checkedQuote": "Feature Name Mare Crisium; Feature ID 3671; Target Moon; Coordinate System Planetographic, +East, -180 - 180; Center Latitude 16.18 ° Center Longitude 59.10 °; Diameter 555.92 km; Approval Date 1935; Origin \"Sea of Crises.\"",
+      "corrections": {},
+      "comment": "All fields match (draft 59.1 equals printed 59.10). 危海 is the established Chinese name."
+    },
+    {
+      "key": "oceanus-procellarum",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4395",
+      "checkedQuote": "Feature Name Oceanus Procellarum; Feature ID 4395; Target Moon; Feature Type Oceanus, oceani; Center Latitude 20.67 ° Center Longitude -56.68 °; Diameter 2592.24 km; Approval Date 1935; Origin \"Ocean of Storms.\"",
+      "corrections": {},
+      "comment": "All fields match. 风暴洋 is the established Chinese name."
+    },
+    {
+      "key": "tycho",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6163",
+      "checkedQuote": "Feature Name Tycho; Feature ID 6163; Target Moon; Feature Type Crater, craters; Center Latitude -43.30 ° Center Longitude -11.22 °; Diameter 85.29 km; Approval Date 1935; Origin Tycho Brahe; Danish astronomer (1546-1601).",
+      "corrections": {},
+      "comment": "All fields match. 第谷环形山 is the established Chinese name."
+    },
+    {
+      "key": "copernicus",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1296",
+      "checkedQuote": "Feature Name Copernicus; Feature ID 1296; Target Moon; Center Latitude 9.62 ° Center Longitude -20.08 °; Diameter 96.07 km; Approval Date 1935; Origin Nicholas; Polish astronomer (1473-1543).",
+      "corrections": {},
+      "comment": "Centre, diameter and year match. The page's origin field gives only the given name 'Nicholas'; the draft's surname is the feature name, which is acceptable. 哥白尼环形山 is standard."
+    },
+    {
+      "key": "kepler",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2990",
+      "checkedQuote": "Feature Name Kepler; Feature ID 2990; Target Moon; Center Latitude 8.12 ° Center Longitude -38.01 °; Diameter 29.49 km; Approval Date 1935; Origin Johannes; German astronomer (1571-1630).",
+      "corrections": {},
+      "comment": "All fields match. 开普勒环形山 is standard."
+    },
+    {
+      "key": "aristarchus",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/380",
+      "checkedQuote": "Feature Name Aristarchus; Feature ID 380; Target Moon; Center Latitude 23.73 ° Center Longitude -47.49 °; Diameter 39.99 km; Approval Date 1935; Origin Greek astronomer (310-230 B.C. ?).",
+      "corrections": {},
+      "comment": "All fields match, including the question mark on the dates. 阿里斯塔克环形山 is the standard Chinese name."
+    },
+    {
+      "key": "shackleton",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/5450",
+      "checkedQuote": "Feature Name Shackleton; Feature ID 5450; Target Moon; Center Latitude -89.67 ° Center Longitude 129.78 °; Diameter 20.92 km; Approval Date 1994; Origin Sir Ernest Henry; Irish-born British Antarctic explorer (1874-1922).",
+      "corrections": {},
+      "comment": "All fields match (LOLA 2011 block, the selected network). 沙克尔顿环形山 is the standard Chinese name."
+    },
+    {
+      "key": "clavius",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1236",
+      "checkedQuote": "Feature Name Clavius; Feature ID 1236; Target Moon; Center Latitude -58.62 ° Center Longitude -14.73 °; Diameter 230.77 km; Approval Date 1935; Origin Christopher Klau; German mathematician (1537-1612).",
+      "corrections": {
+        "origin": "Named after Christopher Klau, German mathematician (1537–1612)."
+      },
+      "comment": "Coordinates, diameter and year match. The page's Origin field reads 'Christopher Klau', not 'Christopher Clavius' as the draft says. The draft origin was corrected to the printed text. 克拉维乌斯环形山 is an acceptable translation. The lead may want to note the Klau/Clavius spelling difference."
+    },
+    {
+      "key": "plato",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4757",
+      "checkedQuote": "Feature Name Plato; Feature ID 4757; Target Moon; Center Latitude 51.62 ° Center Longitude -9.38 °; Diameter 100.68 km; Approval Date 1935; Origin Greek philosopher c.428-c.347 B.C.",
+      "corrections": {},
+      "comment": "All fields match. 柏拉图环形山 is standard."
+    },
+    {
+      "key": "von-karman",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6440",
+      "checkedQuote": "Feature Name Von Kármán; Feature ID 6440; Target Moon; Center Latitude -44.45 ° Center Longitude 176.25 °; Diameter 186.35 km; Approval Date 1970; Origin Theodore; Hungarian-American aeronautical scientist (1881-1963).",
+      "corrections": {},
+      "comment": "All fields match (approval year 1970 confirmed). 冯·卡门环形山 is the usual Chinese form."
+    },
+    {
+      "key": "caloris-planitia",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/979",
+      "checkedQuote": "Feature Name Caloris Planitia; Feature ID 979; Target Mercury; Feature Type Planitia, planitiae; Coordinate System Planetographic, +West, 0 - 360; Center Latitude 31.65 ° Center Longitude 198.02 ° (MESSENGER Team, selected); Diameter 1500.00 km; Approval Date 1976; Origin \"Hot plain\"; surface temperature hottest near this position.",
+      "corrections": {},
+      "comment": "Page is for Caloris Planitia on Mercury. The selected MESSENGER Team block gives 31.65 / 198.02 W / 1500 km, all matching. The draft's notes correctly record 198.02 W, so lonEast null is right. 卡路里平原 is an accepted transliteration plus a correct 平原 descriptor."
+    },
+    {
+      "key": "rembrandt",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14563",
+      "checkedQuote": "Feature Name Rembrandt; Feature ID 14563; Target Mercury; Coordinate System Planetographic, +West, 0 - 360; Center Latitude -32.89 ° Center Longitude 272.13 ° (MESSENGER Team, selected); Diameter 716.00 km; Approval Date Feb 27, 2009; Origin Rembrandt Harmenszoon van Rijn; Dutch painter (1606-1669).",
+      "corrections": {},
+      "comment": "All fields match; the W longitude 272.13 is in the draft notes. Year 2009 is correct. 伦勃朗环形山 is a sound translation."
+    },
+    {
+      "key": "beethoven",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/660",
+      "checkedQuote": "Feature Name Beethoven; Feature ID 660; Target Mercury; Coordinate System Planetographic, +West, 0 - 360; Center Latitude -20.86 ° Center Longitude 124.21 ° (MESSENGER Team, selected); Diameter 630.00 km; Approval Date 1976; Origin Ludwig van; German composer of Flemish descent (1770-1827).",
+      "corrections": {},
+      "comment": "All fields match. 贝多芬环形山 is a sound translation."
+    },
+    {
+      "key": "tolstoj",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6052",
+      "checkedQuote": "Feature Name Tolstoj; Feature ID 6052; Target Mercury; Coordinate System Planetographic, +West, 0 - 360; Center Latitude -16.23 ° Center Longitude 164.64 ° (MESSENGER Team, selected); Diameter 355.00 km; Approval Date 1976; Origin Lev N.; Russian novelist (1828-1910).",
+      "corrections": {},
+      "comment": "Draft values are the selected MESSENGER Team block (third block). Other networks on the same page print 355.55 / -16.24 / 164.66 and 390 / -16.30 / 163.50, so the choice matters and is correct. 托尔斯泰环形山 is a sound translation."
+    },
+    {
+      "key": "raditladi",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14387",
+      "checkedQuote": "Feature Name Raditladi; Feature ID 14387; Target Mercury; Coordinate System Planetographic, +West, 0 - 360; Center Latitude 27.15 ° Center Longitude 240.94 ° (MESSENGER Team, selected); Diameter 258.00 km; Approval Date Apr 08, 2008; Origin Leetile Disang; Botswanan playwright and poet (1910-1971).",
+      "corrections": {},
+      "comment": "All fields match; year 2008 is correct. 拉迪特拉迪环形山 is a common transliteration."
+    },
+    {
+      "key": "discovery-rupes",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1548",
+      "checkedQuote": "Feature Name Discovery Rupes; Feature ID 1548; Target Mercury; Feature Type Rupes, rupēs; Coordinate System Planetographic, +West, 0 - 360; Center Latitude -54.70 ° Center Longitude 37.24 °; Diameter 412.00 km; Approval Date 1976; Origin English; Cook's ship on last voyage to Pacific, 1776-80.",
+      "corrections": {},
+      "comment": "Values match. The page marks both 'Preliminary MESSENGER' and 'MESSENGER Team' as selected, and both print 412 km / -54.70 / 37.24 W, so the draft note naming only Preliminary MESSENGER is incomplete but harmless. 发现者峭壁 is a literal translation; the ship would more usually be 发现号."
+    },
+    {
+      "key": "kuiper",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3140",
+      "checkedQuote": "Feature Name Kuiper; Feature ID 3140; Target Mercury; Coordinate System Planetographic, +West, 0 - 360; Center Latitude -11.34 ° Center Longitude 31.32 ° (MESSENGER Team, selected); Diameter 62.00 km; Approval Date 1976; Origin Gerard P.; Dutch-American astronomer, member of original Mariner Venus-Mercury Imaging Team (1905-1973).",
+      "corrections": {},
+      "comment": "All fields match. The draft note about the Moon's Kuiper (ID 3138) was not checked. 柯伊伯环形山 is standard."
+    }
+  ]
+}

@@ -1,0 +1,284 @@
+{
+  "package": "T2",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "mariner4-mars",
+      "date": "1965-07-15",
+      "kind": "flyby",
+      "title": { "en": "Mariner 4 flies by Mars", "zh": "水手 4 号飞掠火星" },
+      "target": "mars",
+      "mission": { "id": "mariner-4", "en": "Mariner 4", "zh": "水手 4 号" },
+      "spacecraft": { "id": "mariner4", "en": "Mariner 4", "zh": "水手 4 号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Mariner 4 (1964-077A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-077A",
+        "quote": "The closest approach was 9,846 km from the Martian surface at 01:00:57 UT 15 July 1965"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Closest approach 01:00:57 UT on 15 July 1965 (the same page gives 8:00:57 p.m. EST on 14 July). Another NSSDC mission page gives 9,844 km; that page was seen only in search results and was not opened, so it is not quoted."
+    },
+    {
+      "id": "mariner9-mars",
+      "date": "1971-11-14",
+      "kind": "arrival",
+      "title": { "en": "Mariner 9 enters Mars orbit", "zh": "水手 9 号进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "mariner-9", "en": "Mariner 9", "zh": "水手 9 号" },
+      "spacecraft": { "id": "mariner9", "en": "Mariner 9", "zh": "水手 9 号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Mariner 9 (1971-051A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-051A",
+        "quote": "Mariner 9 arrived at Mars on 14 November 1971 after a 167 day flight."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Unresolved: NSSDC experiment pages seen in search results give 13 November 1971 for orbit insertion. The experiment page I tried to open (1971-051A-01) returned an error page, so this conflict is not resolved here."
+    },
+    {
+      "id": "viking1-mars",
+      "date": "1976-07-20",
+      "kind": "landing",
+      "title": { "en": "Viking 1 lands on Mars", "zh": "海盗 1 号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "viking-1", "en": "Viking 1", "zh": "海盗 1 号" },
+      "spacecraft": { "id": "viking1-lander", "en": "Viking 1 Lander", "zh": "海盗 1 号着陆器" },
+      "source": {
+        "title": "NASA NSSDC Viking project information",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/viking.html",
+        "quote": "On July 20, 1976 the Viking 1 Lander separated from the Orbiter and touched down at Chryse Planitia"
+      },
+      "timeBasis": "UTC stated by source (11:53:06 UT on 20 July 1976, from the NSSDC Viking 1 Lander record 1975-075C)",
+      "notes": "The NSSDC Viking 1 Lander record gives touchdown at 11:53:06 UT. The Viking 1 Orbiter record gives 11:56:06 UT per search results; that page was not opened. The 20th-anniversary NSSDC text also gives July 20, 1976."
+    },
+    {
+      "id": "viking2-mars",
+      "date": "1976-09-03",
+      "kind": "landing",
+      "title": { "en": "Viking 2 lands on Mars", "zh": "海盗 2 号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "viking-2", "en": "Viking 2", "zh": "海盗 2 号" },
+      "spacecraft": { "id": "viking2-lander", "en": "Viking 2 Lander", "zh": "海盗 2 号着陆器" },
+      "source": {
+        "title": "NASA NSSDC Viking project information",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/viking.html",
+        "quote": "The Viking 2 Lander touched down at Utopia Planitia (47.64° N, 134.29° E, planetocentric) on September 3, 1976."
+      },
+      "timeBasis": "UTC stated by source (22:58:20 UT on 3 September 1976, from the NSSDC Viking 2 Lander record 1975-083C)",
+      "notes": "Conflict kept: the NSSDC 20th-anniversary text (viking_20th.txt) says the lander set down on Aug. 7, 1976. The 20th-anniversary text is treated as wrong because the spacecraft record and project page both give September 3. The NSSDC Viking 2 Orbiter record gives 22:37:50 UT per search results; that page was not opened."
+    },
+    {
+      "id": "pathfinder-mars",
+      "date": "1997-07-04",
+      "kind": "landing",
+      "title": { "en": "Mars Pathfinder lands on Mars", "zh": "火星探路者号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "mars-pathfinder", "en": "Mars Pathfinder", "zh": "火星探路者号" },
+      "spacecraft": { "id": "mars-pathfinder", "en": "Mars Pathfinder", "zh": "火星探路者号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Mars Pathfinder (1996-068A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-068A",
+        "quote": "impacted at 16:56:55 UT (12:56:55 p.m. EDT) on 4 July 1997"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The page calls the event impact and gives the same time as the landing. Other NSSDC pages give about 16:57 UT, seen only in search results."
+    },
+    {
+      "id": "mgs-mars",
+      "date": "1997-09-12",
+      "kind": "arrival",
+      "title": { "en": "Mars Global Surveyor enters Mars orbit", "zh": "火星全球勘测者号进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "mars-global-surveyor", "en": "Mars Global Surveyor", "zh": "火星全球勘测者号" },
+      "spacecraft": { "id": "mgs", "en": "Mars Global Surveyor", "zh": "火星全球勘测者号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Mars Global Surveyor (1996-062A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A",
+        "quote": "the Mars Global Surveyor was inserted into an elliptical capture orbit at 01:17 UT 12 September 1997."
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": ""
+    },
+    {
+      "id": "odyssey-mars",
+      "date": "2001-10-24",
+      "kind": "arrival",
+      "title": { "en": "2001 Mars Odyssey enters Mars orbit", "zh": "2001 火星奥德赛号进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "2001-mars-odyssey", "en": "2001 Mars Odyssey", "zh": "2001 火星奥德赛号" },
+      "spacecraft": { "id": "odyssey", "en": "2001 Mars Odyssey", "zh": "2001 火星奥德赛号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: 2001 Mars Odyssey (2001-013A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-013A",
+        "quote": "After a seven month cruise the spacecraft reached Mars on 24 October 2001 at 02:26 UT (23 October 10:26 p.m. EDT)."
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The same record gives 19.7 minute main-engine capture burn."
+    },
+    {
+      "id": "mars-express-mars",
+      "date": "2003-12-25",
+      "kind": "arrival",
+      "title": { "en": "Mars Express enters Mars orbit", "zh": "火星快车号进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "mars-express", "en": "Mars Express", "zh": "火星快车号" },
+      "spacecraft": { "id": "mars-express", "en": "Mars Express", "zh": "火星快车号" },
+      "source": {
+        "title": "ESA: Merry Christmas from Mars: Mars Express enters orbit around the Red Planet",
+        "url": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Merry_Christmas_from_Mars_br_Mars_Express_enters_orbit_around_the_Red_Planet_br_Contact_awaited_with_Beagle_2_on_the_surface",
+        "quote": "ARCHIVE CONTENT 25 DEC. 2003 publication date"
+      },
+      "timeBasis": "03:47 CET on the morning of 25 Dec 2003 (ESA release), i.e. 02:47 UTC on 2003-12-25; date taken from the page's publication metadata",
+      "notes": "The release text says the burn was at 03:47 CET, 'This morning', and gives no calendar date in the body. The date rests on the publication metadata, which is weaker than an explicit date. The ESA overview page returned HTTP 404 and was not used."
+    },
+    {
+      "id": "spirit-mars",
+      "date": "2004-01-04",
+      "kind": "landing",
+      "title": { "en": "Spirit rover lands on Mars", "zh": "勇气号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "mars-exploration-rovers", "en": "Mars Exploration Rovers", "zh": "火星探测漫游者" },
+      "spacecraft": { "id": "spirit", "en": "Spirit", "zh": "勇气号" },
+      "source": {
+        "title": "NASA Science: Spirit (Mars Exploration Rovers)",
+        "url": "https://science.nasa.gov/mission/mer-spirit/",
+        "quote": "The entire rover package hit the Martian surface at 20:35 PST Jan. 3, 2004,"
+      },
+      "timeBasis": "PST converted to UTC: 20:35 PST on 3 Jan 2004 = 04:35 UTC on 2004-01-04",
+      "notes": "The page lists this as the 'Mars landing' entry. Search results mention a Universal Time date of Jan. 4, 2004, which is consistent with the conversion."
+    },
+    {
+      "id": "opportunity-mars",
+      "date": "2004-01-25",
+      "kind": "landing",
+      "title": { "en": "Opportunity rover lands on Mars", "zh": "机遇号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "mars-exploration-rovers", "en": "Mars Exploration Rovers", "zh": "火星探测漫游者" },
+      "spacecraft": { "id": "opportunity", "en": "Opportunity", "zh": "机遇号" },
+      "source": {
+        "title": "NASA Science: Opportunity (Mars Exploration Rovers)",
+        "url": "https://science.nasa.gov/mission/mer-opportunity/",
+        "quote": "The lander, enclosed in the airbags, touched down at 21:05 PST (04:54 UTC)"
+      },
+      "timeBasis": "UTC stated by source (04:54 UTC on 2004-01-25)",
+      "notes": "Conflicts on the same page: the In Depth section says 'landing on Mars on Jan. 24, 2004 PST' and also 'landed on Jan. 25, 2004'. The page's 21:05 PST on 24 Jan equals 05:05 UTC on 25 Jan, not 04:54 UTC; the printed UTC value is kept as printed. Both point to 25 Jan UTC."
+    },
+    {
+      "id": "mro-mars",
+      "date": "2006-03-10",
+      "kind": "arrival",
+      "title": { "en": "Mars Reconnaissance Orbiter enters Mars orbit", "zh": "火星勘测轨道器进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "mars-reconnaissance-orbiter", "en": "Mars Reconnaissance Orbiter", "zh": "火星勘测轨道器" },
+      "spacecraft": { "id": "mro", "en": "Mars Reconnaissance Orbiter", "zh": "火星勘测轨道器" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Mars Reconnaissance Orbiter (2005-029A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A",
+        "quote": "On 10 March 2006 MRO reached Mars and perform a Mars orbit insertion maneuver,"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "NASA Science mission page key facts also give March 10, 2006 for Mars Orbit Insertion. The NASA timeline page gives no MRO date when fetched. A timeline date of March 12 was seen only in search results and was not reproduced from a fetched page. The 21:24 UT time on the NSSDC page is when the burn-start signal reached Earth, not the burn itself."
+    },
+    {
+      "id": "phoenix-mars",
+      "date": "2008-05-25",
+      "kind": "landing",
+      "title": { "en": "Phoenix lands on Mars", "zh": "凤凰号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "phoenix", "en": "Phoenix", "zh": "凤凰号" },
+      "spacecraft": { "id": "phoenix", "en": "Phoenix", "zh": "凤凰号" },
+      "source": {
+        "title": "NASA NSSDC spacecraft record: Phoenix Mars Lander (2007-034A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-034A",
+        "quote": "Touchdown occurred at 23:53:44 UT (7:53:44 p.m. EDT) on 25 May."
+      },
+      "timeBasis": "UTC stated by source (23:53:44 UT on 25 May 2008; the year is from an earlier sentence on the same page)",
+      "notes": "Conflict kept: the NASA Science Phoenix mission page gives touchdown at 23:38:38 UT on May 25, 2008. Both fall on 25 May UTC, so the date is not in doubt."
+    },
+    {
+      "id": "curiosity-mars",
+      "date": "2012-08-06",
+      "kind": "landing",
+      "title": { "en": "Curiosity rover lands on Mars", "zh": "好奇号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "mars-science-laboratory", "en": "Mars Science Laboratory", "zh": "火星科学实验室" },
+      "spacecraft": { "id": "curiosity", "en": "Curiosity", "zh": "好奇号" },
+      "source": {
+        "title": "NASA Science: Curiosity Has Landed",
+        "url": "https://science.nasa.gov/resource/curiosity-has-landed/",
+        "quote": "successfully landed on Mars the evening of Aug. 5 PDT (morning of Aug. 6 EDT)."
+      },
+      "timeBasis": "PDT converted to UTC: evening of 5 Aug 2012 PDT = 6 Aug 2012 UTC (the page also lists August 6, 2012)",
+      "notes": ""
+    },
+    {
+      "id": "maven-mars",
+      "date": "2014-09-22",
+      "kind": "arrival",
+      "title": { "en": "MAVEN enters Mars orbit", "zh": "MAVEN 进入火星轨道" },
+      "target": "mars",
+      "mission": { "id": "maven", "en": "MAVEN", "zh": "火星大气与挥发物演化任务" },
+      "spacecraft": { "id": "maven", "en": "MAVEN", "zh": "火星大气与挥发物演化任务" },
+      "source": {
+        "title": "JPL news release 2014-318: NASA's Newest Mars Mission Spacecraft Enters Orbit around Red Planet",
+        "url": "https://jpl.nasa.gov/news/news.php?release=2014-318",
+        "quote": "NASA's MAVEN spacecraft successfully entered Mars' orbit at 7:24 p.m. PDT (10:24 p.m. EDT) Sunday, Sept. 21,"
+      },
+      "timeBasis": "PDT converted to UTC: 7:24 p.m. PDT on 21 Sep 2014 = 02:24 UTC on 2014-09-22",
+      "notes": "The NASA Science MAVEN page (science.nasa.gov news 22sep_maven) returned HTTP 404 and the NSSDC MAVEN record returned an error page, so neither was used. The release dateline reads Sept. 21, 2014."
+    },
+    {
+      "id": "insight-mars",
+      "date": "2018-11-26",
+      "kind": "landing",
+      "title": { "en": "InSight lands on Mars", "zh": "洞察号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "insight", "en": "InSight", "zh": "洞察号" },
+      "spacecraft": { "id": "insight", "en": "InSight", "zh": "洞察号" },
+      "source": {
+        "title": "NASA JPL news: NASA InSight Lander Arrives on Martian Surface",
+        "url": "https://www.jpl.nasa.gov/news/nasa-insight-lander-arrives-on-martian-surface/",
+        "quote": "The lander touched down Monday, Nov. 26, near Mars' equator on the western side of a flat, smooth expanse of lava"
+      },
+      "timeBasis": "PST converted to UTC: 11:52:59 a.m. PST on 26 Nov 2018 = 19:52:59 UTC on 2018-11-26 (time of the signal affirming a completed landing sequence)",
+      "notes": "The 11:52:59 a.m. PST value is the confirmation signal time, not a timed touchdown. The NASA Science 'InSight's Touchdown' page gives the date only, November 26, 2018, with no time. The mars.nasa.gov copy of this article redirected to a listing page and was not read."
+    },
+    {
+      "id": "perseverance-mars",
+      "date": "2021-02-18",
+      "kind": "landing",
+      "title": { "en": "Perseverance rover lands on Mars", "zh": "毅力号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "mars-2020", "en": "Mars 2020", "zh": "火星 2020 任务" },
+      "spacecraft": { "id": "perseverance", "en": "Perseverance", "zh": "毅力号" },
+      "source": {
+        "title": "NASA Science: Perseverance Rover Location Map",
+        "url": "https://science.nasa.gov/mission/mars-2020-perseverance/location-map/",
+        "quote": "NASA's Perseverance rover landed in Jezero Crater, an area with an ancient delta, on Feb. 18, 2021."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The page gives no time of day and no time zone."
+    },
+    {
+      "id": "zhurong-mars",
+      "date": "2021-05-15",
+      "kind": "landing",
+      "title": { "en": "Tianwen-1 lander carrying Zhurong rover lands on Mars", "zh": "天问一号着陆器搭载祝融号在火星着陆" },
+      "target": "mars",
+      "mission": { "id": "tianwen-1", "en": "Tianwen-1", "zh": "天问一号" },
+      "spacecraft": { "id": "zhurong", "en": "Zhurong rover", "zh": "祝融号" },
+      "source": {
+        "title": "CNSA: Chinese Mars mission news (Zhurong rover, English)",
+        "url": "https://www.cnsa.gov.cn/english/n6465719/c6812028/content.html",
+        "quote": "touched down in the southern part of Utopia Planitia, a vast plain on the northern hemisphere of Mars, on May 15,"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The landing is the lander touchdown. The rover was carried by the lander and its departure from the lander is not confirmed by a page I read. The quoted sentence gives no year; 2021 comes from the page's date stamp (2021-05-19). CNSA 'Probe makes historic landing on Mars' says 'The capsule successfully landed at 7:18 am' with no time zone and 'on Saturday morning'. If that is Beijing time, the UTC date would be 2021-05-14. The source does not say, so no UTC date is chosen here."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Ingenuity helicopter first flight on Mars",
+      "reason": "no matching event kind: a powered helicopter flight is not a landing, flyby, orbit arrival or other listed kind, so it was not recorded as a timeline event"
+    }
+  ]
+}

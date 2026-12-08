@@ -1,0 +1,276 @@
+{
+  "package": "T7",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "herschel-uranus",
+      "date": "1781-03-13",
+      "kind": "discovery",
+      "title": { "en": "William Herschel discovers Uranus", "zh": "威廉·赫歇尔发现天王星" },
+      "target": "uranus",
+      "mission": null,
+      "discoverer": { "id": "william-herschel", "en": "William Herschel", "zh": "威廉·赫歇尔" },
+      "source": {
+        "title": "NASA NSSDC Uranus Fact Sheet",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+        "quote": "Discovery Date:  13 March 1781"
+      },
+      "timeBasis": "date as published",
+      "notes": "Discoverer line on the same page: \"Discoverer:      William Herschel\". The NASA science.nasa.gov/uranus/ page states no discoverer or date, so the fact sheet is the only source for this item."
+    },
+    {
+      "id": "galle-neptune",
+      "date": "1846-09-23",
+      "kind": "discovery",
+      "title": { "en": "Johann Gottfried Galle discovers Neptune", "zh": "约翰·戈特弗里德·加勒发现海王星" },
+      "target": "neptune",
+      "mission": null,
+      "discoverer": { "id": "johann-gottfried-galle", "en": "Johann Gottfried Galle", "zh": "约翰·戈特弗里德·加勒" },
+      "source": {
+        "title": "NASA NSSDC Neptune Fact Sheet",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+        "quote": "Discovery Date:  23 September 1846"
+      },
+      "timeBasis": "date as published",
+      "notes": "Same page: \"Discoverer:      Johann Gottfried Galle  (based on predictions by  John Couch Adams and Urbain Leverrier)\". The NASA science.nasa.gov/neptune/ page gives no discoverer or date. Cross-check: the NASA Triton page says Triton was found \"just 17 days after Neptune itself was discovered\", consistent with 10 October 1846."
+    },
+    {
+      "id": "galilei-io",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "Galileo Galilei discovers Io", "zh": "伽利略发现木卫一" },
+      "target": "io",
+      "mission": null,
+      "discoverer": { "id": "galileo-galilei", "en": "Galileo Galilei", "zh": "伽利略·伽利莱" },
+      "source": {
+        "title": "NASA Science · Callisto (Jupiter moons)",
+        "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/",
+        "quote": "Callisto and Jupiter’s three other largest moons were discovered in 1610 by Italian scientist Galileo Galilei"
+      },
+      "timeBasis": "date as published",
+      "notes": "Sources opened give the year 1610 only, not a day. JPL SSD table gives \"I Io 1610 Galileo\" (cells on separate lines). Date left null; see gaps."
+    },
+    {
+      "id": "galilei-europa",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "Galileo Galilei discovers Europa", "zh": "伽利略发现木卫二" },
+      "target": "europa",
+      "mission": null,
+      "discoverer": { "id": "galileo-galilei", "en": "Galileo Galilei", "zh": "伽利略·伽利莱" },
+      "source": {
+        "title": "NASA Science · Callisto (Jupiter moons)",
+        "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/",
+        "quote": "Callisto and Jupiter’s three other largest moons were discovered in 1610 by Italian scientist Galileo Galilei"
+      },
+      "timeBasis": "date as published",
+      "notes": "Sources opened give the year 1610 only. JPL SSD table gives \"II Europa 1610 Galileo\" (cells on separate lines). Date left null; see gaps."
+    },
+    {
+      "id": "galilei-ganymede",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "Galileo Galilei discovers Ganymede", "zh": "伽利略发现木卫三" },
+      "target": "ganymede",
+      "mission": null,
+      "discoverer": { "id": "galileo-galilei", "en": "Galileo Galilei", "zh": "伽利略·伽利莱" },
+      "source": {
+        "title": "NASA Science · Callisto (Jupiter moons)",
+        "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/",
+        "quote": "Callisto and Jupiter’s three other largest moons were discovered in 1610 by Italian scientist Galileo Galilei"
+      },
+      "timeBasis": "date as published",
+      "notes": "Sources opened give the year 1610 only. JPL SSD table gives \"III Ganymede 1610 Galileo\" (cells on separate lines). Date left null; see gaps."
+    },
+    {
+      "id": "galilei-callisto",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "Galileo Galilei discovers Callisto", "zh": "伽利略发现木卫四" },
+      "target": "callisto",
+      "mission": null,
+      "discoverer": { "id": "galileo-galilei", "en": "Galileo Galilei", "zh": "伽利略·伽利莱" },
+      "source": {
+        "title": "NASA Science · Callisto (Jupiter moons)",
+        "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/",
+        "quote": "Callisto and Jupiter’s three other largest moons were discovered in 1610 by Italian scientist Galileo Galilei"
+      },
+      "timeBasis": "date as published",
+      "notes": "The lead asked for the JPL SSD table date; that table gives \"IV Callisto 1610 Galileo\" (cells on separate lines), which is the year only. Date left null; see gaps."
+    },
+    {
+      "id": "huygens-titan",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "Christiaan Huygens discovers Titan", "zh": "克里斯蒂安·惠更斯发现土卫六" },
+      "target": "titan",
+      "mission": null,
+      "discoverer": { "id": "christiaan-huygens", "en": "Christiaan Huygens", "zh": "克里斯蒂安·惠更斯" },
+      "source": {
+        "title": "JPL SSD Planetary Satellite Discovery Circumstances",
+        "url": "https://ssd.jpl.nasa.gov/sats/discovery.html",
+        "quote": "VI Titan 1655 C. Huygens"
+      },
+      "timeBasis": "date as published",
+      "notes": "The JPL table gives the year 1655 only; table cells are on separate lines, and the quote joins them with spaces. The NASA Titan page opened (science.nasa.gov/saturn/moons/titan/) has no discovery date. Date left null; see gaps."
+    },
+    {
+      "id": "hall-phobos",
+      "date": "1877-08-17",
+      "kind": "discovery",
+      "title": { "en": "Asaph Hall discovers Phobos", "zh": "阿萨夫·霍尔发现火卫一" },
+      "target": "naif:401",
+      "mission": null,
+      "discoverer": { "id": "asaph-hall", "en": "Asaph Hall", "zh": "阿萨夫·霍尔" },
+      "source": {
+        "title": "NASA Science · Phobos",
+        "url": "https://science.nasa.gov/mars/moons/phobos/",
+        "quote": "Phobos was discovered on Aug. 17, 1877 by Asaph Hall."
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"I Phobos 1877 A. Hall\" (year only), which agrees with the NASA page."
+    },
+    {
+      "id": "hall-deimos",
+      "date": "1877-08-11",
+      "kind": "discovery",
+      "title": { "en": "Asaph Hall discovers Deimos", "zh": "阿萨夫·霍尔发现火卫二" },
+      "target": "naif:402",
+      "mission": null,
+      "discoverer": { "id": "asaph-hall", "en": "Asaph Hall", "zh": "阿萨夫·霍尔" },
+      "source": {
+        "title": "NASA Science · Deimos",
+        "url": "https://science.nasa.gov/mars/moons/deimos/",
+        "quote": "Deimos was discovered on Aug. 11, 1877 by Asaph Hall."
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"II Deimos 1877 A. Hall\" (year only), which agrees with the NASA page. Phobos was found six days later in the same month, per the two NASA pages."
+    },
+    {
+      "id": "lassell-triton",
+      "date": "1846-10-10",
+      "kind": "discovery",
+      "title": { "en": "William Lassell discovers Triton", "zh": "威廉·拉塞尔发现海卫一" },
+      "target": "naif:801",
+      "mission": null,
+      "discoverer": { "id": "william-lassell", "en": "William Lassell", "zh": "威廉·拉塞尔" },
+      "source": {
+        "title": "NASA Science · Triton",
+        "url": "https://science.nasa.gov/neptune/moons/triton/",
+        "quote": "Triton was discovered on Oct. 10, 1846 by British astronomer William Lassell"
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"I Triton 1846 W. Lassell\" (year only), which agrees with the NASA page."
+    },
+    {
+      "id": "christy-charon",
+      "date": null,
+      "kind": "discovery",
+      "title": { "en": "James Christy discovers Charon", "zh": "詹姆斯·克里斯蒂发现冥卫一" },
+      "target": "naif:901",
+      "mission": null,
+      "discoverer": { "id": "james-christy", "en": "James Christy", "zh": "詹姆斯·克里斯蒂" },
+      "source": {
+        "title": "NASA Science · Charon",
+        "url": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/",
+        "quote": "Charon was discovered in June 1978 by James Christy and Robert Harrington"
+      },
+      "timeBasis": "date as published",
+      "notes": "Month only: the NASA page gives June 1978 and no day. The JPL SSD table gives \"S/1978 P1 1978 J.W. Christy\" (year only). The NASA page names Robert Harrington as co-discoverer; the JPL table names Christy alone. Both are kept here; discoverer is Christy as the lead specified. Date left null; see gaps."
+    },
+    {
+      "id": "herschel-enceladus",
+      "date": "1789-08-28",
+      "kind": "discovery",
+      "title": { "en": "William Herschel discovers Enceladus", "zh": "威廉·赫歇尔发现土卫二" },
+      "target": "naif:602",
+      "mission": null,
+      "discoverer": { "id": "william-herschel", "en": "William Herschel", "zh": "威廉·赫歇尔" },
+      "source": {
+        "title": "NASA Science · Enceladus",
+        "url": "https://science.nasa.gov/saturn/moons/enceladus/",
+        "quote": "British astronomer William Herschel spotted Enceladus orbiting Saturn on Aug. 28, 1789."
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"II Enceladus 1789 W. Herschel\" (year only), which agrees with the NASA page."
+    },
+    {
+      "id": "herschel-mimas",
+      "date": "1789-09-17",
+      "kind": "discovery",
+      "title": { "en": "William Herschel discovers Mimas", "zh": "威廉·赫歇尔发现土卫一" },
+      "target": "naif:601",
+      "mission": null,
+      "discoverer": { "id": "william-herschel", "en": "William Herschel", "zh": "威廉·赫歇尔" },
+      "source": {
+        "title": "NASA Science · Mimas",
+        "url": "https://science.nasa.gov/saturn/moons/mimas/",
+        "quote": "Mimas was discovered on Sept. 17, 1789, by English astronomer William Herschel, using his 40-foot reflector telescope."
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"I Mimas 1789 W. Herschel\" (year only), which agrees with the NASA page."
+    },
+    {
+      "id": "kuiper-miranda",
+      "date": "1948-02-16",
+      "kind": "discovery",
+      "title": { "en": "Gerard Kuiper discovers Miranda", "zh": "杰勒德·柯伊伯发现天卫五" },
+      "target": "naif:705",
+      "mission": null,
+      "discoverer": { "id": "gerard-p-kuiper", "en": "Gerard P. Kuiper", "zh": "杰勒德·柯伊伯" },
+      "source": {
+        "title": "NASA Science · Miranda",
+        "url": "https://science.nasa.gov/uranus/moons/miranda/",
+        "quote": "Miranda was discovered in telescopic photos of the Uranian system by Gerard P. Kuiper on Feb. 16, 1948"
+      },
+      "timeBasis": "date as published",
+      "notes": "JPL SSD table gives \"V Miranda 1948 G. Kuiper\" (year only), which agrees with the NASA page. The NASA page places the discovery at the McDonald Observatory in western Texas."
+    },
+    {
+      "id": "brown-eris",
+      "date": "2003-10-21",
+      "kind": "discovery",
+      "title": { "en": "Mike Brown's team discovers Eris", "zh": "迈克·布朗团队发现阋神星" },
+      "target": "eris",
+      "mission": null,
+      "discoverer": { "id": "brown-trujillo-rabinowitz", "en": "Mike Brown, Chad Trujillo and David Rabinowitz", "zh": "迈克·布朗、查德·特鲁希略、戴维·拉宾诺维茨" },
+      "source": {
+        "title": "NASA Science · Eris",
+        "url": "https://science.nasa.gov/dwarf-planets/eris/",
+        "quote": "Eris was discovered on Jan. 5, 2005, from data obtained on Oct. 21, 2003, during a Palomar Observatory survey of the outer solar system by Mike Brown"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Per the lead's instruction, the date is the discovery image (observation) date, 21 October 2003. The same sentence gives 5 January 2005 as the discovery date, and the page lists Chad Trujillo (Gemini Observatory) and David Rabinowitz (Yale University) as co-discoverers. The source gives no time zone."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Uranus, Neptune: discoverer dates from NASA science pages",
+      "reason": "The NASA science.nasa.gov pages for Uranus and Neptune give no discovery date. The NSSDC fact sheets were used instead."
+    },
+    {
+      "item": "Io, Europa, Ganymede, Callisto: exact discovery day",
+      "reason": "Every opened source (JPL SSD table, NASA Callisto page) gives only the year 1610. No day was found, so date is null."
+    },
+    {
+      "item": "Titan: exact discovery date",
+      "reason": "The JPL SSD table gives only 1655 (C. Huygens). The NASA Titan page opened has no discovery statement. date is null."
+    },
+    {
+      "item": "Charon: exact discovery day",
+      "reason": "The NASA Charon page gives only June 1978. JPL gives only 1978. date is null. The NASA page names Robert Harrington as co-discoverer in addition to Christy; JPL names only Christy. Both are kept in notes."
+    },
+    {
+      "item": "Haumea: discovery item",
+      "reason": "NASA's Haumea page says two teams claim credit (observations in 2003 and 2004) and names no individual discoverer. It quotes the IAU Gazetteer as listing a discovery location at Sierra Nevada Observatory on March 7, 2003, with no official discoverer. The IAU page was not opened, and no discoverer can be sourced, so no item was written."
+    },
+    {
+      "item": "Makemake: discovery item",
+      "reason": "NASA's Makemake page says only 'first observed in March 2005' by M.E. Brown, C.A. Trujillo and D.L. Rabinowitz. No day is given, so no full date can be written and no item was written."
+    },
+    {
+      "item": "NSSDC Uranus fact sheet under the uranofact.html name",
+      "reason": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranofact.html returns HTTP 404. The working page is uranusfact.html, which was used."
+    }
+  ]
+}

@@ -25,3 +25,6 @@ third-party/*.txt -text
 
 resources/scientific-reference/sbdb-borisov-20260923/response.json -text
 resources/scientific-reference/sbdb-borisov-20260923/receipt.json text eol=lf
+# Download checksums in packs/solar.manifest.json cover these exact bytes.
+public/packs/*.json text eol=lf
+public/packs/*.csv text eol=lf

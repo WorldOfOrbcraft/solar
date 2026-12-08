@@ -1,0 +1,1524 @@
+{
+  "package": "F2",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "moon/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *",
+      "corrections": {
+        "source.quote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "comment": "Value 4902.8, sigma 0.001 and ref DE440 match the printed row. The draft quote ('Moon (Earth's Moon)') is not on the page; the row is printed as planet 'Earth', satellite 'Moon', so the quote was replaced with the row as printed."
+    },
+    {
+      "key": "moon/meanRadius",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *",
+      "corrections": {
+        "source.quote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "comment": "Value 1737.4, sigma 0.1 and ref 1 match the printed row. The draft quote ('Moon (Earth's Moon)') is not on the page; the row is printed as planet 'Earth', satellite 'Moon', so the quote was replaced with the row as printed."
+    },
+    {
+      "key": "moon/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *",
+      "corrections": {
+        "source.quote": "Earth | Moon | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "comment": "Value 3.344, sigma 0.001 and ref * match the printed row. The draft quote ('Moon (Earth's Moon)') is not on the page; the row is printed as planet 'Earth', satellite 'Moon', so the quote was replaced with the row as printed."
+    },
+    {
+      "key": "moon/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:401/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *",
+      "corrections": {},
+      "comment": "Value 0.0007087, sigma 6e-07 and GM ephemeris MAR097 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:401/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *",
+      "corrections": {},
+      "comment": "Value 11.08, sigma 0.04 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:401/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *",
+      "corrections": {},
+      "comment": "Value 1.872, sigma 0.076 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:401/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:402/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *",
+      "corrections": {},
+      "comment": "Value 9.62e-05, sigma 2.8e-06 and GM ephemeris MAR097 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:402/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *",
+      "corrections": {},
+      "comment": "Value 6.2, sigma 0.24 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:402/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *",
+      "corrections": {},
+      "comment": "Value 1.471, sigma 0.166 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:402/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "io/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 5959.91547, sigma 0.00135 and GM ephemeris JUP365 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "io/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 1821.49, sigma 0.5 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "io/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 3.5276, sigma 0.0029 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "io/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "europa/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *",
+      "corrections": {},
+      "comment": "Value 3202.7121, sigma 0.00181 and GM ephemeris JUP365 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "europa/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *",
+      "corrections": {},
+      "comment": "Value 1560.8, sigma 0.3 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "europa/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *",
+      "corrections": {},
+      "comment": "Value 3.013, sigma 0.0017 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "europa/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "ganymede/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 9887.83275, sigma 0.00247 and GM ephemeris JUP365 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "ganymede/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 2631.2, sigma 1.7 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "ganymede/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 1.9416, sigma 0.0038 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "ganymede/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "callisto/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *",
+      "corrections": {},
+      "comment": "Value 7179.2834, sigma 0.00324 and GM ephemeris JUP365 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "callisto/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *",
+      "corrections": {},
+      "comment": "Value 2410.3, sigma 1.5 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "callisto/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *",
+      "corrections": {},
+      "comment": "Value 1.834, sigma 0.0034 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "callisto/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:601/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *",
+      "corrections": {},
+      "comment": "Value 2.50349, sigma 0.00014 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:601/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *",
+      "corrections": {},
+      "comment": "Value 198.2, sigma 0.4 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:601/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *",
+      "corrections": {},
+      "comment": "Value 1.1501, sigma 0.007 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:601/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:602/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 7.21037, sigma 9e-05 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:602/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 252.1, sigma 0.2 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:602/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *",
+      "corrections": {},
+      "comment": "Value 1.6097, sigma 0.0038 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:602/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:603/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *",
+      "corrections": {},
+      "comment": "Value 41.21353, sigma 0.00031 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:603/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *",
+      "corrections": {},
+      "comment": "Value 531.1, sigma 0.6 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:603/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *",
+      "corrections": {},
+      "comment": "Value 0.984, sigma 0.0033 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:603/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:604/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *",
+      "corrections": {},
+      "comment": "Value 73.11607, sigma 5e-05 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:604/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *",
+      "corrections": {},
+      "comment": "Value 561.4, sigma 0.4 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:604/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *",
+      "corrections": {},
+      "comment": "Value 1.4781, sigma 0.0032 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:604/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:605/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 153.94175, sigma 0.00041 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:605/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 763.5, sigma 0.6 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:605/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *",
+      "corrections": {},
+      "comment": "Value 1.2372, sigma 0.0029 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:605/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "titan/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *",
+      "corrections": {},
+      "comment": "Value 8978.1371, sigma 0.00025 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "titan/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *",
+      "corrections": {},
+      "comment": "Value 2574.76, sigma 0.02 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "titan/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *",
+      "corrections": {},
+      "comment": "Value 1.8814, sigma 0.0001 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "titan/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:608/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *",
+      "corrections": {},
+      "comment": "Value 120.51511, sigma 0.00242 and GM ephemeris SAT441 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:608/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *",
+      "corrections": {},
+      "comment": "Value 734.3, sigma 2.8 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:608/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *",
+      "corrections": {},
+      "comment": "Value 1.0887, sigma 0.0125 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:608/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:705/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *",
+      "corrections": {},
+      "comment": "Value 4.3, sigma 0.2 and GM ephemeris URA111 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:705/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *",
+      "corrections": {},
+      "comment": "Value 235.8, sigma 0.7 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:705/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *",
+      "corrections": {},
+      "comment": "Value 1.178, sigma 0.053 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:705/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:701/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *",
+      "corrections": {},
+      "comment": "Value 83.5, sigma 1.4 and GM ephemeris URA111 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:701/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *",
+      "corrections": {},
+      "comment": "Value 578.9, sigma 0.6 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:701/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *",
+      "corrections": {},
+      "comment": "Value 1.539, sigma 0.026 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:701/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:702/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *",
+      "corrections": {},
+      "comment": "Value 85.1, sigma 1.9 and GM ephemeris URA111 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:702/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *",
+      "corrections": {},
+      "comment": "Value 584.7, sigma 2.8 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:702/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *",
+      "corrections": {},
+      "comment": "Value 1.523, sigma 0.041 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:702/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:703/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *",
+      "corrections": {},
+      "comment": "Value 226.9, sigma 4.1 and GM ephemeris URA111 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:703/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *",
+      "corrections": {},
+      "comment": "Value 788.9, sigma 1.8 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:703/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *",
+      "corrections": {},
+      "comment": "Value 1.653, sigma 0.032 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:703/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:704/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *",
+      "corrections": {},
+      "comment": "Value 205.3, sigma 5.8 and GM ephemeris URA111 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:704/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *",
+      "corrections": {},
+      "comment": "Value 761.4, sigma 2.6 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:704/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *",
+      "corrections": {},
+      "comment": "Value 1.664, sigma 0.05 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:704/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:801/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *",
+      "corrections": {},
+      "comment": "Value 1428.49546, sigma 0.61603 and GM ephemeris NEP097 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:801/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *",
+      "corrections": {},
+      "comment": "Value 1352.6, sigma 2.4 and ref 1 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:801/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *",
+      "corrections": {},
+      "comment": "Value 2.0649, sigma 0.011 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:801/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "naif:901/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *",
+      "corrections": {},
+      "comment": "Value 106.1, sigma 0.3 and GM ephemeris PLU060 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:901/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *",
+      "corrections": {},
+      "comment": "Value 606.0, sigma 0.5 and ref 2 match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:901/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *",
+      "corrections": {},
+      "comment": "Value 1.853, sigma 0.004 and ref * match the printed row; quote is a verbatim row excerpt."
+    },
+    {
+      "key": "naif:901/geometricAlbedo",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "checkedQuote": "",
+      "corrections": {},
+      "comment": "Value null. The phys_par page (table columns: Planet, Satellite, Code, GM, Mean Radius, Mean Density) has no geometric albedo column and the word \"albedo\" does not occur on the page; no printed value found on the same page."
+    },
+    {
+      "key": "moon/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322",
+      "corrections": {
+        "source.quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322"
+      },
+      "comment": "Value 384400., frame ecliptic, ephemeris DE405/LE405 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "moon/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322",
+      "corrections": {
+        "source.quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322"
+      },
+      "comment": "Value 0.0554, frame ecliptic, ephemeris DE405/LE405 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "moon/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322",
+      "corrections": {
+        "source.quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322"
+      },
+      "comment": "Value 5.16, frame ecliptic, ephemeris DE405/LE405 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "moon/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322",
+      "corrections": {
+        "source.quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 318.15 | 135.27 | 5.16 | 125.08 | 27.322"
+      },
+      "comment": "Value 27.322, frame ecliptic, ephemeris DE405/LE405 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:401/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187",
+      "corrections": {
+        "source.quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187"
+      },
+      "comment": "Value 9375., frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:401/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187",
+      "corrections": {
+        "source.quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187"
+      },
+      "comment": "Value 0.015, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:401/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187",
+      "corrections": {
+        "source.quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187"
+      },
+      "comment": "Value 1.1, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:401/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187",
+      "corrections": {
+        "source.quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 216.3 | 189.7 | 1.1 | 169.2 | 0.3187"
+      },
+      "comment": "Value 0.3187, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:402/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625",
+      "corrections": {
+        "source.quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625"
+      },
+      "comment": "Value 23457., frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:402/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625",
+      "corrections": {
+        "source.quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625"
+      },
+      "comment": "Value 0.000, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:402/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625",
+      "corrections": {
+        "source.quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625"
+      },
+      "comment": "Value 1.8, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:402/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625",
+      "corrections": {
+        "source.quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 0.0 | 205.0 | 1.8 | 54.3 | 1.2625"
+      },
+      "comment": "Value 1.2625, frame Laplace, ephemeris MAR099 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "io/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732",
+      "corrections": {
+        "source.quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732"
+      },
+      "comment": "Value 421800., frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "io/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732",
+      "corrections": {
+        "source.quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732"
+      },
+      "comment": "Value 0.004, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "io/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732",
+      "corrections": {
+        "source.quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732"
+      },
+      "comment": "Value 0.0, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "io/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732",
+      "corrections": {
+        "source.quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 49.1 | 330.9 | 0.0 | 0.0 | 1.762732"
+      },
+      "comment": "Value 1.762732, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "europa/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463",
+      "corrections": {
+        "source.quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463"
+      },
+      "comment": "Value 671100., frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "europa/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463",
+      "corrections": {
+        "source.quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463"
+      },
+      "comment": "Value 0.009, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "europa/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463",
+      "corrections": {
+        "source.quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463"
+      },
+      "comment": "Value 0.5, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "europa/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463",
+      "corrections": {
+        "source.quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 45.0 | 345.4 | 0.5 | 184.0 | 3.525463"
+      },
+      "comment": "Value 3.525463, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "ganymede/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588",
+      "corrections": {
+        "source.quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588"
+      },
+      "comment": "Value 1070400., frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "ganymede/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588",
+      "corrections": {
+        "source.quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588"
+      },
+      "comment": "Value 0.001, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "ganymede/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588",
+      "corrections": {
+        "source.quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588"
+      },
+      "comment": "Value 0.2, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "ganymede/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588",
+      "corrections": {
+        "source.quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 198.3 | 324.8 | 0.2 | 58.5 | 7.155588"
+      },
+      "comment": "Value 7.155588, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "callisto/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440",
+      "corrections": {
+        "source.quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440"
+      },
+      "comment": "Value 1882700., frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "callisto/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440",
+      "corrections": {
+        "source.quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440"
+      },
+      "comment": "Value 0.007, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "callisto/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440",
+      "corrections": {
+        "source.quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440"
+      },
+      "comment": "Value 0.3, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "callisto/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440",
+      "corrections": {
+        "source.quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 43.8 | 87.4 | 0.3 | 309.1 | 16.690440"
+      },
+      "comment": "Value 16.690440, frame Laplace, ephemeris JUP365 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:601/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422",
+      "corrections": {
+        "source.quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422"
+      },
+      "comment": "Value 186000., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:601/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422",
+      "corrections": {
+        "source.quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422"
+      },
+      "comment": "Value 0.020, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:601/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422",
+      "corrections": {
+        "source.quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422"
+      },
+      "comment": "Value 1.6, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:601/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422",
+      "corrections": {
+        "source.quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 160.4 | 275.3 | 1.6 | 66.2 | 0.942422"
+      },
+      "comment": "Value 0.942422, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:602/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218",
+      "corrections": {
+        "source.quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218"
+      },
+      "comment": "Value 238400., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:602/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218",
+      "corrections": {
+        "source.quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218"
+      },
+      "comment": "Value 0.005, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:602/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218",
+      "corrections": {
+        "source.quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218"
+      },
+      "comment": "Value 0.0, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:602/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218",
+      "corrections": {
+        "source.quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 119.5 | 57.0 | 0.0 | 0.0 | 1.370218"
+      },
+      "comment": "Value 1.370218, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:603/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802",
+      "corrections": {
+        "source.quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802"
+      },
+      "comment": "Value 295000., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:603/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802",
+      "corrections": {
+        "source.quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802"
+      },
+      "comment": "Value 0.001, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:603/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802",
+      "corrections": {
+        "source.quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802"
+      },
+      "comment": "Value 1.1, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:603/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802",
+      "corrections": {
+        "source.quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 335.3 | 0.0 | 1.1 | 273.0 | 1.887802"
+      },
+      "comment": "Value 1.887802, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:604/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916",
+      "corrections": {
+        "source.quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916"
+      },
+      "comment": "Value 377700., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:604/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916",
+      "corrections": {
+        "source.quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916"
+      },
+      "comment": "Value 0.002, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:604/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916",
+      "corrections": {
+        "source.quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916"
+      },
+      "comment": "Value 0.0, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:604/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916",
+      "corrections": {
+        "source.quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 116.0 | 212.0 | 0.0 | 0.0 | 2.736916"
+      },
+      "comment": "Value 2.736916, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:605/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503",
+      "corrections": {
+        "source.quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503"
+      },
+      "comment": "Value 527200., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:605/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503",
+      "corrections": {
+        "source.quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503"
+      },
+      "comment": "Value 0.001, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:605/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503",
+      "corrections": {
+        "source.quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503"
+      },
+      "comment": "Value 0.3, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:605/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503",
+      "corrections": {
+        "source.quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 44.3 | 31.5 | 0.3 | 133.7 | 4.517503"
+      },
+      "comment": "Value 4.517503, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "titan/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448",
+      "corrections": {
+        "source.quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448"
+      },
+      "comment": "Value 1221900., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "titan/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448",
+      "corrections": {
+        "source.quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448"
+      },
+      "comment": "Value 0.029, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "titan/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448",
+      "corrections": {
+        "source.quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448"
+      },
+      "comment": "Value 0.3, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "titan/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448",
+      "corrections": {
+        "source.quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 78.3 | 11.7 | 0.3 | 78.6 | 15.945448"
+      },
+      "comment": "Value 15.945448, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:608/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002",
+      "corrections": {
+        "source.quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002"
+      },
+      "comment": "Value 3561700., frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:608/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002",
+      "corrections": {
+        "source.quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002"
+      },
+      "comment": "Value 0.028, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:608/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002",
+      "corrections": {
+        "source.quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002"
+      },
+      "comment": "Value 7.6, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:608/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002",
+      "corrections": {
+        "source.quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 254.5 | 74.8 | 7.6 | 86.5 | 79.331002"
+      },
+      "comment": "Value 79.331002, frame Laplace, ephemeris SAT441 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:701/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379",
+      "corrections": {
+        "source.quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379"
+      },
+      "comment": "Value 190929., frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:701/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379",
+      "corrections": {
+        "source.quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379"
+      },
+      "comment": "Value 0.001, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:701/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379",
+      "corrections": {
+        "source.quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379"
+      },
+      "comment": "Value 0.0, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:701/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379",
+      "corrections": {
+        "source.quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 9.6 | 193.5 | 0.0 | 0.0 | 2.520379"
+      },
+      "comment": "Value 2.520379, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:702/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177",
+      "corrections": {
+        "source.quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177"
+      },
+      "comment": "Value 265986., frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:702/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177",
+      "corrections": {
+        "source.quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177"
+      },
+      "comment": "Value 0.004, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:702/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177",
+      "corrections": {
+        "source.quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177"
+      },
+      "comment": "Value 0.1, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:702/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177",
+      "corrections": {
+        "source.quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 183.4 | 253.0 | 0.1 | 174.8 | 4.144177"
+      },
+      "comment": "Value 4.144177, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:703/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869",
+      "corrections": {
+        "source.quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869"
+      },
+      "comment": "Value 436298., frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:703/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869",
+      "corrections": {
+        "source.quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869"
+      },
+      "comment": "Value 0.002, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:703/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869",
+      "corrections": {
+        "source.quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869"
+      },
+      "comment": "Value 0.1, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:703/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869",
+      "corrections": {
+        "source.quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 184.0 | 68.1 | 0.1 | 29.5 | 8.705869"
+      },
+      "comment": "Value 8.705869, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:704/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237",
+      "corrections": {
+        "source.quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237"
+      },
+      "comment": "Value 583511., frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:704/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237",
+      "corrections": {
+        "source.quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237"
+      },
+      "comment": "Value 0.002, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:704/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237",
+      "corrections": {
+        "source.quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237"
+      },
+      "comment": "Value 0.1, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:704/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237",
+      "corrections": {
+        "source.quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 132.2 | 143.6 | 0.1 | 76.8 | 13.463237"
+      },
+      "comment": "Value 13.463237, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:705/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479",
+      "corrections": {
+        "source.quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479"
+      },
+      "comment": "Value 129846., frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:705/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479",
+      "corrections": {
+        "source.quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479"
+      },
+      "comment": "Value 0.001, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:705/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479",
+      "corrections": {
+        "source.quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479"
+      },
+      "comment": "Value 4.4, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:705/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479",
+      "corrections": {
+        "source.quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 154.8 | 73.0 | 4.4 | 100.9 | 1.413479"
+      },
+      "comment": "Value 1.413479, frame equatorial, ephemeris URA182 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:801/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792",
+      "corrections": {
+        "source.quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792"
+      },
+      "comment": "Value 354800., frame equatorial, ephemeris NEP098 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:801/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792",
+      "corrections": {
+        "source.quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792"
+      },
+      "comment": "Value 0.000, frame equatorial, ephemeris NEP098 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:801/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792",
+      "corrections": {
+        "source.quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792"
+      },
+      "comment": "Value 157.3, frame equatorial, ephemeris NEP098 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:801/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792",
+      "corrections": {
+        "source.quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 0.0 | 63.0 | 157.3 | 177.7 | 5.8792"
+      },
+      "comment": "Value 5.8792, frame equatorial, ephemeris NEP098 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:901/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222",
+      "corrections": {
+        "source.quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222"
+      },
+      "comment": "Value 19600., frame equatorial, ephemeris PLU060 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:901/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222",
+      "corrections": {
+        "source.quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222"
+      },
+      "comment": "Value 0.000, frame equatorial, ephemeris PLU060 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:901/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222",
+      "corrections": {
+        "source.quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222"
+      },
+      "comment": "Value 0.0, frame equatorial, ephemeris PLU060 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    },
+    {
+      "key": "naif:901/siderealOrbitPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "checkedQuote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222",
+      "corrections": {
+        "source.quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 304.1 | 0.0 | 0.0 | 6.387222"
+      },
+      "comment": "Value 6.387222, frame equatorial, ephemeris PLU060 and epoch 2000-01-01.5 match the row. Draft quote was a non-contiguous excerpt that is not on the page; replaced with the contiguous row fragment."
+    }
+  ]
+}

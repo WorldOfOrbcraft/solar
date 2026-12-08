@@ -1,0 +1,115 @@
+{
+  "package": "T6",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "giotto-halley",
+      "verdict": "corrected",
+      "checkedUrl": "https://sci.esa.int/web/giotto/-/38922-giotto-20-years-on",
+      "checkedQuote": "00:03:02 Closest approach to comet Halley's nucleus 596",
+      "corrections": {
+        "date": "1986-03-14",
+        "timeBasis": "UTC stated by source (closest approach 00:03:02 UT on 14 March 1986, per ESA)",
+        "source.title": "ESA Science & Technology: Giotto 20 Years On",
+        "source.url": "https://sci.esa.int/web/giotto/-/38922-giotto-20-years-on",
+        "source.quote": "00:03:02 Closest approach to comet Halley's nucleus 596"
+      },
+      "comment": "The draft date 13 March 1986 comes from NSSDC, which gives no zone. ESA gives the closest approach as 14 March 1986 00:03:02 UT, so the UTC date is 14 March. Also confirmed: ESA Giotto overview page (https://www.esa.int/Science_Exploration/Space_Science/Giotto_overview) quote 'Giotto encountered Comet Halley on 14 March 1986'. The newTarget designation 1P/Halley is confirmed by the same ESA page ('comet 1P/Halley'). The draft's NSSDC source is no longer needed for the date. Its note about 14 March being a search snippet is superseded."
+    },
+    {
+      "key": "stardust-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+      "checkedQuote": "Launch: 7 February 1999, 21:04:15 UT (4:04:15 p.m. EST)",
+      "corrections": {},
+      "comment": "Date 1999-02-07 UTC matches NSSDC. The conflict with NASA Astrobiology (February 06, 1999) is confirmed as printed on https://astrobiology.nasa.gov/missions/stardust/ and is correctly kept in notes. The NASA Stardust page (https://solarsystem.nasa.gov/stardust/comets/wild2.html) also prints 'Feb. 7, 1999'."
+    },
+    {
+      "key": "stardust-wild2",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+      "checkedQuote": "Comet Rendezvous: 2 January 2004",
+      "corrections": {},
+      "comment": "Date 2004-01-02 confirmed. The NASA Stardust page (https://solarsystem.nasa.gov/stardust/comets/wild2.html) gives the closest encounter at 19:22 UT on Jan. 2, 2004, and lists the type as 'Flyby, Sample Return', so kind flyby is supported. The draft note that no closest-approach time is available is true for NSSDC only; the time is on the NASA page. The 81P/Wild 2 newTarget designation is confirmed on the NASA page (https://science.nasa.gov/solar-system/comets/81p-wild/, '81P/Wild (Wild 2)'). Optionally add the 19:22 UT time as a note."
+    },
+    {
+      "key": "stardust-sample-return",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+      "checkedQuote": "Return to Earth: 15 January 2006",
+      "corrections": {},
+      "comment": "Date 2006-01-15 confirmed on NSSDC. The NASA Stardust page (https://solarsystem.nasa.gov/stardust/comets/wild2.html) also prints 'Jan. 15, 2006: Stardust's Sample Return Capsule (SRC) returns to Earth'. No time is given, so the timeBasis is correct."
+    },
+    {
+      "key": "deepimpact-tempel1",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/deep-impact-epoxi/",
+      "checkedQuote": "where it hit the following day, July 4, at 05:44:58 UT",
+      "corrections": {},
+      "comment": "Date 2005-07-04 UTC and time 05:44:58 UT confirmed verbatim on the NASA Science page. The NSSDC conflict (5:52 UT, checked at https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A) is kept in notes as the draft says. The 9P/Tempel 1 newTarget designation is confirmed on the NASA page ('Target Comet 9P/Tempel 1')."
+    },
+    {
+      "key": "deepimpact-hartley2",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/mission/deep-impact-epoxi/",
+      "checkedQuote": "conducting its flyby of the target at a range of about 430 miles (694 kilometers) at 15:00 UT Nov. 4, 2010",
+      "corrections": {
+        "timeBasis": "UTC stated by source: 15:00 UT on 4 November 2010 (NASA Science); NSSDC gives approximately 14:00 UT on the same date; times not reconciled",
+        "source.title": "NASA Science Deep Impact (EPOXI) mission page",
+        "source.url": "https://science.nasa.gov/mission/deep-impact-epoxi/",
+        "source.quote": "conducting its flyby of the target at a range of about 430 miles (694 kilometers) at 15:00 UT Nov. 4, 2010"
+      },
+      "comment": "The cited JPL news URL (https://www.jpl.nasa.gov/news/nasa-mission-successfully-flies-by-comet-hartley-2/) returned HTTP 403 to my fetch, so its quote 'during its flyby of the comet on Nov. 4, 2010.' could not be verified and is replaced. The date 4 November 2010 is confirmed on the NASA page ('Nov. 4, 2010: Flyby of 103P/Hartley 2 comet') and on NSSDC (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A, 'on 4 November 2010 at approximately 14:00 UT'). The draft's '7 a.m. PDT (= 14:00 UTC)' statement could not be verified from any opened page and is removed; the 15:00 UT and 14:00 UT figures are the only times that appear on the opened pages. The 103P/Hartley 2 newTarget designation is confirmed on the NASA page ('103P/Hartley 2 comet')."
+    },
+    {
+      "key": "rosetta-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_media_factsheet",
+      "checkedQuote": "Rosetta was launched on 2 March 2004 by an Ariane-5 from Europe's Spaceport in Kourou, French Guiana.",
+      "corrections": {},
+      "comment": "Date 2004-03-02 confirmed. The ESA Rosetta timeline (https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline) also prints 'Launch: 2 March 2004' / 'On 2 March 2004 Rosetta launches'. No time is given, so the timeBasis is correct."
+    },
+    {
+      "key": "rosetta-steins",
+      "verdict": "pass",
+      "checkedUrl": "https://sci.esa.int/web/rosetta/-/43369-rosetta-status-report-no-104",
+      "checkedQuote": "culminating in the successful flyby on the evening of 5 September 2008 at 18:38 UTC",
+      "corrections": {},
+      "comment": "Date 2008-09-05 confirmed by both the status report and the ESA factsheet (closest approach 5 September 2008, 18:58:19 UTC, https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_media_factsheet). The status report's 18:38 UTC is preliminary ('the exact time of closest approach to be confirmed'), so the time conflict kept in notes is accurate. Target asteroid:2867 matches the site list."
+    },
+    {
+      "key": "rosetta-lutetia",
+      "verdict": "pass",
+      "checkedUrl": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+      "checkedQuote": "On 10 July 2010 Rosetta flies by asteroid Lutetia, its second scientific target, at a distance of 3162 km.",
+      "corrections": {},
+      "comment": "Date 2010-07-10 confirmed. The ESA factsheet (https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_media_factsheet) gives closest approach 15:44:57 UTC on the same date, consistent with the draft note. The draft's 18:10 CEST figure from the ESA Lutetia article was not opened by me and is not checked. target asteroid:21 matches the site list."
+    },
+    {
+      "key": "rosetta-67p-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+      "checkedQuote": "On 6 August 2014 Rosetta arrives at the comet and takes a series of breath-taking images.",
+      "corrections": {},
+      "comment": "Date 2014-08-06 confirmed. The ESA factsheet (https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_media_factsheet) prints 'Arrival at comet: 6 August 2014'. Kind arrival matches the schema."
+    },
+    {
+      "key": "philae-67p",
+      "verdict": "pass",
+      "checkedUrl": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+      "checkedQuote": "On 12 November 2014 the Philae lander was released by the Rosetta spacecraft and touched down on the comet",
+      "corrections": {},
+      "comment": "Date 2014-11-12 confirmed verbatim. Kind landing and target 67p match. The 'Philae found' entry was not checked by me; it is not used in the item."
+    },
+    {
+      "key": "rosetta-67p-end",
+      "verdict": "corrected",
+      "checkedUrl": "https://sci.esa.int/web/rosetta/-/58382-mission-complete-rosetta-s-journey-ends-in-daring-descent-to-comet",
+      "checkedQuote": "concluded as planned, with the controlled impact onto the comet it had been investigating",
+      "corrections": {
+        "kind": "impact"
+      },
+      "comment": "Date 2016-09-30 and the quoted 11:19 UTC confirmation time are confirmed verbatim on the ESA article. The kind is wrong: the schema defines impact as 'deliberate or end-of-mission impact', and the article describes a 'controlled impact onto the comet'. The draft's own note admits the event was a controlled impact. The English title's word 'descent' comes from the article headline ('daring descent to comet'), so it is kept. The 20:50 UTC manoeuvre quote is confirmed verbatim ('last night at 20:50 UTC'). The page does not state a touchdown time; the draft correctly does not give one."
+    }
+  ]
+}

@@ -1,0 +1,112 @@
+{
+  "package": "T3",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "luna2-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html",
+      "checkedQuote": "Luna 2  Launched 12 Sep 1959 Impacted Moon 14 Sep 1959 at ~07:30:00 UT Latitude 29.10 N, Longitude 0.00 - Palus Putredinis",
+      "corrections": {},
+      "comment": "Date 1959-09-14 UT and launch 12 Sep 1959 match the Soviet page. The draft's quote is verbatim. Conflict kept in draft notes: NSSDC lunartimeline.html lists 'Luna 2 - Sep 12, 1959 - Impact', which I re-read and confirmed. Draft keeps the 14 Sep entry and says so."
+    },
+    {
+      "key": "ranger7-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/ranger.html",
+      "checkedQuote": "Ranger 7  Launched 28 July 1964 Impacted Moon 31 July 1964 at 13:25:49 UT Latitude 10.70 S, Longitude 339.33 E",
+      "corrections": {},
+      "comment": "Impact date 1964-07-31 and time 13:25:49 UT match. Record page id=1964-041A gives 13:25:48.82 UT, consistent. Timeline 'Jul 28, 1964 - Impact' is the launch date, as the draft says. Draft quote verbatim."
+    },
+    {
+      "key": "luna9-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html",
+      "checkedQuote": "Luna 9  Launched 31 Jan 1966 Landed on Moon 03 Feb 1966 at 18:44:52 UT Latitude 7.08 N, Longitude 295.63 E - Oceanus Procellarum",
+      "corrections": {},
+      "comment": "Landing 1966-02-03 18:44:52 UT matches the page. Launch 31 Jan 1966 is correctly not used as the landing date. Draft quote verbatim."
+    },
+    {
+      "key": "surveyor1-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/surveyor.html",
+      "checkedQuote": "Surveyor 1  Launched 30 May 1966 Landed 02 June 1966, 06:17:36 UT Latitude 2.45 S, Longitude 316.79 E",
+      "corrections": {},
+      "comment": "Landing 1966-06-02 06:17:36 UT matches. Record page id=1966-045A also prints 'Surveyor 1 landed on the lunar surface on 2 June 1966 at 6:17:36 UT'. Draft quote verbatim."
+    },
+    {
+      "key": "apollo8-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-118A",
+      "checkedQuote": "Orbit insertion took place on 24 December at 09:59:20 UT into an elliptical 310.6 km by 111.2 km lunar orbit.",
+      "corrections": {},
+      "comment": "Lunar orbit insertion 1968-12-24 09:59:20 UT matches. NASA page https://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ reads 'entered lunar orbit on Christmas Eve, Dec. 24, 1968', which the draft notes cite correctly. Spacecraft name is the CSM, as stated."
+    },
+    {
+      "key": "apollo12-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo12info.html",
+      "checkedQuote": "Landed on Moon: 19 November 1969 UT 06:54:35 (01:54:35 a.m. EST)",
+      "corrections": {},
+      "comment": "Landing 1969-11-19 06:54:35 UT matches; LM record id=1969-099C agrees. Lunar module name 'Intrepid' confirmed on https://www.nasa.gov/missions/apollo/apollo-12-the-pinpoint-mission/ ('Intrepid landed in the Ocean of Storms'). Nov 24 is splashdown/return, correctly excluded."
+    },
+    {
+      "key": "apollo14-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo14info.html",
+      "checkedQuote": "Landed on Moon: 5 February 1971 UT 09:18:11 (04:18:11 a.m. EST)",
+      "corrections": {},
+      "comment": "Landing 1971-02-05 09:18:11 UT matches; LM record id=1971-008C agrees. Draft uses the generic LM name, which is the honest choice; NASA page apollo-14 does not name it, as the draft says."
+    },
+    {
+      "key": "apollo15-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo15info.html",
+      "checkedQuote": "Landed on Moon: 30 July 1971 UT 22:16:29 (06:16:29 p.m. EDT)",
+      "corrections": {},
+      "comment": "Landing 1971-07-30 22:16:29 UT matches; LM record id=1971-063C agrees. Name 'Falcon' confirmed on https://www.nasa.gov/mission/apollo-15/ photo caption: 'The Lunar Module (LM), “Falcon,” is partially visible'."
+    },
+    {
+      "key": "apollo16-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo16info.html",
+      "checkedQuote": "Landed on Moon: 21 April 1972 UT 02:23:35 (20 April 09:23:35 p.m. EST)",
+      "corrections": {},
+      "comment": "UTC date 1972-04-21 02:23:35 UT matches; 20 April is the EST local date, as the draft says. LM record id=1972-031C agrees. Name 'Orion (LM-11)' confirmed in the table at https://www.nasa.gov/mission/apollo-16/."
+    },
+    {
+      "key": "apollo17-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo17info.html",
+      "checkedQuote": "Landed on Moon: 11 December 1972 UT 19:54:57 (02:54:57 p.m. EST)",
+      "corrections": {},
+      "comment": "Landing 1972-12-11 19:54:57 UT matches; LM record id=1972-096C agrees. Generic LM name used; 'Challenger' is not on https://www.nasa.gov/mission/apollo-17/, which the draft notes say."
+    },
+    {
+      "key": "lro-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031A",
+      "checkedQuote": "reached the Moon on 23 June at 09:43 UT (5:43 a.m. EDT)",
+      "corrections": {},
+      "comment": "Arrival 2009-06-23 09:43 UT matches. Year 2009 comes from the same page's launch date 2009-06-18. 'Entered an initial 5 hour orbit' confirmed. NSSDC timeline 'Lunar Reconnaissance Orbiter - June 17, 2009' conflicts; the record is used, as the draft notes say."
+    },
+    {
+      "key": "lcross-moon",
+      "verdict": "corrected",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031B",
+      "checkedQuote": "before also striking the Moon, at 11:35:36.1 UT at 84.72 S lat., 310.38 E lon. at a lunar altitude of approximately -3809 meters.",
+      "corrections": {
+        "source.quote": "before also striking the Moon, at 11:35:36.1 UT at 84.72 S lat., 310.38 E lon."
+      },
+      "comment": "Date 2009-10-09 is correct, but the draft quote is the Centaur upper-stage impact sentence ('Centaur impact took place on 9 October 2009 at 11:31:19.5 UT'), not the LCROSS spacecraft impact. The spacecraft impact is at 11:35:36.1 UT on the same day, and that is the sentence the quote should show. The Centaur impact is a different event and should not be the basis for this item."
+    },
+    {
+      "key": "chandrayaan3-moon",
+      "verdict": "pass",
+      "checkedUrl": "https://www.isro.gov.in/Chandrayaan3.html",
+      "checkedQuote": "August 23, 2023",
+      "corrections": {},
+      "comment": "Date 2023-08-23 matches the page heading above 'Chandrayaan-3 has successfully soft-landed on the moon.' The page prints no touchdown time, so timeBasis 'date as published, zone not stated' is acceptable. The only IST time on the page is the planned powered-descent start ('around 1745 Hrs. IST' on August 23, 2023), which is a different event. The south-pole claim in the title is supported by the page's meta description: 'achieving successful soft landing on the lunar south pole.' 'Vikram Lander' is named in the page text."
+    }
+  ]
+}

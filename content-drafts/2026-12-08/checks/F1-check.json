@@ -1,0 +1,848 @@
+{
+  "package": "F1",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "mercury/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "mercury/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Mercury | 22031.868551",
+      "corrections": {},
+      "comment": "页面为单一天体 GM（无卫星系统标签），与 DE440 说明一致。"
+    },
+    {
+      "key": "mercury/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "mercury/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mercury | 2440.53 [D] ±0.04 | 2439.4 [D] ±0.1 | 0.330103 [F] ±0.000021 | 5.4289 [*] ±0.0007 | 58.6462 [C] | 0.2408467 [B] | -0.60 [E] ±0.10 | 0.106 [B] | 3.70 [*] | 4.25 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mercury/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mercury 0.38709927 0.20563593 7.00497902 252.25032350 77.45779628 48.33076593",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "mercury/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mercury 0.38709927 0.20563593 7.00497902 252.25032350 77.45779628 48.33076593",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "mercury/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mercury 0.38709927 0.20563593 7.00497902 252.25032350 77.45779628 48.33076593",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "venus/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "venus/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Venus | 324858.592000",
+      "corrections": {},
+      "comment": "页面为单一天体 GM（无卫星系统标签），与 DE440 说明一致。"
+    },
+    {
+      "key": "venus/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 负号按页面原样保留，页面未给出符号约定。"
+    },
+    {
+      "key": "venus/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "venus/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Venus | 6051.8 [D] ±1.0 | 6051.8 [D] ±1.0 | 4.86731 [G] ±0.00023 | 5.243 [*] ±0.003 | -243.018 [C] | 0.61519726 [B] | -4.47 [E] ±0.07 | 0.65 [B] | 8.87 [*] | 10.36 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "venus/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Venus 0.72333566 0.00677672 3.39467605 181.97909950 131.60246718 76.67984255",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "venus/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Venus 0.72333566 0.00677672 3.39467605 181.97909950 131.60246718 76.67984255",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "venus/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Venus 0.72333566 0.00677672 3.39467605 181.97909950 131.60246718 76.67984255",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "earth/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "earth/gm",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Earth | 398600.435507",
+      "corrections": {},
+      "comment": "页面为单一天体 GM（无卫星系统标签），与 DE440 说明一致。"
+    },
+    {
+      "key": "earth/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "earth/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Earth | 6378.1366 [D] ±0.0001 | 6371.0084 [D] ±0.0001 | 5.97217 [H] ±0.00028 | 5.5134 [*] ±0.0003 | 0.99726968 [B] | 1.0000174 [B] | -3.86 [B] | 0.367 [B] | 9.80 [*] | 11.19 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "earth/semiMajorAxis",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "EM Bary 1.00000261 0.01671123 -0.00001531 100.46457166 102.93768193 0.0",
+      "corrections": {},
+      "comment": "页面 Table 1 中该行是地月质心（EM Bary），不是地球本体；页面没有 Earth 单独一行。数值与 EM Bary 行一致，但不能作为 earth 的轨道参数，应删除或改为 EM Bary 条目。"
+    },
+    {
+      "key": "earth/eccentricity",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "EM Bary 1.00000261 0.01671123 -0.00001531 100.46457166 102.93768193 0.0",
+      "corrections": {},
+      "comment": "页面 Table 1 中该行是地月质心（EM Bary），不是地球本体；页面没有 Earth 单独一行。数值与 EM Bary 行一致，但不能作为 earth 的轨道参数，应删除或改为 EM Bary 条目。"
+    },
+    {
+      "key": "earth/inclination",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "EM Bary 1.00000261 0.01671123 -0.00001531 100.46457166 102.93768193 0.0",
+      "corrections": {},
+      "comment": "页面 Table 1 中该行是地月质心（EM Bary），不是地球本体；页面没有 Earth 单独一行。数值与 EM Bary 行一致，但不能作为 earth 的轨道参数，应删除或改为 EM Bary 条目。"
+    },
+    {
+      "key": "mars/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "mars/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Mars system | 42828.375816",
+      "corrections": {
+        "notes": "Value is the 'Mars system' GM (planet plus satellites) from JPL astro_par; the page prints no planet-only GM for mars. Record as a system value, not as the planet's own GM."
+      },
+      "comment": "页面标签为 'Mars system'，是行星加卫星的系统值，页面未给出行星单独 GM。数值本身与页面一致，但不能作为行星自身 GM，已按规则标为 corrected 并在 notes 中说明。"
+    },
+    {
+      "key": "mars/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "mars/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Mars | 3396.19 [D] ±0.1 | 3389.50 [D] ±0.2 | 0.641691 [I] ±0.000030 | 3.9340 [*] ±0.0007 | 1.02595676 [C] | 1.8808476 [B] | -1.52 [B] | 0.150 [B] | 3.71 [*] | 5.03 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "mars/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mars 1.52371034 0.09339410 1.84969142 -4.55343205 -23.94362959 49.55953891",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "mars/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mars 1.52371034 0.09339410 1.84969142 -4.55343205 -23.94362959 49.55953891",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "mars/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Mars 1.52371034 0.09339410 1.84969142 -4.55343205 -23.94362959 49.55953891",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "jupiter/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "jupiter/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Jupiter system | 126712764.100000",
+      "corrections": {
+        "notes": "Value is the 'Jupiter system' GM (planet plus satellites) from JPL astro_par; the page prints no planet-only GM for jupiter. Record as a system value, not as the planet's own GM."
+      },
+      "comment": "页面标签为 'Jupiter system'，是行星加卫星的系统值，页面未给出行星单独 GM。数值本身与页面一致，但不能作为行星自身 GM，已按规则标为 corrected 并在 notes 中说明。"
+    },
+    {
+      "key": "jupiter/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "jupiter/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Jupiter | 71492 [D] ±4 | 69911 [D] ±6 | 1898.125 [J] ±0.088 | 1.3262 [*] ±0.0003 | 0.41354 [C] | 11.862615 [B] | -9.40 [B] | 0.52 [B] | 24.79 [*] | 60.20 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "jupiter/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Jupiter 5.20288700 0.04838624 1.30439695 34.39644051 14.72847983 100.47390909",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "jupiter/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Jupiter 5.20288700 0.04838624 1.30439695 34.39644051 14.72847983 100.47390909",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "jupiter/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Jupiter 5.20288700 0.04838624 1.30439695 34.39644051 14.72847983 100.47390909",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "saturn/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "saturn/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Saturn system | 37940584.841800",
+      "corrections": {
+        "notes": "Value is the 'Saturn system' GM (planet plus satellites) from JPL astro_par; the page prints no planet-only GM for saturn. Record as a system value, not as the planet's own GM."
+      },
+      "comment": "页面标签为 'Saturn system'，是行星加卫星的系统值，页面未给出行星单独 GM。数值本身与页面一致，但不能作为行星自身 GM，已按规则标为 corrected 并在 notes 中说明。"
+    },
+    {
+      "key": "saturn/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "saturn/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Saturn | 60268 [D] ±4 | 58232 [D] ±6 | 568.317 [K] ±0.026 | 0.6871 [*] ±0.0002 | 0.44401 [C] | 29.447498 [B] | -8.88 [B] | 0.47 [B] | 10.44 [*] | 36.09 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "saturn/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Saturn 9.53667594 0.05386179 2.48599187 49.95424423 92.59887831 113.66242448",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "saturn/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Saturn 9.53667594 0.05386179 2.48599187 49.95424423 92.59887831 113.66242448",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "saturn/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Saturn 9.53667594 0.05386179 2.48599187 49.95424423 92.59887831 113.66242448",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "uranus/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "uranus/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Uranus system | 5794556.400000",
+      "corrections": {
+        "notes": "Value is the 'Uranus system' GM (planet plus satellites) from JPL astro_par; the page prints no planet-only GM for uranus. Record as a system value, not as the planet's own GM."
+      },
+      "comment": "页面标签为 'Uranus system'，是行星加卫星的系统值，页面未给出行星单独 GM。数值本身与页面一致，但不能作为行星自身 GM，已按规则标为 corrected 并在 notes 中说明。"
+    },
+    {
+      "key": "uranus/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 负号按页面原样保留，页面未给出符号约定。"
+    },
+    {
+      "key": "uranus/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "uranus/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Uranus | 25559 [D] ±4 | 25362 [D] ±7 | 86.8099 [L] ±0.0040 | 1.270 [*] ±0.001 | -0.71833 [C] | 84.016846 [B] | -7.19 [B] | 0.51 [B] | 8.87 [*] | 21.38 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "uranus/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Uranus 19.18916464 0.04725744 0.77263783 313.23810451 170.95427630 74.01692503",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "uranus/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Uranus 19.18916464 0.04725744 0.77263783 313.23810451 170.95427630 74.01692503",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "uranus/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Uranus 19.18916464 0.04725744 0.77263783 313.23810451 170.95427630 74.01692503",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "neptune/meanRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/equatorialRadius",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/mass",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 10^24 kg 仅做小数点移位换算，无舍入。"
+    },
+    {
+      "key": "neptune/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "checkedQuote": "Neptune system | 6836527.100580",
+      "corrections": {
+        "notes": "Value is the 'Neptune system' GM (planet plus satellites) from JPL astro_par; the page prints no planet-only GM for neptune. Record as a system value, not as the planet's own GM."
+      },
+      "comment": "页面标签为 'Neptune system'，是行星加卫星的系统值，页面未给出行星单独 GM。数值本身与页面一致，但不能作为行星自身 GM，已按规则标为 corrected 并在 notes 中说明。"
+    },
+    {
+      "key": "neptune/bulkDensity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/siderealOrbitPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。 页面单位为 y，按 1 y = 365.25 d 换算，结果核对无误。"
+    },
+    {
+      "key": "neptune/geometricAlbedo",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/equatorialGravity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/escapeVelocity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "checkedQuote": "Neptune | 24764 [D] ±15 | 24622 [D] ±19 | 102.4092 [M] ±0.0048 | 1.638 [*] ±0.004 | 0.67125 [C] | 164.79132 [B] | -6.87 [B] | 0.41 [B] | 11.15 [*] | 23.56 [*]",
+      "corrections": {},
+      "comment": "数值、误差与单位与表格一致。引文为该行各单元格以 ' | ' 连接，数值顺序与页面一致。"
+    },
+    {
+      "key": "neptune/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Neptune 30.06992276 0.00859048 1.77004347 -55.12002969 44.96476227 131.78422574",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "neptune/eccentricity",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Neptune 30.06992276 0.00859048 1.77004347 -55.12002969 44.96476227 131.78422574",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    },
+    {
+      "key": "neptune/inclination",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "checkedQuote": "Neptune 30.06992276 0.00859048 1.77004347 -55.12002969 44.96476227 131.78422574",
+      "corrections": {},
+      "comment": "a、e、I 与 Table 1（1800–2050 AD，J2000 平黄道与平春分点）一致。"
+    }
+  ]
+}

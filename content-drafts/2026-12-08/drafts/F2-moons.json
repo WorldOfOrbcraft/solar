@@ -1,0 +1,2276 @@
+{
+  "package": "F2",
+  "writer": "haiku",
+  "items": [
+    {
+      "body": "moon",
+      "parameter": "gm",
+      "value": 4902.8,
+      "uncertainty": 0.001,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Moon (Earth's Moon) | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = DE440; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "moon",
+      "parameter": "meanRadius",
+      "value": 1737.4,
+      "uncertainty": 0.1,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Moon (Earth's Moon) | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "moon",
+      "parameter": "bulkDensity",
+      "value": 3.344,
+      "uncertainty": 0.001,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Moon (Earth's Moon) | 301 | 4902.800 | 0.001 | DE440 | 1737.4 | 0.1 | 1 | 3.344 | 0.001 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "moon",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "gm",
+      "value": 0.0007087,
+      "uncertainty": 6e-07,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = MAR097; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "meanRadius",
+      "value": 11.08,
+      "uncertainty": 0.04,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "bulkDensity",
+      "value": 1.872,
+      "uncertainty": 0.076,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Phobos | 401 | 0.0007087 | 0.0000006 | MAR097 | 11.08 | 0.04 | 1 | 1.872 | 0.076 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "gm",
+      "value": 9.62e-05,
+      "uncertainty": 2.8e-06,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = MAR097; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "meanRadius",
+      "value": 6.2,
+      "uncertainty": 0.24,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "bulkDensity",
+      "value": 1.471,
+      "uncertainty": 0.166,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Deimos | 402 | 0.0000962 | 0.0000028 | MAR097 | 6.2 | 0.24 | 1 | 1.471 | 0.166 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "io",
+      "parameter": "gm",
+      "value": 5959.91547,
+      "uncertainty": 0.00135,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = JUP365; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "io",
+      "parameter": "meanRadius",
+      "value": 1821.49,
+      "uncertainty": 0.5,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "io",
+      "parameter": "bulkDensity",
+      "value": 3.5276,
+      "uncertainty": 0.0029,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Io | 501 | 5959.91547 | 0.00135 | JUP365 | 1821.49 | 0.50 | 1 | 3.5276 | 0.0029 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "io",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "europa",
+      "parameter": "gm",
+      "value": 3202.7121,
+      "uncertainty": 0.00181,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = JUP365; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "europa",
+      "parameter": "meanRadius",
+      "value": 1560.8,
+      "uncertainty": 0.3,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "europa",
+      "parameter": "bulkDensity",
+      "value": 3.013,
+      "uncertainty": 0.0017,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Europa | 502 | 3202.71210 | 0.00181 | JUP365 | 1560.80 | 0.30 | 1 | 3.0130 | 0.0017 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "europa",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "gm",
+      "value": 9887.83275,
+      "uncertainty": 0.00247,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = JUP365; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "meanRadius",
+      "value": 2631.2,
+      "uncertainty": 1.7,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "bulkDensity",
+      "value": 1.9416,
+      "uncertainty": 0.0038,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ganymede | 503 | 9887.83275 | 0.00247 | JUP365 | 2631.20 | 1.70 | 1 | 1.9416 | 0.0038 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "callisto",
+      "parameter": "gm",
+      "value": 7179.2834,
+      "uncertainty": 0.00324,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = JUP365; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "callisto",
+      "parameter": "meanRadius",
+      "value": 2410.3,
+      "uncertainty": 1.5,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "callisto",
+      "parameter": "bulkDensity",
+      "value": 1.834,
+      "uncertainty": 0.0034,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Callisto | 504 | 7179.28340 | 0.00324 | JUP365 | 2410.30 | 1.50 | 1 | 1.8340 | 0.0034 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "callisto",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "gm",
+      "value": 2.50349,
+      "uncertainty": 0.00014,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "meanRadius",
+      "value": 198.2,
+      "uncertainty": 0.4,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "bulkDensity",
+      "value": 1.1501,
+      "uncertainty": 0.007,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Mimas | 601 | 2.50349 | 0.00014 | SAT441 | 198.20 | 0.40 | 1 | 1.1501 | 0.0070 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "gm",
+      "value": 7.21037,
+      "uncertainty": 9e-05,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "meanRadius",
+      "value": 252.1,
+      "uncertainty": 0.2,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "bulkDensity",
+      "value": 1.6097,
+      "uncertainty": 0.0038,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Enceladus | 602 | 7.21037 | 0.00009 | SAT441 | 252.10 | 0.20 | 1 | 1.6097 | 0.0038 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "gm",
+      "value": 41.21353,
+      "uncertainty": 0.00031,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "meanRadius",
+      "value": 531.1,
+      "uncertainty": 0.6,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "bulkDensity",
+      "value": 0.984,
+      "uncertainty": 0.0033,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Tethys | 603 | 41.21353 | 0.00031 | SAT441 | 531.10 | 0.60 | 1 | 0.9840 | 0.0033 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "gm",
+      "value": 73.11607,
+      "uncertainty": 5e-05,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "meanRadius",
+      "value": 561.4,
+      "uncertainty": 0.4,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "bulkDensity",
+      "value": 1.4781,
+      "uncertainty": 0.0032,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Dione | 604 | 73.11607 | 0.00005 | SAT441 | 561.40 | 0.40 | 1 | 1.4781 | 0.0032 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "gm",
+      "value": 153.94175,
+      "uncertainty": 0.00041,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "meanRadius",
+      "value": 763.5,
+      "uncertainty": 0.6,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "bulkDensity",
+      "value": 1.2372,
+      "uncertainty": 0.0029,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Rhea | 605 | 153.94175 | 0.00041 | SAT441 | 763.50 | 0.60 | 1 | 1.2372 | 0.0029 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "titan",
+      "parameter": "gm",
+      "value": 8978.1371,
+      "uncertainty": 0.00025,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "titan",
+      "parameter": "meanRadius",
+      "value": 2574.76,
+      "uncertainty": 0.02,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "titan",
+      "parameter": "bulkDensity",
+      "value": 1.8814,
+      "uncertainty": 0.0001,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titan | 606 | 8978.13710 | 0.00025 | SAT441 | 2574.76 | 0.02 | 1 | 1.8814 | 0.0001 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "titan",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "gm",
+      "value": 120.51511,
+      "uncertainty": 0.00242,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = SAT441; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "meanRadius",
+      "value": 734.3,
+      "uncertainty": 2.8,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "bulkDensity",
+      "value": 1.0887,
+      "uncertainty": 0.0125,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Iapetus | 608 | 120.51511 | 0.00242 | SAT441 | 734.30 | 2.80 | 1 | 1.0887 | 0.0125 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "gm",
+      "value": 4.3,
+      "uncertainty": 0.2,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = URA111; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "meanRadius",
+      "value": 235.8,
+      "uncertainty": 0.7,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "bulkDensity",
+      "value": 1.178,
+      "uncertainty": 0.053,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Miranda | 705 | 4.3 | 0.2 | URA111 | 235.8 | 0.7 | 1 | 1.178 | 0.053 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "gm",
+      "value": 83.5,
+      "uncertainty": 1.4,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = URA111; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "meanRadius",
+      "value": 578.9,
+      "uncertainty": 0.6,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "bulkDensity",
+      "value": 1.539,
+      "uncertainty": 0.026,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Ariel | 701 | 83.5 | 1.4 | URA111 | 578.9 | 0.6 | 1 | 1.539 | 0.026 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "gm",
+      "value": 85.1,
+      "uncertainty": 1.9,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = URA111; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "meanRadius",
+      "value": 584.7,
+      "uncertainty": 2.8,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "bulkDensity",
+      "value": 1.523,
+      "uncertainty": 0.041,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Umbriel | 702 | 85.1 | 1.9 | URA111 | 584.7 | 2.8 | 1 | 1.523 | 0.041 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "gm",
+      "value": 226.9,
+      "uncertainty": 4.1,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = URA111; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "meanRadius",
+      "value": 788.9,
+      "uncertainty": 1.8,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "bulkDensity",
+      "value": 1.653,
+      "uncertainty": 0.032,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Titania | 703 | 226.9 | 4.1 | URA111 | 788.9 | 1.8 | 1 | 1.653 | 0.032 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "gm",
+      "value": 205.3,
+      "uncertainty": 5.8,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = URA111; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "meanRadius",
+      "value": 761.4,
+      "uncertainty": 2.6,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "bulkDensity",
+      "value": 1.664,
+      "uncertainty": 0.05,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Oberon | 704 | 205.3 | 5.8 | URA111 | 761.4 | 2.6 | 1 | 1.664 | 0.050 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "gm",
+      "value": 1428.49546,
+      "uncertainty": 0.61603,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = NEP097; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "meanRadius",
+      "value": 1352.6,
+      "uncertainty": 2.4,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 1 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "bulkDensity",
+      "value": 2.0649,
+      "uncertainty": 0.011,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Triton | 801 | 1428.49546 | 0.61603 | NEP097 | 1352.60 | 2.40 | 1 | 2.0649 | 0.0110 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "gm",
+      "value": 106.1,
+      "uncertainty": 0.3,
+      "unit": "km^3/s^2",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *"
+      },
+      "notes": "Page columns 'GM (km3/s2)': value, sigma, ref. GM ephemeris (ref) = PLU060; page: GM is taken from the specified ephemeris."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "meanRadius",
+      "value": 606.0,
+      "uncertainty": 0.5,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *"
+      },
+      "notes": "Page column 'Mean Radius (km)': value, sigma, ref 2 (page's numbered reference list; ref 1 = Archinal et al. 2018, ref 2 = Nimmo et al. 2017 per the page)."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "bulkDensity",
+      "value": 1.853,
+      "uncertainty": 0.004,
+      "unit": "g/cm^3",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": "Charon | 901 | 106.1 | 0.3 | PLU060 | 606.0 | 0.5 | 2 | 1.853 | 0.004 | *"
+      },
+      "notes": "Page labels this column 'Mean Density (g/cm3)' (ref '*'): derived from the specified GM and Mean Radius; the page defines it as density computed from the sphere volume and the mass. Recorded under the schema name bulkDensity."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "geometricAlbedo",
+      "value": null,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Physical Parameters",
+        "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+        "quote": null
+      },
+      "notes": "Not printed on the JPL SSD satellite physical parameters page (no geometricAlbedo column)."
+    },
+    {
+      "body": "moon",
+      "parameter": "semiMajorAxis",
+      "value": 384400.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 5.16 | 27.322"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris DE405/LE405, frame ecliptic. Inclination is referred to the ecliptic (plane of Earth's orbit, centred on the planet) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "moon",
+      "parameter": "eccentricity",
+      "value": 0.0554,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 5.16 | 27.322"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris DE405/LE405, frame ecliptic. Inclination is referred to the ecliptic (plane of Earth's orbit, centred on the planet) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "moon",
+      "parameter": "inclination",
+      "value": 5.16,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 5.16 | 27.322"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris DE405/LE405, frame ecliptic. Inclination is referred to the ecliptic (plane of Earth's orbit, centred on the planet) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "moon",
+      "parameter": "siderealOrbitPeriod",
+      "value": 27.322,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Moon | 301 | DE405/LE405 | ecliptic | 2000-01-01.5 | 384400. | 0.0554 | 5.16 | 27.322"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris DE405/LE405, frame ecliptic. Inclination is referred to the ecliptic (plane of Earth's orbit, centred on the planet) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "semiMajorAxis",
+      "value": 9375.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 1.1 | 0.3187"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "eccentricity",
+      "value": 0.015,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 1.1 | 0.3187"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "inclination",
+      "value": 1.1,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 1.1 | 0.3187"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:401",
+      "parameter": "siderealOrbitPeriod",
+      "value": 0.3187,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Phobos | 401 | MAR099 | Laplace | 2000-01-01.5 | 9375. | 0.015 | 1.1 | 0.3187"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "semiMajorAxis",
+      "value": 23457.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 1.8 | 1.2625"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "eccentricity",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 1.8 | 1.2625"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "inclination",
+      "value": 1.8,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 1.8 | 1.2625"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:402",
+      "parameter": "siderealOrbitPeriod",
+      "value": 1.2625,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Deimos | 402 | MAR099 | Laplace | 2000-01-01.5 | 23457. | 0.000 | 1.8 | 1.2625"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris MAR099, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "io",
+      "parameter": "semiMajorAxis",
+      "value": 421800.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 0.0 | 1.762732"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "io",
+      "parameter": "eccentricity",
+      "value": 0.004,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 0.0 | 1.762732"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "io",
+      "parameter": "inclination",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 0.0 | 1.762732"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "io",
+      "parameter": "siderealOrbitPeriod",
+      "value": 1.762732,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Io | 501 | JUP365 | Laplace | 2000-01-01.5 | 421800. | 0.004 | 0.0 | 1.762732"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "europa",
+      "parameter": "semiMajorAxis",
+      "value": 671100.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 0.5 | 3.525463"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "europa",
+      "parameter": "eccentricity",
+      "value": 0.009,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 0.5 | 3.525463"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "europa",
+      "parameter": "inclination",
+      "value": 0.5,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 0.5 | 3.525463"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "europa",
+      "parameter": "siderealOrbitPeriod",
+      "value": 3.525463,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Europa | 502 | JUP365 | Laplace | 2000-01-01.5 | 671100. | 0.009 | 0.5 | 3.525463"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "semiMajorAxis",
+      "value": 1070400.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 0.2 | 7.155588"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "eccentricity",
+      "value": 0.001,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 0.2 | 7.155588"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "inclination",
+      "value": 0.2,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 0.2 | 7.155588"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "ganymede",
+      "parameter": "siderealOrbitPeriod",
+      "value": 7.155588,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ganymede | 503 | JUP365 | Laplace | 2000-01-01.5 | 1070400. | 0.001 | 0.2 | 7.155588"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "callisto",
+      "parameter": "semiMajorAxis",
+      "value": 1882700.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 0.3 | 16.690440"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "callisto",
+      "parameter": "eccentricity",
+      "value": 0.007,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 0.3 | 16.690440"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "callisto",
+      "parameter": "inclination",
+      "value": 0.3,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 0.3 | 16.690440"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "callisto",
+      "parameter": "siderealOrbitPeriod",
+      "value": 16.69044,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Callisto | 504 | JUP365 | Laplace | 2000-01-01.5 | 1882700. | 0.007 | 0.3 | 16.690440"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris JUP365, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "semiMajorAxis",
+      "value": 186000.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 1.6 | 0.942422"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "eccentricity",
+      "value": 0.02,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 1.6 | 0.942422"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "inclination",
+      "value": 1.6,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 1.6 | 0.942422"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:601",
+      "parameter": "siderealOrbitPeriod",
+      "value": 0.942422,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Mimas | 601 | SAT441 | Laplace | 2000-01-01.5 | 186000. | 0.020 | 1.6 | 0.942422"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "semiMajorAxis",
+      "value": 238400.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 0.0 | 1.370218"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "eccentricity",
+      "value": 0.005,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 0.0 | 1.370218"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "inclination",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 0.0 | 1.370218"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:602",
+      "parameter": "siderealOrbitPeriod",
+      "value": 1.370218,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Enceladus | 602 | SAT441 | Laplace | 2000-01-01.5 | 238400. | 0.005 | 0.0 | 1.370218"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "semiMajorAxis",
+      "value": 295000.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 1.1 | 1.887802"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "eccentricity",
+      "value": 0.001,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 1.1 | 1.887802"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "inclination",
+      "value": 1.1,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 1.1 | 1.887802"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:603",
+      "parameter": "siderealOrbitPeriod",
+      "value": 1.887802,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Tethys | 603 | SAT441 | Laplace | 2000-01-01.5 | 295000. | 0.001 | 1.1 | 1.887802"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "semiMajorAxis",
+      "value": 377700.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 0.0 | 2.736916"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "eccentricity",
+      "value": 0.002,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 0.0 | 2.736916"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "inclination",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 0.0 | 2.736916"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:604",
+      "parameter": "siderealOrbitPeriod",
+      "value": 2.736916,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Dione | 604 | SAT441 | Laplace | 2000-01-01.5 | 377700. | 0.002 | 0.0 | 2.736916"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "semiMajorAxis",
+      "value": 527200.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 0.3 | 4.517503"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "eccentricity",
+      "value": 0.001,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 0.3 | 4.517503"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "inclination",
+      "value": 0.3,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 0.3 | 4.517503"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:605",
+      "parameter": "siderealOrbitPeriod",
+      "value": 4.517503,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Rhea | 605 | SAT441 | Laplace | 2000-01-01.5 | 527200. | 0.001 | 0.3 | 4.517503"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "titan",
+      "parameter": "semiMajorAxis",
+      "value": 1221900.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 0.3 | 15.945448"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "titan",
+      "parameter": "eccentricity",
+      "value": 0.029,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 0.3 | 15.945448"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "titan",
+      "parameter": "inclination",
+      "value": 0.3,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 0.3 | 15.945448"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "titan",
+      "parameter": "siderealOrbitPeriod",
+      "value": 15.945448,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titan | 606 | SAT441 | Laplace | 2000-01-01.5 | 1221900. | 0.029 | 0.3 | 15.945448"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "semiMajorAxis",
+      "value": 3561700.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 7.6 | 79.331002"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "eccentricity",
+      "value": 0.028,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 7.6 | 79.331002"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "inclination",
+      "value": 7.6,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 7.6 | 79.331002"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:608",
+      "parameter": "siderealOrbitPeriod",
+      "value": 79.331002,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Iapetus | 608 | SAT441 | Laplace | 2000-01-01.5 | 3561700. | 0.028 | 7.6 | 79.331002"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris SAT441, frame Laplace. Inclination is referred to the local Laplace plane (plane in which the satellite's nodal precession is contained, on average) per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "semiMajorAxis",
+      "value": 190929.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 0.0 | 2.520379"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "eccentricity",
+      "value": 0.001,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 0.0 | 2.520379"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "inclination",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 0.0 | 2.520379"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:701",
+      "parameter": "siderealOrbitPeriod",
+      "value": 2.520379,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Ariel | 701 | URA182 | equatorial | 2000-01-01.5 | 190929. | 0.001 | 0.0 | 2.520379"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "semiMajorAxis",
+      "value": 265986.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 0.1 | 4.144177"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "eccentricity",
+      "value": 0.004,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 0.1 | 4.144177"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "inclination",
+      "value": 0.1,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 0.1 | 4.144177"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:702",
+      "parameter": "siderealOrbitPeriod",
+      "value": 4.144177,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Umbriel | 702 | URA182 | equatorial | 2000-01-01.5 | 265986. | 0.004 | 0.1 | 4.144177"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "semiMajorAxis",
+      "value": 436298.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 0.1 | 8.705869"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "eccentricity",
+      "value": 0.002,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 0.1 | 8.705869"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "inclination",
+      "value": 0.1,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 0.1 | 8.705869"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:703",
+      "parameter": "siderealOrbitPeriod",
+      "value": 8.705869,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Titania | 703 | URA182 | equatorial | 2000-01-01.5 | 436298. | 0.002 | 0.1 | 8.705869"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "semiMajorAxis",
+      "value": 583511.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 0.1 | 13.463237"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "eccentricity",
+      "value": 0.002,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 0.1 | 13.463237"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "inclination",
+      "value": 0.1,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 0.1 | 13.463237"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:704",
+      "parameter": "siderealOrbitPeriod",
+      "value": 13.463237,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Oberon | 704 | URA182 | equatorial | 2000-01-01.5 | 583511. | 0.002 | 0.1 | 13.463237"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "semiMajorAxis",
+      "value": 129846.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 4.4 | 1.413479"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "eccentricity",
+      "value": 0.001,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 4.4 | 1.413479"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "inclination",
+      "value": 4.4,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 4.4 | 1.413479"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:705",
+      "parameter": "siderealOrbitPeriod",
+      "value": 1.413479,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Miranda | 705 | URA182 | equatorial | 2000-01-01.5 | 129846. | 0.001 | 4.4 | 1.413479"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris URA182, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "semiMajorAxis",
+      "value": 354800.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 157.3 | 5.8792"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris NEP098, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "eccentricity",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 157.3 | 5.8792"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris NEP098, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "inclination",
+      "value": 157.3,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 157.3 | 5.8792"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris NEP098, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:801",
+      "parameter": "siderealOrbitPeriod",
+      "value": 5.8792,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Triton | 801 | NEP098 | equatorial | 2000-01-01.5 | 354800. | 0.000 | 157.3 | 5.8792"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris NEP098, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "semiMajorAxis",
+      "value": 19600.0,
+      "uncertainty": null,
+      "unit": "km",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 6.387222"
+      },
+      "notes": "Mean semi-major axis (km), planet-centred. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris PLU060, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "eccentricity",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "1",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 6.387222"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris PLU060, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "inclination",
+      "value": 0.0,
+      "uncertainty": null,
+      "unit": "deg",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 6.387222"
+      },
+      "notes": "Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris PLU060, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    },
+    {
+      "body": "naif:901",
+      "parameter": "siderealOrbitPeriod",
+      "value": 6.387222,
+      "uncertainty": null,
+      "unit": "d",
+      "source": {
+        "title": "JPL SSD Planetary Satellite Mean Elements",
+        "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+        "quote": "Charon | 901 | PLU060 | equatorial | 2000-01-01.5 | 19600. | 0.000 | 0.0 | 6.387222"
+      },
+      "notes": "Page column 'P (days)'. Mean orbital elements, epoch 2000-01-01.5 (TDB), ephemeris PLU060, frame equatorial. Inclination is referred to the planet's equatorial plane per the page's Frame column. Page warns: 'These mean orbital parameters are not intended for ephemeris computation.' No printed uncertainty: null."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "moon geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:401 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:402 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "io geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "europa geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "ganymede geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "callisto geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:601 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:602 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:603 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:604 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:605 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "titan geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:608 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:705 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:701 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:702 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:703 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:704 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:801 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    },
+    {
+      "item": "naif:901 geometricAlbedo",
+      "reason": "The JPL SSD Planetary Satellite Physical Parameters page has no geometricAlbedo column; no allowed source opened in this session gave it."
+    }
+  ]
+}

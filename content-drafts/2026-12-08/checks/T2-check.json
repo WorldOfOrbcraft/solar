@@ -1,0 +1,155 @@
+{
+  "package": "T2",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "mariner4-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-077A",
+      "checkedQuote": "The closest approach was 9,846 km from the Martian surface at 01:00:57 UT 15 July 1965 (8:00:57 p.m. EST 14 July).",
+      "corrections": {},
+      "comment": "Date, UT time, distance and the EST time in notes all match the NSSDC record."
+    },
+    {
+      "key": "mariner9-mars",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/mission/mariner-9",
+      "checkedQuote": "At 00:18 UT Nov. 14, 1971, Mariner 9 ignited its main engine for 915.6 seconds to become the first human-made object to enter orbit around another planet.",
+      "corrections": {
+        "timeBasis": "00:18 UT on 14 November 1971 (NASA Science Mariner 9 page); UTC date 1971-11-14",
+        "notes": "NSSDC spacecraft record 1971-051A gives arrival on 14 November 1971 with no time. NASA Science gives orbit insertion at 00:18 UT on 14 Nov 1971. A 13 November figure is a local (Pacific) date for the same event, not the UTC date. NSSDC experiment page 1971-051A-01 returned an error page, so it is not used."
+      },
+      "comment": "Date 1971-11-14 UTC confirmed. The draft's zone-not-stated basis is superseded by the UT time on the NASA page. The 13 Nov vs 14 Nov conflict is resolved in favour of 14 Nov UTC."
+    },
+    {
+      "key": "viking1-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/viking.html",
+      "checkedQuote": "On July 20, 1976 the Viking 1 Lander separated from the Orbiter and touched down at Chryse Planitia",
+      "corrections": {},
+      "comment": "Date confirmed on the cited project page, which gives no time. The 11:53:06 UT value in timeBasis is confirmed on NSSDC Viking 1 Lander record 1975-075C (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1975-075C): 'touched down in western Chryse Planitia ... at 11:53:06 UT'. Citing that record would make the time basis fully traceable."
+    },
+    {
+      "key": "viking2-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/viking.html",
+      "checkedQuote": "The Viking 2 Lander touched down at Utopia Planitia (47.64° N, 134.29° E, planetocentric) on September 3, 1976.",
+      "corrections": {},
+      "comment": "Date 1976-09-03 confirmed on the cited page. The same page says Viking 2 entered Mars orbit on August 7, 1976, so the Aug. 7 figure in the 20th-anniversary text is the orbit-entry date, not the landing. The 22:58:20 UT time is confirmed on NSSDC Viking 2 Lander record 1975-083C: 'at 22:58:20 UT (9:49:05 a.m. local Mars time.)'."
+    },
+    {
+      "key": "pathfinder-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-068A",
+      "checkedQuote": "impacted at 16:56:55 UT (12:56:55 p.m. EDT) on 4 July 1997",
+      "corrections": {},
+      "comment": "Date and UT time match. The page's word 'impacted' describes the airbag-protected touchdown, so kind 'landing' (soft landing) is kept rather than 'impact' (deliberate or end-of-mission impact)."
+    },
+    {
+      "key": "mgs-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A",
+      "checkedQuote": "the Mars Global Surveyor was inserted into an elliptical capture orbit at 01:17 UT 12 September 1997.",
+      "corrections": {},
+      "comment": "Date, UT time and kind (arrival = orbit insertion) match the record."
+    },
+    {
+      "key": "odyssey-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2001-013A",
+      "checkedQuote": "After a seven month cruise the spacecraft reached Mars on 24 October 2001 at 02:26 UT (23 October 10:26 p.m. EDT).",
+      "corrections": {},
+      "comment": "Date and UT time match. The 19.7-minute capture burn in notes is also on the record."
+    },
+    {
+      "key": "mars-express-mars",
+      "verdict": "corrected",
+      "checkedUrl": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Merry_Christmas_from_Mars_br_Mars_Express_enters_orbit_around_the_Red_Planet_br_Contact_awaited_with_Beagle_2_on_the_surface",
+      "checkedQuote": "ESA PR 84-2003. This morning, after a journey lasting 205 days and covering 400 million kilometres, the European Mars Express space probe fired its main engine at 03:47 CET for a 37-minute burn in order to enter an orbit around Mars.",
+      "corrections": {
+        "source.quote": "fired its main engine at 03:47 CET for a 37-minute burn in order to enter an orbit around Mars"
+      },
+      "comment": "Date 2003-12-25 UTC is supported: the release is headed '25 DEC. 2003' (shown as a separate element next to 'ARCHIVE CONTENT:'). 03:47 CET in December is UTC+1, so 02:47 UTC on 25 Dec, as the draft says. The draft quote 'ARCHIVE CONTENT 25 DEC. 2003 publication date' does not appear verbatim (the phrase 'publication date' is not on the page), so the quote is replaced. The timeBasis should say 'dated release heading' rather than 'publication metadata'."
+    },
+    {
+      "key": "spirit-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/mer-spirit/",
+      "checkedQuote": "The entire rover package hit the Martian surface at 20:35 PST Jan. 3, 2004,",
+      "corrections": {},
+      "comment": "20:35 PST on 3 Jan 2004 = 04:35 UTC on 4 Jan 2004. The draft date 2004-01-04 is correct."
+    },
+    {
+      "key": "opportunity-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/mer-opportunity/",
+      "checkedQuote": "The lander, enclosed in the airbags, touched down at 21:05 PST (04:54 UTC)",
+      "corrections": {},
+      "comment": "Quote and printed UTC value match. The page's 21:05 PST on 24 Jan equals 05:05 UTC on 25 Jan, and the printed 04:54 UTC is also on 25 Jan, so the UTC date 2004-01-25 holds either way. The internal conflict is kept in notes."
+    },
+    {
+      "key": "mro-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A",
+      "checkedQuote": "On 10 March 2006 MRO reached Mars and perform a Mars orbit insertion maneuver,",
+      "corrections": {},
+      "comment": "Date 2006-03-10 confirmed. The 21:24 UT value on the record is when the burn-start signal reached Earth, which is on the same UTC date. The NASA mission page key facts also give March 10, 2006."
+    },
+    {
+      "key": "phoenix-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-034A",
+      "checkedQuote": "with landing on Mars on 25 May 2008. Fourteen minutes before touc",
+      "corrections": {},
+      "comment": "Date 2008-05-25 UTC confirmed; the year comes from the record's own 'landing on Mars on 25 May 2008' sentence. The record's touchdown 23:53:44 UT matches the draft. The NASA Science 23:38:38 UT value in notes was not seen in the pages I opened, so that conflict is unverified; the date is unaffected."
+    },
+    {
+      "key": "curiosity-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/resource/curiosity-has-landed/",
+      "checkedQuote": "successfully landed on Mars the evening of Aug. 5 PDT (morning of Aug. 6 EDT).",
+      "corrections": {},
+      "comment": "Evening of 5 Aug PDT is 6 Aug UTC (PDT = UTC-7), so 2012-08-06 is correct. The page also lists August 6, 2012."
+    },
+    {
+      "key": "maven-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://jpl.nasa.gov/news/news.php?release=2014-318",
+      "checkedQuote": "NASA's MAVEN spacecraft successfully entered Mars' orbit at 7:24 p.m. PDT (10:24 p.m. EDT) Sunday, Sept. 21,",
+      "corrections": {},
+      "comment": "7:24 p.m. PDT on 21 Sep 2014 = 02:24 UTC on 22 Sep 2014. The draft date 2014-09-22 UTC is correct. The release dateline is Sept. 21, which is local time."
+    },
+    {
+      "key": "insight-mars",
+      "verdict": "corrected",
+      "checkedUrl": "https://www.nasa.gov/news-release/nasa-insight-lander-arrives-on-martian-surface-to-learn-what-lies-beneath/",
+      "checkedQuote": "The lander touched down Monday, Nov. 26, near Mars’ equator on the western side of a flat, smooth expanse of lava called Elysium Planitia",
+      "corrections": {
+        "source.url": "https://www.nasa.gov/news-release/nasa-insight-lander-arrives-on-martian-surface-to-learn-what-lies-beneath/",
+        "source.quote": "The lander touched down Monday, Nov. 26, near Mars’ equator on the western side of a flat, smooth expanse of lava called Elysium Planitia"
+      },
+      "comment": "Date 2018-11-26 confirmed. The cited JPL URL returned HTTP 202 with an empty body on my fetch, so the same NASA release on nasa.gov was used as the source. The 11:52:59 a.m. PT time in timeBasis is from the NASA Science InSight mission page ('Landed: Nov. 26, 2018, at 11:52:59 a.m. PT'), not from the cited release, which gives 11:52 a.m. PST as the confirmation time."
+    },
+    {
+      "key": "perseverance-mars",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/mars-2020-perseverance/location-map/",
+      "checkedQuote": "NASA’s Perseverance rover landed in Jezero Crater, an area with an ancient delta, on Feb. 18, 2021.",
+      "corrections": {},
+      "comment": "Date confirmed. The page gives no time of day or zone, so timeBasis is correct. The draft used a straight apostrophe; the page uses a curly one (typographic only)."
+    },
+    {
+      "key": "zhurong-mars",
+      "verdict": "corrected",
+      "checkedUrl": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6812005/content.html",
+      "checkedQuote": "The capsule successfully landed at 7:18 am on the southern part of the Utopia Planitia",
+      "corrections": {
+        "date": "2021-05-14",
+        "timeBasis": "07:18 Beijing time (UTC+8) on Saturday 15 May 2021 = 23:18 UTC on 14 May 2021 (CNSA gives no zone; CNSA times are Beijing time per the checker rule)",
+        "source.url": "https://www.cnsa.gov.cn/english/n6465652/n6465653/c6812005/content.html",
+        "source.quote": "The capsule successfully landed at 7:18 am on the southern part of the Utopia Planitia"
+      },
+      "comment": "The draft date 2021-05-15 is the Beijing calendar date, not the UTC date. The CNSA 'Probe makes historic landing on Mars' article gives the landing at 7:18 am on Saturday morning; 15 May 2021 was a Saturday. Converted from Beijing time, that is 23:18 UTC on 14 May, so the UTC date is 2021-05-14. The English page cited in the draft (c6812028) says 'on May 15' with no time and no zone; that is kept in notes as the date as published. The 2021 year and the 2021-05-19 page stamp are confirmed."
+    }
+  ]
+}

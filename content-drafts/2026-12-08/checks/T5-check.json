@@ -1,0 +1,147 @@
+{
+  "package": "T5",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "galileo-gaspra",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/solar-system/asteroids/243-ida/",
+      "checkedQuote": "(The spacecraft flew by another asteroid, Gaspra, on Oct. 29, 1991.)",
+      "corrections": {},
+      "comment": "Date 1991-10-29 matches the cited page. UTC confirmed on PDS NIMS profile https://pds.nasa.gov/ds-view/pds/viewProfile.jsp?dsid=GO-A-NIMS-3-GASPRASPEC-V1.0 : 'closest approach occurring at 22:37:00 on October 29, 1991 UTC', same UTC day. An NSSDC trajectory value of 22:49 UTC (not opened) conflicts on time only, not date."
+    },
+    {
+      "key": "galileo-ida",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/solar-system/asteroids/243-ida/",
+      "checkedQuote": "On Aug. 28, 1993, NASA's Galileo spacecraft flew by Ida",
+      "corrections": {},
+      "comment": "Date matches. UTC time confirmed on NSSDC https://nssdc.gsfc.nasa.gov/nmc/dataset/display.action?id=PSSB-00552 : 'closest approach occurring at 16:52:04 on August 28, 1993 UTC', same UTC date. Draft timeBasis could now cite this, but the date is unchanged."
+    },
+    {
+      "key": "near-shoemaker-mathilde",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/mission/near/near_mathilde.html",
+      "checkedQuote": "on Friday, 27 June 1997 at 12:56 UTC (8:56 AM EDT)",
+      "corrections": {},
+      "comment": "Date, UTC time and quote match. newTarget designation '253 Mathilde' confirmed on same page ('NEAR Flyby of Asteroid 253 Mathilde'). Chinese name 玛蒂尔德 is a transliteration not checked against an allowed source."
+    },
+    {
+      "key": "near-shoemaker-eros-orbit",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-008A",
+      "checkedQuote": "Orbit insertion around Eros occurred on 14 February 2000 at 15:33 UT (10:33 AM EST)",
+      "corrections": {},
+      "comment": "Date 2000-02-14 and 15:33 UT match; UTC equals UT here."
+    },
+    {
+      "key": "near-shoemaker-eros-landing",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/near-shoemaker/",
+      "checkedQuote": "Feb. 12, 2001: NEAR touched down on Eros",
+      "corrections": {},
+      "comment": "Date 2001-02-12 UTC confirmed. Page also says 'on Feb. 12, 2001, at 19:44 UT'. NSSDC display.action?id=1996-008A says '12 February 2001 at 20:01:52 UT (3:01:52 p.m. EST)'. Both on the same UTC date; the draft keeps both times and selects neither, as its notes say."
+    },
+    {
+      "key": "hayabusa-itokawa",
+      "verdict": "pass",
+      "checkedUrl": "https://www.isas.jaxa.jp/e/snews/2005/0912.shtml",
+      "checkedQuote": "Hayabusa arrived Itokawa on 10:00 am, 12 Sep (JST: Japanese Standard Time).",
+      "corrections": {},
+      "comment": "Quote matches. 10:00 JST on 12 Sep 2005 = 01:00 UTC on 2005-09-12; draft date and timeBasis are correct."
+    },
+    {
+      "key": "hayabusa-sample-return",
+      "verdict": "pass",
+      "checkedUrl": "https://global.jaxa.jp/press/2010/06/20100614_hayabusa_e.html",
+      "checkedQuote": "reentered the atmosphere at 10:51 p.m. on June 13th, 2010 (JST).",
+      "corrections": {},
+      "comment": "Quote matches. 22:51 JST on 13 Jun 2010 = 13:51 UTC on 2010-06-13; draft date and timeBasis are correct. Separation at 7:51 p.m. JST also matches the page."
+    },
+    {
+      "key": "dawn-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-043A",
+      "checkedQuote": "Launch from Cape Canaveral on a Delta 2 (7925-H) took place on 27 September at 11:34 UT",
+      "corrections": {},
+      "comment": "Date and 11:34 UT match. UTC date 2007-09-27 is correct."
+    },
+    {
+      "key": "dawn-end",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/dawn/toolkit/end-of-mission/",
+      "checkedQuote": "they will officially end Dawn’s mission on Nov. 1, 2018.",
+      "corrections": {},
+      "comment": "Date matches the official end-of-mission date. The page gives no clock time or zone. The NASA release https://www.nasa.gov/news-release/nasas-dawn-mission-to-asteroid-belt-comes-to-end/ says missed DSN sessions on Oct. 31 and Nov. 1, so last contact may fall on Oct. 31 PDT. I found no allowed source with a UTC last-contact time. Date kept as published; the timeBasis stays 'date as published, zone not stated'."
+    },
+    {
+      "key": "hayabusa2-ryugu",
+      "verdict": "pass",
+      "checkedUrl": "https://www.hayabusa2.jaxa.jp/en/news/",
+      "checkedQuote": "On June 27, 2018 at 09:35 JST, Hayabusa2 finally arrived at its destination for exploration; asteroid Ryugu.",
+      "corrections": {},
+      "comment": "Quote matches. 09:35 JST on 27 Jun 2018 = 00:35 UTC on 2018-06-27; draft date and timeBasis are correct."
+    },
+    {
+      "key": "hayabusa2-sample-return",
+      "verdict": "corrected",
+      "checkedUrl": "https://global.jaxa.jp/projects/sas/hayabusa2/topics.html",
+      "checkedQuote": "Hayabusa2 re-entry capsule re-entered the atmosphere at around 2:28 a.m. on December 6, 2020 (JST).",
+      "corrections": {
+        "date": "2020-12-05",
+        "timeBasis": "converted from JST: re-entry at around 2:28 a.m. JST on 2020-12-06 = 17:28 UTC on 2020-12-05",
+        "source.url": "https://global.jaxa.jp/projects/sas/hayabusa2/topics.html",
+        "source.quote": "Hayabusa2 re-entry capsule re-entered the atmosphere at around 2:28 a.m. on December 6, 2020 (JST)."
+      },
+      "comment": "The draft date 2020-12-06 is the JST calendar date. The capsule re-entered at 02:28 JST on 6 Dec, which is 17:28 UTC on 5 Dec. Sample capsule reaching Earth falls on 2020-12-05 UTC. Recovery sighting at 4:47 JST and the 02:29 JST fireball (https://www.hayabusa2.jaxa.jp/en/topics/20201206_fireball/) are consistent. The draft gap for this item is now closed by JAXA's own time."
+    },
+    {
+      "key": "osiris-rex-bennu-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://www.nasa.gov/solar-system/osiris-rex-arrives-at-bennu/",
+      "checkedQuote": "arrived at its destination, asteroid Bennu, on Monday, Dec. 3, 2018.",
+      "corrections": {},
+      "comment": "Date matches. The NASA live-coverage release https://www.nasa.gov/news-release/nasa-provides-live-coverage-of-spacecraft-arrival-at-asteroid-that-may-have-answers-to-the-origin-of-our-solar-system/ says the rendezvous was scheduled for 'Monday, Dec. 3 at approximately noon EST' (about 17:00 UTC, same UTC date). No allowed source gives the actual arrival minute. newTarget designation '101955 Bennu' is confirmed at https://science.nasa.gov/solar-system/asteroids/101955-bennu/facts/."
+    },
+    {
+      "key": "osiris-rex-bennu-sample",
+      "verdict": "pass",
+      "checkedUrl": "https://www.nasa.gov/solar-system/osiris-rex-tags-surface-of-asteroid-bennu/",
+      "checkedQuote": "The team on Earth received confirmation at 6:08 p.m. EDT that successful touchdown occurred.",
+      "corrections": {},
+      "comment": "Quote matches and the UTC date 2020-10-20 is correct. The draft's 22:08 UTC conversion is the time confirmation reached Earth, not the touchdown instant; the touchdown was earlier but on the same UTC day. The timeBasis wording could be clearer, but the date is correct. 'Captured on Oct. 20, 2020' also matches."
+    },
+    {
+      "key": "osiris-rex-sample-return",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/blogs/osiris-rex/2023/09/24/capsule-containing-asteroid-bennu-sample-has-landed/",
+      "checkedQuote": "touched down on the Department of Defense's Utah Test and Training Range at 10:52 a.m. EDT (8:52 a.m. MDT).",
+      "corrections": {},
+      "comment": "Quote matches. 10:52 EDT on 24 Sep 2023 = 14:52 UTC on 2023-09-24; draft date and timeBasis are correct. EDT and MDT figures are consistent."
+    },
+    {
+      "key": "dart-dimorphos",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/dart/",
+      "checkedQuote": "On Sept. 26, 2022, DART impacted the asteroid moonlet Dimorphos, a small body just 530 feet (160 meters) in diameter.",
+      "corrections": {},
+      "comment": "Date matches. The impact time is confirmed on https://science.nasa.gov/solar-system/asteroids/didymos/ : 'The spacecraft struck Dimorphos at 7:14 p.m. EDT on Sept. 26, 2022', which is 23:14 UTC on the same date. The draft's timeBasis could cite this, but the date is unchanged. Target asteroid:65803 (Didymos system) is on the site list."
+    },
+    {
+      "key": "lucy-dinkinesh",
+      "verdict": "pass",
+      "checkedUrl": "https://www.nasa.gov/image-article/nasas-lucy-spacecraft-discovers-2nd-asteroid-during-dinkinesh-flyby/",
+      "checkedQuote": "On Nov. 1, NASA's Lucy spacecraft flew by not just its first asteroid, but its first two.",
+      "corrections": {},
+      "comment": "Quote matches (curly apostrophe is a typographic difference only). The page gives 'within a minute of closest approach' at 1655 UTC on Nov. 1, 2023, so the UTC date 2023-11-01 is correct. Draft correctly does not use the image time as the event time."
+    },
+    {
+      "key": "psyche-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://www.jpl.nasa.gov/news/nasas-psyche-spacecraft-optical-comms-demo-en-route-to-asteroid/",
+      "checkedQuote": "Psyche successfully launched at 10:19 a.m. EDT Friday",
+      "corrections": {},
+      "comment": "Quote matches. 10:19 EDT on Fri 13 Oct 2023 = 14:19 UTC on 2023-10-13; draft date and timeBasis are correct. Release is datelined Oct. 13, 2023."
+    }
+  ]
+}

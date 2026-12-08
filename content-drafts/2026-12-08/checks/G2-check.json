@@ -1,0 +1,196 @@
+{
+  "package": "G2",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "olympus-mons",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4453",
+      "checkedQuote": "<th>Center Latitude</th> <td> 18.40 &deg; </td> </tr> <tr class=\"geometry geom-4453 cs-6\"> <th>Center Longitude</th> <td> 226.00 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 18.40 &deg; </td> </tr> <tr class=\"geometry geom-4453 cs-6\"> <th>Center Longitude</th> <td> 226.00 &deg;"
+      },
+      "comment": "Feature 4453 = 'Olympus Mons', Target Mars, Feature Type 'Mons, montes', Approval Date 1973 (Adopted by IAU). Centre lat 18.40, centre lon 226.00 (east-positive), diameter 648.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 4453; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (18.40 / 226.00 / 648.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: 18.65 / 226.20 / 610.13 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Mons' is a shortened form of the page's 'Mons, montes'. Chinese: 奥林波斯山 is the established name."
+    },
+    {
+      "key": "valles-marineris",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6288",
+      "checkedQuote": "<th>Center Latitude</th> <td> -13.74 &deg; </td> </tr> <tr class=\"geometry geom-6288 cs-6\"> <th>Center Longitude</th> <td> 300.80 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -13.74 &deg; </td> </tr> <tr class=\"geometry geom-6288 cs-6\"> <th>Center Longitude</th> <td> 300.80 &deg;"
+      },
+      "comment": "Feature 6288 = 'Valles Marineris', Target Mars, Feature Type 'Vallis, valles', Approval Date 1973 (Adopted by IAU). Centre lat -13.74, centre lon 300.80 (east-positive), diameter 3769.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 6288; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (-13.74 / 300.80 / 3769.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -14.01 / 301.41 / 3761.28 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 水手峡谷 is the established name."
+    },
+    {
+      "key": "hellas-planitia",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2432",
+      "checkedQuote": "<th>Center Latitude</th> <td> -42.66 &deg; </td> </tr> <tr class=\"geometry geom-2432 cs-6\"> <th>Center Longitude</th> <td> 70.00 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -42.66 &deg; </td> </tr> <tr class=\"geometry geom-2432 cs-6\"> <th>Center Longitude</th> <td> 70.00 &deg;"
+      },
+      "comment": "Feature 2432 = 'Hellas Planitia', Target Mars, Feature Type 'Planitia, planitiae', Approval Date 1973 (Adopted by IAU). Centre lat -42.66, centre lon 70.00 (east-positive), diameter 2200.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 2432; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (-42.66 / 70.00 / 2200.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -42.43 / 70.50 / 2299.16 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Planitia' is a shortened form of the page's 'Planitia, planitiae'. Chinese: 赫拉斯平原 is the established name."
+    },
+    {
+      "key": "argyre-planitia",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/371",
+      "checkedQuote": "<th>Center Latitude</th> <td> -49.67 &deg; </td> </tr> <tr class=\"geometry geom-371 cs-6\"> <th>Center Longitude</th> <td> 316.00 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -49.67 &deg; </td> </tr> <tr class=\"geometry geom-371 cs-6\"> <th>Center Longitude</th> <td> 316.00 &deg;"
+      },
+      "comment": "Feature 371 = 'Argyre Planitia', Target Mars, Feature Type 'Planitia, planitiae', Approval Date 1973 (Adopted by IAU). Centre lat -49.67, centre lon 316.00 (east-positive), diameter 800.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 371; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (-49.67 / 316.00 / 800.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -49.84 / 316.69 / 892.93 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Planitia' is a shortened form of the page's 'Planitia, planitiae'. Chinese: 阿吉雷平原 is a plausible transliteration (阿吉瑞 also appears)."
+    },
+    {
+      "key": "utopia-planitia",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6260",
+      "checkedQuote": "<th>Center Latitude</th> <td> 49.67 &deg; </td> </tr> <tr class=\"geometry geom-6260 cs-6\"> <th>Center Longitude</th> <td> 118.00 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 49.67 &deg; </td> </tr> <tr class=\"geometry geom-6260 cs-6\"> <th>Center Longitude</th> <td> 118.00 &deg;"
+      },
+      "comment": "Feature 6260 = 'Utopia Planitia', Target Mars, Feature Type 'Planitia, planitiae', Approval Date 1973 (Adopted by IAU). Centre lat 49.67, centre lon 118.00 (east-positive), diameter 3200.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 6260; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (49.67 / 118.00 / 3200.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: 46.74 / 117.52 / 3560.45 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Planitia' is a shortened form of the page's 'Planitia, planitiae'. Chinese: 乌托邦平原 is the established name."
+    },
+    {
+      "key": "tharsis-montes",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/5948",
+      "checkedQuote": "<th>Center Latitude</th> <td> 1.19 &deg; </td> </tr> <tr class=\"geometry geom-5948 cs-6\"> <th>Center Longitude</th> <td> 247.50 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 1.19 &deg; </td> </tr> <tr class=\"geometry geom-5948 cs-6\"> <th>Center Longitude</th> <td> 247.50 &deg;"
+      },
+      "comment": "Feature 5948 = 'Tharsis Montes', Target Mars, Feature Type 'Mons, montes', Approval Date 1973 (Adopted by IAU). Centre lat 1.19, centre lon 247.50 (east-positive), diameter 1840.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 5948; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (1.19 / 247.50 / 1840.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: 1.57 / 247.42 / 2058.91 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 塔尔西斯山脉 is a sensible translation."
+    },
+    {
+      "key": "arsia-mons",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/394",
+      "checkedQuote": "<th>Center Latitude</th> <td> -8.30 &deg; </td> </tr> <tr class=\"geometry geom-394 cs-6\"> <th>Center Longitude</th> <td> 238.90 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -8.30 &deg; </td> </tr> <tr class=\"geometry geom-394 cs-6\"> <th>Center Longitude</th> <td> 238.90 &deg;"
+      },
+      "comment": "Feature 394 = 'Arsia Mons', Target Mars, Feature Type 'Mons, montes', Approval Date 1973 (Adopted by IAU). Centre lat -8.30, centre lon 238.90 (east-positive), diameter 475.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 394; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (-8.30 / 238.90 / 475.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -8.26 / 239.91 / 470.00 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 阿尔西亚山 is a sensible transliteration."
+    },
+    {
+      "key": "elysium-mons",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1783",
+      "checkedQuote": "<th>Center Latitude</th> <td> 24.74 &deg; </td> </tr> <tr class=\"geometry geom-1783 cs-6\"> <th>Center Longitude</th> <td> 146.90 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 24.74 &deg; </td> </tr> <tr class=\"geometry geom-1783 cs-6\"> <th>Center Longitude</th> <td> 146.90 &deg;"
+      },
+      "comment": "Feature 1783 = 'Elysium Mons', Target Mars, Feature Type 'Mons, montes', Approval Date 1973 (Adopted by IAU). Centre lat 24.74, centre lon 146.90 (east-positive), diameter 410.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 1783; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (24.74 / 146.90 / 410.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: 25.02 / 147.21 / 401.00 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 埃律西昂山 is the established name."
+    },
+    {
+      "key": "gale-crater",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2071",
+      "checkedQuote": "<th>Center Latitude</th> <td> -5.44 &deg; </td> </tr> <tr class=\"geometry geom-2071 cs-6\"> <th>Center Longitude</th> <td> 137.70 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -5.44 &deg; </td> </tr> <tr class=\"geometry geom-2071 cs-6\"> <th>Center Longitude</th> <td> 137.70 &deg;"
+      },
+      "comment": "Feature 2071 = 'Gale', Target Mars, Feature Type 'Crater, craters', Approval Date 1991 (Adopted by IAU). Centre lat -5.44, centre lon 137.70 (east-positive), diameter 155.30 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 2071; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (-5.44 / 137.70 / 155.30 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -5.37 / 137.81 / 154.08 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Crater' is a shortened form of the page's 'Crater, craters'. Chinese: 盖尔撞击坑 is a sensible transliteration."
+    },
+    {
+      "key": "jezero-crater",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14300",
+      "checkedQuote": "<th>Center Latitude</th> <td> 18.41 &deg; </td> </tr> <tr class=\"geometry geom-24765 cs-6\"> <th>Center Longitude</th> <td> 77.69 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 18.41 &deg; </td> </tr> <tr class=\"geometry geom-24765 cs-6\"> <th>Center Longitude</th> <td> 77.69 &deg;"
+      },
+      "comment": "Feature 14300 = 'Jezero', Target Mars, Feature Type 'Crater, craters', Approval Date Jul 25, 2007 (Adopted by IAU). Centre lat 18.41, centre lon 77.69 (east-positive), diameter 47.52 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom n/a; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.1 cs-6 (18.41 / 77.69 / 47.52 km), which is the page's default-selected control net. Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Crater' is a shortened form of the page's 'Crater, craters'. Chinese: 杰泽罗撞击坑 is a sensible transliteration."
+    },
+    {
+      "key": "chryse-planitia",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1203",
+      "checkedQuote": "<th>Center Latitude</th> <td> 26.73 &deg; </td> </tr> <tr class=\"geometry geom-1203 cs-6\"> <th>Center Longitude</th> <td> 320.00 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 26.73 &deg; </td> </tr> <tr class=\"geometry geom-1203 cs-6\"> <th>Center Longitude</th> <td> 320.00 &deg;"
+      },
+      "comment": "Feature 1203 = 'Chryse Planitia', Target Mars, Feature Type 'Planitia, planitiae', Approval Date 1973 (Adopted by IAU). Centre lat 26.73, centre lon 320.00 (east-positive), diameter 1700.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 1203; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (26.73 / 320.00 / 1700.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: 28.43 / 319.69 / 1542.44 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Planitia' is a shortened form of the page's 'Planitia, planitiae'. Chinese: 克律塞平原 is the established name."
+    },
+    {
+      "key": "meridiani-planum",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3854",
+      "checkedQuote": "<th>Center Latitude</th> <td> 0.20 &deg; </td> </tr> <tr class=\"geometry geom-3854 cs-6\"> <th>Center Longitude</th> <td> 357.50 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 0.20 &deg; </td> </tr> <tr class=\"geometry geom-3854 cs-6\"> <th>Center Longitude</th> <td> 357.50 &deg;"
+      },
+      "comment": "Feature 3854 = 'Meridiani Planum', Target Mars, Feature Type 'Planum, plana', Approval Date 2003 (Adopted by IAU). Centre lat 0.20, centre lon 357.50 (east-positive), diameter 1100.00 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom 3854; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.0 cs-6 (0.20 / 357.50 / 1100.00 km), the MDIM 2.0 set, which is NOT the page's default-selected control net (MDIM 2.1: -0.04 / 356.86 / 1058.53 km). Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Planum' is a shortened form of the page's 'Planum, plana'. Chinese: 子午线高原 is the established name."
+    },
+    {
+      "key": "gusev-crater",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2289",
+      "checkedQuote": "<th>Center Latitude</th> <td> -14.53 &deg; </td> </tr> <tr class=\"geometry geom-24161 cs-6\"> <th>Center Longitude</th> <td> 175.52 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -14.53 &deg; </td> </tr> <tr class=\"geometry geom-24161 cs-6\"> <th>Center Longitude</th> <td> 175.52 &deg;"
+      },
+      "comment": "Feature 2289 = 'Gusev', Target Mars, Feature Type 'Crater, craters', Approval Date 1976 (Adopted by IAU). Centre lat -14.53, centre lon 175.52 (east-positive), diameter 158.12 km all match the planetocentric +East set. Page prints 2 control nets (MDIM 2.0 geom n/a; MDIM 2.1) x 2 coordinate sets. cs-6 'Planetocentric, +East, 0 - 360' is the planetocentric +East set (the one the page displays). cs-7 has the same centre values with longitude = 360 - east (west-positive, not used). Draft used MDIM 2.1 cs-6 (-14.53 / 175.52 / 158.12 km), which is the page's default-selected control net. Draft's 'first printed set' rule and the lead's control-net choice need a decision (see summary). Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Crater' is a shortened form of the page's 'Crater, craters'. Chinese: 古谢夫撞击坑 is a sensible transliteration."
+    },
+    {
+      "key": "maxwell-montes",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3766",
+      "checkedQuote": "<th>Center Latitude</th> <td> 65.20 &deg; </td> </tr> <tr class=\"geometry geom-3766 cs-6\"> <th>Center Longitude</th> <td> 3.30 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 65.20 &deg; </td> </tr> <tr class=\"geometry geom-3766 cs-6\"> <th>Center Longitude</th> <td> 3.30 &deg;"
+      },
+      "comment": "Feature 3766 = 'Maxwell Montes', Target Venus, Feature Type 'Mons, montes', Approval Date 1979 (Adopted by IAU). Centre lat 65.20, centre lon 3.30 (east-positive), diameter 797.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 麦克斯韦山脉 is a sensible transliteration."
+    },
+    {
+      "key": "ishtar-terra",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2733",
+      "checkedQuote": "<th>Center Latitude</th> <td> 70.40 &deg; </td> </tr> <tr class=\"geometry geom-2733 cs-6\"> <th>Center Longitude</th> <td> 27.50 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 70.40 &deg; </td> </tr> <tr class=\"geometry geom-2733 cs-6\"> <th>Center Longitude</th> <td> 27.50 &deg;"
+      },
+      "comment": "Feature 2733 = 'Ishtar Terra', Target Venus, Feature Type 'Terra, terrae', Approval Date 1979 (Adopted by IAU). Centre lat 70.40, centre lon 27.50 (east-positive), diameter 5610.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 伊什塔尔地 is a sensible transliteration."
+    },
+    {
+      "key": "aphrodite-terra",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/317",
+      "checkedQuote": "<th>Center Latitude</th> <td> -5.80 &deg; </td> </tr> <tr class=\"geometry geom-317 cs-6\"> <th>Center Longitude</th> <td> 104.80 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> -5.80 &deg; </td> </tr> <tr class=\"geometry geom-317 cs-6\"> <th>Center Longitude</th> <td> 104.80 &deg;"
+      },
+      "comment": "Feature 317 = 'Aphrodite Terra', Target Venus, Feature Type 'Terra, terrae', Approval Date 1979 (Adopted by IAU). Centre lat -5.80, centre lon 104.80 (east-positive), diameter 10000.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 阿佛洛狄忒地 is a sensible transliteration."
+    },
+    {
+      "key": "maat-mons",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3550",
+      "checkedQuote": "<th>Center Latitude</th> <td> 0.50 &deg; </td> </tr> <tr class=\"geometry geom-3550 cs-6\"> <th>Center Longitude</th> <td> 194.60 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 0.50 &deg; </td> </tr> <tr class=\"geometry geom-3550 cs-6\"> <th>Center Longitude</th> <td> 194.60 &deg;"
+      },
+      "comment": "Feature 3550 = 'Maat Mons', Target Venus, Feature Type 'Mons, montes', Approval Date 1982 (Adopted by IAU). Centre lat 0.50, centre lon 194.60 (east-positive), diameter 395.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Chinese: 玛阿特山 is a sensible transliteration."
+    },
+    {
+      "key": "beta-regio",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/721",
+      "checkedQuote": "<th>Center Latitude</th> <td> 25.30 &deg; </td> </tr> <tr class=\"geometry geom-721 cs-6\"> <th>Center Longitude</th> <td> 282.80 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 25.30 &deg; </td> </tr> <tr class=\"geometry geom-721 cs-6\"> <th>Center Longitude</th> <td> 282.80 &deg;"
+      },
+      "comment": "Feature 721 = 'Beta Regio', Target Venus, Feature Type 'Regio, regiones', Approval Date 1979 (Adopted by IAU). Centre lat 25.30, centre lon 282.80 (east-positive), diameter 2869.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Regio' is a shortened form of the page's 'Regio, regiones'. Chinese: 贝塔区 is a sensible transliteration."
+    },
+    {
+      "key": "mead-crater",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3787",
+      "checkedQuote": "<th>Center Latitude</th> <td> 12.50 &deg; </td> </tr> <tr class=\"geometry geom-3787 cs-6\"> <th>Center Longitude</th> <td> 57.20 &deg;",
+      "corrections": {
+        "source.quote": "<th>Center Latitude</th> <td> 12.50 &deg; </td> </tr> <tr class=\"geometry geom-3787 cs-6\"> <th>Center Longitude</th> <td> 57.20 &deg;"
+      },
+      "comment": "Feature 3787 = 'Mead', Target Venus, Feature Type 'Crater, craters', Approval Date 1991 (Adopted by IAU). Centre lat 12.50, centre lon 57.20 (east-positive), diameter 270.00 km all match the planetocentric +East set. Page prints a single geometry set, cs-6 'Planetocentric, +East, 0 - 360' (the planetocentric +East set); the draft used it.  Draft quote was a pipe-table rendering that does not appear on the page; replaced with the verbatim HTML excerpt. Draft featureType 'Crater' is a shortened form of the page's 'Crater, craters'. Chinese: 米德撞击坑 is a sensible transliteration."
+    }
+  ]
+}

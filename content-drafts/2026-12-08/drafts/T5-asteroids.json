@@ -1,0 +1,324 @@
+{
+  "package": "T5",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "galileo-gaspra",
+      "date": "1991-10-29",
+      "kind": "flyby",
+      "title": { "en": "Galileo flies by asteroid Gaspra", "zh": "伽利略号飞掠小行星加斯普拉" },
+      "target": "asteroid:951",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "source": {
+        "title": "NASA Science · 243 Ida (page also states the Gaspra flyby)",
+        "url": "https://science.nasa.gov/solar-system/asteroids/243-ida/",
+        "quote": "The spacecraft flew by another asteroid, Gaspra, on Oct. 29, 1991."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The date is taken from the NASA Science Ida page, which mentions the Gaspra flyby. The NSSDC Galileo trajectory pages (displayTrajectory.action?id=1989-084B and display.action?id=1989-084B) returned an error page when fetched, so no clock time is recorded. Search snippets that were not opened gave closest-approach times of 22:37 UTC and 22:49 UTC; these are unverified and not used."
+    },
+    {
+      "id": "galileo-ida",
+      "date": "1993-08-28",
+      "kind": "flyby",
+      "title": { "en": "Galileo flies by asteroid Ida", "zh": "伽利略号飞掠小行星艾达" },
+      "target": "asteroid:243",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "source": {
+        "title": "NASA Science · 243 Ida",
+        "url": "https://science.nasa.gov/solar-system/asteroids/243-ida/",
+        "quote": "On Aug. 28, 1993, NASA's Galileo spacecraft flew by Ida"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The page gives no clock time for closest approach."
+    },
+    {
+      "id": "near-shoemaker-mathilde",
+      "date": "1997-06-27",
+      "kind": "flyby",
+      "title": { "en": "NEAR Shoemaker flies by asteroid Mathilde", "zh": "NEAR 舒梅克号飞掠小行星玛蒂尔德" },
+      "target": "new",
+      "newTarget": {
+        "id": "mathilde",
+        "type": "asteroid",
+        "en": "Mathilde",
+        "zh": "253 玛蒂尔德",
+        "designation": "253 Mathilde"
+      },
+      "mission": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "spacecraft": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "source": {
+        "title": "NSSDC · NEAR flyby of Asteroid 253 Mathilde",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/mission/near/near_mathilde.html",
+        "quote": "on Friday, 27 June 1997 at 12:56 UTC (8:56 AM EDT)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Mathilde is not on the site target list, so target is new. The NSSDC trajectory page (displayTrajectory.action?id=1996-008A) agrees: 'Closest approach time (UTC): 1997-06-27 12:56:00'. Chinese name is a translation: 玛蒂尔德 (253 Mathilde)."
+    },
+    {
+      "id": "near-shoemaker-eros-orbit",
+      "date": "2000-02-14",
+      "kind": "arrival",
+      "title": { "en": "NEAR Shoemaker enters orbit around Eros", "zh": "NEAR 舒梅克号进入爱神星轨道" },
+      "target": "asteroid:433",
+      "mission": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "spacecraft": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "source": {
+        "title": "NSSDC · NEAR Shoemaker spacecraft details",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-008A",
+        "quote": "Orbit insertion around Eros occurred on 14 February 2000 at 15:33 UT (10:33 AM EST)."
+      },
+      "timeBasis": "UT stated by source",
+      "notes": "The NSSDC mission page near_eros_2.html gives the same time: 'At 15:33 UT (10:33 a.m. EST) on 14 February 2000'."
+    },
+    {
+      "id": "near-shoemaker-eros-landing",
+      "date": "2001-02-12",
+      "kind": "landing",
+      "title": { "en": "NEAR Shoemaker touches down on Eros", "zh": "NEAR 舒梅克号在爱神星着陆" },
+      "target": "asteroid:433",
+      "mission": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "spacecraft": { "id": "near-shoemaker", "en": "NEAR Shoemaker", "zh": "NEAR 舒梅克号" },
+      "source": {
+        "title": "NASA Science · NEAR Shoemaker mission page",
+        "url": "https://science.nasa.gov/mission/near-shoemaker/",
+        "quote": "Feb. 12, 2001: NEAR touched down on Eros"
+      },
+      "timeBasis": "UT; the two official sources give different times, see notes",
+      "notes": "Both sources give the date 2001-02-12 in UT. NASA Science mission page: 'on Feb. 12, 2001, at 19:44 UT.' NSSDC spacecraft page (display.action?id=1996-008A): '12 February 2001 at 20:01:52 UT (3:01:52 p.m. EST)'. The two times are kept here and neither is selected. The NSSDC page describes this as the first spacecraft touchdown on an asteroid."
+    },
+    {
+      "id": "hayabusa-itokawa",
+      "date": "2005-09-12",
+      "kind": "arrival",
+      "title": { "en": "Hayabusa arrives at asteroid Itokawa", "zh": "隼鸟号抵达小行星糸川" },
+      "target": "asteroid:25143",
+      "mission": { "id": "hayabusa", "en": "Hayabusa", "zh": "隼鸟号" },
+      "spacecraft": { "id": "hayabusa", "en": "Hayabusa", "zh": "隼鸟号" },
+      "source": {
+        "title": "ISAS/JAXA news 2005/09/12",
+        "url": "https://www.isas.jaxa.jp/e/snews/2005/0912.shtml",
+        "quote": "Hayabusa arrived Itokawa on 10:00 am, 12 Sep (JST: Japanese Standard Time)."
+      },
+      "timeBasis": "converted from JST: 10:00 JST = 01:00 UTC on 2005-09-12",
+      "notes": "Chinese name 糸川 is a translation of Itokawa; Chinese name for the mission 隼鸟号 is a translation of Hayabusa."
+    },
+    {
+      "id": "hayabusa-sample-return",
+      "date": "2010-06-13",
+      "kind": "sample-return",
+      "title": { "en": "Hayabusa sample capsule returns to Earth", "zh": "隼鸟号采样舱返回地球" },
+      "target": "asteroid:25143",
+      "mission": { "id": "hayabusa", "en": "Hayabusa", "zh": "隼鸟号" },
+      "spacecraft": { "id": "hayabusa", "en": "Hayabusa", "zh": "隼鸟号" },
+      "source": {
+        "title": "JAXA press release, 14 June 2010",
+        "url": "https://global.jaxa.jp/press/2010/06/20100614_hayabusa_e.html",
+        "quote": "reentered the atmosphere at 10:51 p.m. on June 13th, 2010 (JST)."
+      },
+      "timeBasis": "converted from JST: 22:51 JST = 13:51 UTC on 2010-06-13",
+      "notes": "The capsule came down in the Woomera Prohibited Area, South Australia. The same JAXA release says the capsule was separated at 7:51 p.m. JST."
+    },
+    {
+      "id": "dawn-launch",
+      "date": "2007-09-27",
+      "kind": "launch",
+      "title": { "en": "Dawn launches", "zh": "黎明号发射升空" },
+      "target": "earth",
+      "mission": { "id": "dawn", "en": "Dawn", "zh": "黎明号" },
+      "spacecraft": { "id": "dawn", "en": "Dawn", "zh": "黎明号" },
+      "source": {
+        "title": "NSSDC · Dawn spacecraft details (2007-043A)",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-043A",
+        "quote": "Launch from Cape Canaveral on a Delta 2 (7925-H) took place on 27 September at 11:34 UT"
+      },
+      "timeBasis": "UT stated by source",
+      "notes": "The JPL launch release (https://www.jpl.nasa.gov/news/dawn-spacecraft-successfully-launched/) gives 7:34 a.m. Eastern Time on 27 September, consistent with 11:34 UT. A search snippet that was not opened cites a 12:34 UT time in a SPACEWARN bulletin; this is unverified and not used."
+    },
+    {
+      "id": "dawn-end",
+      "date": "2018-11-01",
+      "kind": "end",
+      "title": { "en": "Dawn ends its mission", "zh": "黎明号任务结束" },
+      "target": "ceres",
+      "mission": { "id": "dawn", "en": "Dawn", "zh": "黎明号" },
+      "spacecraft": { "id": "dawn", "en": "Dawn", "zh": "黎明号" },
+      "source": {
+        "title": "NASA Science · Dawn end of mission",
+        "url": "https://science.nasa.gov/mission/dawn/toolkit/end-of-mission/",
+        "quote": "they will officially end Dawn's mission on Nov. 1, 2018."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The spacecraft remains in orbit around Ceres. The JPL end-of-mission release is datelined Nov. 1, 2018."
+    },
+    {
+      "id": "hayabusa2-ryugu",
+      "date": "2018-06-27",
+      "kind": "arrival",
+      "title": { "en": "Hayabusa2 arrives at asteroid Ryugu", "zh": "隼鸟 2 号抵达小行星龙宫" },
+      "target": "asteroid:162173",
+      "mission": { "id": "hayabusa2", "en": "Hayabusa2", "zh": "隼鸟 2 号" },
+      "spacecraft": { "id": "hayabusa2", "en": "Hayabusa2", "zh": "隼鸟 2 号" },
+      "source": {
+        "title": "Hayabusa2 project news (JAXA)",
+        "url": "https://www.hayabusa2.jaxa.jp/en/news/",
+        "quote": "On June 27, 2018 at 09:35 JST, Hayabusa2 finally arrived at its destination for exploration; asteroid Ryugu."
+      },
+      "timeBasis": "converted from JST: 09:35 JST = 00:35 UTC on 2018-06-27",
+      "notes": "The JAXA Hayabusa2 topics page (https://global.jaxa.jp/projects/sat/hayabusa2/topics.html) gives the same time: 'The arrival time was 9:35 am JST on June 27, 2018.'"
+    },
+    {
+      "id": "hayabusa2-sample-return",
+      "date": "2020-12-06",
+      "kind": "sample-return",
+      "title": { "en": "Hayabusa2 sample capsule returns to Earth", "zh": "隼鸟 2 号采样舱返回地球" },
+      "target": "asteroid:162173",
+      "mission": { "id": "hayabusa2", "en": "Hayabusa2", "zh": "隼鸟 2 号" },
+      "spacecraft": { "id": "hayabusa2", "en": "Hayabusa2", "zh": "隼鸟 2 号" },
+      "source": {
+        "title": "JAXA Cosmos · Helping to bring an asteroid home",
+        "url": "https://cosmos.isas.jaxa.jp/helping-to-bring-an-asteroid-home/",
+        "quote": "when it landed in Australia on December 6, 2020"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The fetched pages give no re-entry or landing clock time or zone, so a UTC date may differ from 2020-12-06. JAXA's 8 December 2020 press release (global.jaxa.jp/press/2020/12/20201208-1_e.html) reports the capsule's arrival at the JAXA Sagamihara campus at 11:27 JST, not the return itself. See gaps."
+    },
+    {
+      "id": "osiris-rex-bennu-arrival",
+      "date": "2018-12-03",
+      "kind": "arrival",
+      "title": { "en": "OSIRIS-REx arrives at asteroid Bennu", "zh": "奥西里斯-REx 号抵达小行星贝努" },
+      "target": "new",
+      "newTarget": {
+        "id": "bennu",
+        "type": "asteroid",
+        "en": "Bennu",
+        "zh": "101955 贝努",
+        "designation": "101955 Bennu"
+      },
+      "mission": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "spacecraft": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "source": {
+        "title": "NASA · OSIRIS-REx arrives at Bennu",
+        "url": "https://www.nasa.gov/solar-system/osiris-rex-arrives-at-bennu/",
+        "quote": "arrived at its destination, asteroid Bennu, on Monday, Dec. 3, 2018."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Bennu is not on the site target list, so target is new. The page gives no time of day. Chinese name 贝努 is a translation."
+    },
+    {
+      "id": "osiris-rex-bennu-sample",
+      "date": "2020-10-20",
+      "kind": "landing",
+      "title": { "en": "OSIRIS-REx touches down on Bennu to collect a sample", "zh": "奥西里斯-REx 号触碰贝努采集样本" },
+      "target": "new",
+      "newTarget": {
+        "id": "bennu",
+        "type": "asteroid",
+        "en": "Bennu",
+        "zh": "101955 贝努",
+        "designation": "101955 Bennu"
+      },
+      "mission": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "spacecraft": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "source": {
+        "title": "NASA · OSIRIS-REx TAGs surface of asteroid Bennu",
+        "url": "https://www.nasa.gov/solar-system/osiris-rex-tags-surface-of-asteroid-bennu/",
+        "quote": "The team on Earth received confirmation at 6:08 p.m. EDT that successful touchdown occurred."
+      },
+      "timeBasis": "converted from EDT: 6:08 p.m. EDT = 22:08 UTC on 2020-10-20",
+      "notes": "This is a Touch-and-Go (TAG) sample collection. The source describes it as a touchdown, so kind is landing. The 6:08 p.m. EDT figure is when the team received confirmation on Earth, not the touchdown instant; the source does not give the touchdown time. The source notes the sample collection was 'Captured on Oct. 20, 2020'."
+    },
+    {
+      "id": "osiris-rex-sample-return",
+      "date": "2023-09-24",
+      "kind": "sample-return",
+      "title": { "en": "OSIRIS-REx sample capsule returns to Earth", "zh": "奥西里斯-REx 号采样舱返回地球" },
+      "target": "new",
+      "newTarget": {
+        "id": "bennu",
+        "type": "asteroid",
+        "en": "Bennu",
+        "zh": "101955 贝努",
+        "designation": "101955 Bennu"
+      },
+      "mission": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "spacecraft": { "id": "osiris-rex", "en": "OSIRIS-REx", "zh": "奥西里斯-REx 号" },
+      "source": {
+        "title": "NASA Science blog · Capsule containing asteroid Bennu sample has landed",
+        "url": "https://science.nasa.gov/blogs/osiris-rex/2023/09/24/capsule-containing-asteroid-bennu-sample-has-landed/",
+        "quote": "touched down on the Department of Defense's Utah Test and Training Range at 10:52 a.m. EDT (8:52 a.m. MDT)."
+      },
+      "timeBasis": "converted from EDT: 10:52 a.m. EDT = 14:52 UTC on 2023-09-24",
+      "notes": "The capsule landed on the Utah Test and Training Range near Salt Lake City. The NASA news release (nasas-first-asteroid-sample-has-landed-now-secure-in-clean-room) gives the same time: '10:52 a.m. EDT'."
+    },
+    {
+      "id": "dart-dimorphos",
+      "date": "2022-09-26",
+      "kind": "impact",
+      "title": { "en": "DART impacts Dimorphos", "zh": "DART 号撞击迪莫弗斯" },
+      "target": "asteroid:65803",
+      "mission": { "id": "dart", "en": "DART", "zh": "DART 号" },
+      "spacecraft": { "id": "dart", "en": "DART", "zh": "DART 号" },
+      "source": {
+        "title": "NASA Science · Double Asteroid Redirection Test (DART)",
+        "url": "https://science.nasa.gov/mission/dart/",
+        "quote": "On Sept. 26, 2022, DART impacted the asteroid moonlet Dimorphos, a small body just 530 feet (160 meters) in diameter."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Dimorphos is the moon (moonlet) of the Didymos system; the page says: 'It orbits a larger, 2,560-foot (780-meter) asteroid called Didymos.' The target is therefore the Didymos system, asteroid:65803. The impact clock time (7:14 p.m. EDT) appears in a search snippet that was not confirmed on a fetched page, so it is not used. Chinese name 迪莫弗斯 for Dimorphos and 迪迪摩斯 for Didymos are translations."
+    },
+    {
+      "id": "lucy-dinkinesh",
+      "date": "2023-11-01",
+      "kind": "flyby",
+      "title": { "en": "Lucy flies by asteroid Dinkinesh", "zh": "露西号飞掠小行星迪基内什" },
+      "target": "asteroid:152830",
+      "mission": { "id": "lucy", "en": "Lucy", "zh": "露西号" },
+      "spacecraft": { "id": "lucy", "en": "Lucy", "zh": "露西号" },
+      "source": {
+        "title": "NASA · Lucy spacecraft discovers 2nd asteroid during Dinkinesh flyby",
+        "url": "https://www.nasa.gov/image-article/nasas-lucy-spacecraft-discovers-2nd-asteroid-during-dinkinesh-flyby/",
+        "quote": "On Nov. 1, NASA's Lucy spacecraft flew by not just its first asteroid, but its first two."
+      },
+      "timeBasis": "date as published; the page gives 1655 UTC for an image taken near closest approach",
+      "notes": "The page says: 'This image was taken at 12:55 p.m. EDT (1655 UTC) Nov. 1, 2023, within a minute of closest approach.' That time is for an image, not stated as the closest-approach time, so it is not used as the event time. The Chinese name 迪基内什 is a translation."
+    },
+    {
+      "id": "psyche-launch",
+      "date": "2023-10-13",
+      "kind": "launch",
+      "title": { "en": "Psyche launches", "zh": "灵神星号发射升空" },
+      "target": "earth",
+      "mission": { "id": "psyche", "en": "Psyche", "zh": "灵神星号" },
+      "spacecraft": { "id": "psyche", "en": "Psyche", "zh": "灵神星号" },
+      "source": {
+        "title": "JPL news · NASA's Psyche spacecraft, optical comms demo en route to asteroid",
+        "url": "https://www.jpl.nasa.gov/news/nasas-psyche-spacecraft-optical-comms-demo-en-route-to-asteroid/",
+        "quote": "Psyche successfully launched at 10:19 a.m. EDT Friday"
+      },
+      "timeBasis": "converted from EDT: 10:19 a.m. EDT = 14:19 UTC on 2023-10-13",
+      "notes": "The NASA Psyche launch windows page (https://science.nasa.gov/mission/psyche/launch-windows/) lists 10/13/2023 as 10:19 a.m. ET and 14:19:43 UTC. The JPL release is datelined Oct. 13, 2023. The target is earth because this is a launch."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Hayabusa2 sample capsule return: clock time and UTC date",
+      "reason": "Fetched JAXA and JAXA Cosmos pages give only 'December 6, 2020' with no re-entry or landing time or zone. The JAXA 8 December release gives the Sagamihara arrival time, not the return. A UTC date may differ from 2020-12-06."
+    },
+    {
+      "item": "OSIRIS-REx arrival at Bennu: time of day and zone",
+      "reason": "NASA pages give only 'Monday, Dec. 3, 2018' with no time or zone."
+    },
+    {
+      "item": "DART impact: clock time",
+      "reason": "Fetched NASA pages give only 'Sept. 26, 2022'. The 7:14 p.m. EDT time seen in a search snippet was not confirmed on a page that was opened."
+    },
+    {
+      "item": "Galileo Gaspra flyby: closest-approach time and distance",
+      "reason": "NSSDC Galileo trajectory pages returned an error page when fetched. The date is taken from a sentence on the NASA Science Ida page, which gives no time."
+    }
+  ]
+}

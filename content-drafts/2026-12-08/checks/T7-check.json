@@ -1,0 +1,142 @@
+{
+  "package": "T7",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "herschel-uranus",
+      "verdict": "corrected",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/uranusfact.html",
+      "checkedQuote": "Discoverer: William Herschel / Discovery Date: 13 March 1781",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1781-03-13 and discoverer William Herschel match the NSSDC fact sheet. The page gives no time or zone, so timeBasis must be 'date as published, zone not stated' per README rule 4."
+    },
+    {
+      "key": "galle-neptune",
+      "verdict": "corrected",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "checkedQuote": "Discoverer: Johann Gottfried Galle (based on predictions by John Couch Adams and Urbain Leverrier) / Discovery Date: 23 September 1846",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1846-09-23 and discoverer Galle match. No time or zone is given on the page, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "galilei-io",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+      "checkedQuote": "Io was discovered on Jan. 8, 1610, by Galileo Galilei.",
+      "corrections": {
+        "date": "1610-01-08",
+        "source.url": "https://science.nasa.gov/jupiter/jupiter-moons/io/facts/",
+        "timeBasis": "date as published, zone not stated"
+      },
+      "comment": "The NASA Io facts page gives a full date, 'Jan. 8, 1610' (Julian/Gregorian not stated; year-day given as published). It is allowed NASA source. The draft cited the Callisto page, which gives only the year for Io, so the source URL is corrected too. Discoverer Galileo Galilei matches."
+    },
+    {
+      "key": "galilei-europa",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://science.nasa.gov/jupiter/jupiter-moons/europa/",
+      "checkedQuote": "(no discovery date on the page; Jupiter moons overview: 'first observed by the astronomer Galileo Galilei in 1610')",
+      "corrections": {},
+      "comment": "No day found. The Europa facts URL (/europa/facts/) returns 404; the Europa page gives no discovery date; the NASA Jupiter moons overview gives 1610 only; JPL SSD gives 1610 only. Date stays null and the item will be removed."
+    },
+    {
+      "key": "galilei-ganymede",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/",
+      "checkedQuote": "Ganymede was discovered by Italian astronomer Galileo Galilei on Jan. 7, 1610.",
+      "corrections": {
+        "date": "1610-01-07",
+        "source.url": "https://science.nasa.gov/jupiter/jupiter-moons/ganymede/facts/",
+        "timeBasis": "date as published, zone not stated"
+      },
+      "comment": "The NASA Ganymede facts page gives 'Jan. 7, 1610'. Callisto's own page gives year only, so the draft's source is replaced with the Ganymede facts page. Discoverer Galileo Galilei matches."
+    },
+    {
+      "key": "galilei-callisto",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+      "checkedQuote": "Callisto was discovered Jan. 7, 1610, by Italian scientist Galileo Galilei along with Jupiter’s three other largest moons: Ganymede, Europa and Io.",
+      "corrections": {
+        "date": "1610-01-07",
+        "source.url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+        "timeBasis": "date as published, zone not stated"
+      },
+      "comment": "The NASA Callisto facts page gives 'Jan. 7, 1610'. The draft cited /callisto/ (the non-facts page), which gives only the year; the facts URL is the correct source. Discoverer Galileo Galilei matches."
+    },
+    {
+      "key": "huygens-titan",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/saturn/moons/titan/facts/",
+      "checkedQuote": "Dutch astronomer Christiaan Huygens discovered Titan on March 25, 1655.",
+      "corrections": {
+        "date": "1655-03-25",
+        "source.url": "https://science.nasa.gov/saturn/moons/titan/facts/",
+        "timeBasis": "date as published, zone not stated"
+      },
+      "comment": "The NASA Titan facts page gives 'March 25, 1655'. The draft cited the non-facts Titan page (no date) and JPL SSD (year only). Discoverer Christiaan Huygens matches. Also note: id 'huygens-titan' is the same id as the existing landing event in README's example; the lead should rename this item before merge."
+    },
+    {
+      "key": "hall-phobos",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/mars/moons/phobos/",
+      "checkedQuote": "Phobos was discovered on Aug. 17, 1877 by Asaph Hall.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1877-08-17 and discoverer Asaph Hall match the NASA page and the JPL year. The page gives no time or zone, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "hall-deimos",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/mars/moons/deimos/",
+      "checkedQuote": "Deimos was discovered on Aug. 11, 1877 by Asaph Hall.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1877-08-11 and discoverer Asaph Hall match. No time or zone on the page, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "lassell-triton",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/neptune/moons/triton/",
+      "checkedQuote": "Triton was discovered on Oct. 10, 1846 by British astronomer William Lassell, just 17 days after Neptune itself was discovered.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1846-10-10, discoverer William Lassell and the quote match. No time or zone on the page, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "christy-charon",
+      "verdict": "unverifiable",
+      "checkedUrl": "https://science.nasa.gov/dwarf-planets/pluto/moons/charon/",
+      "checkedQuote": "Charon was discovered in June 1978 by James Christy and Robert Harrington at the U.S. Naval Observatory in Flagstaff, Arizona",
+      "corrections": {},
+      "comment": "Only a month is given (June 1978). The /charon/facts/ URL returns 404. JPL SSD gives 'S/1978 P1 1978 J.W. Christy' (year only). No full date on an allowed source, so the date stays null. Discoverer differs: NASA names James Christy and Robert Harrington; JPL names J.W. Christy alone. Both are kept in notes, as the draft already does."
+    },
+    {
+      "key": "herschel-enceladus",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/saturn/moons/enceladus/",
+      "checkedQuote": "British astronomer William Herschel spotted Enceladus orbiting Saturn on Aug. 28, 1789.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1789-08-28 and discoverer William Herschel match the NASA page. No time or zone is given, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "herschel-mimas",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/saturn/moons/mimas/",
+      "checkedQuote": "Mimas was discovered on Sept. 17, 1789, by English astronomer William Herschel, using his 40-foot reflector telescope.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1789-09-17 and discoverer William Herschel match. No time or zone is given, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "kuiper-miranda",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/uranus/moons/miranda/",
+      "checkedQuote": "Miranda was discovered in telescopic photos of the Uranian system by Gerard P. Kuiper on Feb. 16, 1948 at the McDonald Observatory in western Texas.",
+      "corrections": { "timeBasis": "date as published, zone not stated" },
+      "comment": "Date 1948-02-16 and discoverer Gerard P. Kuiper match. No time or zone is given, so timeBasis must be 'date as published, zone not stated'."
+    },
+    {
+      "key": "brown-eris",
+      "verdict": "corrected",
+      "checkedUrl": "https://science.nasa.gov/dwarf-planets/eris/",
+      "checkedQuote": "Eris was discovered on Jan. 5, 2005, from data obtained on Oct. 21, 2003, during a Palomar Observatory survey of the outer solar system by Mike Brown",
+      "corrections": { "date": "2005-01-05" },
+      "comment": "NASA states the discovery date as Jan. 5, 2005. 21 Oct 2003 is the date of the observation data, which the draft used on the lead's instruction. The source does not call 2003-10-21 the discovery date, so the lead should decide whether an observation date belongs in a 'discovery' date field. Discoverers Mike Brown, Chad Trujillo and David Rabinowitz match; the page gives no time zone, so the existing timeBasis is correct."
+    }
+  ]
+}

@@ -1,0 +1,362 @@
+{
+  "package": "G2",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "olympus-mons",
+      "body": "mars",
+      "name": { "en": "Olympus Mons", "zh": "奥林波斯山" },
+      "featureType": "Mons",
+      "lat": 18.4,
+      "lonEast": 226,
+      "diameterKm": 648,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Olympus Mons",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4453",
+        "quote": "| Center Latitude | 18.40 ° | | Center Longitude | 226.00 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 18.65, Center Longitude 226.20, Diameter 610.13 km. Two further sets give Center Longitude 134.00 and 133.80 and are not used. Diameter is as printed for the first set."
+    },
+    {
+      "id": "valles-marineris",
+      "body": "mars",
+      "name": { "en": "Valles Marineris", "zh": "水手峡谷" },
+      "featureType": "Vallis, valles",
+      "lat": -13.74,
+      "lonEast": 300.8,
+      "diameterKm": 3769,
+      "approvalYear": 1973,
+      "origin": "General name of the canyon system, honouring the scientific team of the Mariner 9 programme.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Valles Marineris",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/6288",
+        "quote": "| Center Latitude | -13.74 ° | | Center Longitude | 300.80 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -14.01, Center Longitude 301.41, Diameter 3761.28 km. Zh name is a translation."
+    },
+    {
+      "id": "hellas-planitia",
+      "body": "mars",
+      "name": { "en": "Hellas Planitia", "zh": "赫拉斯平原" },
+      "featureType": "Planitia",
+      "lat": -42.66,
+      "lonEast": 70,
+      "diameterKm": 2200,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Hellas Planitia",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2432",
+        "quote": "| Center Latitude | -42.66 ° | | Center Longitude | 70.00 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -42.43, Center Longitude 70.50, Diameter 2299.16 km. Zh name is a translation."
+    },
+    {
+      "id": "argyre-planitia",
+      "body": "mars",
+      "name": { "en": "Argyre Planitia", "zh": "阿吉雷平原" },
+      "featureType": "Planitia",
+      "lat": -49.67,
+      "lonEast": 316,
+      "diameterKm": 800,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Argyre Planitia",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/371",
+        "quote": "| Center Latitude | -49.67 ° | | Center Longitude | 316.00 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -49.84, Center Longitude 316.69, Diameter 892.93 km, which may be the more precise listing. Zh name is a translation."
+    },
+    {
+      "id": "utopia-planitia",
+      "body": "mars",
+      "name": { "en": "Utopia Planitia", "zh": "乌托邦平原" },
+      "featureType": "Planitia",
+      "lat": 49.67,
+      "lonEast": 118,
+      "diameterKm": 3200,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Utopia Planitia",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/6260",
+        "quote": "| Center Latitude | 49.67 ° | | Center Longitude | 118.00 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 46.74, Center Longitude 117.52, Diameter 3560.45 km."
+    },
+    {
+      "id": "tharsis-montes",
+      "body": "mars",
+      "name": { "en": "Tharsis Montes", "zh": "塔尔西斯山脉" },
+      "featureType": "Mons, montes",
+      "lat": 1.19,
+      "lonEast": 247.5,
+      "diameterKm": 1840,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Tharsis Montes",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/5948",
+        "quote": "| Center Latitude | 1.19 ° | | Center Longitude | 247.50 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 1.57, Center Longitude 247.42, Diameter 2058.91 km. The two sets disagree and the lead should choose. Zh name is a translation."
+    },
+    {
+      "id": "arsia-mons",
+      "body": "mars",
+      "name": { "en": "Arsia Mons", "zh": "阿尔西亚山" },
+      "featureType": "Mons, montes",
+      "lat": -8.3,
+      "lonEast": 238.9,
+      "diameterKm": 475,
+      "approvalYear": 1973,
+      "origin": "From Arsia Silva, a classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Arsia Mons",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/394",
+        "quote": "| Center Latitude | -8.30 ° | | Center Longitude | 238.90 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -8.26, Center Longitude 239.91, Diameter 470.00 km. Zh name is a translation."
+    },
+    {
+      "id": "elysium-mons",
+      "body": "mars",
+      "name": { "en": "Elysium Mons", "zh": "埃律西昂山" },
+      "featureType": "Mons, montes",
+      "lat": 24.74,
+      "lonEast": 146.9,
+      "diameterKm": 410,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Elysium Mons",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1783",
+        "quote": "| Center Latitude | 24.74 ° | | Center Longitude | 146.90 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 25.02, Center Longitude 147.21, Diameter 401.00 km. Zh name is a translation."
+    },
+    {
+      "id": "gale-crater",
+      "body": "mars",
+      "name": { "en": "Gale (crater)", "zh": "盖尔撞击坑" },
+      "featureType": "Crater",
+      "lat": -5.44,
+      "lonEast": 137.7,
+      "diameterKm": 155.3,
+      "approvalYear": 1991,
+      "origin": "Named for Walter F. Gale, Australian astronomer (1865-1945).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Gale",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2071",
+        "quote": "| Center Latitude | -5.44 ° | | Center Longitude | 137.70 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -5.37, Center Longitude 137.81, Diameter 154.08 km."
+    },
+    {
+      "id": "jezero-crater",
+      "body": "mars",
+      "name": { "en": "Jezero (crater)", "zh": "杰泽罗撞击坑" },
+      "featureType": "Crater",
+      "lat": 18.41,
+      "lonEast": 77.69,
+      "diameterKm": 47.52,
+      "approvalYear": 2007,
+      "origin": "Named after a town in Bosnia-Herzegovina.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Jezero",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/14300",
+        "quote": "| Center Latitude | 18.41 ° | | Center Longitude | 77.69 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 18.21, Center Longitude 77.62, Diameter 49.00 km. Approval date printed as Jul 25, 2007; approvalYear uses 2007. Zh name is a translation."
+    },
+    {
+      "id": "chryse-planitia",
+      "body": "mars",
+      "name": { "en": "Chryse Planitia", "zh": "克律塞平原" },
+      "featureType": "Planitia",
+      "lat": 26.73,
+      "lonEast": 320,
+      "diameterKm": 1700,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Chryse Planitia",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1203",
+        "quote": "| Center Latitude | 26.73 ° | | Center Longitude | 320.00 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude 28.43, Center Longitude 319.69, Diameter 1542.44 km. Zh name is a translation."
+    },
+    {
+      "id": "meridiani-planum",
+      "body": "mars",
+      "name": { "en": "Meridiani Planum", "zh": "子午线高原" },
+      "featureType": "Planum",
+      "lat": 0.2,
+      "lonEast": 357.5,
+      "diameterKm": 1100,
+      "approvalYear": 2003,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Meridiani Planum",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3854",
+        "quote": "| Center Latitude | 0.20 ° | | Center Longitude | 357.50 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -0.04, Center Longitude 356.86, Diameter 1058.53 km. Zh name is a translation."
+    },
+    {
+      "id": "gusev-crater",
+      "body": "mars",
+      "name": { "en": "Gusev (crater)", "zh": "古谢夫撞击坑" },
+      "featureType": "Crater",
+      "lat": -14.53,
+      "lonEast": 175.52,
+      "diameterKm": 158.12,
+      "approvalYear": 1976,
+      "origin": "Named for Matvei M., Russian astronomer (1826-1866).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Gusev",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2289",
+        "quote": "| Center Latitude | -14.53 ° | | Center Longitude | 175.52 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Page prints four centre sets; the first printed set is used. Another printed set gives Center Latitude -14.53, Center Longitude 175.40, Diameter 166.00 km. Zh name is a translation."
+    },
+    {
+      "id": "maxwell-montes",
+      "body": "venus",
+      "name": { "en": "Maxwell Montes", "zh": "麦克斯韦山脉" },
+      "featureType": "Mons, montes",
+      "lat": 65.2,
+      "lonEast": 3.3,
+      "diameterKm": 797,
+      "approvalYear": 1979,
+      "origin": "Named for James C. Maxwell, British physicist (1831-1879).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Maxwell Montes",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3766",
+        "quote": "| Center Latitude | 65.20 ° | | Center Longitude | 3.30 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    },
+    {
+      "id": "ishtar-terra",
+      "body": "venus",
+      "name": { "en": "Ishtar Terra", "zh": "伊什塔尔地" },
+      "featureType": "Terra, terrae",
+      "lat": 70.4,
+      "lonEast": 27.5,
+      "diameterKm": 5610,
+      "approvalYear": 1979,
+      "origin": "Babylonian goddess of love.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Ishtar Terra",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2733",
+        "quote": "| Center Latitude | 70.40 ° | | Center Longitude | 27.50 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    },
+    {
+      "id": "aphrodite-terra",
+      "body": "venus",
+      "name": { "en": "Aphrodite Terra", "zh": "阿佛洛狄忒地" },
+      "featureType": "Terra, terrae",
+      "lat": -5.8,
+      "lonEast": 104.8,
+      "diameterKm": 10000,
+      "approvalYear": 1979,
+      "origin": "Greek goddess of love.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Aphrodite Terra",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/317",
+        "quote": "| Center Latitude | -5.80 ° | | Center Longitude | 104.80 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    },
+    {
+      "id": "maat-mons",
+      "body": "venus",
+      "name": { "en": "Maat Mons", "zh": "玛阿特山" },
+      "featureType": "Mons, montes",
+      "lat": 0.5,
+      "lonEast": 194.6,
+      "diameterKm": 395,
+      "approvalYear": 1982,
+      "origin": "Ancient Egyptian goddess of truth and justice.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Maat Mons",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3550",
+        "quote": "| Center Latitude | 0.50 ° | | Center Longitude | 194.60 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    },
+    {
+      "id": "beta-regio",
+      "body": "venus",
+      "name": { "en": "Beta Regio", "zh": "贝塔区" },
+      "featureType": "Regio, regiones",
+      "lat": 25.3,
+      "lonEast": 282.8,
+      "diameterKm": 2869,
+      "approvalYear": 1979,
+      "origin": "Second letter of the Greek alphabet.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Beta Regio",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/721",
+        "quote": "| Center Latitude | 25.30 ° | | Center Longitude | 282.80 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    },
+    {
+      "id": "mead-crater",
+      "body": "venus",
+      "name": { "en": "Mead (crater)", "zh": "米德撞击坑" },
+      "featureType": "Crater",
+      "lat": 12.5,
+      "lonEast": 57.2,
+      "diameterKm": 270,
+      "approvalYear": 1991,
+      "origin": "Named for Margaret Mead, American anthropologist (1901-1978).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Mead",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3787",
+        "quote": "| Center Latitude | 12.50 ° | | Center Longitude | 57.20 ° |"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "notes": "Single centre set printed. Zh name is a translation."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Gazetteer search pages (SearchResults?target=...)",
+      "reason": "Every SearchResults request returned HTTP 500 in this session. Feature numbers were found by web search and each Feature page was then opened directly and read; search snippets were not used as values."
+    },
+    {
+      "item": "Choice of centre set for multi-set features (Mars items with four printed sets)",
+      "reason": "The Gazetteer prints several centre sets per feature without labels for control network. The first printed set is used for lat/lonEast/diameterKm; alternates are in notes. The lead should confirm the rule, especially Tharsis Montes (two sets disagree strongly) and Argyre Planitia (800 km vs 892.93 km)."
+    },
+    {
+      "item": "Chinese names (zh) for all items",
+      "reason": "These are translations. I did not find an established Chinese name in an allowed source for these features, so they need checking by a Chinese-speaking reviewer. Only 奥林波斯山 was taken from the schema example."
+    }
+  ]
+}

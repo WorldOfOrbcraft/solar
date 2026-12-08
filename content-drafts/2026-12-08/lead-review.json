@@ -1,0 +1,182 @@
+{
+  "batch": "2026-12-08",
+  "names": {
+    "mission:deep-impact": {
+      "en": "Deep Impact / EPOXI",
+      "zh": "深度撞击号／EPOXI"
+    },
+    "mission:dart": {
+      "en": "DART",
+      "zh": "双小行星重定向测试（DART）"
+    },
+    "spacecraft:dart": {
+      "en": "DART",
+      "zh": "DART 撞击器"
+    },
+    "mission:venus-express": {
+      "en": "Venus Express",
+      "zh": "金星快车号"
+    },
+    "spacecraft:venus-express": {
+      "en": "Venus Express",
+      "zh": "金星快车号"
+    },
+    "spacecraft:maven": {
+      "en": "MAVEN",
+      "zh": "MAVEN 探测器"
+    },
+    "mission:maven": {
+      "en": "MAVEN",
+      "zh": "火星大气与挥发物演化任务（MAVEN）"
+    },
+    "mission:juice": {
+      "en": "JUICE",
+      "zh": "木星冰卫星探测器（JUICE）"
+    },
+    "spacecraft:juice": {
+      "en": "JUICE",
+      "zh": "木星冰卫星探测器（JUICE）"
+    },
+    "mission:pioneer-venus": {
+      "en": "Pioneer Venus",
+      "zh": "先驱者金星计划"
+    },
+    "spacecraft:galileo-probe": {
+      "en": "Galileo atmospheric probe",
+      "zh": "伽利略号大气探测器"
+    },
+    "spacecraft:mariner4": {
+      "en": "Mariner 4",
+      "zh": "水手 4 号"
+    },
+    "spacecraft:mariner9": {
+      "en": "Mariner 9",
+      "zh": "水手 9 号"
+    }
+  },
+  "decisions": {
+    "T1:magellan-end": {
+      "set": {
+        "title": {
+          "en": "Magellan loses signal as its mission ends",
+          "zh": "麦哲伦号失去信号，任务结束"
+        }
+      },
+      "reason": "Source gives loss of signal on 12 Oct 1994 and presumed loss on 13 Oct; the title states what the date records."
+    },
+    "T3:luna2-moon": {
+      "exclude": true,
+      "reason": "Two NSSDC pages disagree (lunar timeline lists 12 Sep 1959, the Soviet missions page 14 Sep 1959 ~07:30 UT) and the NSSDC spacecraft record could not be read; impact date left unresolved."
+    },
+    "T4:galileo-probe-jupiter": {
+      "set": {
+        "kind": "entry",
+        "title": {
+          "en": "Galileo's probe enters Jupiter's atmosphere",
+          "zh": "伽利略号大气探测器进入木星大气层"
+        }
+      },
+      "reason": "Atmospheric entry probe, not a deliberate impact."
+    },
+    "T4:galileo-end": {
+      "set": {
+        "kind": "entry",
+        "title": {
+          "en": "Galileo ends its mission by entering Jupiter's atmosphere",
+          "zh": "伽利略号坠入木星大气层，结束任务"
+        }
+      },
+      "reason": "Planned plunge into the atmosphere."
+    },
+    "T4:cassini-saturn-atmosphere": {
+      "set": {
+        "kind": "entry"
+      },
+      "reason": "Planned plunge into Saturn's atmosphere."
+    },
+    "F1:mars/gm": {
+      "exclude": true,
+      "reason": "JPL astro_par prints only the Mars system GM (planet plus moons)."
+    },
+    "F1:jupiter/gm": {
+      "exclude": true,
+      "reason": "JPL astro_par prints only the Jupiter system GM (planet plus moons)."
+    },
+    "F1:saturn/gm": {
+      "exclude": true,
+      "reason": "JPL astro_par prints only the Saturn system GM (planet plus moons)."
+    },
+    "F1:uranus/gm": {
+      "exclude": true,
+      "reason": "JPL astro_par prints only the Uranus system GM (planet plus moons)."
+    },
+    "F1:neptune/gm": {
+      "exclude": true,
+      "reason": "JPL astro_par prints only the Neptune system GM (planet plus moons)."
+    },
+    "G3:baghdad-sulcus-enceladus": {
+      "exclude": true,
+      "reason": "Gazetteer page is internally inconsistent: centre latitude -86.91 lies outside its printed extents (-68.46 to -71.25)."
+    },
+    "G3:cassini-regio-iapetus": {
+      "exclude": true,
+      "reason": "Gazetteer page is internally inconsistent: centre latitude -28.10 lies outside its printed extents (6.80 to -1.80)."
+    },
+    "T7:christy-charon": {
+      "leadVerified": {
+        "checkedUrl": "https://www.nasa.gov/history/45-years-ago-astronomers-discover-plutos-moon-charon/"
+      },
+      "set": {
+        "id": "discovery-charon",
+        "date": "1978-06-22",
+        "timeBasis": "date as published, zone not stated",
+        "discoverer.id": "christy-harrington",
+        "discoverer.en": "James W. Christy and Robert S. Harrington",
+        "discoverer.zh": "詹姆斯·W·克里斯蒂、罗伯特·S·哈灵顿",
+        "title.en": "James Christy and Robert Harrington discover Charon",
+        "title.zh": "詹姆斯·克里斯蒂与罗伯特·哈灵顿发现冥卫一",
+        "source.url": "https://www.nasa.gov/history/45-years-ago-astronomers-discover-plutos-moon-charon/",
+        "source.title": "NASA History: 45 Years Ago, Astronomers Discover Pluto’s Moon Charon",
+        "source.quote": "On June 22, 1978, U.S. Naval Observatory astronomer James W. Christy, while trying to refine Pluto’s orbital parameters, reviewed photographs of the planet"
+      },
+      "reason": "Lead re-read: NASA History prints June 22, 1978 and captions Christy and Harrington as the discoverers; the NASA Charon page gives only June 1978."
+    },
+    "T7:herschel-mimas": {
+      "set": {
+        "id": "discovery-mimas"
+      },
+      "reason": "Id collided with the Herschel crater feature on Mimas."
+    },
+    "T7:huygens-titan": {
+      "set": {
+        "id": "discovery-titan",
+        "source.quote": "Dutch astronomer Christiaan Huygens discovered Titan on March 25, 1655.",
+        "source.title": "NASA Science · Titan facts"
+      },
+      "reason": "Id collided with the existing Huygens probe landing event. Quote replaced with the dated sentence from the checker-cited facts page (lead re-read)."
+    },
+    "T7:galilei-io": {
+      "set": {
+        "source.quote": "Io was discovered on Jan. 8, 1610, by Galileo Galilei.",
+        "source.title": "NASA Science · Io facts"
+      },
+      "reason": "Lead re-read the /facts/ page the checker cited; quote replaced with the dated sentence."
+    },
+    "T7:galilei-ganymede": {
+      "set": {
+        "source.quote": "Ganymede was discovered by Italian astronomer Galileo Galilei on Jan. 7, 1610.",
+        "source.title": "NASA Science · Ganymede facts"
+      },
+      "reason": "Lead re-read the /facts/ page the checker cited; quote replaced with the dated sentence."
+    },
+    "T7:galilei-callisto": {
+      "set": {
+        "source.quote": "Callisto was discovered Jan. 7, 1610, by Italian scientist Galileo Galilei along with Jupiter’s three other largest moons: Ganymede, Europa and Io.",
+        "source.title": "NASA Science · Callisto facts"
+      },
+      "reason": "Lead re-read the /facts/ page the checker cited; quote replaced with the dated sentence."
+    }
+  },
+  "gazetteerReport": "checks/gazetteer-lead.json",
+  "sbdbReport": "checks/sbdb-lead.json"
+}

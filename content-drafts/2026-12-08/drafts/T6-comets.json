@@ -1,0 +1,209 @@
+{
+  "package": "T6",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "giotto-halley",
+      "date": "1986-03-13",
+      "kind": "flyby",
+      "title": { "en": "Giotto flies by comet 1P/Halley", "zh": "乔托号飞掠哈雷彗星" },
+      "target": "new",
+      "newTarget": { "id": "1p-halley", "type": "comet", "en": "Halley", "zh": "哈雷彗星", "designation": "1P/Halley" },
+      "mission": { "id": "giotto", "en": "Giotto", "zh": "乔托号" },
+      "spacecraft": { "id": "giotto", "en": "Giotto", "zh": "乔托号" },
+      "source": {
+        "title": "NSSDC Giotto information",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/giotto.html",
+        "quote": "The spacecraft encountered Halley on March 13, 1986"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "NSSDC's spacecraft detail page for Giotto (id 1985-056A) returned an error page when opened, so only the planetary page is cited. The NSSDC Halley encounter date is 13 March 1986; a search snippet gave 14 March, which was not on any opened page and is not used."
+    },
+    {
+      "id": "stardust-launch",
+      "date": "1999-02-07",
+      "kind": "launch",
+      "title": { "en": "Stardust launches", "zh": "星尘号发射" },
+      "target": "earth",
+      "mission": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "spacecraft": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "source": {
+        "title": "NSSDC Stardust Comet Sample Return Mission",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+        "quote": "Launch: 7 February 1999, 21:04:15 UT (4:04:15 p.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Source conflict: NASA Astrobiology's Stardust page (https://astrobiology.nasa.gov/missions/stardust/, opened) prints \"Launch Date February 06, 1999\". NSSDC gives 7 February 1999 21:04:15 UT, which is used here; the lead should decide between them."
+    },
+    {
+      "id": "stardust-wild2",
+      "date": "2004-01-02",
+      "kind": "flyby",
+      "title": { "en": "Stardust flies by comet Wild 2", "zh": "星尘号飞掠维尔德 2 号彗星" },
+      "target": "new",
+      "newTarget": { "id": "81p-wild-2", "type": "comet", "en": "Wild 2", "zh": "维尔德 2 号彗星", "designation": "81P/Wild 2" },
+      "mission": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "spacecraft": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "source": {
+        "title": "NSSDC Stardust Comet Sample Return Mission",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+        "quote": "Comet Rendezvous: 2 January 2004"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "NSSDC labels this event \"Comet Rendezvous\", not flyby; the kind is flyby to match the closest approach. The NSSDC page gives no closest-approach time. The JPL Stardust page (opened) gives only the year 2004 and states no calendar date."
+    },
+    {
+      "id": "stardust-sample-return",
+      "date": "2006-01-15",
+      "kind": "sample-return",
+      "title": { "en": "Stardust sample capsule returns to Earth", "zh": "星尘号样品舱返回地球" },
+      "target": "new",
+      "newTarget": { "id": "81p-wild-2", "type": "comet", "en": "Wild 2", "zh": "维尔德 2 号彗星", "designation": "81P/Wild 2" },
+      "mission": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "spacecraft": { "id": "stardust", "en": "Stardust", "zh": "星尘号" },
+      "source": {
+        "title": "NSSDC Stardust Comet Sample Return Mission",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/stardust.html",
+        "quote": "Return to Earth: 15 January 2006"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Sample capsule return date; the page gives no time. The newTarget is the same 81P/Wild 2 object as in the flyby item."
+    },
+    {
+      "id": "deepimpact-tempel1",
+      "date": "2005-07-04",
+      "kind": "impact",
+      "title": { "en": "Deep Impact impactor hits comet Tempel 1", "zh": "深度撞击号撞击器撞击坦普尔 1 号彗星" },
+      "target": "new",
+      "newTarget": { "id": "9p-tempel-1", "type": "comet", "en": "Tempel 1", "zh": "坦普尔 1 号彗星", "designation": "9P/Tempel 1" },
+      "mission": { "id": "deep-impact", "en": "Deep Impact", "zh": "深度撞击号" },
+      "spacecraft": { "id": "deepimpact", "en": "Deep Impact", "zh": "深度撞击号" },
+      "source": {
+        "title": "NASA Science Deep Impact (EPOXI) mission page",
+        "url": "https://science.nasa.gov/mission/deep-impact-epoxi/",
+        "quote": "where it hit the following day, July 4, at 05:44:58 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Time conflict: NSSDC's Deep Impact page (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-001A, opened) gives \"at 5:52 UT (1:52 a.m. EDT)\" on 4 July. Both sources agree on the UTC date 4 July 2005; the times are kept separate here and not reconciled."
+    },
+    {
+      "id": "deepimpact-hartley2",
+      "date": "2010-11-04",
+      "kind": "flyby",
+      "title": { "en": "EPOXI flies by comet Hartley 2", "zh": "EPOXI 任务飞掠哈特利 2 号彗星" },
+      "target": "new",
+      "newTarget": { "id": "103p-hartley-2", "type": "comet", "en": "Hartley 2", "zh": "哈特利 2 号彗星", "designation": "103P/Hartley 2" },
+      "mission": { "id": "deep-impact", "en": "Deep Impact / EPOXI", "zh": "深度撞击号 / EPOXI 任务" },
+      "spacecraft": { "id": "deepimpact", "en": "Deep Impact", "zh": "深度撞击号" },
+      "source": {
+        "title": "NASA JPL news: NASA Mission Successfully Flies by Comet Hartley 2",
+        "url": "https://www.jpl.nasa.gov/news/nasa-mission-successfully-flies-by-comet-hartley-2/",
+        "quote": "during its flyby of the comet on Nov. 4, 2010."
+      },
+      "timeBasis": "UTC date; source gives local time about 7 a.m. PDT (= 14:00 UTC), same date",
+      "notes": "The source gives Pacific and Eastern times; 7 a.m. PDT is 14:00 UTC on the same calendar day. NSSDC gives approximately 14:00 UT and NASA Science gives 15:00 UT for the Hartley 2 encounter; the date is the same in all of them."
+    },
+    {
+      "id": "rosetta-launch",
+      "date": "2004-03-02",
+      "kind": "launch",
+      "title": { "en": "Rosetta launches", "zh": "罗塞塔号发射" },
+      "target": "earth",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "source": {
+        "title": "ESA Rosetta media factsheet",
+        "url": "https://www.esa.int/Science_Exploration/Space_Science/Rosetta/Rosetta_media_factsheet",
+        "quote": "Rosetta was launched on 2 March 2004 by an Ariane-5 from Europe’s Spaceport in Kourou, French Guiana."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "ESA's Rosetta timeline (https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline, opened) gives the same date, \"On 2 March 2004 Rosetta launches with its lander Philae\", with no time."
+    },
+    {
+      "id": "rosetta-steins",
+      "date": "2008-09-05",
+      "kind": "flyby",
+      "title": { "en": "Rosetta flies by asteroid 2867 Šteins", "zh": "罗塞塔号飞掠小行星 2867 Šteins" },
+      "target": "asteroid:2867",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "source": {
+        "title": "ESA Rosetta status report No. 104 (Steins flyby)",
+        "url": "https://sci.esa.int/web/rosetta/-/43369-rosetta-status-report-no-104",
+        "quote": "culminating in the successful flyby on the evening of 5 September 2008 at 18:38 UTC"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Time conflict: ESA's Rosetta media factsheet (opened) gives \"The closest approach was on 5 September 2008, 18:58:19 UTC\". Both sources agree on the date; the times are not reconciled."
+    },
+    {
+      "id": "rosetta-lutetia",
+      "date": "2010-07-10",
+      "kind": "flyby",
+      "title": { "en": "Rosetta flies by asteroid 21 Lutetia", "zh": "罗塞塔号飞掠小行星 21 Lutetia" },
+      "target": "asteroid:21",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "source": {
+        "title": "ESA Rosetta timeline",
+        "url": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+        "quote": "On 10 July 2010 Rosetta flies by asteroid Lutetia, its second scientific target, at a distance of 3162 km."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "ESA's Rosetta factsheet gives closest approach at 15:44:57 UTC; the ESA Lutetia article (opened) gives 18:10 CEST. Both are on 10 July 2010 and are not reconciled here. The timeline gives no time."
+    },
+    {
+      "id": "rosetta-67p-arrival",
+      "date": "2014-08-06",
+      "kind": "arrival",
+      "title": { "en": "Rosetta arrives at comet 67P/Churyumov–Gerasimenko", "zh": "罗塞塔号抵达 67P/丘留莫夫－格拉西缅科彗星" },
+      "target": "67p",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "source": {
+        "title": "ESA Rosetta timeline",
+        "url": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+        "quote": "On 6 August 2014 Rosetta arrives at the comet and takes a series of breath-taking images."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "ESA's media factsheet gives \"Arrival at comet: 6 August 2014\" with no time."
+    },
+    {
+      "id": "philae-67p",
+      "date": "2014-11-12",
+      "kind": "landing",
+      "title": { "en": "Philae lands on comet 67P", "zh": "菲莱号在 67P 彗星着陆" },
+      "target": "67p",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "philae", "en": "Philae", "zh": "菲莱号" },
+      "source": {
+        "title": "ESA Rosetta timeline",
+        "url": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+        "quote": "On 12 November 2014 the Philae lander was released by the Rosetta spacecraft and touched down on the comet"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The timeline gives no touchdown time. The ESA timeline's later \"Philae found\" entry also gives 12 November 2014."
+    },
+    {
+      "id": "rosetta-67p-end",
+      "date": "2016-09-30",
+      "kind": "end",
+      "title": { "en": "Rosetta ends its mission with a controlled descent onto comet 67P", "zh": "罗塞塔号以受控下降至 67P 彗星结束任务" },
+      "target": "67p",
+      "mission": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "spacecraft": { "id": "rosetta", "en": "Rosetta", "zh": "罗塞塔号" },
+      "source": {
+        "title": "ESA Science Portal: Mission complete: Rosetta’s journey ends in daring descent to comet",
+        "url": "https://sci.esa.int/web/rosetta/-/58382-mission-complete-rosetta-s-journey-ends-in-daring-descent-to-comet",
+        "quote": "30 September 2016 … Confirmation of the end of the mission arrived at ESA's control centre in Darmstadt, Germany at 11:19 UTC (13:19 CEST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Date is the article's date line; the 11:19 UTC time is the confirmation of the end of mission at ESA's Darmstadt control centre, not a quoted touchdown time. The page says the final manoeuvre was \"last night at 20:50 UTC\" with no date. Kind is end, matching the source's \"end of the mission\" wording, though the event was a controlled impact."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Vega 2 flies by comet Halley (Soviet)",
+      "reason": "NSSDC's Vega 2 spacecraft page (id 1984-128A) and Vega 2 lander page returned an NSSDCA error page. NSSDC's International Halley Watch data page gives only a span, 'spanning 27 February to 10 March, 1986', for both Vega missions, with no Vega 2 encounter date. A search snippet suggested 9 March 1986 but no opened page states it, so no date is written."
+    }
+  ]
+}

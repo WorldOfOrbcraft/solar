@@ -1,0 +1,876 @@
+{
+  "generated": "2026-12-08",
+  "fraction": 0.2,
+  "summary": {
+    "F1": {
+      "items": 96,
+      "sampled": 20,
+      "confirmed": 20
+    },
+    "F2": {
+      "items": 147,
+      "sampled": 30,
+      "confirmed": 30
+    },
+    "F3": {
+      "items": 74,
+      "sampled": 15,
+      "confirmed": 15
+    },
+    "G1": {
+      "items": 20,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "G2": {
+      "items": 19,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "G3": {
+      "items": 9,
+      "sampled": 2,
+      "confirmed": 2
+    },
+    "T1": {
+      "items": 18,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "T2": {
+      "items": 17,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "T3": {
+      "items": 12,
+      "sampled": 3,
+      "confirmed": 3
+    },
+    "T4": {
+      "items": 18,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "T5": {
+      "items": 17,
+      "sampled": 4,
+      "confirmed": 4
+    },
+    "T6": {
+      "items": 12,
+      "sampled": 3,
+      "confirmed": 3
+    },
+    "T7": {
+      "items": 14,
+      "sampled": 3,
+      "confirmed": 3
+    }
+  },
+  "results": [
+    {
+      "package": "F1",
+      "key": "earth/geometricAlbedo",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "uranus/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "jupiter/inclination",
+      "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "saturn/escapeVelocity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "uranus/escapeVelocity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "mars/semiMajorAxis",
+      "url": "https://ssd.jpl.nasa.gov/planets/approx_pos.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "neptune/escapeVelocity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "venus/equatorialGravity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "neptune/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "uranus/geometricAlbedo",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "mercury/equatorialRadius",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "venus/geometricAlbedo",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "mercury/gm",
+      "url": "https://ssd.jpl.nasa.gov/astro_par.html",
+      "quoteFound": false,
+      "valueFound": true,
+      "status": "confirmed-by-lead",
+      "leadNote": "Lead read: astro_par.html prints 22031.868551 in the GM table (pre-formatted layout defeated the matcher)."
+    },
+    {
+      "package": "F1",
+      "key": "uranus/equatorialGravity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "venus/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "saturn/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "mars/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "earth/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "mars/escapeVelocity",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F1",
+      "key": "saturn/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/planets/phys_par.html",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:701/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:401/inclination",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "ganymede/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "moon/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:604/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:605/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:702/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:705/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:603/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:608/inclination",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "moon/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "callisto/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "titan/semiMajorAxis",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:703/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "titan/gm",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:801/inclination",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:605/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "callisto/inclination",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "europa/gm",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:703/gm",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:701/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:604/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:702/gm",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:601/gm",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "moon/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:601/meanRadius",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:601/inclination",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:401/siderealOrbitPeriod",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "naif:703/eccentricity",
+      "url": "https://ssd.jpl.nasa.gov/sats/elem/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F2",
+      "key": "callisto/bulkDensity",
+      "url": "https://ssd.jpl.nasa.gov/sats/phys_par/",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "67p/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=67P",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "ceres/semiMajorAxis",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:25143/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=25143",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:162173/inclination",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:2/geometricAlbedo",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=2",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "pluto/semiMajorAxis",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:2/semiMajorAxis",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "haumea/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=136108",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "67p/gm",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=67P",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:16/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=16",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:16/gm",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=16",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:4/inclination",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "asteroid:486958/siderealRotationPeriod",
+      "url": "https://ssd.jpl.nasa.gov/tools/sbdb_lookup.html#/?sstr=486958",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "eris/inclination",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "F3",
+      "key": "haumea/inclination",
+      "url": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1&full-prec=1",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G1",
+      "key": "raditladi",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14387",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G1",
+      "key": "plato",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4757",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G1",
+      "key": "tycho",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6163",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G1",
+      "key": "mare-tranquillitatis",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3691",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G2",
+      "key": "aphrodite-terra",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/317",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G2",
+      "key": "utopia-planitia",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6260",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G2",
+      "key": "ishtar-terra",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2733",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G2",
+      "key": "maat-mons",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3550",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G3",
+      "key": "ligeia-mare-titan",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14400",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "G3",
+      "key": "xanadu-titan",
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6958",
+      "valueFound": true,
+      "quoteFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T1",
+      "key": "mariner-10-mercury-3",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/mariner10.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T1",
+      "key": "mariner-10-mercury-2",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-085A",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T1",
+      "key": "magellan-launch",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/magellan.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T1",
+      "key": "akatsuki-venus-arrival",
+      "url": "https://global.jaxa.jp/news/2015/",
+      "quoteFound": true,
+      "valueFound": false,
+      "status": "confirmed-by-lead",
+      "leadNote": "Lead read: insertion burn from 8:51 a.m. JST on December 7 2015 = 23:51 UTC on 2015-12-06."
+    },
+    {
+      "package": "T2",
+      "key": "mgs-mars",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1996-062A",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T2",
+      "key": "opportunity-mars",
+      "url": "https://science.nasa.gov/mission/mer-opportunity/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T2",
+      "key": "mars-express-mars",
+      "url": "https://www.esa.int/Science_Exploration/Space_Science/Mars_Express/Merry_Christmas_from_Mars_br_Mars_Express_enters_orbit_around_the_Red_Planet_br_Contact_awaited_with_Beagle_2_on_the_surface",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T2",
+      "key": "mro-mars",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2005-029A",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T3",
+      "key": "ranger7-moon",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/ranger.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T3",
+      "key": "luna9-moon",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T3",
+      "key": "apollo12-moon",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo12info.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T4",
+      "key": "pioneer10-launch",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1972-012A",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T4",
+      "key": "galileo-launch",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/galileo.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T4",
+      "key": "pioneer11-jupiter",
+      "url": "https://science.nasa.gov/mission/pioneer-11/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T4",
+      "key": "galileo-end",
+      "url": "https://science.nasa.gov/mission/galileo/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T5",
+      "key": "hayabusa-sample-return",
+      "url": "https://global.jaxa.jp/press/2010/06/20100614_hayabusa_e.html",
+      "quoteFound": true,
+      "valueFound": false,
+      "status": "confirmed-by-lead",
+      "leadNote": "Lead read: reentry at 10:51 p.m. JST on June 13, 2010 = 13:51 UTC on 2010-06-13."
+    },
+    {
+      "package": "T5",
+      "key": "galileo-ida",
+      "url": "https://science.nasa.gov/solar-system/asteroids/243-ida/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T5",
+      "key": "hayabusa-itokawa",
+      "url": "https://www.isas.jaxa.jp/e/snews/2005/0912.shtml",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T5",
+      "key": "dawn-launch",
+      "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2007-043A",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T6",
+      "key": "philae-67p",
+      "url": "https://education.esa.int/Teach_with_Rosetta/Rosetta_timeline",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T6",
+      "key": "deepimpact-hartley2",
+      "url": "https://science.nasa.gov/mission/deep-impact-epoxi/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T6",
+      "key": "giotto-halley",
+      "url": "https://sci.esa.int/web/giotto/-/38922-giotto-20-years-on",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T7",
+      "key": "brown-eris",
+      "url": "https://science.nasa.gov/dwarf-planets/eris/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T7",
+      "key": "galilei-callisto",
+      "url": "https://science.nasa.gov/jupiter/jupiter-moons/callisto/facts/",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    },
+    {
+      "package": "T7",
+      "key": "galle-neptune",
+      "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/neptunefact.html",
+      "quoteFound": true,
+      "valueFound": true,
+      "status": "confirmed"
+    }
+  ]
+}

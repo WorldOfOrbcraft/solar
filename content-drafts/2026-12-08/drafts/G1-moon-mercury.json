@@ -1,0 +1,440 @@
+{
+  "package": "G1",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "mare-tranquillitatis",
+      "body": "moon",
+      "name": {
+        "en": "Mare Tranquillitatis",
+        "zh": "静海"
+      },
+      "featureType": "Mare",
+      "lat": 8.35,
+      "lonEast": 30.83,
+      "diameterKm": 875.75,
+      "approvalYear": 1935,
+      "origin": "Descriptive name meaning Sea of Tranquility.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Mare Tranquillitatis",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3691",
+        "quote": "Center Latitude 8.35 ° Center Longitude 30.83 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 3691; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "mare-imbrium",
+      "body": "moon",
+      "name": {
+        "en": "Mare Imbrium",
+        "zh": "雨海"
+      },
+      "featureType": "Mare",
+      "lat": 34.72,
+      "lonEast": -14.91,
+      "diameterKm": 1145.53,
+      "approvalYear": 1935,
+      "origin": "Descriptive name meaning Sea of Showers.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Mare Imbrium",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3678",
+        "quote": "Center Latitude 34.72 ° Center Longitude -14.91 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 3678; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "mare-serenitatis",
+      "body": "moon",
+      "name": {
+        "en": "Mare Serenitatis",
+        "zh": "澄海"
+      },
+      "featureType": "Mare",
+      "lat": 27.29,
+      "lonEast": 18.36,
+      "diameterKm": 674.28,
+      "approvalYear": 1935,
+      "origin": "Descriptive name meaning Sea of Serenity.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Mare Serenitatis",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3686",
+        "quote": "Center Latitude 27.29 ° Center Longitude 18.36 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 3686; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "mare-crisium",
+      "body": "moon",
+      "name": {
+        "en": "Mare Crisium",
+        "zh": "危海"
+      },
+      "featureType": "Mare",
+      "lat": 16.18,
+      "lonEast": 59.1,
+      "diameterKm": 555.92,
+      "approvalYear": 1935,
+      "origin": "Descriptive name meaning Sea of Crises.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Mare Crisium",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3671",
+        "quote": "Center Latitude 16.18 ° Center Longitude 59.10 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 3671; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "oceanus-procellarum",
+      "body": "moon",
+      "name": {
+        "en": "Oceanus Procellarum",
+        "zh": "风暴洋"
+      },
+      "featureType": "Oceanus",
+      "lat": 20.67,
+      "lonEast": -56.68,
+      "diameterKm": 2592.24,
+      "approvalYear": 1935,
+      "origin": "Descriptive name meaning Ocean of Storms.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Oceanus Procellarum",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4395",
+        "quote": "Center Latitude 20.67 ° Center Longitude -56.68 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 4395; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "tycho",
+      "body": "moon",
+      "name": {
+        "en": "Tycho",
+        "zh": "第谷环形山"
+      },
+      "featureType": "Crater",
+      "lat": -43.3,
+      "lonEast": -11.22,
+      "diameterKm": 85.29,
+      "approvalYear": 1935,
+      "origin": "Named after Tycho Brahe, Danish astronomer (1546–1601).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Tycho",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/6163",
+        "quote": "Center Latitude -43.30 ° Center Longitude -11.22 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 6163; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "copernicus",
+      "body": "moon",
+      "name": {
+        "en": "Copernicus",
+        "zh": "哥白尼环形山"
+      },
+      "featureType": "Crater",
+      "lat": 9.62,
+      "lonEast": -20.08,
+      "diameterKm": 96.07,
+      "approvalYear": 1935,
+      "origin": "Named after Nicholas Copernicus, Polish astronomer (1473–1543).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Copernicus",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1296",
+        "quote": "Center Latitude 9.62 ° Center Longitude -20.08 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 1296; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "kepler",
+      "body": "moon",
+      "name": {
+        "en": "Kepler",
+        "zh": "开普勒环形山"
+      },
+      "featureType": "Crater",
+      "lat": 8.12,
+      "lonEast": -38.01,
+      "diameterKm": 29.49,
+      "approvalYear": 1935,
+      "origin": "Named after Johannes Kepler, German astronomer (1571–1630).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Kepler",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2990",
+        "quote": "Center Latitude 8.12 ° Center Longitude -38.01 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 2990; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "aristarchus",
+      "body": "moon",
+      "name": {
+        "en": "Aristarchus",
+        "zh": "阿里斯塔克环形山"
+      },
+      "featureType": "Crater",
+      "lat": 23.73,
+      "lonEast": -47.49,
+      "diameterKm": 39.99,
+      "approvalYear": 1935,
+      "origin": "Named after Aristarchus, Greek astronomer (310–230 B.C.? per Gazetteer).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Aristarchus",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/380",
+        "quote": "Center Latitude 23.73 ° Center Longitude -47.49 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 380; centre and diameter from the page's selected control network 'LOLA 2011'. Gazetteer prints the dates with a question mark. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "shackleton",
+      "body": "moon",
+      "name": {
+        "en": "Shackleton",
+        "zh": "沙克尔顿环形山"
+      },
+      "featureType": "Crater",
+      "lat": -89.67,
+      "lonEast": 129.78,
+      "diameterKm": 20.92,
+      "approvalYear": 1994,
+      "origin": "Named after Sir Ernest Henry Shackleton, Irish-born British Antarctic explorer (1874–1922).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Shackleton",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/5450",
+        "quote": "Center Latitude -89.67 ° Center Longitude 129.78 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 5450; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "clavius",
+      "body": "moon",
+      "name": {
+        "en": "Clavius",
+        "zh": "克拉维乌斯环形山"
+      },
+      "featureType": "Crater",
+      "lat": -58.62,
+      "lonEast": -14.73,
+      "diameterKm": 230.77,
+      "approvalYear": 1935,
+      "origin": "Named after Christopher Clavius, German mathematician (1537–1612).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Clavius",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1236",
+        "quote": "Center Latitude -58.62 ° Center Longitude -14.73 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 1236; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "plato",
+      "body": "moon",
+      "name": {
+        "en": "Plato",
+        "zh": "柏拉图环形山"
+      },
+      "featureType": "Crater",
+      "lat": 51.62,
+      "lonEast": -9.38,
+      "diameterKm": 100.68,
+      "approvalYear": 1935,
+      "origin": "Named after Plato, Greek philosopher (c. 428–c. 347 B.C.).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Plato",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4757",
+        "quote": "Center Latitude 51.62 ° Center Longitude -9.38 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 4757; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "von-karman",
+      "body": "moon",
+      "name": {
+        "en": "Von Kármán",
+        "zh": "冯·卡门环形山"
+      },
+      "featureType": "Crater",
+      "lat": -44.45,
+      "lonEast": 176.25,
+      "diameterKm": 186.35,
+      "approvalYear": 1970,
+      "origin": "Named after Theodore von Kármán, Hungarian-American aeronautical scientist (1881–1963).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Von Kármán",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/6440",
+        "quote": "Center Latitude -44.45 ° Center Longitude 176.25 °"
+      },
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "notes": "Feature ID 6440; centre and diameter from the page's selected control network 'LOLA 2011'. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "caloris-planitia",
+      "body": "mercury",
+      "name": {
+        "en": "Caloris Planitia",
+        "zh": "卡路里平原"
+      },
+      "featureType": "Planitia",
+      "lat": 31.65,
+      "lonEast": null,
+      "diameterKm": 1500.0,
+      "approvalYear": 1976,
+      "origin": "Descriptive name 'Hot plain'; surface temperature is hottest near this position.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Caloris Planitia",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/979",
+        "quote": "Center Latitude 31.65 ° Center Longitude 198.02 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 979; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 198.02 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "rembrandt",
+      "body": "mercury",
+      "name": {
+        "en": "Rembrandt",
+        "zh": "伦勃朗环形山"
+      },
+      "featureType": "Crater",
+      "lat": -32.89,
+      "lonEast": null,
+      "diameterKm": 716.0,
+      "approvalYear": 2009,
+      "origin": "Named after Rembrandt Harmenszoon van Rijn, Dutch painter (1606–1669).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Rembrandt",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/14563",
+        "quote": "Center Latitude -32.89 ° Center Longitude 272.13 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 14563; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 272.13 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "beethoven",
+      "body": "mercury",
+      "name": {
+        "en": "Beethoven",
+        "zh": "贝多芬环形山"
+      },
+      "featureType": "Crater",
+      "lat": -20.86,
+      "lonEast": null,
+      "diameterKm": 630.0,
+      "approvalYear": 1976,
+      "origin": "Named after Ludwig van Beethoven, German composer of Flemish descent (1770–1827).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Beethoven",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/660",
+        "quote": "Center Latitude -20.86 ° Center Longitude 124.21 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 660; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 124.21 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "tolstoj",
+      "body": "mercury",
+      "name": {
+        "en": "Tolstoj",
+        "zh": "托尔斯泰环形山"
+      },
+      "featureType": "Crater",
+      "lat": -16.23,
+      "lonEast": null,
+      "diameterKm": 355.0,
+      "approvalYear": 1976,
+      "origin": "Named after Lev N. Tolstoy, Russian novelist (1828–1910).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Tolstoj",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/6052",
+        "quote": "Center Latitude -16.23 ° Center Longitude 164.64 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 6052; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 164.64 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "raditladi",
+      "body": "mercury",
+      "name": {
+        "en": "Raditladi",
+        "zh": "拉迪特拉迪环形山"
+      },
+      "featureType": "Crater",
+      "lat": 27.15,
+      "lonEast": null,
+      "diameterKm": 258.0,
+      "approvalYear": 2008,
+      "origin": "Named after Leetile Disang, Botswanan playwright and poet (1910–1971).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Raditladi",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/14387",
+        "quote": "Center Latitude 27.15 ° Center Longitude 240.94 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 14387; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 240.94 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "discovery-rupes",
+      "body": "mercury",
+      "name": {
+        "en": "Discovery Rupes",
+        "zh": "发现者峭壁"
+      },
+      "featureType": "Rupes",
+      "lat": -54.7,
+      "lonEast": null,
+      "diameterKm": 412.0,
+      "approvalYear": 1976,
+      "origin": "Named after Cook's ship on his last voyage to the Pacific (1776–80), per Gazetteer.",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Discovery Rupes",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1548",
+        "quote": "Center Latitude -54.70 ° Center Longitude 37.24 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 1548; centre and diameter from the page's selected control network 'Preliminary MESSENGER'. Gazetteer longitude is west-positive as printed (centre longitude 37.24 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Chinese name is a translation, not from the Gazetteer."
+    },
+    {
+      "id": "kuiper",
+      "body": "mercury",
+      "name": {
+        "en": "Kuiper",
+        "zh": "柯伊伯环形山"
+      },
+      "featureType": "Crater",
+      "lat": -11.34,
+      "lonEast": null,
+      "diameterKm": 62.0,
+      "approvalYear": 1976,
+      "origin": "Named after Gerard P. Kuiper, Dutch-American astronomer (1905–1973).",
+      "source": {
+        "title": "Gazetteer of Planetary Nomenclature · Kuiper",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3140",
+        "quote": "Center Latitude -11.34 ° Center Longitude 31.32 °"
+      },
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "notes": "Feature ID 3140; centre and diameter from the page's selected control network 'MESSENGER Team'. Gazetteer longitude is west-positive as printed (centre longitude 31.32 W, Planetographic, +West, 0 - 360); lonEast left null for the lead to convert. Mercury feature; the Moon's Kuiper (ID 3138) is a different feature and is not included. Chinese name is a translation, not from the Gazetteer."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "South Pole-Aitken basin (Moon)",
+      "reason": "No Gazetteer feature named 'South Pole-Aitken' or 'South Pole–Aitken' was found: the Gazetteer's full result listing (SearchResults POST, target MOON) has no name containing 'Pole' that matches it. The Gazetteer's 'Aitken' crater (Feature ID 119, centre -16.44, 172.96) is a different feature and was not included."
+    },
+    {
+      "item": "Chinese names (zh) for all items",
+      "reason": "The Gazetteer gives no Chinese names. The zh values are translations or established Chinese names written from general knowledge, not from an allowed source; the checker should verify them against an authoritative Chinese nomenclature source before shipping."
+    },
+    {
+      "item": "Mercury lonEast values",
+      "reason": "The Gazetteer prints Mercury longitudes as west-positive, 0–360 (Planetographic, +West), so lonEast is null for all Mercury items; the printed west values are in notes for the lead to convert."
+    }
+  ]
+}

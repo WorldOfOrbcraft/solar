@@ -1,0 +1,157 @@
+{
+  "package": "T4",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "pioneer10-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1972-012A",
+      "checkedQuote": "Launch Date/Time:  1972-03-03T01:49:00Z",
+      "corrections": {},
+      "comment": "Draft quote and UTC date match the NSSDCA trajectory record. NASA Science resource page (science.nasa.gov/resource/pioneer-10-launch/) says 'Launched on March 2, 1972' with no zone; NSSDCA spacecraft page says 'Launch Date:  1972-03-03'. Source conflict is kept in notes as the draft states."
+    },
+    {
+      "key": "pioneer10-jupiter",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1972-012A",
+      "checkedQuote": "Closest approach time (UTC): 1973-12-04 02:25:00",
+      "corrections": {},
+      "comment": "Date and UTC time match. NASA Science pioneer-10-at-jupiter page says 'On Dec. 4, 1973' (consistent)."
+    },
+    {
+      "key": "pioneer11-jupiter",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/pioneer-11/",
+      "checkedQuote": "The spacecraft’s closest approach to Jupiter occurred at 05:22 UT on Dec. 3, 1974",
+      "corrections": {},
+      "comment": "Draft quote is verbatim on the NASA Science page. Date 1974-12-03 UTC is correct; NSSDCA trajectory record gives 1974-12-03 05:22:00 UTC, consistent."
+    },
+    {
+      "key": "pioneer11-saturn",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1973-019A",
+      "checkedQuote": "Closest approach time (UTC): 1979-09-01 16:31:00",
+      "corrections": {},
+      "comment": "Date and UTC time match. NASA Science pioneer-11 page says the spacecraft 'passed by the planet at 16:31 UT' (consistent)."
+    },
+    {
+      "key": "voyager2-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-076A",
+      "checkedQuote": "Launch Date:  1977-08-20",
+      "corrections": {},
+      "comment": "Date matches. The page gives no clock time or zone, so timeBasis 'date as published, zone not stated' is correct."
+    },
+    {
+      "key": "voyager1-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/voyager/voyager-1/",
+      "checkedQuote": "Sept. 5, 1977 / 12:56:01 UT",
+      "corrections": {},
+      "comment": "Date and UT time match. NSSDCA spacecraft record gives 'Launch Date:  1977-09-05' (consistent)."
+    },
+    {
+      "key": "galileo-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/galileo.html",
+      "checkedQuote": "Launch Date: 18 October 1989 at 22:23 UTC",
+      "corrections": {},
+      "comment": "Date and UTC time match. NASA Science galileo page says 'Launch: Oct. 18, 1989' (consistent). The 7:15 p.m. EDT cargo-bay claim in notes was not checked."
+    },
+    {
+      "key": "galileo-probe-jupiter",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/galileo.html",
+      "checkedQuote": "Entry Date: 07 December 1995 at 22:04 UTC (5:04 p.m. EST)",
+      "corrections": {},
+      "comment": "Date and UTC time match (5:04 p.m. EST = 22:04 UTC, same date). Kind flag for lead: 'impact' is defined as deliberate or end-of-mission impact, and the probe was an atmospheric entry, not a deliberate impact. No listed kind fits exactly; no kind change made by checker."
+    },
+    {
+      "key": "galileo-jupiter-orbit",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html",
+      "checkedQuote": "7:27 p.m. Ignition of Galileo main engine (49 minute duration) to insert into Jovian orbit",
+      "corrections": {},
+      "comment": "Page states times are Eastern Standard Time. 7:27 p.m. EST on 7 Dec 1995 = 00:27 UTC on 8 Dec 1995, so the UTC date 1995-12-08 is correct. The quoted line is the ignition time, not a confirmed insertion time, as the draft notes say. NASA Science galileo page gives 'Dec. 7, 1995' with no zone (source conflict kept in notes)."
+    },
+    {
+      "key": "galileo-end",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/galileo/",
+      "checkedQuote": "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003.",
+      "corrections": {},
+      "comment": "Quote and date match. No time of day on the page, so 'date as published, zone not stated' is correct."
+    },
+    {
+      "key": "cassini-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/photojournal/launch-of-cassini-orbiter-and-huygens-probe-on-titan-iv-4/",
+      "checkedQuote": "Launch occurred at 4:43 a.m. EDT, Oct. 15, from Launch Complex 40 on Cape Canaveral Air Station.",
+      "corrections": {},
+      "comment": "Quote verbatim; 4:43 a.m. EDT = 08:43 UTC, same date, timeBasis correct. The year 1997 is not on the cited page (draft notes quote 'began on Oct. 15, 1997 with the liftoff of a Titan IVB/Centaur' was not found there). Year confirmed on NASA Science Cassini mission page https://science.nasa.gov/mission/cassini/ which shows 'Oct. 15, 1997'. The draft's notes wording should be corrected by the lead; the date value is correct."
+    },
+    {
+      "key": "cassini-phoebe",
+      "verdict": "corrected",
+      "checkedUrl": "https://www.jpl.nasa.gov/news/news.php?release=2004-146",
+      "checkedQuote": "On June 11, 2004, Cassini passed Phoebe, the largest of Saturn's outer",
+      "corrections": {
+        "source.url": "https://science.nasa.gov/resource/arrival-and-departure-at-phoebe/",
+        "source.quote": "On June 11, 2004, Cassini passed Phoebe, the largest of Saturn's outer"
+      },
+      "comment": "The cited JPL release returned HTTP 403 (CloudFront block) and could not be read, so its quote is unverified. The date 2004-06-11 is confirmed on the NASA Science page https://science.nasa.gov/resource/arrival-and-departure-at-phoebe/, which says 'On June 11, 2004, Cassini passed Phoebe ... at an altitude of just 1,285 miles (2,068 kilometers)'. The draft's quoted '2,068 kilometers ... on Friday, June 11' is not on any page read, so source.quote is replaced. Page header reads 'June 11, 2014' (typo, as draft notes say). Date unchanged; timeBasis stays 'date as published, zone not stated'."
+    },
+    {
+      "key": "cassini-saturn-atmosphere",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/cassini/grand-finale/cassini-end-of-mission-timeline/",
+      "checkedQuote": "On Sept. 15, 2017, the Cassini spacecraft made a fateful plunge into Saturn's atmosphere,",
+      "corrections": {},
+      "comment": "Date matches. Timeline gives 'Atmospheric entry begins' at 6:31 am EDT on 15 Sept 2017 = 10:31 UTC, same date, so timeBasis is correct. Draft notes misread the timeline: 6:32 am EDT is 'Thrusters at 100% of capacity', and the loss of signal is 7:55 am EDT. Date is unaffected. Notes wording is for the lead to fix."
+    },
+    {
+      "key": "newhorizons-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/new-horizons/",
+      "checkedQuote": "Jan. 19, 2006 / 19:00:00 UT",
+      "corrections": {},
+      "comment": "Quote verbatim; date and UT time match. NSSDCA record (nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A) gives 'Launch Date:  2006-01-19' (consistent)."
+    },
+    {
+      "key": "newhorizons-jupiter",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/new-horizons/",
+      "checkedQuote": "on Feb. 28, 2007, with the closest approach at 05:43:40 UT",
+      "corrections": {},
+      "comment": "Quote verbatim; date 2007-02-28 UTC and time match the NASA page."
+    },
+    {
+      "key": "juno-launch",
+      "verdict": "corrected",
+      "checkedUrl": "https://www.jpl.nasa.gov/news/nasas-juno-spacecraft-launches-to-jupiter/",
+      "checkedQuote": "Juno began its circuitous five-year journey to Jupiter on Aug. 5, 2011",
+      "corrections": {
+        "source.url": "https://science.nasa.gov/mission/juno/",
+        "source.quote": "Juno began its circuitous five-year journey to Jupiter on Aug. 5, 2011",
+        "timeBasis": "date as published, zone not stated"
+      },
+      "comment": "The cited JPL release returned HTTP 403 (CloudFront block) and could not be read. The date 2011-08-05 is confirmed on NASA Science https://science.nasa.gov/mission/juno/ ('Juno began its circuitous five-year journey to Jupiter on Aug. 5, 2011') and on NSSDCA record id=2011-040A ('Launch Date:  2011-08-05'). The 9:25 a.m. PDT clock time and the 16:25 UTC conversion could not be verified on any page read (not on NASA Juno page or NSSDCA). Therefore timeBasis is corrected to 'date as published, zone not stated'. Date unchanged."
+    },
+    {
+      "key": "juice-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://www.esa.int/Newsroom/Press_Releases/ESA_s_Juice_lifts_off_on_quest_to_discover_secrets_of_Jupiter_s_icy_moons",
+      "checkedQuote": "lifted off on an Ariane 5 rocket from Europe’s Spaceport in French Guiana at 14:14 CEST on 14 April",
+      "corrections": {},
+      "comment": "Quote verbatim. 14:14 CEST = 12:14 UTC, same date, timeBasis correct. Year 2023 is on the page's date line '14 APR. 2023'. Chinese title 木星冰卫星探测器（JUICE）发射 is a translation of the mission name; acceptable."
+    },
+    {
+      "key": "europa-clipper-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://science.nasa.gov/mission/europa-clipper/mission-timeline/",
+      "checkedQuote": "NASA's Europa Clipper launched Oct. 14, 2024,",
+      "corrections": {},
+      "comment": "Quote verbatim. The same NASA timeline page gives 'at 12:06 p.m. EDT on Oct. 14, 2024', so 16:06 UTC, same date, is correct. Draft cites a JPL pre-launch release in notes, which was not opened; the NASA page confirms the value. Chinese name 欧罗巴快船号 is a translation, not confirmed as an established name; lead to decide."
+    }
+  ]
+}

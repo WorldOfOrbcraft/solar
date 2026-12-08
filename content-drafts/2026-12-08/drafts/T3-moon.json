@@ -1,0 +1,236 @@
+{
+  "package": "T3",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "luna2-moon",
+      "date": "1959-09-14",
+      "kind": "impact",
+      "title": { "en": "Luna 2 impacts the Moon", "zh": "月球 2 号撞击月球" },
+      "target": "moon",
+      "mission": { "id": "luna-2", "en": "Luna 2", "zh": "月球 2 号" },
+      "spacecraft": { "id": "luna-2", "en": "Luna 2", "zh": "月球 2 号" },
+      "source": {
+        "title": "NSSDC Soviet Missions to the Moon",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html",
+        "quote": "Impacted Moon 14 Sep 1959 at ~07:30:00 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "First spacecraft to reach the Moon, per the task brief. The NSSDC Lunar Exploration Timeline lists 'Sep 12, 1959 - Impact', which matches the launch date on the Soviet page (launched 12 Sep 1959); the sources disagree and the 14 Sep impact date is taken from the Soviet page's impact entry. Timeline: https://nssdc.gsfc.nasa.gov/planetary/lunar/lunartimeline.html . The Luna 2 NSSDC spacecraft record page returned an error when fetched, so it was not used."
+    },
+    {
+      "id": "ranger7-moon",
+      "date": "1964-07-31",
+      "kind": "impact",
+      "title": { "en": "Ranger 7 impacts the Moon", "zh": "徘徊者 7 号撞击月球" },
+      "target": "moon",
+      "mission": { "id": "ranger-7", "en": "Ranger 7", "zh": "徘徊者 7 号" },
+      "spacecraft": { "id": "ranger-7", "en": "Ranger 7", "zh": "徘徊者 7 号" },
+      "source": {
+        "title": "NSSDC Ranger to the Moon (1961-1965)",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/ranger.html",
+        "quote": "Impacted Moon 31 July 1964 at 13:25:49 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The NSSDC spacecraft record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1964-041A) gives 'Impact occurred at 13:25:48.82 UT' and 'Launch Date: 1964-07-28'. The NSSDC Lunar Exploration Timeline lists 'Jul 28, 1964 - Impact', which conflicts with both; 28 July is the launch date, so the timeline entry is not used. Launched 28 July 1964 per the same NSSDC page."
+    },
+    {
+      "id": "luna9-moon",
+      "date": "1966-02-03",
+      "kind": "landing",
+      "title": { "en": "Luna 9 lands on the Moon", "zh": "月球 9 号在月球软着陆" },
+      "target": "moon",
+      "mission": { "id": "luna-9", "en": "Luna 9", "zh": "月球 9 号" },
+      "spacecraft": { "id": "luna-9", "en": "Luna 9", "zh": "月球 9 号" },
+      "source": {
+        "title": "NSSDC Soviet Missions to the Moon",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/lunarussr.html",
+        "quote": "Landed on Moon 03 Feb 1966 at 18:44:52 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "First soft landing on the Moon per the task brief. The NSSDC Lunar Exploration Timeline lists 'Jan 31, 1966 - Lander', which matches the launch date (launched 31 Jan 1966 per the Soviet page); not used. An NSSDC entry for Luna 9 may print a slightly different touchdown time; that was not verified and is not used."
+    },
+    {
+      "id": "surveyor1-moon",
+      "date": "1966-06-02",
+      "kind": "landing",
+      "title": { "en": "Surveyor 1 lands on the Moon", "zh": "勘测者 1 号在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "surveyor-1", "en": "Surveyor 1", "zh": "勘测者 1 号" },
+      "spacecraft": { "id": "surveyor-1", "en": "Surveyor 1", "zh": "勘测者 1 号" },
+      "source": {
+        "title": "NSSDC Surveyor to the Moon (1966-1968)",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/surveyor.html",
+        "quote": "Landed 02 June 1966, 06:17:36 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The NSSDC spacecraft record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1966-045A) prints the same landing: 'Surveyor 1 landed on the lunar surface on 2 June 1966 at 6:17:36 UT'. The NSSDC impact table lists a different longitude for the site, which the record page calls an error; the site is not used here."
+    },
+    {
+      "id": "apollo8-moon",
+      "date": "1968-12-24",
+      "kind": "arrival",
+      "title": { "en": "Apollo 8 enters lunar orbit", "zh": "阿波罗 8 号进入环月轨道" },
+      "target": "moon",
+      "mission": { "id": "apollo-8", "en": "Apollo 8", "zh": "阿波罗 8 号" },
+      "spacecraft": { "id": "apollo-8-csm", "en": "Apollo 8 command and service module", "zh": "阿波罗 8 号指令与服务舱" },
+      "source": {
+        "title": "NSSDC Apollo 8 spacecraft record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1968-118A",
+        "quote": "Orbit insertion took place on 24 December at 09:59:20 UT into an elliptical 310.6 km by 111.2 km lunar orbit."
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Apollo 8 had no lunar module; the spacecraft is the command and service module. NASA's page https://www.nasa.gov/missions/apollo/apollo-8-christmas-at-the-moon/ states 'entered lunar orbit on Christmas Eve, Dec. 24, 1968' (no time printed). The Chinese spacecraft name is a translation, not from a source."
+    },
+    {
+      "id": "apollo12-moon",
+      "date": "1969-11-19",
+      "kind": "landing",
+      "title": { "en": "Apollo 12 lunar module lands on the Moon", "zh": "阿波罗 12 号登月舱在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "apollo-12", "en": "Apollo 12", "zh": "阿波罗 12 号" },
+      "spacecraft": { "id": "apollo-12-lm", "en": "Intrepid lunar module", "zh": "无畏号登月舱" },
+      "source": {
+        "title": "NSSDC Apollo 12 mission page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo12info.html",
+        "quote": "Landed on Moon: 19 November 1969 UT 06:54:35 (01:54:35 a.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The lunar module name 'Intrepid' is confirmed by NASA's page https://www.nasa.gov/missions/apollo/apollo-12-the-pinpoint-mission/ ('Intrepid landed in the Ocean of Storms'); the page gives the touchdown only as mission time, so the calendar date rests on the NSSDC page. The NSSDC LM record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1969-099C) agrees: 'landed at 06:54:35 UT ... on 19 November 1969'. The 24 November date on NASA's page is the splashdown, not the landing."
+    },
+    {
+      "id": "apollo14-moon",
+      "date": "1971-02-05",
+      "kind": "landing",
+      "title": { "en": "Apollo 14 lunar module lands on the Moon", "zh": "阿波罗 14 号登月舱在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "apollo-14", "en": "Apollo 14", "zh": "阿波罗 14 号" },
+      "spacecraft": { "id": "apollo-14-lm", "en": "Apollo 14 lunar module", "zh": "阿波罗 14 号登月舱" },
+      "source": {
+        "title": "NSSDC Apollo 14 mission page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo14info.html",
+        "quote": "5 February 1971 UT 09:18:11 (04:18:11 a.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The NSSDC LM record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-008C) prints 'landed at 09:18:11 UT (4:18:11 a.m. EST) on 5 February 1971'. The lunar module name is not confirmed on an allowed page (NASA's page https://www.nasa.gov/mission/apollo-14/ does not name it), so the generic name is used."
+    },
+    {
+      "id": "apollo15-moon",
+      "date": "1971-07-30",
+      "kind": "landing",
+      "title": { "en": "Apollo 15 lunar module lands on the Moon", "zh": "阿波罗 15 号登月舱在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "apollo-15", "en": "Apollo 15", "zh": "阿波罗 15 号" },
+      "spacecraft": { "id": "apollo-15-lm", "en": "Falcon lunar module", "zh": "猎鹰号登月舱" },
+      "source": {
+        "title": "NSSDC Apollo 15 mission page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo15info.html",
+        "quote": "30 July 1971 UT 22:16:29 (06:16:29 p.m. EDT)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The NSSDC LM record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1971-063C) prints 'landed at 22:16:29 UT (6:16:29 p.m. EDT) on 30 July 1971'. The name 'Falcon' is from NASA's photo caption at https://www.nasa.gov/mission/apollo-15/ ('The Lunar Module (LM), \"Falcon,\" is partially visible'). The Chinese spacecraft name is a translation."
+    },
+    {
+      "id": "apollo16-moon",
+      "date": "1972-04-21",
+      "kind": "landing",
+      "title": { "en": "Apollo 16 lunar module lands on the Moon", "zh": "阿波罗 16 号登月舱在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "apollo-16", "en": "Apollo 16", "zh": "阿波罗 16 号" },
+      "spacecraft": { "id": "apollo-16-lm", "en": "Orion lunar module", "zh": "猎户座号登月舱" },
+      "source": {
+        "title": "NSSDC Apollo 16 mission page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo16info.html",
+        "quote": "21 April 1972 UT 02:23:35 (20 April 09:23:35 p.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "UTC date 21 April 1972 at 02:23:35 UT; the same instant is 20 April in EST. The NSSDC LM record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-031C) prints 'landed at 02:23:35 UT on 21 April'. The name 'Orion (LM-11)' is confirmed on NASA's page https://www.nasa.gov/mission/apollo-16/ . The NASA page's 27 April 'Landing' is the Earth return and is not used."
+    },
+    {
+      "id": "apollo17-moon",
+      "date": "1972-12-11",
+      "kind": "landing",
+      "title": { "en": "Apollo 17 lunar module lands on the Moon", "zh": "阿波罗 17 号登月舱在月球着陆" },
+      "target": "moon",
+      "mission": { "id": "apollo-17", "en": "Apollo 17", "zh": "阿波罗 17 号" },
+      "spacecraft": { "id": "apollo-17-lm", "en": "Apollo 17 lunar module", "zh": "阿波罗 17 号登月舱" },
+      "source": {
+        "title": "NSSDC Apollo 17 mission page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/lunar/apollo17info.html",
+        "quote": "11 December 1972 UT 19:54:57 (02:54:57 p.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The NSSDC LM record (https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-096C) prints 'landed at 19:54:57 UT (2:54:57 p.m. EST)'; its date appears earlier in the same record sentence as 11 December 1972. The lunar module name 'Challenger' was not confirmed on an allowed page (NASA's page https://www.nasa.gov/mission/apollo-17/ does not name it), so the generic name is used. The NASA page's 19 December splashdown is not used."
+    },
+    {
+      "id": "lro-moon",
+      "date": "2009-06-23",
+      "kind": "arrival",
+      "title": { "en": "Lunar Reconnaissance Orbiter enters lunar orbit", "zh": "月球勘测轨道器进入环月轨道" },
+      "target": "moon",
+      "mission": { "id": "lro", "en": "Lunar Reconnaissance Orbiter", "zh": "月球勘测轨道器" },
+      "spacecraft": { "id": "lro", "en": "Lunar Reconnaissance Orbiter", "zh": "月球勘测轨道器" },
+      "source": {
+        "title": "NSSDC Lunar Reconnaissance Orbiter spacecraft record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031A",
+        "quote": "reached the Moon on 23 June at 09:43 UT (5:43 a.m. EDT)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The record gives the year 2009 only through the launch date (launched 18 June 2009) on the same page; the arrival clause itself prints no year. The record says the spacecraft 'entered an initial 5 hour orbit' with no separate date, so the arrival date is used. The NSSDC Lunar Exploration Timeline lists 'June 17, 2009 - Lunar Orbiter', which conflicts with the record; the record is used. The Chinese name is a translation, not from a source."
+    },
+    {
+      "id": "lcross-moon",
+      "date": "2009-10-09",
+      "kind": "impact",
+      "title": { "en": "LCROSS impacts the Moon", "zh": "月球陨坑观测与传感卫星撞击月球" },
+      "target": "moon",
+      "mission": { "id": "lcross", "en": "LCROSS", "zh": "月球陨坑观测与传感卫星" },
+      "spacecraft": { "id": "lcross", "en": "LCROSS", "zh": "月球陨坑观测与传感卫星" },
+      "source": {
+        "title": "NSSDC LCROSS spacecraft record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2009-031B",
+        "quote": "Centaur impact took place on 9 October 2009 at 11:31:19.5 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "The quoted sentence gives the Centaur upper-stage impact. The same page says the LCROSS spacecraft was 'also striking the Moon, at 11:35:36.1 UT' on the same date, without printing a separate date; the spacecraft impact is recorded here on that date. The NSSDC timeline's 'June 17, 2009 - Lunar Orbiter and Impactor' is a launch-era date and is not used. The Chinese name is a translation, not from a source."
+    },
+    {
+      "id": "chandrayaan3-moon",
+      "date": "2023-08-23",
+      "kind": "landing",
+      "title": { "en": "Chandrayaan-3 lander touches down near the lunar south pole", "zh": "月船 3 号着陆器在月球南极附近着陆" },
+      "target": "moon",
+      "mission": { "id": "chandrayaan-3", "en": "Chandrayaan-3", "zh": "月船 3 号" },
+      "spacecraft": { "id": "chandrayaan-3-lander", "en": "Chandrayaan-3 lander", "zh": "月船 3 号着陆器" },
+      "source": {
+        "title": "ISRO Chandrayaan-3 mission page",
+        "url": "https://www.isro.gov.in/Chandrayaan3.html",
+        "quote": "August 23, 2023"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "The page prints the heading 'August 23, 2023' above 'Chandrayaan-3 has successfully soft-landed on the moon.' No touchdown time or zone is printed. The lander name 'Vikram' and the south-pole location are from the task brief and are not confirmed in the page text read here. The Chinese names are translations."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Luna 16 returns a lunar sample to Earth (sample-return)",
+      "reason": "The NSSDC Soviet Missions page gives the Luna 16 landing as 20 Sep 1970 at 05:18:00 UT and the launch as 12 Sep 1970, but prints no date for the return to Earth. The NSSDC spacecraft record returned an error page. The timeline line 'Sep 12, 1970 - Sample Return' is the launch date. No allowed page read here gives the return date."
+    },
+    {
+      "item": "Chang'e 3 lands on the Moon",
+      "reason": "The NSSDC Lunar Exploration Timeline line '01 December 2013 - Lunar Lander and Rover' is not labelled as a landing date and matches the launch date. The NSSDC spacecraft record returned an error page. The CNSA English site (https://www.cnsa.gov.cn/english/) does not give the landing date."
+    },
+    {
+      "item": "Chang'e 4 lands on the lunar far side",
+      "reason": "The NSSDC timeline line '7 December 2018 - CNSA (China) Lunar Farside Lander and Rover' is not labelled as a landing and matches the launch date. The NSSDC record returned an error page, and the CNSA English site does not give the landing date. The CLEP site was not checked because no URL was provided."
+    },
+    {
+      "item": "Chang'e 5 returns lunar samples to Earth",
+      "reason": "The NSSDC timeline line '23 November 2020 - CNSA (China) Lunar Sample Return Mission' is not labelled as a return date and matches the launch date. The NSSDC record returned an error page, and the CNSA English site does not give the return date. The CLEP site was not checked because no URL was provided."
+    },
+    {
+      "item": "SLIM lands on the Moon (JAXA)",
+      "reason": "JAXA's SLIM page at global.jaxa.jp gives only the launch broadcast time (September 6-7, 2023). The isas.jaxa.jp SLIM page returned only a stub. The 'Latest Information' link was not followed because it was not among the URLs given."
+    }
+  ]
+}

@@ -55,7 +55,14 @@ const descriptors = [
     '3595162b808bfd7e98c9871c538de98b660b905d5ec341191e09c16e59e12ce0', 592665053.3896276, 603453220.1851087, reconstructed],
 ]
 
+// Reviewed timeline events (scripts/lib/solar-content.json) whose UTC date lies inside the
+// same continuous descriptor window. The exporter asserts coverage for each.
+const laterEvents = {
+  'cassini-saturn': ['cassini-phoebe'],
+  'messenger-mercury': ['messenger-impact'],
+}
+
 export const missionEphemerides = descriptors.map(([id, actor, target, center, path, bytes, sha256, startEt, endEt, solution]) => ({
   id, actor, target, center, centerName: centers[center], axes: 'J2000', url: naif + path,
-  bytes, sha256, startEt, endEt, solution, eventIds: [id],
+  bytes, sha256, startEt, endEt, solution, eventIds: [id, ...(laterEvents[id] ?? [])],
 }))

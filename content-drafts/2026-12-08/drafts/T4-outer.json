@@ -1,0 +1,304 @@
+{
+  "package": "T4",
+  "writer": "haiku",
+  "items": [
+    {
+      "id": "pioneer10-launch",
+      "date": "1972-03-03",
+      "kind": "launch",
+      "title": { "en": "Pioneer 10 launch", "zh": "先驱者 10 号发射" },
+      "target": "earth",
+      "mission": { "id": "pioneer-10", "en": "Pioneer 10", "zh": "先驱者 10 号" },
+      "spacecraft": { "id": "pioneer-10", "en": "Pioneer 10", "zh": "先驱者 10 号" },
+      "source": {
+        "title": "NSSDCA Pioneer 10 trajectory record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1972-012A",
+        "quote": "Launch Date/Time: 1972-03-03T01:49:00Z"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "Source conflict, not resolved by the lead: NASA Science https://science.nasa.gov/resource/pioneer-10-launch/ says 'Launched on March 2, 1972' with no time zone, and the NSSDCA spacecraft page https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1972-012A says 'Launch Date: 1972-03-03' with no zone. 1972-03-03T01:49Z is used because it is the only UTC-stated value. March 2 is most likely the US local date (inference, not stated on any page)."
+    },
+    {
+      "id": "pioneer10-jupiter",
+      "date": "1973-12-04",
+      "kind": "flyby",
+      "title": { "en": "Pioneer 10 flies by Jupiter", "zh": "先驱者 10 号飞掠木星" },
+      "target": "jupiter",
+      "mission": { "id": "pioneer-10", "en": "Pioneer 10", "zh": "先驱者 10 号" },
+      "spacecraft": { "id": "pioneer-10", "en": "Pioneer 10", "zh": "先驱者 10 号" },
+      "source": {
+        "title": "NSSDCA Pioneer 10 trajectory record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1972-012A",
+        "quote": "Closest approach time (UTC): 1973-12-04 02:25:00"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NASA Science https://science.nasa.gov/resource/pioneer-10-at-jupiter/ gives 'On Dec. 4, 1973' (date only, consistent). A search summary mentioned some NASA pages giving Dec. 3; not confirmed on any page read, so not used."
+    },
+    {
+      "id": "pioneer11-jupiter",
+      "date": "1974-12-03",
+      "kind": "flyby",
+      "title": { "en": "Pioneer 11 flies by Jupiter", "zh": "先驱者 11 号飞掠木星" },
+      "target": "jupiter",
+      "mission": { "id": "pioneer-11", "en": "Pioneer 11", "zh": "先驱者 11 号" },
+      "spacecraft": { "id": "pioneer-11", "en": "Pioneer 11", "zh": "先驱者 11 号" },
+      "source": {
+        "title": "NASA Science Pioneer 11 mission page",
+        "url": "https://science.nasa.gov/mission/pioneer-11/",
+        "quote": "The spacecraft’s closest approach to Jupiter occurred at 05:22 UT on Dec. 3, 1974"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NSSDCA trajectory record https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1973-019A gives 'Closest approach time (UTC): 1974-12-03 05:22:00', consistent. The NSSDCA photo index for Pioneer 11 refers to a 4 December 1974 flyby (imaging), not the closest approach."
+    },
+    {
+      "id": "pioneer11-saturn",
+      "date": "1979-09-01",
+      "kind": "flyby",
+      "title": { "en": "Pioneer 11 flies by Saturn", "zh": "先驱者 11 号飞掠土星" },
+      "target": "saturn",
+      "mission": { "id": "pioneer-11", "en": "Pioneer 11", "zh": "先驱者 11 号" },
+      "spacecraft": { "id": "pioneer-11", "en": "Pioneer 11", "zh": "先驱者 11 号" },
+      "source": {
+        "title": "NSSDCA Pioneer 11 trajectory record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/displayTrajectory.action?id=1973-019A",
+        "quote": "Closest approach time (UTC): 1979-09-01 16:31:00"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NASA Science https://science.nasa.gov/mission/pioneer-11/ gives 'passed by the planet at 16:31 UT', consistent. The NSSDCA spacecraft page gives 'It passed by Saturn on 01 September 1979'."
+    },
+    {
+      "id": "voyager2-launch",
+      "date": "1977-08-20",
+      "kind": "launch",
+      "title": { "en": "Voyager 2 launch", "zh": "旅行者 2 号发射" },
+      "target": "earth",
+      "mission": { "id": "voyager2", "en": "Voyager 2", "zh": "旅行者 2 号" },
+      "spacecraft": { "id": "voyager2", "en": "Voyager 2", "zh": "旅行者 2 号" },
+      "source": {
+        "title": "NSSDCA Voyager 2 spacecraft record",
+        "url": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-076A",
+        "quote": "Launch Date: 1977-08-20"
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Launch clock time not stated on the page read. Voyager 2 launched before Voyager 1."
+    },
+    {
+      "id": "voyager1-launch",
+      "date": "1977-09-05",
+      "kind": "launch",
+      "title": { "en": "Voyager 1 launch", "zh": "旅行者 1 号发射" },
+      "target": "earth",
+      "mission": { "id": "voyager1", "en": "Voyager 1", "zh": "旅行者 1 号" },
+      "spacecraft": { "id": "voyager1", "en": "Voyager 1", "zh": "旅行者 1 号" },
+      "source": {
+        "title": "NASA Science Voyager 1 mission page",
+        "url": "https://science.nasa.gov/mission/voyager/voyager-1/",
+        "quote": "Sept. 5, 1977 / 12:56:01 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NSSDCA spacecraft record https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A gives 'Launch Date: 1977-09-05', consistent."
+    },
+    {
+      "id": "galileo-launch",
+      "date": "1989-10-18",
+      "kind": "launch",
+      "title": { "en": "Galileo launch", "zh": "伽利略号发射" },
+      "target": "earth",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "source": {
+        "title": "NSSDCA Galileo project page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/galileo.html",
+        "quote": "Launch Date: 18 October 1989 at 22:23 UTC"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NASA Science https://science.nasa.gov/mission/galileo/ gives 'Oct. 18, 1989', consistent. Its 7:15 p.m. EDT time is the cargo-bay deployment, not the launch. The galileo mission and spacecraft IDs are not in the site list, so new IDs were chosen."
+    },
+    {
+      "id": "galileo-probe-jupiter",
+      "date": "1995-12-07",
+      "kind": "impact",
+      "title": { "en": "Galileo probe enters Jupiter's atmosphere", "zh": "伽利略号探测器进入木星大气" },
+      "target": "jupiter",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo-probe", "en": "Galileo probe", "zh": "伽利略号探测器" },
+      "source": {
+        "title": "NSSDCA Galileo project page",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/galileo.html",
+        "quote": "Entry Date: 07 December 1995 at 22:04 UTC (5:04 p.m. EST)"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "kind 'impact' used as requested. The event is an atmospheric entry, not a deliberate impact in the usual sense; the lead may prefer another kind. NSSDCA https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html says 'Probe Entry was December 7, 1995!' and gives EST times, consistent."
+    },
+    {
+      "id": "galileo-jupiter-orbit",
+      "date": "1995-12-08",
+      "kind": "arrival",
+      "title": { "en": "Galileo enters Jupiter orbit", "zh": "伽利略号进入木星轨道" },
+      "target": "jupiter",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "source": {
+        "title": "NSSDCA Galileo probe entry timeline",
+        "url": "https://nssdc.gsfc.nasa.gov/planetary/galileo_probe_time.html",
+        "quote": "Ignition of Galileo main engine (49 minute duration) to insert into Jovian orbit"
+      },
+      "timeBasis": "UTC derived from 7:27 p.m. EST on 7 December 1995 (page states times are Eastern Standard Time), giving 00:27 UTC on 8 December",
+      "notes": "Date is a conversion, flagged for the lead. NASA Science https://science.nasa.gov/mission/galileo/ gives 'Jupiter arrival and orbit insertion: Dec. 7, 1995' with no zone. The two differ only by time zone. The quoted line is the main-engine ignition time, not a confirmed insertion time. The JPL joi1 page could not be reached (DNS failure)."
+    },
+    {
+      "id": "galileo-end",
+      "date": "2003-09-21",
+      "kind": "impact",
+      "title": { "en": "Galileo ends mission with impact into Jupiter", "zh": "伽利略号撞击木星，结束任务" },
+      "target": "jupiter",
+      "mission": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "spacecraft": { "id": "galileo", "en": "Galileo", "zh": "伽利略号" },
+      "source": {
+        "title": "NASA Science Galileo mission page",
+        "url": "https://science.nasa.gov/mission/galileo/",
+        "quote": "The mission ended when the spacecraft deliberately impacted Jupiter on Sept. 21, 2003."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "No time of day was found on the pages read. A search summary mentioned 11:57 a.m. Pacific time on Sept. 21, but that was not confirmed on a fetched page, so it is not used. The NASA press kit PDF had no extractable text."
+    },
+    {
+      "id": "cassini-launch",
+      "date": "1997-10-15",
+      "kind": "launch",
+      "title": { "en": "Cassini launch", "zh": "卡西尼号发射" },
+      "target": "earth",
+      "mission": { "id": "cassini-huygens", "en": "Cassini–Huygens", "zh": "卡西尼－惠更斯" },
+      "spacecraft": { "id": "cassini", "en": "Cassini", "zh": "卡西尼号" },
+      "source": {
+        "title": "NASA Science Cassini launch photo page",
+        "url": "https://science.nasa.gov/photojournal/launch-of-cassini-orbiter-and-huygens-probe-on-titan-iv-4/",
+        "quote": "Launch occurred at 4:43 a.m. EDT, Oct. 15, from Launch Complex 40 on Cape Canaveral Air Station."
+      },
+      "timeBasis": "local time EDT converted to UTC: 4:43 a.m. EDT is 08:43 UTC, same date",
+      "notes": "Year 1997 comes from the same page's image text ('began on Oct. 15, 1997 with the liftoff of a Titan IVB/Centaur'). The NSSDCA Cassini record returned an error page when read, so it was not used."
+    },
+    {
+      "id": "cassini-phoebe",
+      "date": "2004-06-11",
+      "kind": "flyby",
+      "title": { "en": "Cassini flies by Phoebe", "zh": "卡西尼号飞掠土卫九" },
+      "target": "naif:609",
+      "mission": { "id": "cassini-huygens", "en": "Cassini–Huygens", "zh": "卡西尼－惠更斯" },
+      "spacecraft": { "id": "cassini", "en": "Cassini", "zh": "卡西尼号" },
+      "source": {
+        "title": "JPL news release 2004-146, Cassini Makes Close Observations of Phoebe",
+        "url": "https://www.jpl.nasa.gov/news/news.php?release=2004-146",
+        "quote": "Cassini came within approximately 2,068 kilometers (about 1,285 miles) of the dark moon on Friday, June 11."
+      },
+      "timeBasis": "date as published, zone not stated",
+      "notes": "Release is dated June 12, 2004. NASA Science https://science.nasa.gov/resource/arrival-and-departure-at-phoebe/ says 'On June 11, 2004, Cassini passed Phoebe' but its page header reads 'June 11, 2014', which looks like a typo. The closest-approach clock time was not on the pages read."
+    },
+    {
+      "id": "cassini-saturn-atmosphere",
+      "date": "2017-09-15",
+      "kind": "impact",
+      "title": { "en": "Cassini ends its mission plunging into Saturn's atmosphere", "zh": "卡西尼号坠入土星大气层，结束任务" },
+      "target": "saturn",
+      "mission": { "id": "cassini-huygens", "en": "Cassini–Huygens", "zh": "卡西尼－惠更斯" },
+      "spacecraft": { "id": "cassini", "en": "Cassini", "zh": "卡西尼号" },
+      "source": {
+        "title": "NASA Science Cassini end-of-mission timeline",
+        "url": "https://science.nasa.gov/mission/cassini/grand-finale/cassini-end-of-mission-timeline/",
+        "quote": "On Sept. 15, 2017, the Cassini spacecraft made a fateful plunge into Saturn's atmosphere,"
+      },
+      "timeBasis": "date as published; the page gives EDT times, and atmospheric entry at 6:31 am EDT is 10:31 UTC, same date",
+      "notes": "kind 'impact' chosen as a deliberate end-of-mission impact; 'end' would also fit. Another NASA page https://science.nasa.gov/missions/cassini/cassini-spacecraft-makes-its-final-approach-to-saturn/ gives loss of communication at 6:31 a.m. EDT, while the timeline gives 6:32 am EDT for loss of signal at Saturn; the predicted loss of signal on Earth is 7:55 am EDT on both."
+    },
+    {
+      "id": "newhorizons-launch",
+      "date": "2006-01-19",
+      "kind": "launch",
+      "title": { "en": "New Horizons launch", "zh": "新视野号发射" },
+      "target": "earth",
+      "mission": { "id": "new-horizons", "en": "New Horizons", "zh": "新视野号" },
+      "spacecraft": { "id": "newhorizons", "en": "New Horizons", "zh": "新视野号" },
+      "source": {
+        "title": "NASA Science New Horizons mission page",
+        "url": "https://science.nasa.gov/mission/new-horizons/",
+        "quote": "Jan. 19, 2006 / 19:00:00 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NSSDCA record https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A says 'New Horizons launched at 19:00 UT (2:00 p.m. EST) on 19 January 2006', consistent."
+    },
+    {
+      "id": "newhorizons-jupiter",
+      "date": "2007-02-28",
+      "kind": "flyby",
+      "title": { "en": "New Horizons flies by Jupiter", "zh": "新视野号飞掠木星" },
+      "target": "jupiter",
+      "mission": { "id": "new-horizons", "en": "New Horizons", "zh": "新视野号" },
+      "spacecraft": { "id": "newhorizons", "en": "New Horizons", "zh": "新视野号" },
+      "source": {
+        "title": "NASA Science New Horizons mission page",
+        "url": "https://science.nasa.gov/mission/new-horizons/",
+        "quote": "on Feb. 28, 2007, with the closest approach at 05:43:40 UT"
+      },
+      "timeBasis": "UTC stated by source",
+      "notes": "NSSDCA record https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2006-001A gives the Jupiter flyby date 28 February 2007 with no clock time, consistent."
+    },
+    {
+      "id": "juno-launch",
+      "date": "2011-08-05",
+      "kind": "launch",
+      "title": { "en": "Juno launch", "zh": "朱诺号发射" },
+      "target": "earth",
+      "mission": { "id": "juno", "en": "Juno", "zh": "朱诺号" },
+      "spacecraft": { "id": "juno", "en": "Juno", "zh": "朱诺号" },
+      "source": {
+        "title": "JPL news release, NASA's Juno Spacecraft Launches to Jupiter",
+        "url": "https://www.jpl.nasa.gov/news/nasas-juno-spacecraft-launches-to-jupiter/",
+        "quote": "Aug. 5, 2011"
+      },
+      "timeBasis": "local time converted to UTC: the release gives 9:25 a.m. PDT (12:25 p.m. EDT), which is 16:25 UTC, same date",
+      "notes": "The release says the spacecraft 'lifted off from Cape Canaveral Air Force Station in Florida at 9:25 a.m. PDT (12:25 p.m. EDT) Friday'. The NASA Juno mission page was cut off before its launch time could be read."
+    },
+    {
+      "id": "juice-launch",
+      "date": "2023-04-14",
+      "kind": "launch",
+      "title": { "en": "JUICE launch", "zh": "木星冰卫星探测器（JUICE）发射" },
+      "target": "earth",
+      "mission": { "id": "juice", "en": "Jupiter Icy Moons Explorer (JUICE)", "zh": "木星冰卫星探测器" },
+      "spacecraft": { "id": "juice", "en": "JUICE", "zh": "木星冰卫星探测器" },
+      "source": {
+        "title": "ESA press release, ESA's Juice lifts off on quest to discover secrets of Jupiter's icy moons",
+        "url": "https://www.esa.int/Newsroom/Press_Releases/ESA_s_Juice_lifts_off_on_quest_to_discover_secrets_of_Jupiter_s_icy_moons",
+        "quote": "lifted off on an Ariane 5 rocket from Europe’s Spaceport in French Guiana at 14:14 CEST on 14 April"
+      },
+      "timeBasis": "local time CEST converted to UTC: 14:14 CEST is 12:14 UTC, same date",
+      "notes": "The year 2023 comes from the page's publication date line '14 APR. 2023', not from the launch sentence."
+    },
+    {
+      "id": "europa-clipper-launch",
+      "date": "2024-10-14",
+      "kind": "launch",
+      "title": { "en": "Europa Clipper launch", "zh": "欧罗巴快船号发射" },
+      "target": "earth",
+      "mission": { "id": "europa-clipper", "en": "Europa Clipper", "zh": "欧罗巴快船号" },
+      "spacecraft": { "id": "europa-clipper", "en": "Europa Clipper", "zh": "欧罗巴快船号" },
+      "source": {
+        "title": "NASA Science Europa Clipper mission timeline",
+        "url": "https://science.nasa.gov/mission/europa-clipper/mission-timeline/",
+        "quote": "NASA's Europa Clipper launched Oct. 14, 2024,"
+      },
+      "timeBasis": "local time EDT converted to UTC: 12:06 p.m. EDT is 16:06 UTC, same date",
+      "notes": "The Chinese name 欧罗巴快船号 is a translation, not an established name. The JPL pre-launch release gives 12:06 p.m. EDT on Monday, Oct. 14, consistent."
+    }
+  ],
+  "gaps": [
+    {
+      "item": "Voyager 1 flies by Titan (target titan)",
+      "reason": "No Titan closest-approach date appears on the pages read: NASA Science https://science.nasa.gov/mission/voyager/voyager-1/ and the NSSDCA spacecraft record https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1977-084A. The NASA page gives only the Saturn closest approach at 23:46 UT on Nov. 12, 1980. The JPL page voyager.jpl.nasa.gov redirected to a missing-page URL and was not read. A search summary gave Nov. 11, 1980 for Titan from a JPL page, but that was not verified, so it is not used."
+    },
+    {
+      "item": "Voyager 1 crosses the heliopause into interstellar space",
+      "reason": "NASA Science https://science.nasa.gov/mission/voyager/interstellar-mission/ says 'Voyager 1 entered interstellar space on Aug. 25, 2012'. No listed kind (launch, flyby, arrival, landing, impact, sample-return, end, discovery) fits a heliopause crossing, so it is not forced into the timeline. Lead to decide whether a new kind or a non-timeline entry is wanted."
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "package": "T1",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "mariner-2-venus",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1962-041A",
+      "checkedQuote": "passed below the planet at its closest distance of 34,773 km at 19:59:28 UT 14 December 1962.",
+      "corrections": {},
+      "comment": "Date 1962-12-14 UT matches. Quote verbatim. Notes' science.nasa.gov 34,854 km figure not re-checked (not part of the date)."
+    },
+    {
+      "key": "mariner-10-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/mariner10.html",
+      "checkedQuote": "Launch Date/Time: November 3, 1973 at 05:45 UTC",
+      "corrections": {},
+      "comment": "1973-11-03 05:45 UTC matches exactly. Notes claim about Venus gravity assist to Mercury was not checked on any opened page."
+    },
+    {
+      "key": "mariner-10-venus",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-085A",
+      "checkedQuote": "The spacecraft passed Venus on 05 February 1974, at a closest range of 5768 km at 17:01 UT",
+      "corrections": {},
+      "comment": "1974-02-05 UT matches. Mariner10.html gives the same date with 4200 km, consistent with the notes."
+    },
+    {
+      "key": "mariner-10-mercury-1",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-085A",
+      "checkedQuote": "Mariner 10 crossed the orbit of Mercury on 29 March 1974, at 20:46 UT, at a distance of about 704 km from the surface.",
+      "corrections": {},
+      "comment": "1974-03-29 20:46 UT matches. Mariner10.html gives 2046 UT (same time), as the notes say."
+    },
+    {
+      "key": "mariner-10-mercury-2",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1973-085A",
+      "checkedQuote": "A second encounter with Mercury, when more photographs were taken, occurred on 21 September 1974, at an altitude of 48,069 km.",
+      "corrections": {},
+      "comment": "1974-09-21 matches; source gives no time, so timeBasis is correct. Quote fragment is verbatim. 48,069 km and about 47,000 Km figures in notes both confirmed."
+    },
+    {
+      "key": "mariner-10-mercury-3",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/mariner10.html",
+      "checkedQuote": "magnetic field measurements occurred on March 16, 1975.",
+      "corrections": {},
+      "comment": "1975-03-16 matches; no time given, zone not stated is correct. 327 km altitude confirmed on the 1973-085A record."
+    },
+    {
+      "key": "pioneer-venus-orbiter-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=1978-051A",
+      "checkedQuote": "It reached Venus and went into orbit on 4 December 1978 at 15:58 UT.",
+      "corrections": {},
+      "comment": "1978-12-04 15:58 UT matches. zh names 先驱者金星 / 先驱者金星轨道器 are translations; no allowed source checked for an established Chinese name, so the lead should treat them as provisional."
+    },
+    {
+      "key": "magellan-launch",
+      "verdict": "corrected",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/magellan.html",
+      "checkedQuote": "The Magellan spacecraft was launched on May 4, 1989, arrived at Venus on August 10, 1990 and was inserted into a near-polar elliptical orbit with a periapsis altitude of 294 km at 9.5 deg. N.",
+      "corrections": {
+        "notes": "No time given in the source. The Space Shuttle release claim is removed: the NSSDC Magellan mission page does not mention the Shuttle, STS-30, or a 5 May 1989 release."
+      },
+      "comment": "Launch date 1989-05-04 is correct and the quote is verbatim. The date does not change, but the notes' claim (launched from STS-30 Atlantis, released 5 May 1989 per the NSSDC mission page) is not on the page I opened; the page does not mention the Shuttle at all. Notes corrected; the lead may still wish to source the Shuttle detail from an allowed page."
+    },
+    {
+      "key": "magellan-venus-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/magellan.html",
+      "checkedQuote": "arrived at Venus on August 10, 1990 and was inserted into a near-polar elliptical orbit with a periapsis altitude of 294 km at 9.5 deg. N.",
+      "corrections": {},
+      "comment": "1990-08-10 matches; no time given, so zone-not-stated is correct. The draft quote is a verbatim substring of the continuous sentence."
+    },
+    {
+      "key": "magellan-end",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/planetary/magellan.html",
+      "checkedQuote": "Radio contact with Magellan was lost on October 12, 1994.",
+      "corrections": {},
+      "comment": "1994-10-12 is the loss-of-signal date on the page (timeline row '12 Oct 1994 - Termination experiment - loss of signal'). The page also lists '13 Oct 1994 - Presumed loss of spacecraft', which the notes keep, so the conflict is not silent. Title 'end of mission' is supportable only as 'last contact'; lead should decide the wording. mgn_rip.txt and 10:02 UT claims in notes were not re-checked."
+    },
+    {
+      "key": "messenger-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+      "checkedQuote": "MESSENGER launched on 3 August 2004 at 6:15:56 UT (2:15:56 a.m. EDT) on a Delta 7925H",
+      "corrections": {},
+      "comment": "2004-08-03 06:15:56 UT matches. Notes' NASA Science 'Aug. 2' fact-table claim was not re-checked."
+    },
+    {
+      "key": "messenger-mercury-1",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+      "checkedQuote": "The first of three Mercury flybys, all at roughly 200 km altitude, occurred on 14 January 2008 at 19:04 :39 UT,",
+      "corrections": {},
+      "comment": "2008-01-14 matches; time 19:04:39 UT as printed in the notes."
+    },
+    {
+      "key": "messenger-mercury-2",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+      "checkedQuote": "and the second on 6 October 2008 at 08:40:22 UT.",
+      "corrections": {},
+      "comment": "2008-10-06 08:40:22 UT matches."
+    },
+    {
+      "key": "messenger-mercury-3",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+      "checkedQuote": "The third took place on 29 September 2009 at 21:54:58 UT at a distance of 228 km.",
+      "corrections": {},
+      "comment": "2009-09-29 21:54:58 UT matches."
+    },
+    {
+      "key": "messenger-impact",
+      "verdict": "pass",
+      "checkedUrl": "https://nssdc.gsfc.nasa.gov/nmc/spacecraft/display.action?id=2004-030A",
+      "checkedQuote": "The MESSENGER spacecraft impacted the surface of Mercury as planned on 30 April 2015 at 19:26 UT (3:26 p.m. EDT).",
+      "corrections": {},
+      "comment": "2015-04-30 19:26 UT matches; kind impact is correct."
+    },
+    {
+      "key": "venus-express-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://sci.esa.int/web/venus-express/-/39060-venus-express-enters-orbit",
+      "checkedQuote": "11 April 2006 07:07 (UT): start of Venus Express Orbit Insertion Activities",
+      "corrections": {},
+      "comment": "The event table on the page dates the orbit insertion events to 11 April 2006 (VOI main engine start 07:10:29 UTC), so 2006-04-11 matches. The page header reads '10 April 2006' and the draft keeps that conflict in notes, as required. ESA press-release CEST claim in notes was not re-checked."
+    },
+    {
+      "key": "akatsuki-venus-arrival",
+      "verdict": "pass",
+      "checkedUrl": "https://global.jaxa.jp/news/2015/",
+      "checkedQuote": "for its Venus orbit insertion from 8:51 a.m. on December 7 (Japan Standard Time).",
+      "corrections": {},
+      "comment": "8:51 JST on 2015-12-07 = 23:51 UTC on 2015-12-06, so the UTC date 2015-12-06 is correct and the timeBasis conversion is right. Notes' claims (about 20 minutes, 2010 failure, 9 Dec press release with no time) were not re-checked. zh 曙光号 is a translation, not verified against an allowed source."
+    },
+    {
+      "key": "bepicolombo-launch",
+      "verdict": "pass",
+      "checkedUrl": "https://sci.esa.int/web/bepicolombo/-/60833-esa-pr-28-2018-bepicolombo-blasts-off-to-investigate-mercurys-mysteries",
+      "checkedQuote": "blasted off on an Ariane 5 from Europe's Spaceport in Kourou at 01:45:28 GMT on 20 October",
+      "corrections": {},
+      "comment": "01:45:28 GMT on 20 October 2018 = 2018-10-20 UTC, matches. Notes' ESA factsheet and 19 October local-date claims were not re-checked. zh 贝皮科伦坡号 is a transliteration, not verified as established."
+    }
+  ]
+}

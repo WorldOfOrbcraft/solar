@@ -1,0 +1,734 @@
+{
+  "package": "F3",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "ceres/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "{\"label\":\"a\",\"sigma\":\"1e-11\",\"name\":\"a\",\"units\":\"au\",\"title\":\"semi-major axis\",\"value\":\"2.77\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"a\",\"sigma\":\"1e-11\",\"name\":\"a\",\"units\":\"au\",\"title\":\"semi-major axis\",\"value\":\"2.77\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "{\"title\":\"eccentricity\",\"value\":\"0.0797\",\"units\":null,\"label\":\"e\",\"name\":\"e\",\"sigma\":\"4.8e-12\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"eccentricity\",\"value\":\"0.0797\",\"units\":null,\"label\":\"e\",\"name\":\"e\",\"sigma\":\"4.8e-12\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"10.6\",\"units\":\"deg\",\"label\":\"i\",\"sigma\":\"4.6e-09\",\"name\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"10.6\",\"units\":\"deg\",\"label\":\"i\",\"sigma\":\"4.6e-09\",\"name\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "\"value\":\"62.6284\",\"title\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"name\":\"GM\",\"sigma\":\"0.0009\",\"ref\":\"Nature vol. 537,",
+      "corrections": {
+        "source.quote": "\"value\":\"62.6284\",\"title\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"name\":\"GM\",\"sigma\":\"0.0009\",\"ref\":\"Nature vol. 537,"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "{\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"title\":\"bulk density\",\"value\":\"2.162\",\"notes\":null,\"ref\":\"Nature vol. 537, pp515-517 (22 September 2016)\",\"sigma\":\"0.008\",\"name\":\"density\"}",
+      "corrections": {
+        "source.quote": "{\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"title\":\"bulk density\",\"value\":\"2.162\",\"notes\":null,\"ref\":\"Nature vol. 537, pp515-517 (22 September 2016)\",\"sigma\":\"0.008\",\"name\":\"density\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "\"value\":\"9.074170\",\"title\":\"rotation period\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\",\"name\":\"rot_per\",\"sigma\":\"0.000001\",\"ref\":\"Nature vol. 537, pp515-517 (22 September 2016)\",\"notes\":\"der",
+      "corrections": {
+        "source.quote": "\"value\":\"9.074170\",\"title\":\"rotation period\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\",\"name\":\"rot_per\",\"sigma\":\"0.000001\",\"ref\":\"Nature vol. 537, pp515-517 (22 September 2016)\",\"notes\":\"der"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "ceres/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=1&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"value\":\"0.090\",\"notes\":\"V-band geometric albedo\",\"ref\":\"Li et al. (2006) Icarus v182:pp143-160\",\"name\":\"albedo\",\"sigma\":\"0.003\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"value\":\"0.090\",\"notes\":\"V-band geometric albedo\",\"ref\":\"Li et al. (2006) Icarus v182:pp143-160\",\"name\":\"albedo\",\"sigma\":\"0.003\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "pluto/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
+      "checkedQuote": "{\"name\":\"a\",\"units\":\"au\",\"label\":\"a\",\"sigma\":null,\"value\":\"39.6\",\"title\":\"semi-major axis\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"a\",\"units\":\"au\",\"label\":\"a\",\"sigma\":null,\"value\":\"39.6\",\"title\":\"semi-major axis\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "pluto/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"name\":\"e\",\"title\":\"eccentricity\",\"value\":\"0.252\",\"sigma\":null,\"label\":\"e\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"name\":\"e\",\"title\":\"eccentricity\",\"value\":\"0.252\",\"sigma\":null,\"label\":\"e\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "pluto/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
+      "checkedQuote": "{\"label\":\"i\",\"sigma\":null,\"value\":\"17.1\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"units\":\"deg\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"i\",\"sigma\":null,\"value\":\"17.1\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"units\":\"deg\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "pluto/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=134340&phys-par=1",
+      "checkedQuote": "\"value\":\"153.2935\",\"notes\":\"REFERENCE LIST:[Walker, M.F.; Hardie, R. (1955) Pub. Ast. Soc. Pacific 67, 224.], [Tholen, D.J.; Buie, M.W. (1997) in Pluto and Charon (S.A. Stern and D.J. Tholen, eds.) pp",
+      "corrections": {
+        "source.quote": "\"value\":\"153.2935\",\"notes\":\"REFERENCE LIST:[Walker, M.F.; Hardie, R. (1955) Pub. Ast. Soc. Pacific 67, 224.], [Tholen, D.J.; Buie, M.W. (1997) in Pluto and Charon (S.A. Stern and D.J. Tholen, eds.) pp"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "eris/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
+      "checkedQuote": "{\"units\":\"au\",\"name\":\"a\",\"title\":\"semi-major axis\",\"value\":\"67.9\",\"sigma\":\"0.00025\",\"label\":\"a\"}",
+      "corrections": {
+        "source.quote": "{\"units\":\"au\",\"name\":\"a\",\"title\":\"semi-major axis\",\"value\":\"67.9\",\"sigma\":\"0.00025\",\"label\":\"a\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "eris/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
+      "checkedQuote": "{\"name\":\"e\",\"units\":null,\"label\":\"e\",\"sigma\":\"3.5e-06\",\"value\":\"0.438\",\"title\":\"eccentricity\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"e\",\"units\":null,\"label\":\"e\",\"sigma\":\"3.5e-06\",\"value\":\"0.438\",\"title\":\"eccentricity\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "eris/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
+      "checkedQuote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"43.9\",\"sigma\":\"3.2e-05\",\"label\":\"i\",\"units\":\"deg\",\"name\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"43.9\",\"sigma\":\"3.2e-05\",\"label\":\"i\",\"units\":\"deg\",\"name\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "eris/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136199&phys-par=1",
+      "checkedQuote": "\"value\":\"25.9\",\"units\":\"h\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\",\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\"}",
+      "comment": "Value, sigma, unit and epoch/solution date match the SBDB API record; draft quote is verbatim."
+    },
+    {
+      "key": "haumea/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
+      "checkedQuote": "{\"name\":\"a\",\"label\":\"a\",\"title\":\"semi-major axis\",\"value\":\"43.1\",\"units\":\"au\",\"sigma\":\"4e-05\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"a\",\"label\":\"a\",\"title\":\"semi-major axis\",\"value\":\"43.1\",\"units\":\"au\",\"sigma\":\"4e-05\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "haumea/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"1.2e-06\",\"value\":\"0.194\",\"units\":null,\"label\":\"e\",\"name\":\"e\",\"title\":\"eccentricity\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"1.2e-06\",\"value\":\"0.194\",\"units\":null,\"label\":\"e\",\"name\":\"e\",\"title\":\"eccentricity\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "haumea/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"1.2e-06\",\"value\":\"28.2\",\"units\":\"deg\",\"label\":\"i\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"1.2e-06\",\"value\":\"28.2\",\"units\":\"deg\",\"label\":\"i\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "haumea/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136108&phys-par=1",
+      "checkedQuote": "\"value\":\"3.9154\",\"units\":\"h\",\"name\":\"rot_per\",\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"title\":\"rotation period\",\"notes\":\"REFERENCE LIST:[Rabinowit",
+      "corrections": {
+        "source.quote": "\"value\":\"3.9154\",\"units\":\"h\",\"name\":\"rot_per\",\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"title\":\"rotation period\",\"notes\":\"REFERENCE LIST:[Rabinowit"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "makemake/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
+      "checkedQuote": "{\"value\":\"45.6\",\"title\":\"semi-major axis\",\"units\":\"au\",\"sigma\":\"5.4e-05\",\"name\":\"a\",\"label\":\"a\"}",
+      "corrections": {
+        "source.quote": "{\"value\":\"45.6\",\"title\":\"semi-major axis\",\"units\":\"au\",\"sigma\":\"5.4e-05\",\"name\":\"a\",\"label\":\"a\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "makemake/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
+      "checkedQuote": "{\"name\":\"e\",\"sigma\":\"1.2e-06\",\"label\":\"e\",\"value\":\"0.159\",\"title\":\"eccentricity\",\"units\":null}",
+      "corrections": {
+        "source.quote": "{\"name\":\"e\",\"sigma\":\"1.2e-06\",\"label\":\"e\",\"value\":\"0.159\",\"title\":\"eccentricity\",\"units\":null}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "makemake/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
+      "checkedQuote": "{\"value\":\"29\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"units\":\"deg\",\"sigma\":\"1.4e-06\",\"name\":\"i\",\"label\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"value\":\"29\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"units\":\"deg\",\"sigma\":\"1.4e-06\",\"name\":\"i\",\"label\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "makemake/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=136472&phys-par=1",
+      "checkedQuote": "\"value\":\"22.8266\",\"title\":\"rotation period\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\",\"name\":\"rot_per\",\"sigma\":null,\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"notes\":\"[Result bas",
+      "corrections": {
+        "source.quote": "\"value\":\"22.8266\",\"title\":\"rotation period\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\",\"name\":\"rot_per\",\"sigma\":null,\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"notes\":\"[Result bas"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "{\"units\":\"au\",\"value\":\"2.36\",\"label\":\"a\",\"title\":\"semi-major axis\",\"name\":\"a\",\"sigma\":\"1.5e-09\"}",
+      "corrections": {
+        "source.quote": "{\"units\":\"au\",\"value\":\"2.36\",\"label\":\"a\",\"title\":\"semi-major axis\",\"name\":\"a\",\"sigma\":\"1.5e-09\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "{\"label\":\"e\",\"title\":\"eccentricity\",\"name\":\"e\",\"value\":\"0.0902\",\"units\":null,\"sigma\":\"2.3e-10\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"e\",\"title\":\"eccentricity\",\"name\":\"e\",\"value\":\"0.0902\",\"units\":null,\"sigma\":\"2.3e-10\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "{\"value\":\"7.14\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"label\":\"i\",\"sigma\":\"2.2e-07\"}",
+      "corrections": {
+        "source.quote": "{\"value\":\"7.14\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"label\":\"i\",\"sigma\":\"2.2e-07\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "\"value\":\"17.2882844\",\"title\":\"GM\",\"name\":\"GM\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"17.2882844\",\"title\":\"GM\",\"name\":\"GM\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "\"name\":\"density\",\"value\":\"3.460\",\"units\":\"g/cm^3\"}",
+      "corrections": {
+        "source.quote": "\"name\":\"density\",\"value\":\"3.460\",\"units\":\"g/cm^3\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:4/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "{\"units\":\"h\",\"value\":\"5.3421276322\",\"name\":\"rot_per\",\"title\":\"rotation period\",\"sigma\":\"0.0000000004\",\"desc\":\"body rotation period (synodic)\",\"ref\":\"Park, R.S. et al. 2025, Nat Astron, DOI: 10.1038/s4",
+      "comment": "Value, sigma, unit and epoch/solution date match the SBDB API record; draft quote is verbatim."
+    },
+    {
+      "key": "asteroid:4/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=4&phys-par=1",
+      "checkedQuote": "{\"notes\":\"IRAS observations used: 2\",\"ref\":\"IRAS-A-FPA-3-RDR-IMPS-V6.0\",\"desc\":\"geometric albedo\",\"sigma\":\"0.053\",\"value\":\"0.4228\",\"units\":null,\"name\":\"albedo\",\"title\":\"geometric albedo\"}",
+      "corrections": {
+        "source.quote": "{\"notes\":\"IRAS observations used: 2\",\"ref\":\"IRAS-A-FPA-3-RDR-IMPS-V6.0\",\"desc\":\"geometric albedo\",\"sigma\":\"0.053\",\"value\":\"0.4228\",\"units\":null,\"name\":\"albedo\",\"title\":\"geometric albedo\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"name\":\"a\",\"label\":\"a\",\"title\":\"semi-major axis\",\"sigma\":\"1.8e-09\",\"units\":\"au\",\"value\":\"2.77\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"a\",\"label\":\"a\",\"title\":\"semi-major axis\",\"sigma\":\"1.8e-09\",\"units\":\"au\",\"value\":\"2.77\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"label\":\"e\",\"name\":\"e\",\"title\":\"eccentricity\",\"sigma\":\"5.8e-09\",\"value\":\"0.231\",\"units\":null}",
+      "corrections": {
+        "source.quote": "{\"label\":\"e\",\"name\":\"e\",\"title\":\"eccentricity\",\"sigma\":\"5.8e-09\",\"value\":\"0.231\",\"units\":null}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"label\":\"i\",\"value\":\"34.9\",\"units\":\"deg\",\"sigma\":\"6.9e-07\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\",\"label\":\"i\",\"value\":\"34.9\",\"units\":\"deg\",\"sigma\":\"6.9e-07\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "\"name\":\"GM\",\"value\":\"13.63\",\"units\":\"km^3/s^2\",\"sigma\":\"0.18\"}",
+      "corrections": {
+        "source.quote": "\"name\":\"GM\",\"value\":\"13.63\",\"units\":\"km^3/s^2\",\"sigma\":\"0.18\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"desc\":\"bulk density\",\"ref\":\"Marsset et al., Nature Astronomy 4, 569-576 (2020)\",\"name\":\"density\",\"notes\":null,\"title\":\"bulk density\",\"units\":\"g/cm^3\",\"value\":\"2.89\",\"sigma\":\"0.08\"}",
+      "corrections": {
+        "source.quote": "{\"desc\":\"bulk density\",\"ref\":\"Marsset et al., Nature Astronomy 4, 569-576 (2020)\",\"name\":\"density\",\"notes\":null,\"title\":\"bulk density\",\"units\":\"g/cm^3\",\"value\":\"2.89\",\"sigma\":\"0.08\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"value\":\"7.8132214\",\"units\":\"h\",\"sigma\":\"0.000002\",\"notes\":null,\"title\":\"rotation period\",\"ref\":\"Carry et al., Icarus 205, 460-472 (2010)\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\"}",
+      "corrections": {
+        "source.quote": "{\"value\":\"7.8132214\",\"units\":\"h\",\"sigma\":\"0.000002\",\"notes\":null,\"title\":\"rotation period\",\"ref\":\"Carry et al., Icarus 205, 460-472 (2010)\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:2/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=2&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"value\":\"0.155\",\"sigma\":null,\"notes\":null,\"title\":\"geometric albedo\",\"ref\":\"Vernazza et al., A&A 654, A56 (2021)\",\"desc\":\"geometric albedo\",\"name\":\"albedo\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"value\":\"0.155\",\"sigma\":null,\"notes\":null,\"title\":\"geometric albedo\",\"ref\":\"Vernazza et al., A&A 654, A56 (2021)\",\"desc\":\"geometric albedo\",\"name\":\"albedo\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "{\"units\":\"au\",\"value\":\"2.93\",\"sigma\":\"2.9e-09\",\"title\":\"semi-major axis\",\"name\":\"a\",\"label\":\"a\"}",
+      "corrections": {
+        "source.quote": "{\"units\":\"au\",\"value\":\"2.93\",\"sigma\":\"2.9e-09\",\"title\":\"semi-major axis\",\"name\":\"a\",\"label\":\"a\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "{\"title\":\"eccentricity\",\"name\":\"e\",\"label\":\"e\",\"sigma\":\"3e-09\",\"value\":\"0.135\",\"units\":null}",
+      "corrections": {
+        "source.quote": "{\"title\":\"eccentricity\",\"name\":\"e\",\"label\":\"e\",\"sigma\":\"3e-09\",\"value\":\"0.135\",\"units\":null}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "{\"value\":\"3.1\",\"units\":\"deg\",\"sigma\":\"3e-07\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"label\":\"i\",\"name\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"value\":\"3.1\",\"units\":\"deg\",\"sigma\":\"3e-07\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"label\":\"i\",\"name\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "\"value\":\"1.601\",\"title\":\"GM\",\"notes\":null,\"name\":\"GM\",\"ref\":\"Farnocchia et al. (2024), AJ 168, 21\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"1.601\",\"title\":\"GM\",\"notes\":null,\"name\":\"GM\",\"ref\":\"Farnocchia et al. (2024), AJ 168, 21\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "{\"ref\":\"Farnocchia et al. (2024), AJ 168, 21\",\"desc\":\"bulk density\",\"name\":\"density\",\"notes\":null,\"title\":\"bulk density\",\"value\":\"4.172\",\"units\":\"g/cm^3\",\"sigma\":\"0.145\"}",
+      "corrections": {
+        "source.quote": "{\"ref\":\"Farnocchia et al. (2024), AJ 168, 21\",\"desc\":\"bulk density\",\"name\":\"density\",\"notes\":null,\"title\":\"bulk density\",\"value\":\"4.172\",\"units\":\"g/cm^3\",\"sigma\":\"0.145\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "\"value\":\"4.196\",\"units\":\"h\",\"sigma\":null,\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\",\"notes\":\"REFERENCE LIST:[Van Houten-Groeneveld, ",
+      "corrections": {
+        "source.quote": "\"value\":\"4.196\",\"units\":\"h\",\"sigma\":null,\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\",\"notes\":\"REFERENCE LIST:[Van Houten-Groeneveld, "
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:16/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=16&phys-par=1",
+      "checkedQuote": "{\"name\":\"albedo\",\"ref\":\"IRAS-A-FPA-3-RDR-IMPS-V6.0\",\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"notes\":\"IRAS observations used: 32\",\"sigma\":\"0.004\",\"value\":\"0.1203\",\"units\":null}",
+      "corrections": {
+        "source.quote": "{\"name\":\"albedo\",\"ref\":\"IRAS-A-FPA-3-RDR-IMPS-V6.0\",\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"notes\":\"IRAS observations used: 32\",\"sigma\":\"0.004\",\"value\":\"0.1203\",\"units\":null}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "{\"title\":\"semi-major axis\",\"value\":\"1.46\",\"units\":\"au\",\"label\":\"a\",\"name\":\"a\",\"sigma\":\"1.5e-10\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"semi-major axis\",\"value\":\"1.46\",\"units\":\"au\",\"label\":\"a\",\"name\":\"a\",\"sigma\":\"1.5e-10\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"value\":\"0.223\",\"title\":\"eccentricity\",\"sigma\":\"9.4e-09\",\"name\":\"e\",\"label\":\"e\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"value\":\"0.223\",\"title\":\"eccentricity\",\"sigma\":\"9.4e-09\",\"name\":\"e\",\"label\":\"e\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "{\"label\":\"i\",\"name\":\"i\",\"sigma\":\"1.2e-06\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"10.8\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"i\",\"name\":\"i\",\"sigma\":\"1.2e-06\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"10.8\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "\"value\":\"4.463e-04\",\"title\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"name\":\"GM\",\"sigma\":\"0.001e-04\",\"ref\":\"Yeomans et ",
+      "corrections": {
+        "source.quote": "\"value\":\"4.463e-04\",\"title\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"name\":\"GM\",\"sigma\":\"0.001e-04\",\"ref\":\"Yeomans et "
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "\"value\":\"2.67\",\"notes\":\"based on a volume of 2503 +/- 25 km^3. Porosity 10-30%.\",\"ref\":\"Yeomans et al. (2000) Science v.289,pp.2085-2088\",\"name\":\"density\",\"sigma\":\"0.03\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"2.67\",\"notes\":\"based on a volume of 2503 +/- 25 km^3. Porosity 10-30%.\",\"ref\":\"Yeomans et al. (2000) Science v.289,pp.2085-2088\",\"name\":\"density\",\"sigma\":\"0.03\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:433/siderealRotationPeriod",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "\"value\":\"5.27\",\"title\":\"rotation period\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\"}",
+      "comment": "Value, sigma, unit and epoch/solution date match the SBDB API record; draft quote is verbatim."
+    },
+    {
+      "key": "asteroid:433/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=433&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"value\":\"0.25\",\"notes\":\"average\",\"ref\":\"Veverka et al. (2000) Science v.289,pp.2088-2097\",\"name\":\"albedo\",\"sigma\":\"0.06\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"desc\":\"geometric albedo\",\"title\":\"geometric albedo\",\"value\":\"0.25\",\"notes\":\"average\",\"ref\":\"Veverka et al. (2000) Science v.289,pp.2088-2097\",\"name\":\"albedo\",\"sigma\":\"0.06\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"4.1e-09\",\"units\":\"au\",\"value\":\"1.32\",\"name\":\"a\",\"title\":\"semi-major axis\",\"label\":\"a\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"4.1e-09\",\"units\":\"au\",\"value\":\"1.32\",\"name\":\"a\",\"title\":\"semi-major axis\",\"label\":\"a\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "{\"title\":\"eccentricity\",\"label\":\"e\",\"name\":\"e\",\"units\":null,\"value\":\"0.28\",\"sigma\":\"2.1e-09\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"eccentricity\",\"label\":\"e\",\"name\":\"e\",\"units\":null,\"value\":\"0.28\",\"sigma\":\"2.1e-09\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"2.7e-07\",\"value\":\"1.62\",\"units\":\"deg\",\"label\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"2.7e-07\",\"value\":\"1.62\",\"units\":\"deg\",\"label\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"name\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "\"name\":\"GM\",\"value\":\"2.1e-9\",\"units\":\"km^3/s^2\"}",
+      "corrections": {
+        "source.quote": "\"name\":\"GM\",\"value\":\"2.1e-9\",\"units\":\"km^3/s^2\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"0.13\",\"desc\":\"bulk density\",\"ref\":\"Science 312:1330-1334\",\"notes\":\"Porosity 41%\",\"name\":\"density\",\"title\":\"bulk density\",\"value\":\"1.9\",\"units\":\"g/cm^3\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"0.13\",\"desc\":\"bulk density\",\"ref\":\"Science 312:1330-1334\",\"notes\":\"Porosity 41%\",\"name\":\"density\",\"title\":\"bulk density\",\"value\":\"1.9\",\"units\":\"g/cm^3\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:25143/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=25143&phys-par=1",
+      "checkedQuote": "\"value\":\"12.132\",\"units\":\"h\",\"title\":\"rotation period\",\"name\":\"rot_per\",\"desc\":\"body rotation period (synodic)\",\"sigma\":null,\"notes\":\"REFERENCE LIST:[Lambert, J.S.; Tholen, D.J. (2001) Bull. Amer. Ast",
+      "corrections": {
+        "source.quote": "\"value\":\"12.132\",\"units\":\"h\",\"title\":\"rotation period\",\"name\":\"rot_per\",\"desc\":\"body rotation period (synodic)\",\"sigma\":null,\"notes\":\"REFERENCE LIST:[Lambert, J.S.; Tholen, D.J. (2001) Bull. Amer. Ast"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "{\"name\":\"a\",\"units\":\"au\",\"value\":\"1.19\",\"title\":\"semi-major axis\",\"label\":\"a\",\"sigma\":\"2.3e-09\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"a\",\"units\":\"au\",\"value\":\"1.19\",\"title\":\"semi-major axis\",\"label\":\"a\",\"sigma\":\"2.3e-09\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "{\"title\":\"eccentricity\",\"value\":\"0.191\",\"sigma\":\"8.1e-09\",\"label\":\"e\",\"units\":null,\"name\":\"e\"}",
+      "corrections": {
+        "source.quote": "{\"title\":\"eccentricity\",\"value\":\"0.191\",\"sigma\":\"8.1e-09\",\"label\":\"e\",\"units\":null,\"name\":\"e\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "{\"units\":\"deg\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"5.87\",\"sigma\":\"4.2e-07\",\"label\":\"i\"}",
+      "corrections": {
+        "source.quote": "{\"units\":\"deg\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"5.87\",\"sigma\":\"4.2e-07\",\"label\":\"i\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "\"name\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"notes\":null,\"value\":\"3.00e-8\",\"title\":\"GM\",\"sigma\":\"0.04e-8\"}",
+      "corrections": {
+        "source.quote": "\"name\":\"GM\",\"desc\":\"standard gravitational parameter: product of the mass (M) and gravitational constant (G)\",\"units\":\"km^3/s^2\",\"notes\":null,\"value\":\"3.00e-8\",\"title\":\"GM\",\"sigma\":\"0.04e-8\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "\"value\":\"1.19\",\"sigma\":\"0.02\",\"ref\":\"Watanabe, S.; Hirabayashi, M.; Hirata, N.; Hirata, Na.; et al. (2019) Science 364, 267-272.\",\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"name\":\"density\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"1.19\",\"sigma\":\"0.02\",\"ref\":\"Watanabe, S.; Hirabayashi, M.; Hirata, N.; Hirata, Na.; et al. (2019) Science 364, 267-272.\",\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"name\":\"density\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "\"value\":\"7.63262\",\"notes\":null,\"sigma\":\"0.00002\",\"ref\":\"Watanabe, S.; Hirabayashi, M.; Hirata, N.; Hirata, Na.; et al. (2019) Science 364, 267-272.\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\"",
+      "corrections": {
+        "source.quote": "\"value\":\"7.63262\",\"notes\":null,\"sigma\":\"0.00002\",\"ref\":\"Watanabe, S.; Hirabayashi, M.; Hirata, N.; Hirata, Na.; et al. (2019) Science 364, 267-272.\",\"desc\":\"body rotation period (synodic)\",\"units\":\"h\""
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:162173/geometricAlbedo",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=162173&phys-par=1",
+      "checkedQuote": "\"value\":\"0.045\",\"desc\":\"geometric albedo\",\"units\":null,\"name\":\"albedo\",\"ref\":\"Sugita, S.; Honda, R.; Morota, T.; et al. (2019) Science 364, 6437.\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"0.045\",\"desc\":\"geometric albedo\",\"units\":null,\"name\":\"albedo\",\"ref\":\"Sugita, S.; Honda, R.; Morota, T.; et al. (2019) Science 364, 6437.\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:486958/semiMajorAxis",
+      "verdict": "pass",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=486958&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"0.01\",\"units\":\"au\",\"value\":\"44.1\",\"title\":\"semi-major axis\",\"name\":\"a\",\"label\":\"a\"}",
+      "comment": "Value, sigma, unit and epoch/solution date match the SBDB API record; draft quote is verbatim."
+    },
+    {
+      "key": "asteroid:486958/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=486958&phys-par=1",
+      "checkedQuote": "{\"sigma\":\"0.00034\",\"units\":null,\"value\":\"0.0356\",\"title\":\"eccentricity\",\"name\":\"e\",\"label\":\"e\"}",
+      "corrections": {
+        "source.quote": "{\"sigma\":\"0.00034\",\"units\":null,\"value\":\"0.0356\",\"title\":\"eccentricity\",\"name\":\"e\",\"label\":\"e\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:486958/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=486958&phys-par=1",
+      "checkedQuote": "{\"label\":\"i\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"sigma\":\"0.00033\",\"units\":\"deg\",\"value\":\"2.45\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"i\",\"name\":\"i\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"sigma\":\"0.00033\",\"units\":\"deg\",\"value\":\"2.45\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "asteroid:486958/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=486958&phys-par=1",
+      "checkedQuote": "\"value\":\"15.918\",\"units\":\"h\",\"name\":\"rot_per\",\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"title\":\"rotation period\",\"notes\":\"[Result based on less tha",
+      "corrections": {
+        "source.quote": "\"value\":\"15.918\",\"units\":\"h\",\"name\":\"rot_per\",\"ref\":\"LCDB (Rev. 2023-October); Warner et al., 2009\",\"desc\":\"body rotation period (synodic)\",\"title\":\"rotation period\",\"notes\":\"[Result based on less tha"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/semiMajorAxis",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "{\"name\":\"a\",\"sigma\":\"1.5e-07\",\"label\":\"a\",\"value\":\"3.46\",\"title\":\"semi-major axis\",\"units\":\"au\"}",
+      "corrections": {
+        "source.quote": "{\"name\":\"a\",\"sigma\":\"1.5e-07\",\"label\":\"a\",\"value\":\"3.46\",\"title\":\"semi-major axis\",\"units\":\"au\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/eccentricity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "{\"units\":null,\"value\":\"0.641\",\"title\":\"eccentricity\",\"sigma\":\"2.7e-08\",\"name\":\"e\",\"label\":\"e\"}",
+      "corrections": {
+        "source.quote": "{\"units\":null,\"value\":\"0.641\",\"title\":\"eccentricity\",\"sigma\":\"2.7e-08\",\"name\":\"e\",\"label\":\"e\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/inclination",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "{\"label\":\"i\",\"sigma\":\"2.7e-06\",\"name\":\"i\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"7.04\"}",
+      "corrections": {
+        "source.quote": "{\"label\":\"i\",\"sigma\":\"2.7e-06\",\"name\":\"i\",\"units\":\"deg\",\"title\":\"inclination; angle with respect to x-y ecliptic plane\",\"value\":\"7.04\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/gm",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "\"value\":\"662.2e-9\",\"notes\":null,\"ref\":\"Patzold et al., Nature 530, 63 (2016)\",\"sigma\":\"0.2e-9\",\"name\":\"GM\"}",
+      "corrections": {
+        "source.quote": "\"value\":\"662.2e-9\",\"notes\":null,\"ref\":\"Patzold et al., Nature 530, 63 (2016)\",\"sigma\":\"0.2e-9\",\"name\":\"GM\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/bulkDensity",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "{\"notes\":null,\"ref\":\"Patzold et al., Nature 530, 63 (2016)\",\"sigma\":\"0.006\",\"name\":\"density\",\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"title\":\"bulk density\",\"value\":\"0.533\"}",
+      "corrections": {
+        "source.quote": "{\"notes\":null,\"ref\":\"Patzold et al., Nature 530, 63 (2016)\",\"sigma\":\"0.006\",\"name\":\"density\",\"units\":\"g/cm^3\",\"desc\":\"bulk density\",\"title\":\"bulk density\",\"value\":\"0.533\"}"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    },
+    {
+      "key": "67p/siderealRotationPeriod",
+      "verdict": "corrected",
+      "checkedUrl": "https://ssd-api.jpl.nasa.gov/sbdb.api?sstr=67P&phys-par=1",
+      "checkedQuote": "\"value\":\"12.76129\",\"units\":\"h\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\",\"sigma\":\"0.00005\",\"notes\":\"Pre-perihelion in 2015 value, post-perihelion period is 12.4043 +- 0.0007 h\",\"ref\":\"M",
+      "corrections": {
+        "source.quote": "\"value\":\"12.76129\",\"units\":\"h\",\"desc\":\"body rotation period (synodic)\",\"name\":\"rot_per\",\"sigma\":\"0.00005\",\"notes\":\"Pre-perihelion in 2015 value, post-perihelion period is 12.4043 +- 0.0007 h\",\"ref\":\"M"
+      },
+      "comment": "Value, sigma and unit match the SBDB API record; draft quote was not verbatim (fields reordered or rebuilt), replaced with the API text."
+    }
+  ]
+}

@@ -22,7 +22,12 @@
     "build:vercel": "node ./scripts/build-hosted-app.mjs",
     "build:data": "node ./scripts/build-vercel.mjs --data-only",
     "precompute:vercel": "node ./scripts/precompute-vercel.mjs",
-    "verify:vercel-data": "node --experimental-strip-types ./scripts/verify-segmented-ephemerides.mjs"
+    "verify:vercel-data": "node --experimental-strip-types ./scripts/verify-segmented-ephemerides.mjs",
+    "content:apply": "node ./scripts/content/apply-reviews.mjs content-drafts/2026-12-08",
+    "content:gazetteer": "node ./scripts/content/gazetteer-verify.mjs content-drafts/2026-12-08 --out content-drafts/2026-12-08/checks/gazetteer-lead.json",
+    "content:sbdb": "node ./scripts/content/sbdb-verify.mjs content-drafts/2026-12-08",
+    "content:spot-check": "node ./scripts/content/spot-check.mjs",
+    "content:audit": "node ./scripts/content/audit-pack.mjs"
   },
   "dependencies": {
     "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.13.0.tgz",

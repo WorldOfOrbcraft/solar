@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import {
   claimFromSources, contentPackDigest, CONTENT_PACK_FORMAT, convertInstant, dispersalFeatures,
@@ -15,6 +16,7 @@ import { bodyDisplayName } from '../src/lib/bodyNames.ts'
 import { defineSolarWorld, label } from '../src/content/solarWorld.ts'
 import { addedEntities, apolloSites, historySources, milestones, missions } from './lib/solar-history.mjs'
 import { missionEphemerides } from './lib/solar-mission-ephemerides.mjs'
+import { addReviewedContent, reviewedContent, reviewedCsvFiles } from './lib/solar-reviewed-content.mjs'
 
 const ref = (type, id) => makeRef('solar', type, id)
 const entityRef = (id) => {
@@ -145,6 +147,8 @@ for (const [id, day, kind, title, target, mission, actor, source = mission ?? id
   }
 }
 
+addReviewedContent({ ref, entities, addEntity, entityRef, cite, claims, sources, relations, events, frames })
+
 const [from, to] = apolloSites.map(({ id, frame, name, position, source }) => {
   const place = { kind: 'place', position, frame, label: name, ref: ref('feature', id) }
   const claim = cite(place.ref, `coordinates-${id}`, label(`${name.en}: ${position.join(', ')} (longitude, latitude).`, `${name.zh}坐标为 ${position.join(', ')}（经度、纬度）。`), [source])
@@ -237,7 +241,15 @@ const output = new URL('../public/packs/', import.meta.url)
 const packFile = new URL('solar.json', output)
 const manifestFile = new URL('solar.manifest.json', output)
 const json = serializeContentPack(pack) + '\n'
+const csvFiles = reviewedCsvFiles()
+// Published byte lengths and SHA-256 digests for the data download page.
+const fileRecord = (path, text, format) => {
+  const bytes = Buffer.from(text, 'utf8')
+  return { path, format, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }
+}
 const manifest = JSON.stringify({
+  files: [fileRecord('packs/solar.json', json, 'orbcraft-content-pack+json'), ...Object.entries(csvFiles).map(([name, text]) => fileRecord(`packs/${name}`, text, 'text/csv'))],
+  reviewed: { batch: reviewedContent.batch, events: reviewedContent.events.length, facts: reviewedContent.facts.length, features: reviewedContent.features.length, gaps: reviewedContent.gaps.length },
   contentPackDigest: await contentPackDigest(pack), entities: pack.entities.length,
   relations: relations.length, events: events.length, frames: frames.length, dispersals: dispersals.length,
   knownRadiusFrames: sphereFrames - unknownFrames.length, unknownRadiusFrames: unknownFrames.length,
@@ -245,12 +257,14 @@ const manifest = JSON.stringify({
 }, null, 2) + '\n'
 if (process.argv.includes('--check')) {
   const readGenerated = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
-  if (await readGenerated(packFile) !== json || await readGenerated(manifestFile) !== manifest) {
+  const csvStale = await Promise.all(Object.entries(csvFiles).map(async ([name, text]) => await readGenerated(new URL(name, output)).catch(() => '') !== text))
+  if (await readGenerated(packFile) !== json || await readGenerated(manifestFile) !== manifest || csvStale.some(Boolean)) {
     throw new Error('Solar world pack is stale. Run npm run data:solar-world.')
   }
 } else {
   await mkdir(output, { recursive: true })
   await writeFile(packFile, json)
   await writeFile(manifestFile, manifest)
+  for (const [name, text] of Object.entries(csvFiles)) await writeFile(new URL(name, output), text)
 }
 process.stdout.write(manifest)

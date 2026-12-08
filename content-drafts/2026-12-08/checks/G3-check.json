@@ -1,0 +1,92 @@
+{
+  "package": "G3",
+  "checker": "haiku",
+  "results": [
+    {
+      "key": "pele-io",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4638",
+      "checkedQuote": "Feature ID 4638 | Target Io | Feature Type Eruptive center | Coordinate System Planetographic, +West, 0 - 360 | Diameter 0.00 km | Center Latitude -18.71 ° | Center Longitude 255.28 ° | Approval Status Adopted by IAU | Approval Date 1979 | Origin Hawaiian goddess of the volcano.",
+      "corrections": { "lonEast": 104.72 },
+      "comment": "Page is Pele (Feature 4638) on Io; lat, diameter, approval year, type and origin match. Page prints only +West longitude 255.28; lonEast candidate = 360 - 255.28 = 104.72. Coordinate system string matches. zh name 佩蕾 is a translation not printed by the Gazetteer; not checked against established usage."
+    },
+    {
+      "key": "conamara-chaos-europa",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1282",
+      "checkedQuote": "Feature ID 1282 | Target Europa | Feature Type Chaos, chaoses | Coordinate System Planetographic, +West, 0 - 360 | Diameter 143.70 km | Center Latitude 9.70 ° | Center Longitude 272.70 ° | Approval Date 1997 | Origin Rugged part of western Ireland named for Conmac, son of the Queen of Connacht.",
+      "corrections": { "lonEast": 87.3 },
+      "comment": "Page matches on feature, body, lat 9.70, diameter 143.7 km, approval 1997, type and origin. Only +West longitude 272.70 printed; lonEast candidate = 360 - 272.70 = 87.30. zh name is an unchecked translation."
+    },
+    {
+      "key": "pwyll-europa",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4878",
+      "checkedQuote": "Feature ID 4878 | Target Europa | Feature Type Crater, craters | Coordinate System Planetographic, +West, 0 - 360 | Diameter 45.00 km | Center Latitude -25.20 ° | Center Longitude 271.40 ° | Approval Date 1997 | Origin Celtic god of the underworld.",
+      "corrections": { "lonEast": 88.6 },
+      "comment": "Page matches on feature, body, lat -25.20, diameter 45 km, approval 1997, type and origin. Only +West longitude 271.40 printed; lonEast candidate = 360 - 271.40 = 88.60. zh name is an unchecked translation."
+    },
+    {
+      "key": "kraken-mare-titan",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14399",
+      "checkedQuote": "Feature ID 14399 | Target Titan | Feature Type Mare, maria | Coordinate System Planetographic, +West, 0 - 360 | Diameter 1170.00 km | Center Latitude 68.00 ° | Center Longitude 310.00 ° | Approval Status Adopted by IAU | Approval Date Apr 11, 2008 | Origin Fabulous sea monster in the Norwegian seas",
+      "corrections": { "lonEast": 50 },
+      "comment": "Page matches on feature, body, lat 68.00, diameter 1170 km, approval year 2008 (Apr 11, 2008), type and origin (origin paraphrase is a truncated but accurate version). Only +West longitude 310.00 printed; lonEast candidate = 360 - 310.00 = 50.00. zh name is an unchecked translation."
+    },
+    {
+      "key": "ligeia-mare-titan",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14400",
+      "checkedQuote": "Feature ID 14400 | Target Titan | Feature Type Mare, maria | Coordinate System Planetographic, +West, 0 - 360 | Diameter 500.00 km | Center Latitude 79.70 ° | Center Longitude 247.90 ° | Approval Date Apr 11, 2008 | Origin One of the sirens in Greek mythology.",
+      "corrections": { "lonEast": 112.1 },
+      "comment": "Page matches on feature, body, lat 79.70, diameter 500 km, approval year 2008, type and origin. Only +West longitude 247.90 printed; lonEast candidate = 360 - 247.90 = 112.10. zh name is an unchecked translation."
+    },
+    {
+      "key": "xanadu-titan",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6958",
+      "checkedQuote": "Feature ID 6958 | Target Titan | Feature Type Albedo Feature | Coordinate System Planetographic, +West, 0 - 360 | Diameter 3400.00 km | Center Latitude -15.00 ° | Center Longitude 100.00 ° | Approval Date 2006 | Origin An imaginary country in Coleridge's \"Kubla Khan.\"",
+      "corrections": { "lonEast": 260 },
+      "comment": "Page matches on feature, body, lat -15.00, diameter 3400 km, approval 2006, type and origin. Draft quote uses '|' separators in place of the page's line breaks; the values are identical. Only +West longitude 100.00 printed; lonEast candidate = 360 - 100.00 = 260.00. zh name is an unchecked translation."
+    },
+    {
+      "key": "herschel-mimas",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2478",
+      "checkedQuote": "Feature ID 2478 | Target Mimas | Feature Type Crater, craters | Coordinate System Planetographic, +West, 0 - 360 | Diameter 139.00 km | Center Latitude -1.38 ° | Center Longitude 111.76 ° | Approval Date 1982 | Origin William; German-British astronomer; discovered Mimas and Enceladus (1738-1822).",
+      "corrections": { "lonEast": 248.24 },
+      "comment": "Page matches on feature, body (Mimas, naif:601), lat -1.38, diameter 139 km, approval 1982, type and origin. Only +West longitude 111.76 printed; lonEast candidate = 360 - 111.76 = 248.24. zh name is an unchecked translation."
+    },
+    {
+      "key": "baghdad-sulcus-enceladus",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/14248",
+      "checkedQuote": "Feature ID 14248 | Target Enceladus | Feature Type Sulcus, sulci | Coordinate System Planetographic, +West, 0 - 360 | Northmost Latitude -68.46 ° | Southmost Latitude -71.25 ° | Diameter 176.00 km | Center Latitude -86.91 ° | Center Longitude 230.54 ° | Approval Date Nov 07, 2006",
+      "corrections": { "lonEast": 129.46 },
+      "comment": "Page matches on feature, body, lat -86.91, diameter 176 km, approval 2006, type. Only +West longitude 230.54 printed; lonEast candidate = 360 - 230.54 = 129.46. Source is internally inconsistent: printed centre latitude -86.91 lies outside the printed Northmost/Southmost Latitude -68.46/-71.25. Both kept as printed; lead to decide. Origin paraphrase matches. zh name is an unchecked translation."
+    },
+    {
+      "key": "cassini-regio-iapetus",
+      "verdict": "corrected",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1047",
+      "checkedQuote": "Feature ID 1047 | Target Iapetus | Feature Type Regio, regiones | Coordinate System Planetographic, +West, 0 - 360 | Northmost Latitude 6.80 ° | Southmost Latitude -1.80 ° | Diameter 0.00 km | Center Latitude -28.10 ° | Center Longitude 92.60 ° | Approval Date 1982 | Origin Italian-French astronomer who discovered Iapetus in 1671, Rhea in 1672, Tethys and Dione in 1684 (1625-1712).",
+      "corrections": { "lonEast": 267.4 },
+      "comment": "Page matches on feature, body (Iapetus, naif:608), lat -28.10, diameter 0 km, approval 1982, type and origin. Only +West longitude 92.60 printed; lonEast candidate = 360 - 92.60 = 267.40. Source is internally inconsistent: printed centre latitude -28.10 lies outside the printed Northmost/Southmost 6.80/-1.80; kept as printed for the lead. zh name is an unchecked translation."
+    },
+    {
+      "key": "verona-rupes-miranda",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/6359",
+      "checkedQuote": "Feature ID 6359 | Target Miranda | Feature Type Rupes, rupēs | Coordinate System Planetocentric, +East, 0 - 360 | Diameter 116.00 km | Center Latitude -18.30 ° | Center Longitude 347.80 ° | Approval Date 1988 | Origin Where Romeo and Juliet lived.",
+      "comment": "Page matches on feature, body (Miranda, naif:705), type, east-positive 0-360 system, lat -18.30, lon 347.80 (lonEast 347.8 correct as drafted), diameter 116 km, approval 1988, origin. zh name is an unchecked translation."
+    },
+    {
+      "key": "wright-mons-pluto",
+      "verdict": "pass",
+      "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/15835",
+      "checkedQuote": "Feature ID 15835 | Target Pluto | Feature Type Mons, montes | Coordinate System Planetocentric, +East, 0 - 360 | Diameter 165.00 km | Center Latitude -21.36 ° | Center Longitude 173.24 ° | Approval Date May 30, 2019 | Origin Orville (1871–1948) and Wilbur (1867–1912), brothers, U.S. aviation pioneers",
+      "comment": "Page matches on feature, body (Pluto), type, east-positive 0-360 system, lat -21.36, lon 173.24 (lonEast 173.24 correct as drafted), diameter 165 km, approval 2019, origin (paraphrase accurate). zh name is an unchecked translation."
+    }
+  ]
+}

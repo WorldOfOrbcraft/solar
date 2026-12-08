@@ -1,0 +1,1152 @@
+[
+  {
+    "package": "G1",
+    "id": "mare-tranquillitatis",
+    "same": true,
+    "draft": {
+      "lat": 8.35,
+      "lonEast": 30.83,
+      "diameterKm": 875.75
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3691",
+      "name": "Mare Tranquillitatis",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 8.35,
+      "lon": 30.83,
+      "diameterKm": 875.75,
+      "approval": "1935",
+      "quote": "Center Latitude 8.35 ° Center Longitude 30.83 °",
+      "lonEast": 30.83
+    }
+  },
+  {
+    "package": "G1",
+    "id": "mare-imbrium",
+    "same": true,
+    "draft": {
+      "lat": 34.72,
+      "lonEast": -14.91,
+      "diameterKm": 1145.53
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3678",
+      "name": "Mare Imbrium",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 34.72,
+      "lon": -14.91,
+      "diameterKm": 1145.53,
+      "approval": "1935",
+      "quote": "Center Latitude 34.72 ° Center Longitude -14.91 °",
+      "lonEast": -14.91
+    }
+  },
+  {
+    "package": "G1",
+    "id": "mare-serenitatis",
+    "same": true,
+    "draft": {
+      "lat": 27.29,
+      "lonEast": 18.36,
+      "diameterKm": 674.28
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3686",
+      "name": "Mare Serenitatis",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 27.29,
+      "lon": 18.36,
+      "diameterKm": 674.28,
+      "approval": "1935",
+      "quote": "Center Latitude 27.29 ° Center Longitude 18.36 °",
+      "lonEast": 18.36
+    }
+  },
+  {
+    "package": "G1",
+    "id": "mare-crisium",
+    "same": true,
+    "draft": {
+      "lat": 16.18,
+      "lonEast": 59.1,
+      "diameterKm": 555.92
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3671",
+      "name": "Mare Crisium",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 16.18,
+      "lon": 59.1,
+      "diameterKm": 555.92,
+      "approval": "1935",
+      "quote": "Center Latitude 16.18 ° Center Longitude 59.10 °",
+      "lonEast": 59.1
+    }
+  },
+  {
+    "package": "G1",
+    "id": "oceanus-procellarum",
+    "same": true,
+    "draft": {
+      "lat": 20.67,
+      "lonEast": -56.68,
+      "diameterKm": 2592.24
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4395",
+      "name": "Oceanus Procellarum",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 20.67,
+      "lon": -56.68,
+      "diameterKm": 2592.24,
+      "approval": "1935",
+      "quote": "Center Latitude 20.67 ° Center Longitude -56.68 °",
+      "lonEast": -56.68
+    }
+  },
+  {
+    "package": "G1",
+    "id": "tycho",
+    "same": true,
+    "draft": {
+      "lat": -43.3,
+      "lonEast": -11.22,
+      "diameterKm": 85.29
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6163",
+      "name": "Tycho",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": -43.3,
+      "lon": -11.22,
+      "diameterKm": 85.29,
+      "approval": "1935",
+      "quote": "Center Latitude -43.30 ° Center Longitude -11.22 °",
+      "lonEast": -11.22
+    }
+  },
+  {
+    "package": "G1",
+    "id": "copernicus",
+    "same": true,
+    "draft": {
+      "lat": 9.62,
+      "lonEast": -20.08,
+      "diameterKm": 96.07
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1296",
+      "name": "Copernicus",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 9.62,
+      "lon": -20.08,
+      "diameterKm": 96.07,
+      "approval": "1935",
+      "quote": "Center Latitude 9.62 ° Center Longitude -20.08 °",
+      "lonEast": -20.08
+    }
+  },
+  {
+    "package": "G1",
+    "id": "kepler",
+    "same": true,
+    "draft": {
+      "lat": 8.12,
+      "lonEast": -38.01,
+      "diameterKm": 29.49
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2990",
+      "name": "Kepler",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 8.12,
+      "lon": -38.01,
+      "diameterKm": 29.49,
+      "approval": "1935",
+      "quote": "Center Latitude 8.12 ° Center Longitude -38.01 °",
+      "lonEast": -38.01
+    }
+  },
+  {
+    "package": "G1",
+    "id": "aristarchus",
+    "same": true,
+    "draft": {
+      "lat": 23.73,
+      "lonEast": -47.49,
+      "diameterKm": 39.99
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/380",
+      "name": "Aristarchus",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 23.73,
+      "lon": -47.49,
+      "diameterKm": 39.99,
+      "approval": "1935",
+      "quote": "Center Latitude 23.73 ° Center Longitude -47.49 °",
+      "lonEast": -47.49
+    }
+  },
+  {
+    "package": "G1",
+    "id": "shackleton",
+    "same": true,
+    "draft": {
+      "lat": -89.67,
+      "lonEast": 129.78,
+      "diameterKm": 20.92
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/5450",
+      "name": "Shackleton",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": -89.67,
+      "lon": 129.78,
+      "diameterKm": 20.92,
+      "approval": "1994",
+      "quote": "Center Latitude -89.67 ° Center Longitude 129.78 °",
+      "lonEast": 129.78
+    }
+  },
+  {
+    "package": "G1",
+    "id": "clavius",
+    "same": true,
+    "draft": {
+      "lat": -58.62,
+      "lonEast": -14.73,
+      "diameterKm": 230.77
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1236",
+      "name": "Clavius",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": -58.62,
+      "lon": -14.73,
+      "diameterKm": 230.77,
+      "approval": "1935",
+      "quote": "Center Latitude -58.62 ° Center Longitude -14.73 °",
+      "lonEast": -14.73
+    }
+  },
+  {
+    "package": "G1",
+    "id": "plato",
+    "same": true,
+    "draft": {
+      "lat": 51.62,
+      "lonEast": -9.38,
+      "diameterKm": 100.68
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4757",
+      "name": "Plato",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": 51.62,
+      "lon": -9.38,
+      "diameterKm": 100.68,
+      "approval": "1935",
+      "quote": "Center Latitude 51.62 ° Center Longitude -9.38 °",
+      "lonEast": -9.38
+    }
+  },
+  {
+    "package": "G1",
+    "id": "von-karman",
+    "same": true,
+    "draft": {
+      "lat": -44.45,
+      "lonEast": 176.25,
+      "diameterKm": 186.35
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6440",
+      "name": "Von Kármán",
+      "target": "Moon",
+      "controlNetwork": "LOLA 2011",
+      "coordinateSystem": "Planetographic, +East, -180 - 180",
+      "lat": -44.45,
+      "lon": 176.25,
+      "diameterKm": 186.35,
+      "approval": "1970",
+      "quote": "Center Latitude -44.45 ° Center Longitude 176.25 °",
+      "lonEast": 176.25
+    }
+  },
+  {
+    "package": "G1",
+    "id": "caloris-planitia",
+    "same": false,
+    "draft": {
+      "lat": 31.65,
+      "lonEast": null,
+      "diameterKm": 1500
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/979",
+      "name": "Caloris Planitia",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": 31.65,
+      "lon": 198.02,
+      "diameterKm": 1500,
+      "approval": "1976",
+      "quote": "Center Latitude 31.65 ° Center Longitude 198.02 °",
+      "lonEast": 161.98
+    }
+  },
+  {
+    "package": "G1",
+    "id": "rembrandt",
+    "same": false,
+    "draft": {
+      "lat": -32.89,
+      "lonEast": null,
+      "diameterKm": 716
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14563",
+      "name": "Rembrandt",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -32.89,
+      "lon": 272.13,
+      "diameterKm": 716,
+      "approval": "Feb 27, 2009",
+      "quote": "Center Latitude -32.89 ° Center Longitude 272.13 °",
+      "lonEast": 87.87
+    }
+  },
+  {
+    "package": "G1",
+    "id": "beethoven",
+    "same": false,
+    "draft": {
+      "lat": -20.86,
+      "lonEast": null,
+      "diameterKm": 630
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/660",
+      "name": "Beethoven",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -20.86,
+      "lon": 124.21,
+      "diameterKm": 630,
+      "approval": "1976",
+      "quote": "Center Latitude -20.86 ° Center Longitude 124.21 °",
+      "lonEast": 235.79
+    }
+  },
+  {
+    "package": "G1",
+    "id": "tolstoj",
+    "same": false,
+    "draft": {
+      "lat": -16.23,
+      "lonEast": null,
+      "diameterKm": 355
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6052",
+      "name": "Tolstoj",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -16.23,
+      "lon": 164.64,
+      "diameterKm": 355,
+      "approval": "1976",
+      "quote": "Center Latitude -16.23 ° Center Longitude 164.64 °",
+      "lonEast": 195.36
+    }
+  },
+  {
+    "package": "G1",
+    "id": "raditladi",
+    "same": false,
+    "draft": {
+      "lat": 27.15,
+      "lonEast": null,
+      "diameterKm": 258
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14387",
+      "name": "Raditladi",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": 27.15,
+      "lon": 240.94,
+      "diameterKm": 258,
+      "approval": "Apr 08, 2008",
+      "quote": "Center Latitude 27.15 ° Center Longitude 240.94 °",
+      "lonEast": 119.06
+    }
+  },
+  {
+    "package": "G1",
+    "id": "discovery-rupes",
+    "same": false,
+    "draft": {
+      "lat": -54.7,
+      "lonEast": null,
+      "diameterKm": 412
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1548",
+      "name": "Discovery Rupes",
+      "target": "Mercury",
+      "controlNetwork": "Preliminary MESSENGER",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -54.7,
+      "lon": 37.24,
+      "diameterKm": 412,
+      "approval": "1976",
+      "quote": "Center Latitude -54.70 ° Center Longitude 37.24 °",
+      "lonEast": 322.76
+    }
+  },
+  {
+    "package": "G1",
+    "id": "kuiper",
+    "same": false,
+    "draft": {
+      "lat": -11.34,
+      "lonEast": null,
+      "diameterKm": 62
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3140",
+      "name": "Kuiper",
+      "target": "Mercury",
+      "controlNetwork": "MESSENGER Team",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -11.34,
+      "lon": 31.32,
+      "diameterKm": 62,
+      "approval": "1976",
+      "quote": "Center Latitude -11.34 ° Center Longitude 31.32 °",
+      "lonEast": 328.68
+    }
+  },
+  {
+    "package": "G2",
+    "id": "olympus-mons",
+    "same": false,
+    "draft": {
+      "lat": 18.4,
+      "lonEast": 226,
+      "diameterKm": 648
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4453",
+      "name": "Olympus Mons",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 18.65,
+      "lon": 226.2,
+      "diameterKm": 610.13,
+      "approval": "1973",
+      "quote": "Center Latitude 18.65 ° Center Longitude 226.20 °",
+      "lonEast": 226.2
+    }
+  },
+  {
+    "package": "G2",
+    "id": "valles-marineris",
+    "same": false,
+    "draft": {
+      "lat": -13.74,
+      "lonEast": 300.8,
+      "diameterKm": 3769
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6288",
+      "name": "Valles Marineris",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -14.01,
+      "lon": 301.41,
+      "diameterKm": 3761.28,
+      "approval": "1973",
+      "quote": "Center Latitude -14.01 ° Center Longitude 301.41 °",
+      "lonEast": 301.41
+    }
+  },
+  {
+    "package": "G2",
+    "id": "hellas-planitia",
+    "same": false,
+    "draft": {
+      "lat": -42.66,
+      "lonEast": 70,
+      "diameterKm": 2200
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2432",
+      "name": "Hellas Planitia",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -42.43,
+      "lon": 70.5,
+      "diameterKm": 2299.16,
+      "approval": "1973",
+      "quote": "Center Latitude -42.43 ° Center Longitude 70.50 °",
+      "lonEast": 70.5
+    }
+  },
+  {
+    "package": "G2",
+    "id": "argyre-planitia",
+    "same": false,
+    "draft": {
+      "lat": -49.67,
+      "lonEast": 316,
+      "diameterKm": 800
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/371",
+      "name": "Argyre Planitia",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -49.84,
+      "lon": 316.69,
+      "diameterKm": 892.93,
+      "approval": "1973",
+      "quote": "Center Latitude -49.84 ° Center Longitude 316.69 °",
+      "lonEast": 316.69
+    }
+  },
+  {
+    "package": "G2",
+    "id": "utopia-planitia",
+    "same": false,
+    "draft": {
+      "lat": 49.67,
+      "lonEast": 118,
+      "diameterKm": 3200
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6260",
+      "name": "Utopia Planitia",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 46.74,
+      "lon": 117.52,
+      "diameterKm": 3560.45,
+      "approval": "1973",
+      "quote": "Center Latitude 46.74 ° Center Longitude 117.52 °",
+      "lonEast": 117.52
+    }
+  },
+  {
+    "package": "G2",
+    "id": "tharsis-montes",
+    "same": false,
+    "draft": {
+      "lat": 1.19,
+      "lonEast": 247.5,
+      "diameterKm": 1840
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/5948",
+      "name": "Tharsis Montes",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 1.57,
+      "lon": 247.42,
+      "diameterKm": 2058.91,
+      "approval": "1973",
+      "quote": "Center Latitude 1.57 ° Center Longitude 247.42 °",
+      "lonEast": 247.42
+    }
+  },
+  {
+    "package": "G2",
+    "id": "arsia-mons",
+    "same": false,
+    "draft": {
+      "lat": -8.3,
+      "lonEast": 238.9,
+      "diameterKm": 475
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/394",
+      "name": "Arsia Mons",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -8.26,
+      "lon": 239.91,
+      "diameterKm": 470,
+      "approval": "1973",
+      "quote": "Center Latitude -8.26 ° Center Longitude 239.91 °",
+      "lonEast": 239.91
+    }
+  },
+  {
+    "package": "G2",
+    "id": "elysium-mons",
+    "same": false,
+    "draft": {
+      "lat": 24.74,
+      "lonEast": 146.9,
+      "diameterKm": 410
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1783",
+      "name": "Elysium Mons",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 25.02,
+      "lon": 147.21,
+      "diameterKm": 401,
+      "approval": "1973",
+      "quote": "Center Latitude 25.02 ° Center Longitude 147.21 °",
+      "lonEast": 147.21
+    }
+  },
+  {
+    "package": "G2",
+    "id": "gale-crater",
+    "same": false,
+    "draft": {
+      "lat": -5.44,
+      "lonEast": 137.7,
+      "diameterKm": 155.3
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2071",
+      "name": "Gale",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -5.37,
+      "lon": 137.81,
+      "diameterKm": 154.08,
+      "approval": "1991",
+      "quote": "Center Latitude -5.37 ° Center Longitude 137.81 °",
+      "lonEast": 137.81
+    }
+  },
+  {
+    "package": "G2",
+    "id": "jezero-crater",
+    "same": true,
+    "draft": {
+      "lat": 18.41,
+      "lonEast": 77.69,
+      "diameterKm": 47.52
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14300",
+      "name": "Jezero",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 18.41,
+      "lon": 77.69,
+      "diameterKm": 47.52,
+      "approval": "Jul 25, 2007",
+      "quote": "Center Latitude 18.41 ° Center Longitude 77.69 °",
+      "lonEast": 77.69
+    }
+  },
+  {
+    "package": "G2",
+    "id": "chryse-planitia",
+    "same": false,
+    "draft": {
+      "lat": 26.73,
+      "lonEast": 320,
+      "diameterKm": 1700
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1203",
+      "name": "Chryse Planitia",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 28.43,
+      "lon": 319.69,
+      "diameterKm": 1542.44,
+      "approval": "1973",
+      "quote": "Center Latitude 28.43 ° Center Longitude 319.69 °",
+      "lonEast": 319.69
+    }
+  },
+  {
+    "package": "G2",
+    "id": "meridiani-planum",
+    "same": false,
+    "draft": {
+      "lat": 0.2,
+      "lonEast": 357.5,
+      "diameterKm": 1100
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3854",
+      "name": "Meridiani Planum",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -0.04,
+      "lon": 356.86,
+      "diameterKm": 1058.53,
+      "approval": "2003",
+      "quote": "Center Latitude -0.04 ° Center Longitude 356.86 °",
+      "lonEast": 356.86
+    }
+  },
+  {
+    "package": "G2",
+    "id": "gusev-crater",
+    "same": true,
+    "draft": {
+      "lat": -14.53,
+      "lonEast": 175.52,
+      "diameterKm": 158.12
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2289",
+      "name": "Gusev",
+      "target": "Mars",
+      "controlNetwork": "MDIM 2.1",
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -14.53,
+      "lon": 175.52,
+      "diameterKm": 158.12,
+      "approval": "1976",
+      "quote": "Center Latitude -14.53 ° Center Longitude 175.52 °",
+      "lonEast": 175.52
+    }
+  },
+  {
+    "package": "G2",
+    "id": "maxwell-montes",
+    "same": true,
+    "draft": {
+      "lat": 65.2,
+      "lonEast": 3.3,
+      "diameterKm": 797
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3766",
+      "name": "Maxwell Montes",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 65.2,
+      "lon": 3.3,
+      "diameterKm": 797,
+      "approval": "1979",
+      "quote": "Center Latitude 65.20 ° Center Longitude 3.30 °",
+      "lonEast": 3.3
+    }
+  },
+  {
+    "package": "G2",
+    "id": "ishtar-terra",
+    "same": true,
+    "draft": {
+      "lat": 70.4,
+      "lonEast": 27.5,
+      "diameterKm": 5610
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2733",
+      "name": "Ishtar Terra",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 70.4,
+      "lon": 27.5,
+      "diameterKm": 5610,
+      "approval": "1979",
+      "quote": "Center Latitude 70.40 ° Center Longitude 27.50 °",
+      "lonEast": 27.5
+    }
+  },
+  {
+    "package": "G2",
+    "id": "aphrodite-terra",
+    "same": true,
+    "draft": {
+      "lat": -5.8,
+      "lonEast": 104.8,
+      "diameterKm": 10000
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/317",
+      "name": "Aphrodite Terra",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -5.8,
+      "lon": 104.8,
+      "diameterKm": 10000,
+      "approval": "1979",
+      "quote": "Center Latitude -5.80 ° Center Longitude 104.80 °",
+      "lonEast": 104.8
+    }
+  },
+  {
+    "package": "G2",
+    "id": "maat-mons",
+    "same": true,
+    "draft": {
+      "lat": 0.5,
+      "lonEast": 194.6,
+      "diameterKm": 395
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3550",
+      "name": "Maat Mons",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 0.5,
+      "lon": 194.6,
+      "diameterKm": 395,
+      "approval": "1982",
+      "quote": "Center Latitude 0.50 ° Center Longitude 194.60 °",
+      "lonEast": 194.6
+    }
+  },
+  {
+    "package": "G2",
+    "id": "beta-regio",
+    "same": true,
+    "draft": {
+      "lat": 25.3,
+      "lonEast": 282.8,
+      "diameterKm": 2869
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/721",
+      "name": "Beta Regio",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 25.3,
+      "lon": 282.8,
+      "diameterKm": 2869,
+      "approval": "1979",
+      "quote": "Center Latitude 25.30 ° Center Longitude 282.80 °",
+      "lonEast": 282.8
+    }
+  },
+  {
+    "package": "G2",
+    "id": "mead-crater",
+    "same": true,
+    "draft": {
+      "lat": 12.5,
+      "lonEast": 57.2,
+      "diameterKm": 270
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/3787",
+      "name": "Mead",
+      "target": "Venus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": 12.5,
+      "lon": 57.2,
+      "diameterKm": 270,
+      "approval": "1991",
+      "quote": "Center Latitude 12.50 ° Center Longitude 57.20 °",
+      "lonEast": 57.2
+    }
+  },
+  {
+    "package": "G3",
+    "id": "pele-io",
+    "same": false,
+    "draft": {
+      "lat": -18.71,
+      "lonEast": null,
+      "diameterKm": 0
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4638",
+      "name": "Pele",
+      "target": "Io",
+      "controlNetwork": "Voyager/Galileo SSI",
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -18.71,
+      "lon": 255.28,
+      "diameterKm": 0,
+      "approval": "1979",
+      "quote": "Center Latitude -18.71 ° Center Longitude 255.28 °",
+      "lonEast": 104.72
+    }
+  },
+  {
+    "package": "G3",
+    "id": "conamara-chaos-europa",
+    "same": false,
+    "draft": {
+      "lat": 9.7,
+      "lonEast": null,
+      "diameterKm": 143.7
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1282",
+      "name": "Conamara Chaos",
+      "target": "Europa",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": 9.7,
+      "lon": 272.7,
+      "diameterKm": 143.7,
+      "approval": "1997",
+      "quote": "Center Latitude 9.70 ° Center Longitude 272.70 °",
+      "lonEast": 87.3
+    }
+  },
+  {
+    "package": "G3",
+    "id": "pwyll-europa",
+    "same": false,
+    "draft": {
+      "lat": -25.2,
+      "lonEast": null,
+      "diameterKm": 45
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/4878",
+      "name": "Pwyll",
+      "target": "Europa",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -25.2,
+      "lon": 271.4,
+      "diameterKm": 45,
+      "approval": "1997",
+      "quote": "Center Latitude -25.20 ° Center Longitude 271.40 °",
+      "lonEast": 88.6
+    }
+  },
+  {
+    "package": "G3",
+    "id": "kraken-mare-titan",
+    "same": false,
+    "draft": {
+      "lat": 68,
+      "lonEast": null,
+      "diameterKm": 1170
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14399",
+      "name": "Kraken Mare",
+      "target": "Titan",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": 68,
+      "lon": 310,
+      "diameterKm": 1170,
+      "approval": "Apr 11, 2008",
+      "quote": "Center Latitude 68.00 ° Center Longitude 310.00 °",
+      "lonEast": 50
+    }
+  },
+  {
+    "package": "G3",
+    "id": "ligeia-mare-titan",
+    "same": false,
+    "draft": {
+      "lat": 79.7,
+      "lonEast": null,
+      "diameterKm": 500
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14400",
+      "name": "Ligeia Mare",
+      "target": "Titan",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": 79.7,
+      "lon": 247.9,
+      "diameterKm": 500,
+      "approval": "Apr 11, 2008",
+      "quote": "Center Latitude 79.70 ° Center Longitude 247.90 °",
+      "lonEast": 112.1
+    }
+  },
+  {
+    "package": "G3",
+    "id": "xanadu-titan",
+    "same": false,
+    "draft": {
+      "lat": -15,
+      "lonEast": null,
+      "diameterKm": 3400
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6958",
+      "name": "Xanadu",
+      "target": "Titan",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -15,
+      "lon": 100,
+      "diameterKm": 3400,
+      "approval": "2006",
+      "quote": "Center Latitude -15.00 ° Center Longitude 100.00 °",
+      "lonEast": 260
+    }
+  },
+  {
+    "package": "G3",
+    "id": "herschel-mimas",
+    "same": false,
+    "draft": {
+      "lat": -1.38,
+      "lonEast": null,
+      "diameterKm": 139
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/2478",
+      "name": "Herschel",
+      "target": "Mimas",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -1.38,
+      "lon": 111.76,
+      "diameterKm": 139,
+      "approval": "1982",
+      "quote": "Center Latitude -1.38 ° Center Longitude 111.76 °",
+      "lonEast": 248.24
+    }
+  },
+  {
+    "package": "G3",
+    "id": "baghdad-sulcus-enceladus",
+    "same": false,
+    "draft": {
+      "lat": -86.91,
+      "lonEast": null,
+      "diameterKm": 176
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/14248",
+      "name": "Baghdad Sulcus",
+      "target": "Enceladus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -86.91,
+      "lon": 230.54,
+      "diameterKm": 176,
+      "approval": "Nov 07, 2006",
+      "quote": "Center Latitude -86.91 ° Center Longitude 230.54 °",
+      "lonEast": 129.46
+    }
+  },
+  {
+    "package": "G3",
+    "id": "cassini-regio-iapetus",
+    "same": false,
+    "draft": {
+      "lat": -28.1,
+      "lonEast": null,
+      "diameterKm": 0
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/1047",
+      "name": "Cassini Regio",
+      "target": "Iapetus",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetographic, +West, 0 - 360",
+      "lat": -28.1,
+      "lon": 92.6,
+      "diameterKm": 0,
+      "approval": "1982",
+      "quote": "Center Latitude -28.10 ° Center Longitude 92.60 °",
+      "lonEast": 267.4
+    }
+  },
+  {
+    "package": "G3",
+    "id": "verona-rupes-miranda",
+    "same": true,
+    "draft": {
+      "lat": -18.3,
+      "lonEast": 347.8,
+      "diameterKm": 116
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/6359",
+      "name": "Verona Rupes",
+      "target": "Miranda",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -18.3,
+      "lon": 347.8,
+      "diameterKm": 116,
+      "approval": "1988",
+      "quote": "Center Latitude -18.30 ° Center Longitude 347.80 °",
+      "lonEast": 347.8
+    }
+  },
+  {
+    "package": "G3",
+    "id": "wright-mons-pluto",
+    "same": true,
+    "draft": {
+      "lat": -21.36,
+      "lonEast": 173.24,
+      "diameterKm": 165
+    },
+    "page": {
+      "url": "https://planetarynames.wr.usgs.gov/Feature/15835",
+      "name": "Wright Mons",
+      "target": "Pluto",
+      "controlNetwork": null,
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "lat": -21.36,
+      "lon": 173.24,
+      "diameterKm": 165,
+      "approval": "May 30, 2019",
+      "quote": "Center Latitude -21.36 ° Center Longitude 173.24 °",
+      "lonEast": 173.24
+    }
+  }
+]

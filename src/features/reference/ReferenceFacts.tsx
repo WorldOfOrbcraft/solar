@@ -1,0 +1,45 @@
+
+import { factUnitLabel, formatFactValue } from '../../content/bodyFacts'
+import { useSolarPack } from '../../content/solarPack'
+import { useI18n } from '../../i18n/context'
+import { uiActions } from '../../state/ui-store'
+import { parameterLabel, referenceIndex } from './referenceData'
+import './reference.css'
+
+/** Cited physical/orbital parameters and IAU surface features for one body. */
+export function ReferenceFacts({ bodyId }: { bodyId: string }) {
+  const { language } = useI18n()
+  const zh = language === 'zh'
+  const { pack, failed } = useSolarPack()
+  if (failed) return <p className="muted-copy">{zh ? '无法读取参考数据。' : 'Reference data could not be loaded.'}</p>
+  if (!pack) return <p className="muted-copy" role="status">{zh ? '正在读取参考数据…' : 'Loading reference data…'}</p>
+  const index = referenceIndex(pack)
+  const facts = index.facts(bodyId)
+  const features = index.features(bodyId)
+  const attributes = index.entities.get(bodyId)?.attributes
+  if (!facts.length && !features.length) return null
+  return <section className="reference-facts" aria-label={zh ? '带出处的参考数据' : 'Cited reference data'}>
+    {facts.length > 0 && <>
+      <h4>{zh ? '参考参数（带出处）' : 'Reference parameters (cited)'}</h4>
+      <table className="reference-table">
+        <thead><tr><th scope="col">{zh ? '参数' : 'Parameter'}</th><th scope="col">{zh ? '数值' : 'Value'}</th><th scope="col">{zh ? '出处' : 'Source'}</th></tr></thead>
+        <tbody>{facts.map(fact => <tr key={fact.name}>
+          <th scope="row">{parameterLabel(fact.name, language)}</th>
+          <td><data value={fact.value}>{formatFactValue(fact.value)}</data>{fact.sigma !== undefined && <> ± {formatFactValue(fact.sigma)}</>} {factUnitLabel(fact.name, attributes, language)}</td>
+          <td>{fact.source?.url ? <a href={fact.source.url} target="_blank" rel="noreferrer" title={fact.claim?.links[0]?.quote}>{fact.source.title} ↗</a> : '—'}</td>
+        </tr>)}</tbody>
+      </table>
+      <p className="fine-print">{zh ? '数值按出处原样记录；“±”为出处给出的不确定度，未给出时省略。不同出处的历元与参考面可能不同。' : 'Values are recorded as printed by the source; “±” is the source’s stated uncertainty and is omitted when none is printed. Epochs and reference planes differ between sources.'}</p>
+      <button className="quiet-button" onClick={() => { uiActions.setCompareBodies([bodyId, ...(bodyId === 'earth' ? [] : ['earth'])]); uiActions.navigate('compare') }}>{zh ? '与其他天体对比' : 'Compare with other bodies'}</button>
+    </>}
+    {features.length > 0 && <>
+      <h4>{zh ? 'IAU 地表地名' : 'IAU surface features'}</h4>
+      <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>
+        {/* The IAU name is authoritative; Chinese names are editorial translations. */}
+        <strong lang="en">{feature.entity.name.en}</strong>{zh && feature.entity.name.zh && <span>{feature.entity.name.zh}（译名）</span>}
+        <span>{feature.lat.toFixed(2)}°, {feature.lon.toFixed(2)}°E{feature.diameterKm ? ` · Ø ${feature.diameterKm} ${zh ? '千米' : 'km'}` : ''}{feature.approvalYear ? ` · IAU ${feature.approvalYear}` : ''}</span>
+        {feature.source?.url && <a href={feature.source.url} target="_blank" rel="noreferrer">{zh ? '地名辞典' : 'Gazetteer'} ↗</a>}
+      </li>)}</ul>
+    </>}
+  </section>
+}

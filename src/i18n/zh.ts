@@ -178,6 +178,8 @@ export const zh: Record<TranslationKey, string> = {
   elements: '轨道元素空间',
   events: '事件实验室',
   timeline: '时间线',
+  compare: '天体对比',
+  data: '数据下载',
   mission: '任务实验室',
   stories: '引导故事',
   about: '证据与数据',

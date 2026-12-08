@@ -1,4 +1,4 @@
-import type { AppRoute, ElementPlotMode } from '../state/ui-store'
+import { APP_ROUTES, type AppRoute, type ElementPlotMode } from '../state/ui-store'
 import type { BodyId, DatasetMode, MagnitudeStatus, RenderQuality } from '../types'
 import { matchingMissionEpoch } from './missionEpoch'
 import type { AnalysisEphemerisPolicy } from '../engine/ephemeris/analysisEphemeris'
@@ -54,6 +54,8 @@ export type AppUrlState = {
   layers?: ScientificLayer[]
   offset?: [number, number]
   lang?: 'zh' | 'en'
+  timelineEvent?: string
+  compareBodies?: string[]
 }
 
 function finite(value: string | null) {
@@ -138,6 +140,8 @@ export function encodeUrlState(state: AppUrlState) {
   setRange(params, 'q', state.qRange)
   if (state.layers !== undefined) params.set('layers', state.layers.join(','))
   if (state.offset && (state.offset[0] !== 0 || state.offset[1] !== 0)) setRange(params, 'pan', state.offset)
+  if (state.route === 'timeline' && state.timelineEvent) params.set('event', state.timelineEvent)
+  if (state.route === 'compare' && state.compareBodies?.length) params.set('cmp', state.compareBodies.join(','))
   if (state.lang) params.set('lang', state.lang)
   return params.toString()
 }
@@ -148,9 +152,12 @@ export function decodeUrlState(search = typeof window === 'undefined' ? '' : win
   const versionPresent = params.has('v')
   if (versionPresent && encodedVersion !== String(SCENE_URL_VERSION)) return {}
   const state: AppUrlState = { version: SCENE_URL_VERSION, view: '3d' }
-  const routes: AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'timeline', 'mission', 'stories', 'about']
   const route = params.get('page') as AppRoute | null
-  if (route && routes.includes(route)) state.route = route
+  if (route && APP_ROUTES.includes(route)) state.route = route
+  const timelineEvent = params.get('event')
+  if (timelineEvent && /^[\w:.-]{1,96}$/.test(timelineEvent)) state.timelineEvent = timelineEvent
+  const compareBodies = params.get('cmp')
+  if (compareBodies) state.compareBodies = compareBodies.split(',').filter(id => /^[\w:./ -]{1,96}$/.test(id)).slice(0, 6)
   const dataset = params.get('dataset')
   if (dataset) state.dataset = dataset
   const mode = params.get('mode')

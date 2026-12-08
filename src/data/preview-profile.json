@@ -9,7 +9,7 @@
     "asteroid:2", "asteroid:3", "asteroid:4", "asteroid:7", "asteroid:10", "asteroid:15", "asteroid:16",
     "asteroid:31", "asteroid:52", "asteroid:65", "asteroid:87", "asteroid:88", "asteroid:107", "asteroid:511", "asteroid:704"
   ],
-  "routes": ["home", "explorer", "elements", "stories", "about", "timeline"],
+  "routes": ["home", "explorer", "elements", "stories", "about", "timeline", "compare", "data"],
   "storyIds": ["geocentric-model", "retrograde-mars", "reference-frames"],
   "maxHistoryDays": 4383,
   "maxSamples": 360,

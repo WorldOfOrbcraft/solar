@@ -2,7 +2,8 @@ import { createStore } from './createStore'
 import { routeAvailability, storyAvailability } from '../lib/productAvailability'
 import { availabilityActions } from './availability-store'
 
-export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'mission' | 'stories' | 'about'
+export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'compare' | 'data' | 'mission' | 'stories' | 'about'
+export const APP_ROUTES: readonly AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'timeline', 'compare', 'data', 'mission', 'stories', 'about']
 export type Language = 'zh' | 'en'
 export type ElementPlotMode = 'a-e' | 'a-i' | 'a-H' | 'q-Q' | 'a-period'
 
@@ -25,6 +26,10 @@ type UiState = {
   storyId: string
   storyStep: number
   storyGuideOpen: boolean
+  /** Selected timeline event, shared through the `event` URL parameter. */
+  timelineEvent: string | null
+  /** Bodies in the comparison table, shared through the `cmp` URL parameter. */
+  compareBodies: string[]
 }
 
 const initialUiState: UiState = {
@@ -36,6 +41,8 @@ const initialUiState: UiState = {
   storyId: 'geocentric-model',
   storyStep: 0,
   storyGuideOpen: false,
+  timelineEvent: null,
+  compareBodies: [],
 }
 
 export const uiStore = createStore(initialUiState)
@@ -63,6 +70,12 @@ export const uiActions = {
   startStory(storyId: string, storyStep = 0) {
     if (!availabilityActions.require(storyAvailability(storyId))) return false
     uiStore.setState({ storyId, storyStep: Math.max(0, Math.floor(storyStep)), storyGuideOpen: true })
+  },
+  setTimelineEvent(timelineEvent: string | null) {
+    uiStore.setState({ timelineEvent })
+  },
+  setCompareBodies(compareBodies: string[]) {
+    uiStore.setState({ compareBodies: [...new Set(compareBodies)].slice(0, 6) })
   },
   stopStory() {
     uiStore.setState({ storyGuideOpen: false })

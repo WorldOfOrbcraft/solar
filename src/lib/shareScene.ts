@@ -86,6 +86,8 @@ export function encodeCurrentScene() {
     ],
     offset: capabilities.offset ? [simulation.viewOffset.x, simulation.viewOffset.y] : undefined,
     lang: ui.language,
+    timelineEvent: ui.timelineEvent ?? undefined,
+    compareBodies: ui.compareBodies,
   })
   return `${sceneBaseUrl()}${query ? `?${query}` : ''}`
 }

@@ -32,16 +32,6 @@ function catalogStratumFromFields(
   return `${orbitClassCode}|${semiMajorAxis}|${eccentricity}|${inclination}|${magnitude}`
 }
 
-export function catalogStratum(record: AsteroidRecord) {
-  return catalogStratumFromFields(
-    record.orbitClassCode,
-    record.semiMajorAxisAU,
-    record.eccentricity,
-    record.inclinationDeg,
-    record.absoluteMagnitude,
-  )
-}
-
 type Stratum<T> = { seen: number; records: T[] }
 export type CatalogSampleDecision = {
   globalIndex: number | null

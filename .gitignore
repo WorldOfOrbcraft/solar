@@ -32,3 +32,10 @@ public/data/approximation
 
 # Local browser-test output
 test-results*/
+
+# Content review intermediates (agent scratch output; drafts, checks and lead-review.json are kept)
+content-drafts/**/tmp/
+content-drafts/**/*.partial.json
+content-drafts/**/*.tmp
+# TypeScript incremental build state
+*.tsbuildinfo

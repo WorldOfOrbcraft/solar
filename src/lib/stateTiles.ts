@@ -1,11 +1,11 @@
 import { AU_IN_KM } from '../engine/units.ts'
-import type { BackendFrame, BackendStateEvidence, StateTileAudit } from './backendFrames'
-import type { BodyId, CelestialBody, Vector3 } from '../types'
+import type { BackendFrame,BackendStateEvidence,StateTileAudit } from './backendFrames'
+import type { BodyId,CelestialBody,Vector3 } from '../types'
 import { CurrentPositions } from './currentPositions.ts'
-import { ADVERTISED_QUEUE_RETRY, retryAfterDelayMs } from './retryableHttpResponse'
-import { fetchText, sha256Hex, isSha256Hex, type JsonFetchFailure } from '@dajiaohuang/orbcraft/data/verified'
-import { readDeclaredBody, type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
-import { linkSignals, mapBounded, retry } from '@dajiaohuang/orbcraft/data/concurrency'
+import { ADVERTISED_QUEUE_RETRY,retryAfterDelayMs } from './retryableHttpResponse'
+import { fetchText,sha256Hex,isSha256Hex,type JsonFetchFailure } from '@dajiaohuang/orbcraft/data/verified'
+import { readDeclaredBody,type DeclaredBodyFailure } from '@dajiaohuang/orbcraft/data/stream'
+import { linkSignals,mapBounded,retry } from '@dajiaohuang/orbcraft/data/concurrency'
 import { countSetBits } from '@dajiaohuang/orbcraft/terrain/grid'
 
 export const STATE_TILE_MAGIC = Uint8Array.from([0x53, 0x4c, 0x52, 0x54, 0x49, 0x4c, 0x45, 0x00])
@@ -226,12 +226,6 @@ export type StateTileRequest = {
 function fail(message: string): never { throw new Error(`State tile ${message}`) }
 function isSha(value: unknown): value is string { return typeof value === 'string' && isSha256Hex(value) }
 function hex(bytes: Uint8Array) { return [...bytes].map(value => value.toString(16).padStart(2, '0')).join('') }
-function bytesFromHex(value: string) {
-  if (!isSha(value)) fail('hash is not lowercase sha256')
-  const bytes = new Uint8Array(32)
-  for (let index = 0; index < 32; index += 1) bytes[index] = Number.parseInt(value.slice(index * 2, index * 2 + 2), 16)
-  return bytes
-}
 function digest(bytes: Uint8Array) {
   if (typeof crypto === 'undefined' || !crypto.subtle) return Promise.reject(new Error('State tile SHA-256 is unavailable'))
   const stable = new Uint8Array(bytes.byteLength); stable.set(bytes)
@@ -247,7 +241,6 @@ export async function digestStateTileRequestIds(ids: readonly string[]) {
 function asBytes(value: ArrayBuffer | Uint8Array) { return value instanceof Uint8Array ? value : new Uint8Array(value) }
 function bitmapBytes(recordCount: number) { return Math.ceil(recordCount / 8) }
 function hasBit(bitmap: Uint8Array, index: number) { return (bitmap[index >> 3] & (1 << (index & 7))) !== 0 }
-function setBit(bitmap: Uint8Array, index: number) { bitmap[index >> 3] |= 1 << (index & 7) }
 function isNonEmptyString(value: unknown): value is string { return typeof value === 'string' && value.trim().length > 0 }
 function jsonStringByteLength(value: string) {
   let bytes = 2
@@ -503,19 +496,6 @@ export async function decodeStateTile(input: ArrayBuffer | Uint8Array, expected:
     states[index] = value
   }
   return { sequence, tileCount, ordinalStart, recordCount, stride, fieldMask, epochJd, timeScale: 'TDB', frame: 'ECLIPJ2000', stateOriginId: 'naif:0', distanceUnit: 'km', velocityUnit: 'km/s', metadata, exactBitmap, approximateBitmap, missingBitmap, states, planHash, catalogManifestSha256: catalogHash, inventoryManifestSha256: inventoryHash, payloadSha256: payloadHash }
-}
-
-export async function encodeStateTile(input: { sequence: number; tileCount: number; ordinalStart: number; epochJd: number; metadata: StateTileMetadata[]; exact?: readonly number[]; approximate?: readonly number[]; states: Float64Array; planHash: string; catalogManifestSha256: string; inventoryManifestSha256?: string }): Promise<ArrayBuffer> {
-  const recordCount = input.metadata.length
-  if (!Number.isSafeInteger(recordCount) || recordCount < 1 || input.states.length !== recordCount * STATE_TILE_STRIDE) fail('encode input has mismatched state length')
-  const bitmapSize = bitmapBytes(recordCount); const exact = new Uint8Array(bitmapSize); const approximate = new Uint8Array(bitmapSize); const missing = new Uint8Array(bitmapSize)
-  const exactRows = new Set(input.exact ?? Array.from({ length: recordCount }, (_, index) => index)); const approximateRows = new Set(input.approximate ?? [])
-  for (let index = 0; index < recordCount; index += 1) { if (exactRows.has(index)) setBit(exact, index); else if (approximateRows.has(index)) setBit(approximate, index); else setBit(missing, index) }
-  const metadataBytes = new TextEncoder().encode(input.metadata.map(row => JSON.stringify(row)).join('\n') + '\n')
-  const metadataOffset = STATE_TILE_HEADER_BYTES; const exactOffset = metadataOffset + metadataBytes.length; const approximateOffset = exactOffset + bitmapSize; const missingOffset = approximateOffset + bitmapSize; const statesOffset = Math.ceil((missingOffset + bitmapSize) / 8) * 8; const statesBytes = new Uint8Array(input.states.length * 8); const statesView = new DataView(statesBytes.buffer); for (let index = 0; index < input.states.length; index += 1) statesView.setFloat64(index * 8, input.states[index], true)
-  const total = statesOffset + statesBytes.length; const output = new Uint8Array(total); output.set(metadataBytes, metadataOffset); output.set(exact, exactOffset); output.set(approximate, approximateOffset); output.set(missing, missingOffset); output.set(statesBytes, statesOffset)
-  const payloadHash = await digest(output.slice(STATE_TILE_HEADER_BYTES)); const view = new DataView(output.buffer); output.set(STATE_TILE_MAGIC, 0); view.setUint16(8, STATE_TILE_VERSION, true); view.setUint16(10, STATE_TILE_HEADER_BYTES, true); view.setUint32(12, input.sequence, true); view.setUint32(16, input.tileCount, true); view.setUint32(20, input.ordinalStart, true); view.setUint32(24, recordCount, true); view.setUint16(28, STATE_TILE_STRIDE, true); view.setUint16(30, STATE_TILE_FIELD_MASK, true); view.setFloat64(32, input.epochJd, true); view.setUint32(40, metadataOffset, true); view.setUint32(44, metadataBytes.length, true); view.setUint32(48, exactOffset, true); view.setUint32(52, bitmapSize, true); view.setUint32(56, approximateOffset, true); view.setUint32(60, missingOffset, true); view.setUint32(64, statesOffset, true); view.setUint32(68, statesBytes.length, true); output.set(bytesFromHex(input.planHash), 72); output.set(bytesFromHex(input.catalogManifestSha256), 104); if (input.inventoryManifestSha256) output.set(bytesFromHex(input.inventoryManifestSha256), 136); output.set(bytesFromHex(payloadHash), 168); output.set([TILE_CONTRACT_CODES.timeScale, TILE_CONTRACT_CODES.frame, TILE_CONTRACT_CODES.stateOrigin, TILE_CONTRACT_CODES.distanceUnit, TILE_CONTRACT_CODES.velocityUnit], 200)
-  return output.buffer
 }
 
 export function assembleStateTiles(tiles: readonly StateTile[], plan: StateTilePlan): StateTile[] {

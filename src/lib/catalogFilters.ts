@@ -32,17 +32,6 @@ export function createCatalogFieldMatcher(filters: CatalogFilters) {
   }
 }
 
-export function matchesCatalogRecord(record: AsteroidRecord, filters: CatalogFilters) {
-  return createCatalogFieldMatcher(filters)(
-    record.searchKey,
-    record.orbitClassCode,
-    record.absoluteMagnitude,
-    record.semiMajorAxisAU,
-    record.eccentricity,
-    record.inclinationDeg,
-  )
-}
-
 export function filterCatalogRecords(records: AsteroidRecord[], filters: CatalogFilters) {
   const matches = createCatalogFieldMatcher(filters)
   return records.filter((record) => matches(

@@ -95,7 +95,6 @@ export function createWorkerTileAdmission(port: MessagePort) {
 
 let sharedPool: ReturnType<typeof createStateTileAdmissionPool> | undefined
 function pagePool() { return sharedPool ??= createStateTileAdmissionPool() }
-export function stateTileAdmissionSnapshot() { return pagePool().snapshot() }
 
 /** Attach once before posting jobs. The owner must terminate its worker before
  * detaching, so no outstanding transport can keep using a returned permit. */

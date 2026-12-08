@@ -1,5 +1,5 @@
-import { bodyPositionOrNull, subtractVector3, vector3Magnitude } from './ephemeris'
-import type { BodyId, BodyPosition, CelestialBody, Vector2, Vector3 } from '../types'
+import { bodyPositionOrNull,subtractVector3 } from './ephemeris'
+import type { BodyId,BodyPosition,CelestialBody,Vector2,Vector3 } from '../types'
 
 export function toPlanarPoint(vector: Vector3): Vector2 {
   return { x: vector.x, y: vector.y }
@@ -84,12 +84,4 @@ function getReachToAncestors(bodyId: BodyId, bodiesById: Map<BodyId, CelestialBo
   }
 
   return { ancestors, totalReach }
-}
-
-export function getMaxDistance(bodyPositions: BodyPosition[]) {
-  const maxDistance = bodyPositions.reduce((largest, item) => {
-    return Math.max(largest, vector3Magnitude(item.position))
-  }, 0)
-
-  return maxDistance
 }

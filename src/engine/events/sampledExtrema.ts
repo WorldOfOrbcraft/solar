@@ -47,18 +47,6 @@ export function findSampledExtrema(values: readonly number[], mode: ExtremumMode
   return extrema
 }
 
-export function extremumJulianDay(
-  julianDays: readonly number[],
-  extremum: Pick<SampledExtremum, 'sampleIndex' | 'sampleOffset'>,
-) {
-  const center = julianDays[extremum.sampleIndex]
-  if (!Number.isFinite(center)) throw new Error('Missing Julian Day for sampled extremum')
-  const neighborIndex = extremum.sampleOffset < 0 ? extremum.sampleIndex - 1 : extremum.sampleIndex + 1
-  const neighbor = julianDays[neighborIndex]
-  if (!Number.isFinite(neighbor)) return center
-  return center + Math.abs(extremum.sampleOffset) * (neighbor - center)
-}
-
 export type RefinedExtremum = {
   julianDay: number
   value: number

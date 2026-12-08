@@ -77,6 +77,11 @@ Solar Atlas 当前提供三十个一键预设，包括围绕十六个母天体�
 
 ## 工作区
 
+2026-12-08 审定批次新增 108 条有来源的任务与发现事件、317 个带出处不确定度的天体参数和 48 个 IAU 地表地名。每个数值都附来源链接与原文引述；流程、各包计数与剩余缺口见 [docs/content-review-20261208.md](./docs/content-review-20261208.md)，数据来源与许可见 [docs/DATA_SOURCES-CN.md](./docs/DATA_SOURCES-CN.md)。
+
+- **时间线**：按类型、目标天体和文字筛选；`?page=timeline&event=<id>` 可直接链接到事件；每个有日期的事件都能在观测台中打开当天（UTC 正午）并聚焦目标天体。
+- **天体对比**：最多六个天体并排比较带出处的参数，状态保存在 URL 的 `?page=compare&cmp=earth,mars` 中。天体详情的“物理”标签页列出同样的参数及该天体的 IAU 地名。
+- **数据下载**：`?page=data` 列出内容包和审定事件、参数、地名的 CSV 导出，附清单中发布的字节数与 SHA-256 校验和。
 - **综合观测台**：二维/三维空间视图、有界模拟时钟、任意已加载天体参考系、分屏参考系对比、可搜索聚焦集合、轨迹和相机控制、测距、拉格朗日点、希尔球、拉普拉斯影响球及可选目录点云。
 - **小天体目录**：不可变 MPCORB 发布、名称/编号/临时编号搜索、紧凑索引精确筛选、NEO/PHA 与轨道分类、有界 locator 回填，以及按数据版本隔离的 IndexedDB 缓存。
 - **全来源目录**：目录页中默认收起的面板，按每页 50 条查询已配置 Go 后端的来源清单，保留原始来源 ID、别名及身份声明。显式输入 TDB 历元后，可通过状态瓦片协议检查本页 Float64 精确状态或缺失原因。来源总数不是独立天体数或精确覆盖量；该检查不会将记录加入综合看板。Pages 保留目录入口，但在任何完整版请求之前拦截该工作区并解释限制。
@@ -86,7 +91,7 @@ Solar Atlas 当前提供三十个一键预设，包括围绕十六个母天体�
 - **引导故事**：八门六阶段、观察优先的课程。核心课程专门区分历史地心说与现代地心参考系的使用。
 - **对象图谱与证据**：五分区天体档案、来源链接、模型有效性、数据来源、构建身份、科学验证和发布证据。
 
-使用 `Ctrl/⌘ K` 或 `/` 可全局搜索天体、故事和术语。浏览器前进/后退、双语页面标题、键盘场景控制、四按钮移动端导航和减少动态效果偏好均属于受支持界面。
+使用 `Ctrl/⌘ K` 或 `/` 可全局搜索工作区、天体、故事、术语、时间线事件和 IAU 地表地名。浏览器前进/后退、双语页面标题、键盘场景控制、四按钮移动端导航和减少动态效果偏好均属于受支持界面。
 
 ## 可复现场景
 
@@ -292,6 +297,28 @@ scripts/               数据集与构建工具
 ## 构建与部署
 
 运行 `npm run lint` 检查代码，运行 `npm run build` 构建标准 Web 版。生产分段星历版请按 [Vercel 构建说明](./docs/vercel-delivery.md) 准备固定版本的科学数据，再运行 `npm run build:vercel`。生产部署由手动启动。
+
+### 脚本
+
+| 命令 | 作用 |
+| --- | --- |
+| `npm run check` | 一条命令跑完全部检查：lint、严格类型检查、内容包是否最新、内容包审计、托管构建与性能预算。`npm run check:fast` 跳过构建，检查现有 `dist/`。 |
+| `npm run check:interactions` | 在浏览器中聚焦检查时间线、对比、数据下载、搜索和天体详情面板（默认针对 `dist/`，也可传入已部署的地址）。需要本机 Chrome（`CHROME_PATH`）。 |
+| `npm run perf:check` | `dist/` 超出预算时失败（首屏请求数与 brotli 字节、入口 chunk、JS 总量、最大 chunk、CSS、内容包）。 |
+| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | 测量包体、数据文件大小与解析时间、构建各步耗时，以及桌面与节流移动端的 LCP/CLS/TBT、帧时间与内存。结果与 2026-12-08 前后对比见 [PERFORMANCE.md](./PERFORMANCE.md)。 |
+| `npm run perf:reproducible` | 构建两次，`dist/` 中任一文件不同即失败。 |
+| `npm run perf:compare` | 从 `docs/benchmarks/perf-20261208/` 输出 2026-12-08 优化前后的对比表。 |
+| `npm run data:solar-world` / `check:solar-world` | 导出内容包、CSV 下载与清单 / 校验其为最新。 |
+| `npm run content:apply` | 由审定批次（草稿、核对结果与 lead 决定）重建 `scripts/lib/solar-content.json`。 |
+| `npm run content:gazetteer` / `content:sbdb` | lead 对 IAU 地名辞典页面与 SBDB 全精度根数的机器重读。 |
+| `npm run content:spot-check` / `content:audit` | 每个包重新抓取 ≥20% 样本；审计引用、双语标签、引文与重复项。 |
+
+构建可复现：嵌入的构建时间在设置了 `SOURCE_DATE_EPOCH` 时取该值，否则取 `HEAD` 的提交时间。Vercel 上传不含 Git 信息，部署时请传入两者：
+
+```bash
+vercel deploy --prod --build-env DEPLOYMENT_COMMIT_SHA=$(git rev-parse HEAD) \
+  --build-env SOURCE_DATE_EPOCH=$(git show -s --format=%ct HEAD)
+```
 
 ## 可安装应用与离线边界
 

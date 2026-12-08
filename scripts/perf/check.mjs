@@ -5,23 +5,25 @@
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
+import { brotliCompressSync, constants } from 'node:zlib'
 import { join } from 'node:path'
 
 const KiB = 1024
-// Budgets sit a few percent above the measured 2026-12-08 build so that a real
-// regression fails while routine content edits do not.
+// Budgets sit a few percent above the measured build of the orbcraft 0.14.0 pass
+// (2026-12-08) so that a real regression fails while routine content edits do not.
 export const BUDGETS = {
-  firstScreenRequests: 20,
-  firstScreenBrotli: 270 * KiB,
-  entryChunkBrotli: 130 * KiB,
-  totalJsBrotli: 1180 * KiB,
-  largestJsChunkRaw: 600 * KiB,
-  cssBrotli: 16 * KiB,
-  contentPackBrotli: 100 * KiB,
+  firstScreenRequests: 15,
+  firstScreenBrotli: 155 * KiB,
+  entryChunkBrotli: 123 * KiB,
+  totalJsBrotli: 1160 * KiB,
+  largestJsChunkRaw: 560 * KiB,
+  cssBrotli: 15 * KiB,
+  contentPackBrotli: 90 * KiB,
+  outlineBrotli: 38 * KiB,
 }
 export const PAGE_BUDGETS = {
   desktop: { lcp: 2000, cls: 0.1, tbt: 700 },
-  mobile: { lcp: 4000, cls: 0.1, tbt: 1200 },
+  mobile: { lcp: 4000, cls: 0.1, tbt: 500 },
 }
 
 const arg = (name, fallback) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback }
@@ -41,6 +43,8 @@ try {
     largestJsChunkRaw: Math.max(...js.filter(file => file.name.endsWith('.js')).map(file => file.raw)),
     cssBrotli: bundle.totals.cssBrotli,
     contentPackBrotli: bundle.largest.find(file => file.name === 'packs/solar.json')?.brotli ?? 0,
+    // The timeline's first content request: every item without sources, claims and long text.
+    outlineBrotli: brotliCompressSync(readFileSync(join(dist, 'packs/solar.outline.json')), { params: { [constants.BROTLI_PARAM_QUALITY]: 11 } }).length,
   }
   const rows = Object.entries(BUDGETS).map(([name, budget]) => ({ name, measured: measured[name], budget, ok: measured[name] <= budget }))
   const pages = arg('--pages')

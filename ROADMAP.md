@@ -19,8 +19,8 @@ See the bilingual [product direction and acceptance criteria](./docs/product-dir
 
 ## Status update (2026-12-08)
 
-- Done: reviewed content batch (events, cited parameters, IAU features) with source quotes; timeline ↔ Observation Deck links; body comparison; data downloads with checksums; site-wide search over events and features; URL state for timeline events and comparisons; ephemeris loading limited to position routes; performance budgets and a one-command check.
-- Still open: events, parameters and features listed as gaps in [docs/content-review-20261208.md](./docs/content-review-20261208.md); 21 pre-batch event/coordinate claims without source quotes; lazy loading of the satellite registry chunk (92 KiB brotli on every first screen); manual assistive-technology testing.
+- Done: reviewed content batch (events, cited parameters, IAU features) with source quotes; timeline ↔ Observation Deck links; body comparison; data downloads with checksums; site-wide search over events and features; URL state for timeline events and comparisons; ephemeris loading limited to position routes; satellite registry loaded only on routes that show positions (orbcraft 0.14.0 pass); performance budgets and a one-command check.
+- Still open: events, parameters and features listed as gaps in [docs/content-review-20261208.md](./docs/content-review-20261208.md); 21 pre-batch event/coordinate claims without source quotes; manual assistive-technology testing.
 
 ## Next delivery priorities
 

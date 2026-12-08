@@ -4,6 +4,29 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-08 — orbcraft 0.14.0 and a lighter first screen
+
+- Library: orbcraft 0.14.0 (vendored tarball). The Solar vocabulary is built on
+  `spaceProfile`, and keeps only the body fact attributes, IAU feature fields and
+  heading-case relation labels the library does not have. The pack audit uses
+  `validateContentPack` and `auditContentPack` instead of its own id, reference
+  and bilingual checks.
+- Content delivery: the timeline, search, comparison and inspector read a content
+  outline (`outlineContentPack`). They fetch the full items they show from four
+  SHA-256-checked chunks (`splitContentPack`, `contentPackManifest`,
+  `fillContentOutline`). Evidence shows "Loading evidence…" until its chunk
+  arrives. `packs/solar.json` and its manifest are unchanged.
+- Performance:
+  - First screen 19 → 14 requests and 252.9 → 145.5 KiB brotli.
+  - The satellite registry, command palette and guided story overlay load only
+    where they are used.
+  - Mobile LCP is down on several pages: timeline 1828 → 1192 ms, stories
+    1892 → 1364 ms, about 1648 → 1320 ms, elements 2372 → 1848 ms.
+  - Budgets are tightened.
+  - New `perf:screens` (pixel and markup equivalence of two builds) and
+    `perf:profile`.
+  - Tables are in PERFORMANCE.md.
+
 ### 2026-12-08 — reviewed content, comparison and data downloads
 
 - Content: 108 mission/discovery events, 317 body parameters with printed

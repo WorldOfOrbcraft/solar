@@ -44,7 +44,7 @@ for (const [id, ms] of self) {
   if (['(idle)', '(program)', '(root)'].includes(frame.functionName)) continue
   const script = frame.url ? frame.url.replace(/^https?:\/\/[^/]+/, '') : frame.functionName || '(native)'
   scripts.set(script, (scripts.get(script) ?? 0) + ms)
-  const name = `${frame.functionName || '(anonymous)'} ${script}:${frame.lineNumber + 1}`
+  const name = `${frame.functionName || '(anonymous)'} ${script}:${frame.lineNumber + 1}:${frame.columnNumber + 1}`
   functions.set(name, (functions.get(name) ?? 0) + ms)
 }
 const total = [...scripts.values()].reduce((a, b) => a + b, 0)

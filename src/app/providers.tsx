@@ -23,6 +23,9 @@ const DEFAULT_STORY = 'geocentric-model'
 const missionBodyIds = (registry: NonNullable<ReturnType<typeof loadedBodyRegistry>>) =>
   new Set(registry.majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId).map((body) => body.id))
 
+// Routes whose first screen loads the catalog sample.
+const SAMPLE_ROUTES = new Set(['catalog', 'elements'])
+
 function routeForState(state: AppUrlState) {
   if (state.route === 'home') return 'explorer'
   if (state.route) return state.route
@@ -191,6 +194,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     let manifestPublished = false
     void loadAsteroidManifest(initial.dataset).then(async (manifest) => {
       if (controller.signal.aborted || !datasetLoadGeneration.current.isCurrent(loadGeneration)) return
+      if (manifest && SAMPLE_ROUTES.has(uiStore.getState().route)) void import('../hooks/useCatalogSample').then(module => module.preloadCatalogSample(manifest))
       const provenance = manifest ? await loadDatasetProvenance(manifest, controller.signal) : null
       if (!datasetLoadGeneration.current.isCurrent(loadGeneration)) return
       catalogActions.patch({

@@ -25,6 +25,7 @@ DatasetVersion,
 OrbitClassCode,
 } from '../types'
 import { CATALOG_DATA_ROOT } from './platform'
+import { BUILD_INFO } from './buildInfo'
 import { sceneAvailability } from './productAvailability'
 import { requireCatalogAccess,requireProductAccess } from './productAccess'
 
@@ -52,7 +53,9 @@ function catalogRowWeight(records: AsteroidIndexEntry[]): number {
   let weight = 64 + records.length * 8
   for (const record of records) {
     weight += 64
-    for (const [key, value] of Object.entries(record)) {
+    // for…in over these plain rows visits the keys of Object.entries without building the pairs.
+    for (const key in record) {
+      const value = (record as Record<string, unknown>)[key]
       weight += 32 + key.length * 2 + (typeof value === 'string' ? value.length * 2 : 8)
     }
   }
@@ -237,9 +240,14 @@ export async function loadAsteroidManifest(requestedVersion?: string) {
   const loaded = await manifestCache.get(cacheKey, async signal => {
       let manifestPath: string
       let versionPointer: DatasetVersion | null = null
+      let speculative: { version: string; manifest: Promise<AsteroidManifest | null> } | null = null
       if (requestedVersion) {
         manifestPath = releaseManifestPath(requestedVersion)
       } else {
+        // The pointer still decides; the release this build was made with is fetched alongside
+        // it and used only when the pointer names it, which saves one round trip.
+        const pinned = BUILD_INFO.datasetVersion
+        speculative = pinned ? { version: pinned, manifest: fetchJson<AsteroidManifest>(`${dataRoot}/${releaseManifestPath(pinned)}`, true, null, signal).catch(() => null) } : null
         let pointerMissing = false
         try {
           versionPointer = await fetchJson<DatasetVersion>(`${dataRoot}/dataset-version.json`, false, null, signal)
@@ -252,7 +260,8 @@ export async function loadAsteroidManifest(requestedVersion?: string) {
       }
       const normalizedPath = manifestPath
       const manifestUrl = `${dataRoot}/${normalizedPath}`
-      const manifest = await fetchJson<AsteroidManifest>(manifestUrl, true, null, signal)
+      const manifest = (speculative && versionPointer?.activeVersion === speculative.version ? await speculative.manifest : null) ??
+        await fetchJson<AsteroidManifest>(manifestUrl, true, null, signal)
       if (requestedVersion && manifest.version !== requestedVersion) throw new Error('Requested dataset version does not match its manifest')
       if (versionPointer && (manifest.version !== versionPointer.activeVersion || manifest.datasetMode !== versionPointer.mode ||
           versionPointer.sourceSha256 !== undefined && manifest.sourceSha256 !== versionPointer.sourceSha256 ||

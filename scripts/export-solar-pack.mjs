@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
-import { mkdir, readFile, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import {
-  claimFromSources, contentPackDigest, CONTENT_PACK_FORMAT, convertInstant, dispersalFeatures,
-  frameDistanceM, frameRadiusM, fromDate, makeRef, portalEndpoints, serializeContentPack,
-  validateContentPack, worldPackFields,
+  claimFromSources, comparePackContents, contentPackDigest, contentPackManifest, CONTENT_PACK_FORMAT, convertInstant, dispersalFeatures,
+  fillContentOutline, frameDistanceM, frameRadiusM, fromDate, makeRef, outlineContentPack, portalEndpoints, serializeContentPack,
+  splitContentPack, validateContentPack, worldPackFields,
 } from '@dajiaohuang/orbcraft/content'
 import { majorBodies } from '../src/data/majorBodies.ts'
 import { bodyNaifId } from '../src/data/ephemerisTargets.ts'
@@ -237,6 +237,43 @@ if (problems.length) throw new AggregateError(problems.map(({ path, message }) =
 if (dispersalFeatures(dispersals).length || portalEndpoints(dispersals, dispersals[0].legs[0].time.younger).length !== 1) {
   throw new Error('Apollo 11 must expose cross-frame endpoints without a route line')
 }
+// Delivery for the site itself (the download files above stay as they are): the timeline
+// shows the outline first and fetches the full items of a chunk when it shows their
+// evidence. Chunk files are content-addressed, so they can be cached forever.
+const typeChunk = { mission: 'timeline', spacecraft: 'timeline', discoverer: 'timeline', moon: 'moons', feature: 'features' }
+const entityChunk = new Map(pack.entities.map(entity => [entity.ref, typeChunk[entity.type] ?? 'bodies']))
+const entityChunkById = new Map(pack.entities.map(entity => [entity.id, entityChunk.get(entity.ref)]))
+const claimChunk = new Map(pack.claims.map(claim => [claim.id, entityChunk.get(claim.subject) ?? 'timeline']))
+const sourceChunk = new Map()
+for (const claim of pack.claims) for (const link of claim.links) if (!sourceChunk.has(link.sourceId)) sourceChunk.set(link.sourceId, claimChunk.get(claim.id))
+const chunks = splitContentPack(pack, {
+  chunkOf: ({ kind, ref, id, value }) => {
+    switch (kind) {
+      case 'entity': return entityChunk.get(ref)
+      case 'relation': return entityChunk.get(value.from)
+      case 'frame': return entityChunkById.get(id) ?? 'timeline'
+      case 'claim': return claimChunk.get(id)
+      case 'source': return sourceChunk.get(id)
+      default: return 'timeline'
+    }
+  },
+})
+const outline = outlineContentPack(pack)
+for (const [name, part] of [['outline', outline], ...chunks]) {
+  const partProblems = validateContentPack(part, { world })
+  if (partProblems.length) throw new AggregateError(partProblems.map(({ path, message }) => new Error(`${name} ${path}: ${message}`)), 'Invalid Solar pack delivery')
+}
+const filled = fillContentOutline(outline, [...chunks.values()])
+const differences = comparePackContents(pack, filled.pack)
+if (filled.outlined || filled.conflicts.length || differences.length) throw new Error(`Solar chunks do not restore the pack: ${[...filled.conflicts, ...differences].slice(0, 5).join('; ')}`)
+const delivery = await contentPackManifest(chunks, { index: true })
+const chunkPath = (entry) => `solar/${entry.id}-${entry.sha256.slice(0, 16)}.json`
+const deliveryFiles = new Map([
+  ['solar.outline.json', serializeContentPack(outline)],
+  ['solar.chunks.json', JSON.stringify(delivery)],
+  ...delivery.chunks.map(entry => [chunkPath(entry), serializeContentPack(chunks.get(entry.id))]),
+])
+
 const output = new URL('../public/packs/', import.meta.url)
 const packFile = new URL('solar.json', output)
 const manifestFile = new URL('solar.manifest.json', output)
@@ -255,16 +292,22 @@ const manifest = JSON.stringify({
   knownRadiusFrames: sphereFrames - unknownFrames.length, unknownRadiusFrames: unknownFrames.length,
   inertialFrames: inertiaById.size, ephemerides: ephemerides.length, eventsWithEphemerides: coveredEvents.size,
 }, null, 2) + '\n'
+const chunkDirectory = new URL('solar/', output)
+const listChunks = async () => (await readdir(chunkDirectory).catch(() => [])).map(name => `solar/${name}`)
 if (process.argv.includes('--check')) {
   const readGenerated = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
   const csvStale = await Promise.all(Object.entries(csvFiles).map(async ([name, text]) => await readGenerated(new URL(name, output)).catch(() => '') !== text))
-  if (await readGenerated(packFile) !== json || await readGenerated(manifestFile) !== manifest || csvStale.some(Boolean)) {
+  const deliveryStale = await Promise.all([...deliveryFiles].map(async ([name, text]) => await readGenerated(new URL(name, output)).catch(() => '') !== text))
+  const extraChunks = (await listChunks()).filter(name => !deliveryFiles.has(name))
+  if (await readGenerated(packFile) !== json || await readGenerated(manifestFile) !== manifest || csvStale.some(Boolean) || deliveryStale.some(Boolean) || extraChunks.length) {
     throw new Error('Solar world pack is stale. Run npm run data:solar-world.')
   }
 } else {
-  await mkdir(output, { recursive: true })
+  await mkdir(chunkDirectory, { recursive: true })
+  for (const name of await listChunks()) if (!deliveryFiles.has(name)) await rm(new URL(name, output))
   await writeFile(packFile, json)
   await writeFile(manifestFile, manifest)
   for (const [name, text] of Object.entries(csvFiles)) await writeFile(new URL(name, output), text)
+  for (const [name, text] of deliveryFiles) await writeFile(new URL(name, output), text)
 }
 process.stdout.write(manifest)

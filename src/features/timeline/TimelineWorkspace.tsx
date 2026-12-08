@@ -4,7 +4,7 @@ import {
   type ContentEvent, type ContentPack,
 } from '@dajiaohuang/orbcraft/content'
 import { Datings, EvidenceList, RelationList, TimeAxis } from '@dajiaohuang/orbcraft/react/content'
-import { SOLAR_PACK_URL, useSolarPack } from '../../content/solarPack'
+import { SOLAR_PACK_URL, useSolarItems, useSolarOutline } from '../../content/solarPack'
 import { solarRegistry } from '../../content/solarWorld'
 import { majorBodiesById } from '../../data/majorBodies'
 import { DEFAULT_SELECTED_IDS } from '../../state/selection-store'
@@ -22,7 +22,8 @@ const DEFAULT_EVENT = 'apollo-landing'
 export function TimelineWorkspace() {
   const { language, t } = useI18n()
   const zh = language === 'zh'
-  const { pack, failed } = useSolarPack()
+  // The outline draws the list and the axis; evidence comes from the full items (below).
+  const { pack, failed } = useSolarOutline()
 
   return <div className="workspace-page timeline-workspace">
     <header className="timeline-header">
@@ -48,7 +49,6 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
   const { language } = useI18n()
   const zh = language === 'zh'
   const entityIndex = useMemo(() => indexEntities(pack.entities ?? [], pack.relations), [pack])
-  const claimIndex = useMemo(() => indexClaims(pack.claims, pack.sources), [pack])
   const sorted = useMemo(() => [...allEvents].sort((a, b) => b.time.older - a.time.older), [allEvents])
   const targetOf = (event: ContentEvent) => event.participants?.find(participant => participant.role === 'target')?.ref
   const entityName = (ref: string | undefined) => (ref && localized(entityIndex.byRef.get(ref)?.name, language)) || ref || ''
@@ -95,7 +95,15 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
   const entity = entityIndex.byRef.get(entityRef)
   const transfers = (pack.dispersals ?? []).filter(dispersal => participantRefs.includes(dispersal.subject))
   const endpoints = portalEndpoints(transfers, selected.time.younger)
-  const evidence = [...new Set([...selected.claims, ...(entity?.claims ?? []), ...endpoints.flatMap(({ leg }) => leg.claims)])]
+  // Outline items carry no claims ("not carried", not "none"): the evidence and datings are
+  // read from the full event, entity and legs once their chunks are in.
+  const items = useSolarItems(pack, [selected.ref, ...(entity ? [entity.ref] : []), ...transfers.map(dispersal => dispersal.ref)])
+  const full = items.pack
+  const claimIndex = useMemo(() => full && indexClaims(full.claims, full.sources), [full])
+  const fullSelected = full?.events?.find(event => event.id === selected.id)
+  const fullEntity = entity && full?.entities?.find(item => item.ref === entity.ref)
+  const fullEndpoints = full && portalEndpoints((full.dispersals ?? []).filter(dispersal => participantRefs.includes(dispersal.subject)), selected.time.younger)
+  const evidence = fullSelected ? [...new Set([...fullSelected.claims, ...(fullEntity?.claims ?? []), ...(fullEndpoints ?? []).flatMap(({ leg }) => leg.claims)])] : []
 
   // Opening the event in the Observation Deck: noon UTC of the event day, focused on the
   // target when the deck renders that body.
@@ -115,7 +123,10 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
     </button>
   </li>)}</ol>, [events, selected.id, language]) // eslint-disable-line react-hooks/exhaustive-deps
   const evidenceKey = evidence.join('|')
-  const evidencePanel = useMemo(() => <EvidenceList claimIds={evidenceKey.split('|').filter(Boolean)} index={claimIndex} language={language} />, [evidenceKey, claimIndex, language])
+  const evidencePanel = useMemo(() => claimIndex
+    ? <EvidenceList claimIds={evidenceKey.split('|').filter(Boolean)} index={claimIndex} language={language} />
+    : <p className="muted-copy" role={items.failed ? 'alert' : 'status'}>{items.failed ? (zh ? '无法读取证据。' : 'Unable to load the evidence.') : (zh ? '正在读取证据…' : 'Loading evidence…')}</p>,
+  [evidenceKey, claimIndex, language, items.failed, zh])
 
   function selectEvent(event: ContentEvent) {
     uiActions.setTimelineEvent(event.id)
@@ -160,7 +171,7 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
       <section className="timeline-detail glass-panel" aria-labelledby="timeline-detail-heading">
         <h2 id="timeline-detail-heading">{localized(selected.title, language)}</h2>
         <p className="timeline-kind">{localized(solarRegistry.eventKinds.get(selected.kind)?.label, language)}{targetOf(selected) ? ` · ${entityName(targetOf(selected))}` : ''}</p>
-        <Datings time={selected.time} datings={selected.datings} system={pack.timeAxis ?? earthTimeSystem} language={language} />
+        <Datings time={selected.time} datings={fullSelected?.datings} system={pack.timeAxis ?? earthTimeSystem} language={language} />
         {deckHref && <p><a className="secondary-button" href={deckHref}>{zh ? '在观测台中打开这一天' : 'Open this day in the Observation Deck'}</a>
           <span className="fine-print"> {zh ? '（UTC 正午；星历覆盖范围之外使用近似轨道）' : '(12:00 UTC; outside ephemeris coverage the deck uses approximate orbits)'}</span></p>}
         {endpoints.length > 0 && <section>

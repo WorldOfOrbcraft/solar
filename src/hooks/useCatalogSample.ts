@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
+import { yieldToEventLoop } from '@dajiaohuang/orbcraft/data/concurrency'
 import { loadAsteroidSample, loadCatalogSummary } from '../lib/catalogLoader'
 import { resolveCatalogSampleProfile } from '../lib/catalogSampleProfile'
 import { classifyRenderDevice } from '../lib/renderBudget'
 import { catalogActions, catalogStore } from '../state/catalog-store'
-import type { CatalogSampleProfile } from '../types'
+import type { AsteroidManifest, CatalogSampleProfile } from '../types'
 import { PRODUCT_PROFILE, PREVIEW_PROFILE } from '../lib/productAvailability'
 import { SEGMENTED_WEB } from '../lib/webExecution'
 
@@ -14,6 +15,23 @@ export function catalogSampleSize(): CatalogSampleProfile {
     window.innerWidth,
     window.matchMedia('(pointer: coarse) and (max-width: 1180px)').matches,
   )
+}
+
+/**
+ * Starts the sample and summary loads the catalog's first screen will ask for, so that they run
+ * while the dataset provenance is still loading; the hook then joins the same cached loads.
+ */
+export function preloadCatalogSample(manifest: AsteroidManifest) {
+  const state = catalogStore.getState()
+  const resolution = resolveCatalogSampleProfile(manifest, {
+    profile: state.requestedSampleProfile,
+    count: state.requestedSampleCount,
+    countRaw: state.requestedSampleCountRaw,
+    invalid: state.requestedSampleInvalid,
+  }, catalogSampleSize())
+  if (!resolution.sample) return
+  void loadAsteroidSample(manifest, resolution.sample.profile).catch(() => undefined)
+  void loadCatalogSummary(manifest).catch(() => undefined)
 }
 
 export function useCatalogSample(enabled = true) {
@@ -71,7 +89,15 @@ export function useCatalogSample(enabled = true) {
     // Sample transport must not finish or clear errors from independent search,
     // paging or exact-scan work in the catalog workspace.
     catalogActions.patch({ sampleLoading: true, sampleLoadError: null, sampleError: null })
-    void Promise.all([loadAsteroidSample(manifest, profile, controller.signal), loadCatalogSummary(manifest, controller.signal)]).then(([records, summary]) => {
+    const summaryLoad = loadCatalogSummary(manifest, controller.signal)
+    // The summary is small and the dataset card's largest text: show it once it is in,
+    // without waiting for the sample rows.
+    void summaryLoad.then(summary => {
+      if (!controller.signal.aborted && catalogStore.getState().manifest?.version === manifest.version) catalogActions.patch({ summary })
+    }, () => undefined)
+    void Promise.all([loadAsteroidSample(manifest, profile, controller.signal), summaryLoad]).then(async ([records, summary]) => {
+      // Decoding the rows and rendering them are two long tasks, not one.
+      await yieldToEventLoop()
       if (controller.signal.aborted || catalogStore.getState().manifest?.version !== manifest.version) return
       catalogActions.setBaseSample(profile, key, records, summary)
       catalogActions.patch({ sampleLoading: false })

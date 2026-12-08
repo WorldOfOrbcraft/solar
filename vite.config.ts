@@ -60,8 +60,31 @@ export default defineConfig(({ command }) => {
     },
   })
 
+  const buildInfo = loadBuildInfo()
+  // The first data requests of a page wait for the app script to run. Ask for the ones the page
+  // is about to make while that script loads: the release manifest and provenance on every
+  // route, the checksum map on routes that show the catalog sample and the content outline on
+  // routes that show it. The app still fetches and verifies each file itself; a preload only
+  // lets that fetch find the response already on its way.
+  const firstRequestPreload = () => ({
+    name: 'solar-first-request-preload',
+    apply: 'build' as const,
+    transformIndexHtml(html: string) {
+      if (!segmented || process.env.SOLAR_ATLAS_CATALOG_URL || !buildInfo.datasetVersion) return html
+      const release = `${base}data/asteroids/releases/${encodeURIComponent(buildInfo.datasetVersion)}/`
+      const script = `(function(){var d=document,r=${JSON.stringify(release)},b=${JSON.stringify(base)},m=location.search.match(/[?&]page=([^&#]*)/),p=m&&m[1];` +
+        `function f(h){var l=d.createElement('link');l.rel='preload';l.as='fetch';l.crossOrigin='anonymous';l.href=h;d.head.appendChild(l)}` +
+        `f(r+'manifest.json');f(r+'provenance.json');if(p==='catalog'||p==='elements')f(r+'checksums.json');` +
+        `if(p==='timeline'||p==='compare'){f(b+'packs/solar.outline.json');f(b+'packs/solar.chunks.json')}})()`
+      // Last in <head>, so it runs once the stylesheet is in: placed first, the preloads competed
+      // with the stylesheet and the app script and delayed the first paint by 100–180 ms (mobile).
+      return html.replace('</head>', `  <script>${script}</script>
+  </head>`)
+    },
+  })
+
   return {
-    plugins: [manifestPlugin(), react()],
+    plugins: [manifestPlugin(), firstRequestPreload(), react()],
     resolve: { dedupe: ['three'] },
     worker: { plugins: () => [manifestPlugin()] },
     base,
@@ -75,7 +98,7 @@ export default defineConfig(({ command }) => {
       // full client's backend URL. Never carry that endpoint into this build.
       ...(delivery.product === 'preview' || segmented ? { 'import.meta.env.VITE_SOLAR_API_BASE_URL': JSON.stringify('') } : {}),
       __SOLAR_WEB_EXECUTION__: JSON.stringify(segmented ? 'segmented' : 'backend'),
-      __SOLAR_BUILD_INFO__: JSON.stringify(loadBuildInfo()),
+      __SOLAR_BUILD_INFO__: JSON.stringify(buildInfo),
       __SOLAR_PRODUCT_PROFILE__: JSON.stringify(productProfile(process.env.SOLAR_ATLAS_PRODUCT_PROFILE)),
       __SOLAR_EPHEMERIS_PROFILE__: JSON.stringify(ephemerisProfile(process.env.SOLAR_ATLAS_EPHEMERIS_PROFILE)),
       __SOLAR_DATA_ROOT__: JSON.stringify(segmented ? process.env.SOLAR_ATLAS_CATALOG_URL ?? '' : delivery.product === 'preview' ? `${base}${delivery.catalogDirectory}` : ''),

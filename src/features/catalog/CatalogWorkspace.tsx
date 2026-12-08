@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { useDebouncedValue } from '@dajiaohuang/orbcraft/react/hooks'
+import { useDebouncedValue, useProgressiveCount } from '@dajiaohuang/orbcraft/react/hooks'
 import { CatalogPointCanvas } from '../../components/CatalogPointCanvas'
 import { NumberDraftInput } from '../../components/NumberDraftInput'
 import { CatalogStreamCanvas } from '../../components/CatalogStreamCanvas'
@@ -434,6 +434,8 @@ export function CatalogWorkspace() {
   const exactFilteredTotal = catalog.activeResultScanKey === scanKey ? catalog.exactFilteredTotal : null
   const resultTotal = exactFilteredTotal ?? textMatchTotal ?? filtered.length
   const visibleTableCount = Math.min(filtered.length, 240)
+  // The rows arrive over a few frames (40 a frame) instead of in the frame the sample lands in.
+  const renderedRowCount = useProgressiveCount(visibleTableCount, { initial: 40 })
   const focusBodyLimit = simulation.viewMode === '2d' ? 320 : 160
 
   return (
@@ -599,7 +601,7 @@ export function CatalogWorkspace() {
             {catalog.activeResultScanKey === scanKey ? ` · ${t('stratifiedSample')}` : catalog.recordsSampled ? ` · ${t('refineSearch')}` : ''}
           </p>}
           <ul className="catalog-table">
-            {filtered.slice(0, 240).map((record) => {
+            {filtered.slice(0, renderedRowCount).map((record) => {
               const selected = Boolean(selectionScope) || selection.selectedIds.includes(record.id)
               return <li key={record.id}><button className={selected ? 'selected' : ''} onClick={() => {
                 selectionActions.addCatalogBodies([asteroidRecordToBody(record)])

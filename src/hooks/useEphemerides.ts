@@ -1,10 +1,11 @@
-import { useEffect, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 import { ensureKernelFiles, getEphemerisSnapshot, kernelFilesForBodies, subscribeEphemerides } from '../engine/ephemeris/kernelStore'
 import { isOnboardingRendererReady, ONBOARDING_RENDER_READY_EVENT } from '../lib/onboarding'
 import { builtInSceneBodies } from '../app/bodyRegistry'
 import { selectionStore } from '../state/selection-store'
 import { simulationStore } from '../state/simulation-store'
-import { uiStore, type AppRoute } from '../state/ui-store'
+import { uiStore } from '../state/ui-store'
+import { POSITION_ROUTES } from '../lib/positionRoutes'
 import { missionStore } from '../state/mission-store'
 import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
@@ -38,12 +39,13 @@ export function useEphemerisError() {
   return useSyncExternalStore(subscribe, getError)
 }
 
-/** Routes that draw ephemeris positions; other pages defer the ephemeris downloads. */
-const POSITION_ROUTES: ReadonlySet<AppRoute> = new Set<AppRoute>(['home', 'explorer', 'events', 'mission', 'elements'])
-
-/** No large transfer before the first-visit choice; Web assets load on demand. */
-export function useEphemerisLoading() {
-  useEffect(() => {
+/**
+ * Keeps the selected bodies' ephemerides loaded while a position route is shown; returns the
+ * stop function. No large transfer before the first-visit choice; Web assets load on demand.
+ * The application shell imports this module only once a position route opens.
+ */
+export function startEphemerisLoading(): () => void {
+  {
     let requested: string | null = null
     let currentKey: string | null = null
     // Each load attempt owns an id; unmount rejects every attempt issued so far.
@@ -116,5 +118,5 @@ export function useEphemerisLoading() {
       unsubscribe.forEach((fn) => fn())
       window.removeEventListener(ONBOARDING_RENDER_READY_EVENT, load)
     }
-  }, [])
+  }
 }

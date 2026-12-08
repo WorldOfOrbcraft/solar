@@ -6,7 +6,6 @@ import {
 import { Datings, EvidenceList, RelationList, TimeAxis } from '@dajiaohuang/orbcraft/react/content'
 import { SOLAR_PACK_URL, useSolarItems, useSolarOutline } from '../../content/solarPack'
 import { solarRegistry } from '../../content/solarWorld'
-import { majorBodiesById } from '../../data/majorBodies'
 import { DEFAULT_SELECTED_IDS } from '../../state/selection-store'
 import { encodeUrlState } from '../../lib/urlState'
 import { useI18n } from '../../i18n/context'
@@ -49,6 +48,9 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
   const { language } = useI18n()
   const zh = language === 'zh'
   const entityIndex = useMemo(() => indexEntities(pack.entities ?? [], pack.relations), [pack])
+  // Bodies the deck renders are exactly the pack's bodies with a sphere frame of the same id
+  // (asserted by scripts/export-solar-pack.mjs), so the page needs no body registry.
+  const deckBodies = useMemo(() => new Set((pack.frames ?? []).filter(frame => frame.shape === 'sphere').map(frame => frame.id)), [pack])
   const sorted = useMemo(() => [...allEvents].sort((a, b) => b.time.older - a.time.older), [allEvents])
   const targetOf = (event: ContentEvent) => event.participants?.find(participant => participant.role === 'target')?.ref
   const entityName = (ref: string | undefined) => (ref && localized(entityIndex.byRef.get(ref)?.name, language)) || ref || ''
@@ -109,7 +111,7 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
   // target when the deck renders that body.
   const day = selected.time.dates?.older
   const targetId = entityIndex.byRef.get(targetOf(selected) ?? '')?.id
-  const deckBody = targetId && majorBodiesById.has(targetId) ? targetId : undefined
+  const deckBody = targetId && deckBodies.has(targetId) ? targetId : undefined
   const deckHref = day && /^\d{4}-\d{2}-\d{2}$/.test(day)
     ? `${import.meta.env.BASE_URL}?${encodeUrlState({ route: 'explorer', jd: noonJd(day), focused: deckBody, bodies: deckBody ? [...new Set([...DEFAULT_SELECTED_IDS, deckBody])] : undefined })}`
     : undefined

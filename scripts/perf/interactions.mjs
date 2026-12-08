@@ -147,6 +147,53 @@ async function open(path, mobile = false) {
   check('search has no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
+// Shell without the body registry: mission endpoints from the URL, body titles, the guided
+// story overlay and the first search all load it on demand.
+{
+  const { page, context, errors } = await open('/?page=mission&lang=en&from=venus&to=jupiter')
+  await page.waitForSelector('.workspace-page select', { timeout: 30000 })
+  const values = await page.locator('.workspace-page label.field select').evaluateAll(nodes => nodes.slice(0, 2).map(node => node.value))
+  check('mission deep link keeps endpoints', values[0] === 'venus' && values[1] === 'jupiter', values.join(' → '))
+  check('mission title names the bodies', /Venus → Jupiter/.test(await page.title()), await page.title())
+  check('mission has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+{
+  const { page, context, errors } = await open('/?page=mission&lang=en&from=nope&to=jupiter')
+  await page.waitForSelector('.workspace-page select', { timeout: 30000 })
+  const values = await page.locator('.workspace-page label.field select').evaluateAll(nodes => nodes.slice(0, 2).map(node => node.value))
+  check('unknown mission endpoint falls back', values[0] === 'earth' && values[1] === 'jupiter', values.join(' → '))
+  check('mission fallback has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+{
+  const { page, context, errors } = await open('/?lang=en&focused=mars&bodies=earth,mars')
+  await page.waitForSelector('canvas', { timeout: 30000 })
+  await page.waitForFunction(() => /^Mars — /.test(document.title), null, { timeout: 20000 }).catch(() => undefined)
+  check('explorer title names the focused body', /^Mars — Solar Atlas/.test(await page.title()), await page.title())
+  check('explorer has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+{
+  const { page, context, errors } = await open('/?lang=en&story=geocentric-model&guide=1')
+  const overlay = await page.waitForSelector('.guided-story-overlay', { timeout: 30000 }).then(() => true, () => false)
+  check('guided story overlay opens from the URL', overlay)
+  check('guided story has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+{
+  const { page, context, errors } = await open('/?page=timeline&lang=en')
+  await page.waitForSelector('.timeline-event', { timeout: 20000 })
+  const registryBefore = await page.evaluate(() => performance.getEntriesByType('resource').some(entry => /ephemeris-registry|majorBodies/.test(entry.name)))
+  await page.keyboard.press('Control+k')
+  await page.waitForSelector('.command-palette input', { timeout: 10000 })
+  await page.fill('.command-palette input', 'Ganymede')
+  const found = await page.locator('.command-results [role=option]:has-text("Ganymede")').count()
+  check('timeline first screen has no body registry', !registryBefore)
+  check('first search loads and finds a body', found >= 1, `${found}`)
+  check('first search has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
 // Mobile: timeline and compare fit 390 px without horizontal page scroll.
 for (const path of ['/?page=timeline&lang=zh', '/?page=compare&lang=zh&cmp=earth,mars,titan,ceres', '/?page=data&lang=zh']) {
   const { page, context } = await open(path, true)

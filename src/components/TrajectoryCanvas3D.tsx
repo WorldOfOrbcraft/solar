@@ -21,6 +21,7 @@ import { updateBodyMarkerInstances } from '../lib/bodyMarkerInstances3d'
 import { updateTrailBatch } from '../lib/trailBatches3d'
 import { createGasRenderer, type GasPlanet, type GasRenderer } from '@dajiaohuang/orbcraft/procedural'
 import { createPlanetSurface, type PlanetSurfaceMode } from '../lib/planetSurface3d'
+import { createProgramGate } from '../lib/programGate3d'
 
 type Props = {
   referenceBody: CelestialBody
@@ -434,12 +435,17 @@ export function TrajectoryCanvas3D({
       resources.trailBatches = [trailBatch(0.68), trailBatch(0.3)]
       scene.add(...resources.trailBatches)
     }
+    // New shader programs link off the main thread where the driver can say when they are done;
+    // the picture before them stays until then. A canvas capture draws at once.
+    const programs = createProgramGate(renderer, scene, camera, () => resources.invalidate())
+    let capturing = false
     const viewport = mountViewport(container, { render: () => {
       if (resources.bodyInstances) updateBodyMarkerInstances(resources.bodyInstances, resources.bodyMeshes, controls.target)
       if (resources.trailBatches) {
         updateTrailBatch(resources.trailBatches[0], resources.trailSources, false, controls.target)
         updateTrailBatch(resources.trailBatches[1], resources.trailSources, true, controls.target)
       }
+      if (!capturing && programs.pending()) return
       renderer.render(scene, camera)
       const gas = resources.visibleGas
       gas.length = 0
@@ -475,13 +481,18 @@ export function TrajectoryCanvas3D({
     resources.viewport = viewport
     resources.invalidate = render
     controls.addEventListener('change', render)
-    renderer.domElement.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
+    const prepareCapture = () => {
+      capturing = true
+      try { viewport.flush() } finally { capturing = false }
+    }
+    renderer.domElement.addEventListener(PREPARE_CANVAS_CAPTURE_EVENT, prepareCapture)
     render()
 
     return () => {
       viewport.dispose()
+      programs.dispose()
       stopObservingContext()
-      renderer.domElement.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, viewport.flush)
+      renderer.domElement.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, prepareCapture)
       controls.removeEventListener('change', render)
       controls.dispose()
       for (const line of resources.trajectoryLines.values()) disposeObject(line)

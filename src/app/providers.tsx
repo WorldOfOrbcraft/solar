@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type ReactNode } from 'react'
 import { Generation } from '@dajiaohuang/orbcraft/render/worker'
 import { debounce } from '@dajiaohuang/orbcraft/data/concurrency'
-import { majorBodiesWithPhysicalData } from './bodyRegistry'
+import { loadBodyRegistry, loadedBodyRegistry } from './bodyRegistryLoader'
 import { fetchSbdbBody } from '../data/loaders/sbdb'
 import { simulationClock } from '../engine/clock/SimulationClock'
 import { I18nProvider } from '../i18n/provider'
@@ -15,17 +15,26 @@ import { DEFAULT_SIMULATION_STATE, simulationActions, simulationStore } from '..
 import { uiActions, uiStore } from '../state/ui-store'
 import { DEFAULT_MISSION_STATE, missionActions, missionStore } from '../state/mission-store'
 import { VIEW_CAPABILITIES } from '../lib/viewCapabilities'
-import { useEphemerisLoading } from '../hooks/useEphemerides'
+import { POSITION_ROUTES } from '../lib/positionRoutes'
 import { sceneAvailability } from '../lib/productAvailability'
 import { availabilityActions, availabilityStore } from '../state/availability-store'
 
 const DEFAULT_STORY = 'geocentric-model'
-const MISSION_BODY_IDS = new Set(majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId).map((body) => body.id))
+const missionBodyIds = (registry: NonNullable<ReturnType<typeof loadedBodyRegistry>>) =>
+  new Set(registry.majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId).map((body) => body.id))
 
 function routeForState(state: AppUrlState) {
   if (state.route === 'home') return 'explorer'
   if (state.route) return state.route
   return 'explorer'
+}
+
+// The URL is applied in an effect after the first render. Seed the route before that render so
+// a deep link to another workspace does not first start loading the default (Explorer) one;
+// applyUrlState then navigates to the same route.
+{
+  const initial = decodeUrlState()
+  if (sceneAvailability(initial).available) uiStore.setState({ route: routeForState(initial) })
 }
 
 function discreteSceneKey() {
@@ -54,13 +63,26 @@ function nextRelativeUrl() {
 }
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  useEphemerisLoading()
+  // Ephemeris loading (and the registry, manifest and stores it needs) starts with the first
+  // position route and then runs for the rest of the session, as the hook always did.
+  useEffect(() => {
+    let started = false, stopped = false
+    let stop: (() => void) | undefined
+    const check = () => {
+      if (started || !POSITION_ROUTES.has(uiStore.getState().route)) return
+      started = true
+      void import('../hooks/useEphemerides').then(module => { if (!stopped) stop = module.startEphemerisLoading() })
+    }
+    check()
+    const unsubscribe = uiStore.subscribe(check)
+    return () => { stopped = true; unsubscribe(); stop?.() }
+  }, [])
   const initialized = useRef(false)
   const restoringHistory = useRef(false)
   const datasetLoadGeneration = useRef(new Generation())
   const catalogHydration = useRef<AbortController | null>(null)
 
-  const applyUrlState = useCallback((initial: AppUrlState) => {
+  const applyLoadedUrlState = useCallback((initial: AppUrlState) => {
     // Even a rejected history entry invalidates work from the previous scene.
     const loadGeneration = datasetLoadGeneration.current.bump()
     catalogHydration.current?.abort()
@@ -86,9 +108,11 @@ export function AppProviders({ children }: { children: ReactNode }) {
     uiActions.selectStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     if (initial.guide) uiActions.startStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     else uiActions.stopStory()
+    const registry = loadedBodyRegistry()
+    const missionIds = registry ? missionBodyIds(registry) : new Set<string>()
     missionActions.patch({
-      departureId: initial.missionFrom && MISSION_BODY_IDS.has(initial.missionFrom) ? initial.missionFrom : DEFAULT_MISSION_STATE.departureId,
-      arrivalId: initial.missionTo && MISSION_BODY_IDS.has(initial.missionTo) ? initial.missionTo : DEFAULT_MISSION_STATE.arrivalId,
+      departureId: initial.missionFrom && missionIds.has(initial.missionFrom) ? initial.missionFrom : DEFAULT_MISSION_STATE.departureId,
+      arrivalId: initial.missionTo && missionIds.has(initial.missionTo) ? initial.missionTo : DEFAULT_MISSION_STATE.arrivalId,
       departureDate: initial.departureDate ?? DEFAULT_MISSION_STATE.departureDate,
       arrivalDate: initial.arrivalDate ?? DEFAULT_MISSION_STATE.arrivalDate,
       departureJulianDay: initial.departureJulianDay,
@@ -188,9 +212,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
       const sbdbDesignations = selectedIds.filter((id) => id.startsWith('sbdb:'))
         .map((id) => id.slice('sbdb:'.length).replaceAll('_', ' '))
       const sbdbResults: (Awaited<ReturnType<typeof fetchSbdbBody>> | null)[] = Array(sbdbDesignations.length).fill(null)
+      // Built-in ids come from the registry, loaded only when an asteroid id is selected.
+      const builtIn = manifest && selectedIds.some((id) => id.startsWith('asteroid:'))
+        ? new Set((await loadBodyRegistry()).majorBodiesWithPhysicalData.map((body) => body.id)) : new Set<string>()
       const [datasetBodies, sbdbBodies] = await Promise.all([
-        manifest && selectedIds.some((id) => id.startsWith('asteroid:') && !majorBodiesWithPhysicalData.some((body) => body.id === id))
-          ? loadAsteroidBodiesByIds(selectedIds.filter((id) => !majorBodiesWithPhysicalData.some((body) => body.id === id)), controller.signal, manifest)
+        manifest && selectedIds.some((id) => id.startsWith('asteroid:') && !builtIn.has(id))
+          ? loadAsteroidBodiesByIds(selectedIds.filter((id) => !builtIn.has(id)), controller.signal, manifest)
           : Promise.resolve([]),
         catalogForEachBounded(sbdbDesignations.map((designation, index) => ({ designation, index })), controller.signal,
           async ({ designation, index }, signal) => {
@@ -210,6 +237,19 @@ export function AppProviders({ children }: { children: ReactNode }) {
       if (catalogHydration.current === controller) catalogHydration.current = null
     })
   }, [])
+
+  // Mission endpoints are validated against the registry; a URL that names them waits for it.
+  const deferredApply = useRef(0)
+  const applyUrlState = useCallback((initial: AppUrlState) => {
+    const token = ++deferredApply.current
+    if (loadedBodyRegistry() || (!initial.missionFrom && !initial.missionTo)) {
+      applyLoadedUrlState(initial)
+      return
+    }
+    void loadBodyRegistry().then(() => true, () => false).then((loaded) => {
+      if (deferredApply.current === token) applyLoadedUrlState(loaded ? initial : { ...initial, missionFrom: undefined, missionTo: undefined })
+    })
+  }, [applyLoadedUrlState])
 
   useEffect(() => {
     if (initialized.current) return

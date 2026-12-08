@@ -35,6 +35,9 @@ const views = [
   { name: 'timeline-apollo-legs', path: '/?page=timeline&lang=en&event=apollo-landing', element: '.timeline-detail', settled: '.timeline-detail .oc-evidence' },
   { name: 'compare', path: '/?page=compare&lang=en&cmp=earth,mars,titan,ceres', element: '.compare-workspace', settled: '.compare-workspace tbody tr' },
   { name: 'compare-zh', path: '/?page=compare&lang=zh', element: '.compare-workspace', settled: '.compare-workspace tbody tr' },
+  { name: 'stories', path: '/?page=stories&lang=en', element: '.workspace-page', settled: '.workspace-page h1' },
+  { name: 'stories-zh', path: '/?page=stories&lang=zh', element: '.workspace-page', settled: '.workspace-page h1' },
+  { name: 'shell-nav', path: '/?page=timeline&lang=en', element: 'header, nav', settled: '.timeline-event' },
   { name: 'data', path: '/?page=data&lang=en', element: '.data-workspace', settled: '.data-workspace dd code' },
   { name: 'search-feature', path: '/?page=about&lang=en', element: '.command-results', settled: '.command-results [role=option]:has-text("Olympus Mons")',
     steps: async page => { await page.waitForSelector('.workspace-page'); await page.keyboard.press('Control+k'); await page.waitForSelector('.command-palette input'); await page.waitForTimeout(1500); await page.fill('.command-palette input', 'Olympus') } },
@@ -56,7 +59,17 @@ async function capture(port, view) {
   await page.waitForLoadState('networkidle')
   await page.waitForTimeout(500)
   const element = page.locator(view.element).first()
-  const html = await element.evaluate(node => node.outerHTML)
+  // Markup with attributes in name order: React may set the same attributes in another order
+  // when an element was first rendered for a different state.
+  const html = await element.evaluate(node => {
+    const copy = node.cloneNode(true)
+    for (const item of [copy, ...copy.querySelectorAll('*')]) {
+      const attributes = [...item.attributes].map(({ name, value }) => [name, value]).sort(([a], [b]) => a < b ? -1 : 1)
+      for (const [name] of attributes) item.removeAttribute(name)
+      for (const [name, value] of attributes) item.setAttribute(name, value)
+    }
+    return copy.outerHTML
+  })
   const png = await element.screenshot({ animations: 'disabled', caret: 'hide' })
   await context.close()
   return { html, png }

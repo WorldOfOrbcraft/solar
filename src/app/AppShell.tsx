@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import storiesData from '../content/stories/stories.json'
 import { useI18n } from '../i18n/context'
 import { bodyDisplayName } from '../lib/bodyNames'
@@ -7,10 +7,8 @@ import { selectionStore } from '../state/selection-store'
 import { uiActions, uiStore, type AppRoute } from '../state/ui-store'
 import { missionStore } from '../state/mission-store'
 import { FirstRunGuide } from '../features/home/FirstRunGuide'
-import { GuidedStoryOverlay } from '../features/stories/GuidedStoryOverlay'
-import { useBodyRegistry } from './bodyRegistry'
+import { useLoadedBodyRegistry } from './bodyRegistryLoader'
 import { AppRouteView } from './routes'
-import { CommandPalette } from './CommandPalette'
 import { PRODUCT_PROFILE, routeAvailability } from '../lib/productAvailability'
 import { availabilityActions } from '../state/availability-store'
 import { PreviewAvailability } from './PreviewAvailability'
@@ -38,6 +36,14 @@ const MOBILE_PRIMARY: NavItem[] = [
   NAVIGATION[1],
 ]
 
+// Search loads (with the body registry it searches) when it is about to open.
+const loadCommandPalette = () => import('./CommandPalette')
+const CommandPalette = lazy(() => loadCommandPalette().then(module => ({ default: module.CommandPalette })))
+const preloadCommandPalette = () => { void loadCommandPalette() }
+// The guided story overlay renders nothing while closed; its scene export and story scenes
+// (and the body registry they use) load when a guide opens.
+const GuidedStoryOverlay = lazy(() => import('../features/stories/GuidedStoryOverlay').then(module => ({ default: module.GuidedStoryOverlay })))
+
 const MOBILE_MORE = NAVIGATION.filter((item) => !MOBILE_PRIMARY.some((primary) => primary.route === item.route))
 
 export function AppShell() {
@@ -47,7 +53,11 @@ export function AppShell() {
   const arrivalId = missionStore.useStore(state => state.arrivalId)
   const manifest = catalogStore.useStore(state => state.manifest)
   const datasetMode = catalogStore.useStore(state => state.mode)
-  const { bodiesById } = useBodyRegistry()
+  // Only the Explorer and Mission titles name bodies; those routes load the registry anyway.
+  const titleNamesBodies = ui.route === 'explorer' || ui.route === 'mission'
+  const registry = useLoadedBodyRegistry(titleNamesBodies)
+  const catalogBodies = selectionStore.useStore(state => state.catalogBodies)
+  const bodiesById = useMemo(() => registry && new Map([...registry.builtInSceneBodies, ...Object.values(catalogBodies)].map((body) => [body.id, body])), [registry, catalogBodies])
   const { t, language, toggleLanguage } = useI18n()
   const [mobileMoreOpen, setMobileMoreOpen] = useState(false)
   const [waitingWorker, setWaitingWorker] = useState<ServiceWorker | null>(null)
@@ -87,20 +97,21 @@ export function AppShell() {
 
   useEffect(() => {
     const productName = language === 'zh' ? '太阳系图谱' : 'Solar Atlas'
+    if (titleNamesBodies && !bodiesById) return
     let context = t(ui.route === 'home' ? 'home' : ui.route)
     if (ui.route === 'explorer' && focusedId) {
-      const body = bodiesById.get(focusedId)
+      const body = bodiesById?.get(focusedId)
       context = body ? bodyDisplayName(body, language) : focusedId
     } else if (ui.route === 'stories') {
       const story = (storiesData as StorySummary[]).find((item) => item.id === ui.storyId)
       if (story) context = story.title[language]
     } else if (ui.route === 'mission') {
-      const departure = bodiesById.get(departureId)
-      const arrival = bodiesById.get(arrivalId)
+      const departure = bodiesById?.get(departureId)
+      const arrival = bodiesById?.get(arrivalId)
       context = `${departure ? bodyDisplayName(departure, language) : departureId} → ${arrival ? bodyDisplayName(arrival, language) : arrivalId}`
     }
     document.title = ui.route === 'home' ? `${productName} — ${t('tagline')}` : `${context} — ${productName}`
-  }, [bodiesById, language, arrivalId, departureId, focusedId, t, ui.route, ui.storyId])
+  }, [bodiesById, titleNamesBodies, language, arrivalId, departureId, focusedId, t, ui.route, ui.storyId])
 
   useEffect(() => {
     if (previousRouteRef.current === ui.route) return
@@ -165,7 +176,7 @@ export function AppShell() {
       <nav className="primary-navigation" aria-label={t('primaryNavigation')}>{NAVIGATION.map((item) => <button key={item.route} {...availabilityProps(item.route)} aria-current={ui.route === item.route ? 'page' : undefined} className={ui.route === item.route ? 'active' : ''} onClick={() => navigate(item.route)}><span>{item.icon}</span>{t(item.label)}{!routeAvailability(item.route).available && <small className="full-version-badge">{t('fullVersion')}</small>}</button>)}</nav>
       <div className="header-actions">
         {PRODUCT_PROFILE === 'preview' && <button className="preview-profile-button" onClick={availabilityActions.explain}>{t('previewVersion')}</button>}
-        <button className="command-button" onClick={event => { event.currentTarget.focus(); setCommandOpen(true) }} aria-label={t('globalSearch')}><span aria-hidden="true">⌕</span><kbd>{commandShortcut}</kbd></button>
+        <button className="command-button" onPointerEnter={preloadCommandPalette} onFocus={preloadCommandPalette} onClick={event => { event.currentTarget.focus(); setCommandOpen(true) }} aria-label={t('globalSearch')}><span aria-hidden="true">⌕</span><kbd>{commandShortcut}</kbd></button>
         <button className="dataset-pill" onClick={() => navigate('about')} aria-label={`${t('dataset')}: ${manifest?.version ?? t('noDataset')}`}><i className={manifest ? 'online' : ''} /><span>{manifest?.version ?? t('noDataset').toUpperCase()}</span><b>{PRODUCT_PROFILE === 'preview' ? t('previewSample') : (manifest?.datasetMode ?? datasetMode).toUpperCase()}</b></button>
         <button className="language-button" onClick={toggleLanguage} aria-label={language === 'zh' ? 'Switch to English' : '切换为中文'}>{language === 'zh' ? 'EN' : '中文'}</button>
       </div>
@@ -181,8 +192,8 @@ export function AppShell() {
     </div>}
 
     {ui.route === 'explorer' && <FirstRunGuide />}
-    <GuidedStoryOverlay key={`${ui.storyId}:${ui.storyGuideOpen ? 'open' : 'closed'}`} />
-    {commandOpen && <CommandPalette onClose={closeCommand} />}
+    {ui.storyGuideOpen && <Suspense fallback={null}><GuidedStoryOverlay key={`${ui.storyId}:open`} /></Suspense>}
+    {commandOpen && <Suspense fallback={null}><CommandPalette onClose={closeCommand} /></Suspense>}
     {waitingWorker && <aside className="update-banner glass-panel" role="status">
       <div><strong>{t('updateAvailable')}</strong><span>{t('updateDescription')}</span></div>
       <button className="primary-button" onClick={activateUpdate}>{t('refreshNow')}</button>

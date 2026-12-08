@@ -226,6 +226,12 @@ for (const frame of unknownFrames) {
 assert.equal(sphereFrames, realBodies.length)
 frames.push(...inertiaById.values())
 const world = defineSolarWorld(frames)
+// The timeline links an event to the deck when its target has a sphere frame; that must be
+// exactly the bodies the deck's registry renders.
+const deckIds = new Set(majorBodies.map(body => body.id))
+for (const entity of entities.values()) {
+  assert.equal(frameIds.has(entity.id) && frames.some(frame => frame.id === entity.id && frame.shape === 'sphere'), deckIds.has(entity.id), `Deck body and sphere frame disagree for ${entity.id}`)
+}
 const pack = {
   format: CONTENT_PACK_FORMAT, id: 'solar', producer: 'solar', version: '1.1.0',
   generatedAt: '2026-12-07T00:00:00.000Z', title: world.title, ...worldPackFields(world),

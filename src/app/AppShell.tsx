@@ -15,7 +15,7 @@ import { PRODUCT_PROFILE, routeAvailability } from '../lib/productAvailability'
 import { availabilityActions } from '../state/availability-store'
 import { PreviewAvailability } from './PreviewAvailability'
 
-type NavLabel = 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'mission' | 'stories' | 'about'
+type NavLabel = 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'compare' | 'data' | 'mission' | 'stories' | 'about'
 type NavItem = { route: AppRoute; icon: string; label: NavLabel }
 type StorySummary = { id: string; title: { en: string; zh: string } }
 
@@ -28,6 +28,8 @@ const NAVIGATION: NavItem[] = [
   { route: 'stories', icon: '◇', label: 'stories' },
   { route: 'about', icon: 'ⓘ', label: 'about' },
   { route: 'timeline', icon: '◷', label: 'timeline' },
+  { route: 'compare', icon: '⇆', label: 'compare' },
+  { route: 'data', icon: '⤓', label: 'data' },
 ]
 
 const MOBILE_PRIMARY: NavItem[] = [

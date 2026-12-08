@@ -39,6 +39,8 @@ function discreteSceneKey() {
     guide: ui.storyGuideOpen,
     focused: selection.focusedId,
     mission: ui.route === 'mission' ? mission : null,
+    event: ui.route === 'timeline' ? ui.timelineEvent : null,
+    compare: ui.route === 'compare' ? ui.compareBodies : null,
   })
 }
 
@@ -79,6 +81,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
     uiActions.navigate(route)
     uiActions.setLanguage(language)
     uiActions.setElementPlot(initial.plot ?? 'a-e')
+    uiActions.setTimelineEvent(initial.timelineEvent ?? null)
+    uiActions.setCompareBodies(initial.compareBodies ?? [])
     uiActions.selectStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     if (initial.guide) uiActions.startStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     else uiActions.stopStory()

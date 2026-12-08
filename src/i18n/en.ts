@@ -176,6 +176,8 @@ export const en = {
   elements: 'Element Space',
   events: 'Events Lab',
   timeline: 'Timeline',
+  compare: 'Compare bodies',
+  data: 'Data downloads',
   mission: 'Mission Lab',
   stories: 'Stories',
   about: 'Evidence',

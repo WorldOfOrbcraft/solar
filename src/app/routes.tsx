@@ -11,6 +11,8 @@ const CatalogWorkspace = lazyNamed(() => import('../features/catalog/CatalogWork
 const ElementSpaceWorkspace = lazyNamed(() => import('../features/element-space/ElementSpaceWorkspace'), 'ElementSpaceWorkspace')
 const EventsWorkspace = lazyNamed(() => import('../features/events/EventsWorkspace'), 'EventsWorkspace')
 const TimelineWorkspace = lazyNamed(() => import('../features/timeline/TimelineWorkspace'), 'TimelineWorkspace')
+const CompareWorkspace = lazyNamed(() => import('../features/compare/CompareWorkspace'), 'CompareWorkspace')
+const DataWorkspace = lazyNamed(() => import('../features/data/DataWorkspace'), 'DataWorkspace')
 const MissionWorkspace = lazyNamed(() => import('../features/mission/MissionWorkspace'), 'MissionWorkspace')
 const StoriesWorkspace = lazyNamed(() => import('../features/stories/StoriesWorkspace'), 'StoriesWorkspace')
 const EvidenceWorkspace = lazyNamed(() => import('../features/about/EvidenceWorkspace'), 'EvidenceWorkspace')
@@ -24,6 +26,8 @@ export const AppRouteView = memo(function AppRouteView({ route }: { route: AppRo
     case 'elements': View = ElementSpaceWorkspace; break
     case 'events': View = EventsWorkspace; break
     case 'timeline': View = TimelineWorkspace; break
+    case 'compare': View = CompareWorkspace; break
+    case 'data': View = DataWorkspace; break
     case 'mission': View = MissionWorkspace; break
     case 'stories': View = StoriesWorkspace; break
     case 'about': View = EvidenceWorkspace; break

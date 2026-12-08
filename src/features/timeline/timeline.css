@@ -24,3 +24,11 @@
   .timeline-columns { grid-template-columns: 1fr; }
   .timeline-events ol { max-height: 14rem; overflow: auto; }
 }
+.timeline-header-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.timeline-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 8px; margin-bottom: 8px; }
+.timeline-filters .field { display: grid; gap: 4px; font-size: .8rem; }
+.timeline-filters :is(input, select) { min-height: 36px; width: 100%; }
+.timeline-count { margin: 0 0 6px; font-size: .8rem; color: var(--muted, #9aa4b2); }
+.timeline-kind { margin: -6px 0 10px; color: var(--muted, #9aa4b2); }
+.timeline-kind-dot { display: inline-block; width: .55rem; height: .55rem; border-radius: 50%; margin-inline-end: .4rem; vertical-align: middle; }
+.timeline-workspace :is(input, select):focus-visible { outline: 2px solid #9ddcff; outline-offset: 2px; }

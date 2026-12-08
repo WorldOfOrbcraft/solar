@@ -94,7 +94,10 @@ export default defineConfig(({ command }) => {
       }, {
         // Keep scientific registries cacheable across unrelated changes to the app shell.
         name: 'ephemeris-registry',
-        test: (id) => id.replace(/\\/g, '/') === manifestModule || compactModules.has(id.replace(/\\/g, '/')),
+        // The compact-JSON decoder travels with the data it decodes; left to the
+        // default splitter it can land in a chunk that imports this one, creating an
+        // initialization cycle (registry → decoder chunk → registry data undefined).
+        test: (id) => id.replace(/\\/g, '/') === manifestModule || compactModules.has(id.replace(/\\/g, '/')) || id.replace(/\\/g, '/').endsWith('/src/data/runtimeJson.ts'),
         includeDependenciesRecursively: false,
       }] } } },
     },

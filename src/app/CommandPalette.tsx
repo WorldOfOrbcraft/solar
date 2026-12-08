@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ContentPack } from '@dajiaohuang/orbcraft/content'
 import storiesData from '../content/stories/stories.json'
 import type { Story } from '../content/stories/types'
 import { majorBodies } from '../data/majorBodies'
@@ -29,6 +30,14 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
+  // Timeline events and IAU features come from the content pack, which loads (in its own
+  // chunk) only once the palette opens.
+  const [pack, setPack] = useState<ContentPack>()
+  useEffect(() => {
+    let active = true
+    void import('../content/solarPack').then(module => module.loadSolarPack()).then(loaded => { if (active) setPack(loaded) }, () => undefined)
+    return () => { active = false }
+  }, [])
   const dialogRef = useRef<HTMLElement | null>(null)
   const resultsRef = useRef<HTMLDivElement | null>(null)
 
@@ -63,6 +72,9 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       ['catalog', '⌘', t('catalog'), t('searchCatalogDescription')], ['elements', '∷', t('elements'), t('searchElementsDescription')],
       ['events', '⌁', t('events'), t('searchEventsDescription')], ['mission', '↗', t('mission'), t('searchMissionDescription')],
       ['stories', '◇', t('stories'), t('storiesDescription')], ['about', 'ⓘ', t('about'), t('searchEvidenceDescription')],
+      ['timeline', '⏱', t('timeline'), language === 'zh' ? '有来源的发现与任务事件' : 'Sourced discoveries and mission events'],
+      ['compare', '⇆', t('compare'), language === 'zh' ? '并排比较带出处的天体参数' : 'Cited body parameters side by side'],
+      ['data', '⤓', t('data'), language === 'zh' ? '内容包与 CSV 下载及 SHA-256 校验和' : 'Content pack and CSV downloads with SHA-256 checksums'],
     ]
     const routes = routeSpecs.map(([route, icon, label, detail]) => ({
       id: `route:${route}`, icon, label, detail, keywords: `${route} ${label} ${detail}`.toLowerCase(),
@@ -97,8 +109,34 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
       availability: routeAvailability('catalog'),
       action: () => { catalogActions.patchFilters({ query: entry.permanentNumber ? String(entry.permanentNumber) : entry.label }); uiActions.navigate('catalog') },
     }))
-    return [...routes, ...storyResults, ...bodies, ...featured, ...glossary]
-  }, [featuredEntries, language, t])
+    const entityNames = new Map((pack?.entities ?? []).map(entity => [entity.ref, entity.name]))
+    const timelineEvents = (pack?.events ?? []).map(event => {
+      const names = (event.participants ?? []).map(participant => entityNames.get(participant.ref))
+      return {
+        id: `event:${event.id}`, icon: '⏱', label: event.title[language] ?? event.title.en ?? event.id,
+        detail: `${language === 'zh' ? '时间线事件' : 'Timeline event'} · ${event.time.dates?.older ?? ''}`,
+        keywords: `${event.id} ${event.title.en ?? ''} ${event.title.zh ?? ''} ${event.time.dates?.older ?? ''} ${event.kind} ${names.map(name => `${name?.en ?? ''} ${name?.zh ?? ''}`).join(' ')}`.toLowerCase(),
+        availability: routeAvailability('timeline'),
+        action: () => { uiActions.setTimelineEvent(event.id); uiActions.navigate('timeline') },
+      }
+    })
+    const features = (pack?.entities ?? []).flatMap(entity => {
+      const body = entity.type === 'feature' ? majorBodies.find(item => item.id === entity.places?.[0]?.frame) : undefined
+      if (!body) return []
+      return [{
+        id: `feature:${entity.id}`, icon: '⌖', label: entity.name[language] ?? entity.name.en ?? entity.id,
+        detail: `${language === 'zh' ? '地表地名' : 'Surface feature'} · ${bodyDisplayName(body, language)}`,
+        keywords: `${entity.name.en ?? ''} ${entity.name.zh ?? ''} ${body.name} ${bodyDisplayName(body, 'en')}`.toLowerCase(),
+        availability: bodyAvailability(body.id),
+        action: () => {
+          selectionActions.setSelectedIds([...new Set(['earth', body.id])])
+          selectionActions.focus(body.id)
+          uiActions.navigate('explorer')
+        },
+      }]
+    })
+    return [...routes, ...storyResults, ...bodies, ...featured, ...timelineEvents, ...features, ...glossary]
+  }, [featuredEntries, language, t, pack])
 
   const normalized = query.trim().toLowerCase()
   const results = normalized

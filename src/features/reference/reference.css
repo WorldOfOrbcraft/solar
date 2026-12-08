@@ -1,0 +1,19 @@
+.reference-facts { display: grid; gap: 0.5rem; margin-top: 0.75rem; }
+.reference-facts h4 { margin: 0.25rem 0 0; font-size: 0.85rem; }
+.reference-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.reference-table th, .reference-table td { padding: 0.3rem 0.4rem; border-bottom: 1px solid rgb(255 255 255 / 8%); text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.reference-table thead th { color: var(--muted, #9aa4b2); font-weight: 600; }
+.reference-table td data { font-variant-numeric: tabular-nums; }
+.reference-features { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.8rem; }
+.reference-features li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; align-items: baseline; }
+.reference-features span { color: var(--muted, #9aa4b2); font-variant-numeric: tabular-nums; }
+.compare-workspace .compare-picker { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.compare-workspace .compare-scroll { overflow-x: auto; max-width: 100%; }
+.compare-workspace table { min-width: 32rem; }
+.compare-workspace .compare-chip { display: inline-flex; gap: 0.25rem; align-items: center; }
+.data-workspace .data-files { display: grid; gap: 0.75rem; }
+.data-workspace code { overflow-wrap: anywhere; font-size: 0.75rem; }
+.data-workspace .data-meta { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: .25rem .75rem; margin: 0; font-size: .8rem; }
+.data-workspace .data-meta dt { color: var(--muted, #9aa4b2); }
+.data-workspace .data-meta dd { margin: 0; min-width: 0; }
+@media (max-width: 520px) { .data-workspace .data-meta { grid-template-columns: 1fr; } .data-workspace .data-meta dd { margin-bottom: .35rem; } }

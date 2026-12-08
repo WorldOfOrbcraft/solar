@@ -1,0 +1,134 @@
+// Focused interaction checks for the timeline, comparison, data downloads, search and
+// reference panels. Runs against the local dist (default) or a deployed origin.
+// Usage: node scripts/perf/interactions.mjs [https://deployed.example]   (npm run check:interactions)
+// Requires a local Chrome; set CHROME_PATH to override the default Windows location.
+import { chromium } from 'playwright-core'
+import { startServer } from './serve.mjs'
+const base = process.argv[2] ?? null
+const server = base ? null : await startServer()
+const origin = base ?? 'http://127.0.0.1:4173'
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
+const results = []
+const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`) }
+async function open(path, mobile = false) {
+  const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 860 } })
+  await context.addInitScript(() => localStorage.setItem('solar-atlas-first-run-v1', 'complete'))
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', error => errors.push(String(error)))
+  await page.goto(`${origin}${path}`, { waitUntil: 'load' })
+  return { page, context, errors }
+}
+
+// Timeline: deep link selects the event, filters narrow the list, the deck link carries jd and focus.
+{
+  const { page, context, errors } = await open('/?page=timeline&lang=en&event=cassini-saturn')
+  await page.waitForSelector('#timeline-detail-heading', { timeout: 20000 })
+  check('timeline deep link selects event', /Cassini/i.test(await page.textContent('#timeline-detail-heading')), await page.textContent('#timeline-detail-heading'))
+  const total = await page.locator('.timeline-event').count()
+  await page.selectOption('.timeline-filters select >> nth=0', 'landing')
+  const landings = await page.locator('.timeline-event').count()
+  check('kind filter narrows list', landings > 0 && landings < total, `${landings}/${total}`)
+  await page.selectOption('.timeline-filters select >> nth=0', '')
+  await page.fill('.timeline-filters input[type=search]', 'Hayabusa2')
+  const found = await page.locator('.timeline-event').count()
+  check('text search finds Hayabusa2', found >= 1 && found <= 6, `${found}`)
+  await page.locator('.timeline-event').first().click()
+  await page.waitForTimeout(600)
+  check('selection updates URL event', /[?&]event=/.test(page.url()) && !/event=cassini-saturn/.test(page.url()), page.url())
+  await page.fill('.timeline-filters input[type=search]', '')
+  await page.fill('.timeline-filters input[type=search]', 'Curiosity')
+  await page.locator('.timeline-event').first().click()
+  const deck = await page.getAttribute('a:has-text("Open this day in the Observation Deck")', 'href')
+  check('deck link has jd and focused', /jd=\d+\.\d+/.test(deck ?? '') && /focused=mars/.test(deck ?? ''), deck)
+  const evidence = await page.locator('.timeline-detail .oc-evidence a').count()
+  check('evidence links present', evidence >= 1, `${evidence} links`)
+  const firstEvidence = await page.locator('.timeline-detail .oc-evidence a').first().getAttribute('href')
+  check('evidence link is official https source', /^https:\/\/(\w+\.)*(nasa\.gov|jpl\.nasa\.gov|esa\.int|jaxa\.jp|cnsa\.gov\.cn|isro\.gov\.in|usgs\.gov|doi\.org)/.test(firstEvidence ?? ''), firstEvidence)
+  check('timeline has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Compare: URL state drives columns; adding a body updates the URL.
+{
+  const { page, context, errors } = await open('/?page=compare&lang=en&cmp=earth,mars')
+  await page.waitForSelector('.compare-workspace table', { timeout: 20000 })
+  const cols = await page.locator('.compare-workspace thead th').count()
+  check('compare shows two bodies', cols === 3, `${cols - 1} bodies`)
+  await page.selectOption('.compare-picker select', 'titan')
+  await page.waitForTimeout(500)
+  check('adding body updates URL', /cmp=earth(%2C|,)mars(%2C|,)titan/.test(page.url()), page.url())
+  const rows = await page.locator('.compare-workspace tbody tr').count()
+  check('compare has parameter rows', rows >= 8, `${rows} rows`)
+  check('compare has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Data: every file has a checksum and the CSV checksum matches the served bytes.
+{
+  const { page, context, errors } = await open('/?page=data&lang=en')
+  await page.waitForSelector('.data-workspace article code', { timeout: 20000 })
+  const codes = await page.locator('.data-workspace dd code').allTextContents()
+  check('data page lists checksums', codes.filter(code => /^[0-9a-f]{64}$/.test(code)).length >= 5, `${codes.length}`)
+  const verified = await page.evaluate(async () => {
+    const manifest = await (await fetch('/packs/solar.manifest.json')).json()
+    const out = []
+    for (const file of manifest.files) {
+      const bytes = await (await fetch(`/${file.path}`)).arrayBuffer()
+      const digest = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
+      out.push(digest === file.sha256 && bytes.byteLength === file.bytes)
+    }
+    return out
+  })
+  check('served files match published SHA-256', verified.length >= 4 && verified.every(Boolean), JSON.stringify(verified))
+  check('data has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Inspector: Mars physical tab shows cited parameters and IAU features.
+{
+  const { page, context, errors } = await open('/?page=explorer&lang=en&focused=mars&bodies=earth,mars')
+  await page.waitForSelector('.inspector-toggle', { timeout: 30000 })
+  await page.click('.inspector-toggle')
+  await page.waitForTimeout(1000)
+  const tab = page.locator('[role=tab]:has-text("Physical")').first()
+  if (await tab.count()) {
+    await tab.click()
+    await page.waitForSelector('.reference-facts', { timeout: 20000 }).catch(() => undefined)
+    const rows = await page.locator('.reference-table tbody tr').count()
+    const features = await page.locator('.reference-features li').count()
+    check('inspector shows cited Mars parameters', rows >= 6, `${rows} rows`)
+    check('inspector lists Mars IAU features', features >= 5, `${features} features`)
+  } else check('inspector physical tab found', false)
+  check('deck has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Search: Ctrl+K finds a timeline event and a surface feature.
+{
+  const { page, context, errors } = await open('/?page=about&lang=en')
+  await page.waitForSelector('.workspace-page', { timeout: 20000 })
+  await page.keyboard.press('Control+k')
+  await page.waitForSelector('.command-palette input', { timeout: 5000 })
+  await page.waitForTimeout(1500)
+  await page.fill('.command-palette input', 'Olympus')
+  const feature = await page.locator('.command-results [role=option]:has-text("Olympus Mons")').count()
+  check('search finds IAU feature', feature >= 1)
+  await page.fill('.command-palette input', 'Philae')
+  const event = await page.locator('.command-results [role=option]').filter({ hasText: /Philae/ }).count()
+  check('search finds timeline event', event >= 1)
+  await page.keyboard.press('Enter')
+  await page.waitForTimeout(1200)
+  check('enter opens timeline event', /page=timeline/.test(page.url()) && /event=/.test(page.url()), page.url())
+  check('search has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Mobile: timeline and compare fit 390 px without horizontal page scroll.
+for (const path of ['/?page=timeline&lang=zh', '/?page=compare&lang=zh&cmp=earth,mars,titan,ceres', '/?page=data&lang=zh']) {
+  const { page, context } = await open(path, true)
+  await page.waitForSelector('.workspace-page', { timeout: 20000 })
+  await page.waitForTimeout(2500)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  check(`mobile no horizontal scroll ${path}`, overflow <= 1, `${overflow}px`)
+  await context.close()
+}
+await browser.close(); server?.close()
+const failed = results.filter(row => !row.ok).length
+console.log(`${results.length - failed}/${results.length} passed`)
+process.exitCode = failed ? 1 : 0

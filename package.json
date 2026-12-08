@@ -23,11 +23,18 @@
     "build:data": "node ./scripts/build-vercel.mjs --data-only",
     "precompute:vercel": "node ./scripts/precompute-vercel.mjs",
     "verify:vercel-data": "node --experimental-strip-types ./scripts/verify-segmented-ephemerides.mjs",
+    "perf:bundle": "node ./scripts/perf/bundle.mjs",
+    "perf:data": "node ./scripts/perf/data.mjs",
+    "perf:build": "node ./scripts/perf/build-timing.mjs",
+    "perf:pages": "node ./scripts/perf/pages.mjs",
+    "perf:check": "node ./scripts/perf/check.mjs",
     "content:apply": "node ./scripts/content/apply-reviews.mjs content-drafts/2026-12-08",
     "content:gazetteer": "node ./scripts/content/gazetteer-verify.mjs content-drafts/2026-12-08 --out content-drafts/2026-12-08/checks/gazetteer-lead.json",
     "content:sbdb": "node ./scripts/content/sbdb-verify.mjs content-drafts/2026-12-08",
     "content:spot-check": "node ./scripts/content/spot-check.mjs",
-    "content:audit": "node ./scripts/content/audit-pack.mjs"
+    "content:audit": "node ./scripts/content/audit-pack.mjs",
+    "check:interactions": "node ./scripts/perf/interactions.mjs",
+    "perf:compare": "node ./scripts/perf/compare.mjs docs/benchmarks/perf-20261208"
   },
   "dependencies": {
     "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.13.0.tgz",
@@ -48,6 +55,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "globals": "^17.5.0",
+    "playwright-core": "^1.65.2",
     "typescript": "~6.0.2",
     "typescript-eslint": "^8.58.2",
     "vite": "^8.0.10"

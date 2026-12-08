@@ -1,0 +1,25 @@
+{
+  "steps": [
+    {
+      "step": "solar-pack check",
+      "ms": 180
+    },
+    {
+      "step": "artifacts prepare",
+      "ms": 131
+    },
+    {
+      "step": "tsc -b",
+      "ms": 93
+    },
+    {
+      "step": "vite build",
+      "ms": 777
+    },
+    {
+      "step": "artifacts finalize-hosted",
+      "ms": 301
+    }
+  ],
+  "total": 1485
+}

@@ -445,8 +445,10 @@ export function CatalogWorkspace() {
           <button className={installedMode === 'full' ? 'active' : ''} disabled={installedMode !== 'full'}>{t('full')}</button>
         </div>
       </div>
-      {PRODUCT_PROFILE === 'full' && catalog.manifest && <button type="button" onClick={() => {
-        catalogActions.patch({ explorerStreamRows: catalog.manifest!.totalCount })
+      {/* Rendered (disabled) before the manifest arrives so the layout below does not shift. */}
+      {PRODUCT_PROFILE === 'full' && <button type="button" disabled={!catalog.manifest} onClick={() => {
+        if (!catalog.manifest) return
+        catalogActions.patch({ explorerStreamRows: catalog.manifest.totalCount })
         simulationActions.patch({ showCatalogCloud: true })
         uiActions.navigate('explorer')
       }}>{language === 'zh' ? '在观测场景加载当前筛选目录' : 'Load this filtered catalog in Explorer'}</button>}

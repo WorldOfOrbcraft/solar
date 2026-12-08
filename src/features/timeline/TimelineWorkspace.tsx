@@ -106,6 +106,17 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
     ? `${import.meta.env.BASE_URL}?${encodeUrlState({ route: 'explorer', jd: noonJd(day), focused: deckBody, bodies: deckBody ? [...new Set([...DEFAULT_SELECTED_IDS, deckBody])] : undefined })}`
     : undefined
 
+  // Dragging the axis updates the cursor many times a second; the list and the
+  // evidence panel do not depend on it, so they are rendered once per selection.
+  const eventList = useMemo(() => <ol>{events.map(event => <li key={event.id}>
+    <button className="timeline-event" aria-pressed={event.id === selected.id} onClick={() => selectEvent(event)}>
+      <time dateTime={event.time.dates?.older}>{event.time.dates?.older}</time>
+      <span><i className="timeline-kind-dot" style={{ background: colors[event.kind] }} aria-hidden="true" />{localized(event.title, language)}</span>
+    </button>
+  </li>)}</ol>, [events, selected.id, language]) // eslint-disable-line react-hooks/exhaustive-deps
+  const evidenceKey = evidence.join('|')
+  const evidencePanel = useMemo(() => <EvidenceList claimIds={evidenceKey.split('|').filter(Boolean)} index={claimIndex} language={language} />, [evidenceKey, claimIndex, language])
+
   function selectEvent(event: ContentEvent) {
     uiActions.setTimelineEvent(event.id)
     setSelectedEntity(undefined)
@@ -144,12 +155,7 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
             </select></label>
         </div>
         <p className="timeline-count" role="status" aria-live="polite">{zh ? `显示 ${events.length} / ${sorted.length} 条` : `Showing ${events.length} of ${sorted.length}`}</p>
-        <ol>{events.map(event => <li key={event.id}>
-          <button className="timeline-event" aria-pressed={event.id === selected.id} onClick={() => selectEvent(event)}>
-            <time dateTime={event.time.dates?.older}>{event.time.dates?.older}</time>
-            <span><i className="timeline-kind-dot" style={{ background: colors[event.kind] }} aria-hidden="true" />{localized(event.title, language)}</span>
-          </button>
-        </li>)}</ol>
+        {eventList}
       </section>
       <section className="timeline-detail glass-panel" aria-labelledby="timeline-detail-heading">
         <h2 id="timeline-detail-heading">{localized(selected.title, language)}</h2>
@@ -170,7 +176,7 @@ function TimelineContent({ pack, events: allEvents }: { pack: ContentPack; event
         </section>}
         <section>
           <h3>{zh ? '证据' : 'Evidence'}</h3>
-          <EvidenceList claimIds={evidence} index={claimIndex} language={language} />
+          {evidencePanel}
         </section>
       </section>
     </div>

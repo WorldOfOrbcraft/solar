@@ -6,6 +6,11 @@ import { PRODUCT_PROFILE } from '../../lib/productAvailability'
 export function DatasetCard({ compact = false }: { compact?: boolean }) {
   const catalog = catalogStore.useStore()
   const { t, language } = useI18n()
+  // While the manifest loads, hold the card's place instead of briefly claiming the
+  // dataset is unavailable; the loaded card then does not push the filters down (CLS).
+  if (!catalog.manifest && catalog.isLoading) return <div className={`dataset-card dataset-card-loading ${compact ? 'compact' : ''}`} role="status">
+    <strong>{t('loading')}</strong>
+  </div>
   if (!catalog.manifest) {
     const requestedVersion = catalog.requestedDatasetVersion
     const openCurrent = () => {
@@ -53,11 +58,10 @@ export function DatasetCard({ compact = false }: { compact?: boolean }) {
           <div><dt>{t('checksum')} · content</dt><dd className="checksum">{provenance?.contentSha256 ?? catalog.manifest.contentSha256 ?? 'legacy / unavailable'}</dd></div>
           <div><dt>{t('selectionPolicy')}</dt><dd>{provenance?.selectionPolicy?.type ?? catalog.manifest.selectionPolicy?.type ?? 'legacy / unspecified'}</dd></div>
           <div><dt>{t('propagation')}</dt><dd>{provenance?.orbitModel ?? catalog.manifest.orbitModel}</dd></div>
-          {summary && <>
-          <div><dt>{t('hCoverage')}</dt><dd>{summary.magnitudeKnownCount?.toLocaleString() ?? '—'} {t('known')} · {summary.magnitudeUnknownCount?.toLocaleString() ?? '—'} {t('unknown')}</dd></div>
-            <div><dt>{t('largestClasses')}</dt><dd>{leadingClasses.map(([code, count]) => `${code} ${count.toLocaleString()}`).join(' · ')}</dd></div>
-            <div><dt>{t('rangeLabel')}</dt><dd>{summary.numericRanges.semiMajorAxisAU?.map((value) => value.toFixed(2)).join('–')} AU · {summary.numericRanges.inclinationDeg?.map((value) => value.toFixed(1)).join('–')}°</dd></div>
-          </>}
+          {/* The summary arrives after the manifest; its rows keep their place with "—" meanwhile (CLS). */}
+          <div><dt>{t('hCoverage')}</dt><dd>{summary ? <>{summary.magnitudeKnownCount?.toLocaleString() ?? '—'} {t('known')} · {summary.magnitudeUnknownCount?.toLocaleString() ?? '—'} {t('unknown')}</> : '—'}</dd></div>
+          <div><dt>{t('largestClasses')}</dt><dd>{summary ? leadingClasses.map(([code, count]) => `${code} ${count.toLocaleString()}`).join(' · ') : '—'}</dd></div>
+          <div><dt>{t('rangeLabel')}</dt><dd>{summary ? <>{summary.numericRanges.semiMajorAxisAU?.map((value) => value.toFixed(2)).join('–')} AU · {summary.numericRanges.inclinationDeg?.map((value) => value.toFixed(1)).join('–')}°</> : '—'}</dd></div>
         </>}
       </dl>
       {!compact && summary && <p>{language === 'zh'

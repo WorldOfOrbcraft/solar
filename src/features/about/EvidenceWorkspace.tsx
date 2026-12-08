@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { Fragment, lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { majorBodiesById } from '../../data/majorBodies'
 import { EARTH_MOON_MASS_PARTITION_EVIDENCE, JPL_APPROX_MODEL_EVIDENCE, SATELLITE_ORBIT_MODEL_EVIDENCE } from '../../engine/ephemeris/modelValidity'
 import { useI18n } from '../../i18n/context'
@@ -30,6 +30,44 @@ const SpkLimbPanel = lazy(() => import('./SpkLimbPanel').then(module => ({ defau
 const GaiaSky = lazy(() => import('./GaiaSky').then(module => ({ default: module.GaiaSky })))
 const GaiaMotion = lazy(() => import('./GaiaMotion').then(module => ({ default: module.GaiaMotion })))
 const ConicLaboratory = lazy(() => import('./ConicLaboratory').then(module => ({ default: module.ConicLaboratory })))
+const LABORATORIES = [OrbitUncertainty, DynamicsLaboratory, OccultationLaboratory, PckOrientationPanel, SpkLimbPanel, GaiaSky, GaiaMotion, ConicLaboratory]
+
+/**
+ * Whether laboratory `index` can start within the first screen. Grid items keep the module's
+ * minimum height (270 px plus the 14 px gap) and the coverage report comes first, so a
+ * laboratory in row r starts at least r × 284 px below the top of the grid; the column count
+ * follows the media queries of `.evidence-grid` in App.css. Decided before the first render,
+ * so no measurement re-renders the page.
+ */
+function startsOnFirstScreen(index: number) {
+  const columns = window.matchMedia('(max-width: 620px)').matches ? 1 : window.matchMedia('(max-width: 980px)').matches ? 2 : 3
+  return Math.floor((index + 1) / columns) * 284 < window.innerHeight
+}
+
+/**
+ * The laboratories that can start on the first screen load with the page inside the shared
+ * boundary, as before, so the first screen is unchanged. The others hold a placeholder of the
+ * module's minimum height and load when the reader scrolls within a screen height of them.
+ */
+function Laboratories() {
+  const slots = useRef<(HTMLElement | null)[]>([])
+  const [eager] = useState(() => LABORATORIES.map((_, index) => startsOnFirstScreen(index)))
+  const [shown, setShown] = useState(eager)
+  useEffect(() => {
+    if (shown.every(Boolean)) return
+    const observer = new IntersectionObserver(entries => {
+      const near = entries.filter(entry => entry.isIntersecting).map(entry => slots.current.indexOf(entry.target as HTMLElement))
+      if (near.length) setShown(current => current.map((value, index) => value || near.includes(index)))
+    }, { rootMargin: `0px 0px ${window.innerHeight}px 0px` })
+    shown.forEach((value, index) => { const slot = slots.current[index]; if (!value && slot) observer.observe(slot) })
+    return () => observer.disconnect()
+  }, [shown])
+  return LABORATORIES.map((Laboratory, index) => {
+    const placeholder = <section ref={element => { slots.current[index] = element }} className="evidence-module glass-panel" aria-busy="true"><p role="status">…</p></section>
+    if (!shown[index]) return <Fragment key={index}>{placeholder}</Fragment>
+    return eager[index] ? <Laboratory key={index} /> : <Suspense key={index} fallback={placeholder}><Laboratory /></Suspense>
+  })
+}
 
 type ValidationReport = {
   passed?: boolean
@@ -88,14 +126,7 @@ export function EvidenceWorkspace() {
       {/* Static modules after the lazy laboratories share their boundary, so they appear
           with them instead of being pushed down when the laboratories load (CLS). */}
       <Suspense fallback={<p role="status">…</p>}>
-      <OrbitUncertainty />
-      <DynamicsLaboratory />
-      <OccultationLaboratory />
-      <PckOrientationPanel />
-      <SpkLimbPanel />
-      <GaiaSky />
-      <GaiaMotion />
-      <ConicLaboratory />
+      <Laboratories />
       <OptionalEvidence title={language === 'zh' ? '彗星不确定度来源详情' : 'Comet uncertainty source details'}><CometUncertaintyEvidence /></OptionalEvidence>
       <OptionalEvidence title={language === 'zh' ? 'MESSENGER 历史重建误差资料' : 'MESSENGER historical reconstruction uncertainty'}><MessengerOrecon3Evidence /></OptionalEvidence>
       <section className="evidence-module glass-panel">

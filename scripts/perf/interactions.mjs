@@ -50,6 +50,32 @@ async function open(path, mobile = false) {
   check('timeline has no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
+// Timeline evidence: the outline carries no claims, so while the chunk with the full items is
+// on its way the panel says it is loading (never an empty source list), then lists them all.
+{
+  const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
+  let release
+  const held = new Promise(resolve => { release = resolve })
+  await context.route('**/packs/solar/timeline-*.json', async route => { await held; await route.continue() })
+  const page = await context.newPage()
+  await page.goto(`${origin}/?page=timeline&lang=en&event=apollo-landing`, { waitUntil: 'load' })
+  await page.waitForSelector('.timeline-event', { timeout: 20000 })
+  const waiting = await page.locator('.timeline-detail [role=status]').textContent().catch(() => '')
+  const early = await page.locator('.timeline-detail .oc-evidence').count()
+  release()
+  await page.waitForSelector('.timeline-detail .oc-evidence a', { timeout: 20000 })
+  const expected = await page.evaluate(async () => {
+    const pack = await (await fetch('/packs/solar.json')).json()
+    const event = pack.events.find(item => item.id === 'apollo-landing')
+    const mission = pack.entities.find(item => item.ref === event.participants.find(participant => participant.ref.includes(':mission:')).ref)
+    const legs = pack.dispersals.filter(dispersal => event.participants.some(participant => participant.ref === dispersal.subject)).flatMap(dispersal => dispersal.legs)
+    return new Set([...event.claims, ...mission.claims, ...legs.flatMap(leg => leg.claims)]).size
+  })
+  const shown = await page.locator('.timeline-detail .oc-evidence > li, .timeline-detail .oc-evidence > div').count()
+  check('evidence waits for full items', /Loading evidence/.test(waiting ?? '') && early === 0, `${waiting} · ${early} lists before`)
+  check('evidence lists every claim after loading', shown === expected, `${shown}/${expected}`)
+  await context.close()
+}
 // Compare: URL state drives columns; adding a body updates the URL.
 {
   const { page, context, errors } = await open('/?page=compare&lang=en&cmp=earth,mars')

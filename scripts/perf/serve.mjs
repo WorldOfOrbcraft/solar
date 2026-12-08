@@ -4,7 +4,7 @@
 // Usage: node scripts/perf/serve.mjs [--dist dist] [--port 4173]
 import { createServer } from 'node:http'
 import { readFile, stat } from 'node:fs/promises'
-import { extname, join, normalize } from 'node:path'
+import { extname, join, normalize, sep } from 'node:path'
 import { brotliCompressSync, constants } from 'node:zlib'
 
 const args = process.argv.slice(2)
@@ -41,7 +41,7 @@ export function startServer() {
     if (!found) { response.writeHead(404).end(); return }
     path = found
     const type = types[extname(path)] ?? 'application/octet-stream'
-    const headers = { 'content-type': type, 'cache-control': path.includes(`${join(root, 'assets')}`) ? 'public, max-age=31536000, immutable' : 'no-cache' }
+    const headers = { 'content-type': type, 'cache-control': path.includes(`${join(root, 'assets')}`) || path.includes(`${join(root, 'packs', 'solar')}${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache' }
     let body = await readFile(path)
     if (/text|json|javascript|svg|xml/.test(type) && /\bbr\b/.test(request.headers['accept-encoding'] ?? '')) {
       if (!compressed.has(path)) compressed.set(path, brotliCompressSync(body, { params: { [constants.BROTLI_PARAM_QUALITY]: 5 } }))

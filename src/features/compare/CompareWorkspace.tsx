@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { localized } from '@dajiaohuang/orbcraft/content'
 import { FACT_ORDER, FACT_PARAMETERS, factUnitLabel, formatFactValue } from '../../content/bodyFacts'
-import { useSolarPack } from '../../content/solarPack'
+import { useSolarBodies } from '../../content/solarPack'
 import { useI18n } from '../../i18n/context'
 import { uiActions, uiStore } from '../../state/ui-store'
 import { parameterLabel, referenceIndex } from '../reference/referenceData'
@@ -14,14 +14,17 @@ const MAX_BODIES = 6
 export function CompareWorkspace() {
   const { language, t } = useI18n()
   const zh = language === 'zh'
-  const { pack, failed } = useSolarPack()
   const chosen = uiStore.useStore(state => state.compareBodies)
+  const wanted = chosen.length ? chosen : DEFAULT_BODIES
+  // The outline lists the bodies with facts; the table waits for their full items (sources).
+  const { outline, pack, failed } = useSolarBodies(wanted)
   const [candidate, setCandidate] = useState('')
+  const choices = useMemo(() => outline && referenceIndex(outline), [outline])
   const index = useMemo(() => pack && referenceIndex(pack), [pack])
-  const options = useMemo(() => index?.bodiesWithFacts
+  const options = useMemo(() => choices?.bodiesWithFacts
     .map(entity => ({ id: entity.id, name: localized(entity.name, language) || entity.id }))
-    .sort((a, b) => a.name.localeCompare(b.name, language)) ?? [], [index, language])
-  const bodies = (chosen.length ? chosen : DEFAULT_BODIES).filter(id => index?.entities.has(id))
+    .sort((a, b) => a.name.localeCompare(b.name, language)) ?? [], [choices, language])
+  const bodies = wanted.filter(id => index?.entities.has(id))
 
   const header = <header className="timeline-header">
     <div>

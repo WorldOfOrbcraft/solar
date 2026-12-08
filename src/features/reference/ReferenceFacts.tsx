@@ -1,6 +1,6 @@
 
 import { factUnitLabel, formatFactValue } from '../../content/bodyFacts'
-import { useSolarPack } from '../../content/solarPack'
+import { useSolarBodies } from '../../content/solarPack'
 import { useI18n } from '../../i18n/context'
 import { uiActions } from '../../state/ui-store'
 import { parameterLabel, referenceIndex } from './referenceData'
@@ -10,7 +10,8 @@ import './reference.css'
 export function ReferenceFacts({ bodyId }: { bodyId: string }) {
   const { language } = useI18n()
   const zh = language === 'zh'
-  const { pack, failed } = useSolarPack()
+  // Values, sources and features are read from the full items of this body's chunks.
+  const { pack, failed } = useSolarBodies([bodyId])
   if (failed) return <p className="muted-copy">{zh ? '无法读取参考数据。' : 'Reference data could not be loaded.'}</p>
   if (!pack) return <p className="muted-copy" role="status">{zh ? '正在读取参考数据…' : 'Loading reference data…'}</p>
   const index = referenceIndex(pack)

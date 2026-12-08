@@ -30,12 +30,12 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState('')
   const [activeId, setActiveId] = useState<string | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
-  // Timeline events and IAU features come from the content pack, which loads (in its own
-  // chunk) only once the palette opens.
+  // Timeline events and IAU features come from the content pack outline (names, titles,
+  // participants and places; no evidence), which loads only once the palette opens.
   const [pack, setPack] = useState<ContentPack>()
   useEffect(() => {
     let active = true
-    void import('../content/solarPack').then(module => module.loadSolarPack()).then(loaded => { if (active) setPack(loaded) }, () => undefined)
+    void import('../content/solarPack').then(module => module.loadSolarOutline()).then(loaded => { if (active) setPack(loaded) }, () => undefined)
     return () => { active = false }
   }, [])
   const dialogRef = useRef<HTMLElement | null>(null)

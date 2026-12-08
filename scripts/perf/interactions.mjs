@@ -1,12 +1,14 @@
 // Focused interaction checks for the timeline, comparison, data downloads, search and
 // reference panels. Runs against the local dist (default) or a deployed origin.
-// Usage: node scripts/perf/interactions.mjs [https://deployed.example]   (npm run check:interactions)
+// Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (npm run check:interactions)
 // Requires a local Chrome; set CHROME_PATH to override the default Windows location.
 import { chromium } from 'playwright-core'
 import { startServer } from './serve.mjs'
-const base = process.argv[2] ?? null
+const args = process.argv.slice(2)
+const base = args.find(arg => /^https?:\/\//.test(arg)) ?? null
+const port = args.includes('--port') ? args[args.indexOf('--port') + 1] : '4173'
 const server = base ? null : await startServer()
-const origin = base ?? 'http://127.0.0.1:4173'
+const origin = base ?? `http://127.0.0.1:${port}`
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`) }

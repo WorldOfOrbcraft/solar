@@ -28,7 +28,7 @@ to its origin without this page.
 
 | Package | Licence |
 | --- | --- |
-| @dajiaohuang/orbcraft 0.13.0 (vendored in `third-party/orbcraft/`) | MIT |
+| @dajiaohuang/orbcraft 0.14.0 (vendored in `third-party/orbcraft/`) | MIT |
 | React, React DOM, Three.js, procedural-planets, Vite | MIT |
 | GoFA v1.19.1 with SOFA routines (backend) | MIT and SOFA terms — see [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 | playwright-core (development measurement scripts only, not shipped) | Apache-2.0 |

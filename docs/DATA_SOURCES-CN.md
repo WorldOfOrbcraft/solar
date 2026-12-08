@@ -25,7 +25,7 @@ Solar Atlas 源代码采用 MIT 许可（[LICENSE](../LICENSE)），数据沿用
 
 | 包 | 许可 |
 | --- | --- |
-| @dajiaohuang/orbcraft 0.13.0（随仓库存放于 `third-party/orbcraft/`） | MIT |
+| @dajiaohuang/orbcraft 0.14.0（随仓库存放于 `third-party/orbcraft/`） | MIT |
 | React、React DOM、Three.js、procedural-planets、Vite | MIT |
 | GoFA v1.19.1 及 SOFA 例程（后端） | MIT 与 SOFA 条款，见 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md) |
 | playwright-core（仅用于开发测量脚本，不随站点发布） | Apache-2.0 |

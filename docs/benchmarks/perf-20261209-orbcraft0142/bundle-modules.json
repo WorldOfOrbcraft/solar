@@ -1,0 +1,1144 @@
+{
+ "note": "Rendered (pre-minification) module sizes from Rolldown generateBundle for the hosted build (before: 35be097 with 0.14.1; after: this pass); brotli is of each module rendered alone. The 8 imports from the root entry bring wrapAngle and wrapSigned (core/projection.js, 295 bytes rendered, in their own chunk) and definePlanet with the quality presets (core/types.js, core/quality.js, in the lazy 3D chunk); no narrower entry exports them.",
+ "before": {
+  "chunks": 86,
+  "shellOrbcraftModules": [
+   {
+    "module": "dist/data-concurrency.js",
+    "renderedBytes": 10387,
+    "brotliBytes": 2830
+   },
+   {
+    "module": "dist/data-cache.js",
+    "renderedBytes": 10098,
+    "brotliBytes": 2904
+   },
+   {
+    "module": "dist/data-verified.js",
+    "renderedBytes": 9186,
+    "brotliBytes": 2808
+   },
+   {
+    "module": "dist/data-persistent.js",
+    "renderedBytes": 8740,
+    "brotliBytes": 2575
+   },
+   {
+    "module": "dist/frameScheduler-hC2hONDr.js",
+    "renderedBytes": 7782,
+    "brotliBytes": 2077
+   },
+   {
+    "module": "dist/data-stream.js",
+    "renderedBytes": 3409,
+    "brotliBytes": 1217
+   },
+   {
+    "module": "dist/timing-CdB5fwH-.js",
+    "renderedBytes": 1399,
+    "brotliBytes": 503
+   },
+   {
+    "module": "dist/slices-7v_sugic.js",
+    "renderedBytes": 885,
+    "brotliBytes": 416
+   },
+   {
+    "module": "dist/sha256-CCHPB7ob.js",
+    "renderedBytes": 388,
+    "brotliBytes": 262
+   }
+  ],
+  "chunkComposition": [
+   {
+    "chunk": "assets/AnalysisSourceSummary.js",
+    "modules": 2,
+    "renderedBytes": 9438,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/CatalogWorkspace.js",
+    "modules": 15,
+    "renderedBytes": 199234,
+    "orbcraftRenderedBytes": 769
+   },
+   {
+    "chunk": "assets/CometUncertaintyEvidence.js",
+    "modules": 2,
+    "renderedBytes": 79729,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/CommandPalette.js",
+    "modules": 3,
+    "renderedBytes": 13842,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/CompareWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 7569,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ConicLaboratory.js",
+    "modules": 3,
+    "renderedBytes": 14978,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DataWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 7664,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DatasetCard.js",
+    "modules": 1,
+    "renderedBytes": 8809,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DynamicsDiagnostics.js",
+    "modules": 23,
+    "renderedBytes": 128363,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DynamicsLaboratory.js",
+    "modules": 4,
+    "renderedBytes": 24369,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ElementSpaceWorkspace.js",
+    "modules": 2,
+    "renderedBytes": 21737,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/EventsWorkspace.js",
+    "modules": 7,
+    "renderedBytes": 44087,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/EvidenceWorkspace.js",
+    "modules": 6,
+    "renderedBytes": 54185,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ExplorerWorkspace.js",
+    "modules": 51,
+    "renderedBytes": 322574,
+    "orbcraftRenderedBytes": 2648
+   },
+   {
+    "chunk": "assets/GaiaMotion.js",
+    "modules": 9,
+    "renderedBytes": 90444,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GaiaPlot.js",
+    "modules": 4,
+    "renderedBytes": 17098,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GaiaSky.js",
+    "modules": 8,
+    "renderedBytes": 51835,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GuidedStoryOverlay.js",
+    "modules": 1,
+    "renderedBytes": 7585,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/LimbContour.js",
+    "modules": 2,
+    "renderedBytes": 9089,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/MessengerOrecon3Evidence.js",
+    "modules": 1,
+    "renderedBytes": 13570,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/MissionWorkspace.js",
+    "modules": 7,
+    "renderedBytes": 60429,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/OccultationLaboratory.js",
+    "modules": 4,
+    "renderedBytes": 38486,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/OrbitUncertainty.js",
+    "modules": 11,
+    "renderedBytes": 108386,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/PagedBodyList.js",
+    "modules": 8,
+    "renderedBytes": 9039,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/PckOrientationPanel.js",
+    "modules": 3,
+    "renderedBytes": 285866,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ReferenceFacts.js",
+    "modules": 1,
+    "renderedBytes": 4806,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/SpkLimbPanel.js",
+    "modules": 3,
+    "renderedBytes": 15898,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/StoriesWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 9466,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/StoryCheckpoint.js",
+    "modules": 2,
+    "renderedBytes": 3269,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/TimelineWorkspace.js",
+    "modules": 3,
+    "renderedBytes": 33494,
+    "orbcraftRenderedBytes": 18259
+   },
+   {
+    "chunk": "assets/TrajectoryCanvas3D.js",
+    "modules": 15,
+    "renderedBytes": 111488,
+    "orbcraftRenderedBytes": 31218
+   },
+   {
+    "chunk": "assets/angularSeparation.js",
+    "modules": 1,
+    "renderedBytes": 863,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/bodyRegistry.js",
+    "modules": 6,
+    "renderedBytes": 25506,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.js",
+    "modules": 1,
+    "renderedBytes": 14954,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/canvasCapture.js",
+    "modules": 1,
+    "renderedBytes": 207,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/catalogScan.js",
+    "modules": 2,
+    "renderedBytes": 6693,
+    "orbcraftRenderedBytes": 332
+   },
+   {
+    "chunk": "assets/conicPeriapsis.js",
+    "modules": 1,
+    "renderedBytes": 3668,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/content.js",
+    "modules": 3,
+    "renderedBytes": 75573,
+    "orbcraftRenderedBytes": 75573
+   },
+   {
+    "chunk": "assets/covarianceProjection.js",
+    "modules": 1,
+    "renderedBytes": 1491,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/currentPositions.js",
+    "modules": 2,
+    "renderedBytes": 4602,
+    "orbcraftRenderedBytes": 1510
+   },
+   {
+    "chunk": "assets/d3-geo.js",
+    "modules": 2,
+    "renderedBytes": 28506,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/data-shards.js",
+    "modules": 1,
+    "renderedBytes": 333,
+    "orbcraftRenderedBytes": 333
+   },
+   {
+    "chunk": "assets/de440Dynamics.js",
+    "modules": 1,
+    "renderedBytes": 0,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/de440Gm.js",
+    "modules": 5,
+    "renderedBytes": 5198,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ephemeris-registry.js",
+    "modules": 4,
+    "renderedBytes": 685472,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ephemeris.js",
+    "modules": 2,
+    "renderedBytes": 9867,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/gm_de440.js",
+    "modules": 1,
+    "renderedBytes": 12885,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/groundObservation.js",
+    "modules": 1,
+    "renderedBytes": 9103,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/index.js",
+    "modules": 77,
+    "renderedBytes": 882862,
+    "orbcraftRenderedBytes": 52274
+   },
+   {
+    "chunk": "assets/kepler.js",
+    "modules": 1,
+    "renderedBytes": 2663,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/kernelStore.js",
+    "modules": 4,
+    "renderedBytes": 12485,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/majorBodies.js",
+    "modules": 5,
+    "renderedBytes": 17447,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/managedEphemerisWorker.js",
+    "modules": 1,
+    "renderedBytes": 1721,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/manifest.js",
+    "modules": 1,
+    "renderedBytes": 5772,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/manifest.js",
+    "modules": 1,
+    "renderedBytes": 4934,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/modelEvidence.js",
+    "modules": 1,
+    "renderedBytes": 2661,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/modelValidity.js",
+    "modules": 1,
+    "renderedBytes": 1601,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/occultationJob.js",
+    "modules": 6,
+    "renderedBytes": 42119,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/osculating.js",
+    "modules": 1,
+    "renderedBytes": 6253,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pck00011.source.js",
+    "modules": 1,
+    "renderedBytes": 465,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pckOrientation.js",
+    "modules": 1,
+    "renderedBytes": 6500,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pckRadii.js",
+    "modules": 1,
+    "renderedBytes": 2474,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/procedural-planets.js",
+    "modules": 2,
+    "renderedBytes": 385244,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/projection-i4QVFG2d.js",
+    "modules": 1,
+    "renderedBytes": 299,
+    "orbcraftRenderedBytes": 299
+   },
+   {
+    "chunk": "assets/r11-d22.js",
+    "modules": 1,
+    "renderedBytes": 15472,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/r11-d22.js",
+    "modules": 1,
+    "renderedBytes": 96224,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/reference.js",
+    "modules": 1,
+    "renderedBytes": 0,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/referenceData.js",
+    "modules": 1,
+    "renderedBytes": 2304,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/response.js",
+    "modules": 1,
+    "renderedBytes": 12097,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/rolldown-runtime.js",
+    "modules": 1,
+    "renderedBytes": 529,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/sbdb-67p-covariance.js",
+    "modules": 1,
+    "renderedBytes": 6307,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/sceneExport.js",
+    "modules": 2,
+    "renderedBytes": 6973,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/scientificSourceFile.js",
+    "modules": 1,
+    "renderedBytes": 2012,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/screenPointIndex.js",
+    "modules": 1,
+    "renderedBytes": 2364,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/solarPack.js",
+    "modules": 3,
+    "renderedBytes": 8923,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/stateTileClient.js",
+    "modules": 11,
+    "renderedBytes": 25147,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/stateTiles.js",
+    "modules": 2,
+    "renderedBytes": 36618,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/stateWindowClient.js",
+    "modules": 2,
+    "renderedBytes": 463,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/three.js",
+    "modules": 3,
+    "renderedBytes": 881250,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/timeScales.js",
+    "modules": 1,
+    "renderedBytes": 3272,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/trajectoryEvents.js",
+    "modules": 1,
+    "renderedBytes": 1425,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/units.js",
+    "modules": 1,
+    "renderedBytes": 216,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useCatalogSample.js",
+    "modules": 3,
+    "renderedBytes": 14165,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useEphemerides.js",
+    "modules": 1,
+    "renderedBytes": 3277,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useSimulationClock.js",
+    "modules": 1,
+    "renderedBytes": 290,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/view.js",
+    "modules": 1,
+    "renderedBytes": 1702,
+    "orbcraftRenderedBytes": 1702
+   }
+  ]
+ },
+ "after": {
+  "chunks": 86,
+  "shellOrbcraftModules": [
+   {
+    "module": "dist/data-concurrency.js",
+    "renderedBytes": 10387,
+    "brotliBytes": 2830
+   },
+   {
+    "module": "dist/data-cache.js",
+    "renderedBytes": 10098,
+    "brotliBytes": 2904
+   },
+   {
+    "module": "dist/data-verified.js",
+    "renderedBytes": 9186,
+    "brotliBytes": 2808
+   },
+   {
+    "module": "dist/data-persistent.js",
+    "renderedBytes": 8740,
+    "brotliBytes": 2575
+   },
+   {
+    "module": "dist/render/workerRpc.js",
+    "renderedBytes": 4028,
+    "brotliBytes": 1347
+   },
+   {
+    "module": "dist/render-worker.js",
+    "renderedBytes": 3807,
+    "brotliBytes": 917
+   },
+   {
+    "module": "dist/data-stream.js",
+    "renderedBytes": 3409,
+    "brotliBytes": 1217
+   },
+   {
+    "module": "dist/data/timing.js",
+    "renderedBytes": 1395,
+    "brotliBytes": 498
+   },
+   {
+    "module": "dist/data/slices.js",
+    "renderedBytes": 881,
+    "brotliBytes": 406
+   },
+   {
+    "module": "dist/data/sha256.js",
+    "renderedBytes": 384,
+    "brotliBytes": 273
+   }
+  ],
+  "chunkComposition": [
+   {
+    "chunk": "assets/AnalysisSourceSummary.js",
+    "modules": 2,
+    "renderedBytes": 9438,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/CatalogWorkspace.js",
+    "modules": 15,
+    "renderedBytes": 199237,
+    "orbcraftRenderedBytes": 766
+   },
+   {
+    "chunk": "assets/CometUncertaintyEvidence.js",
+    "modules": 2,
+    "renderedBytes": 79729,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/CommandPalette.js",
+    "modules": 4,
+    "renderedBytes": 18850,
+    "orbcraftRenderedBytes": 5247
+   },
+   {
+    "chunk": "assets/CompareWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 7564,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ConicLaboratory.js",
+    "modules": 3,
+    "renderedBytes": 14978,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DataWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 7664,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DatasetCard.js",
+    "modules": 1,
+    "renderedBytes": 8809,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DynamicsDiagnostics.js",
+    "modules": 23,
+    "renderedBytes": 128363,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/DynamicsLaboratory.js",
+    "modules": 4,
+    "renderedBytes": 24369,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ElementSpaceWorkspace.js",
+    "modules": 2,
+    "renderedBytes": 21737,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/EventsWorkspace.js",
+    "modules": 7,
+    "renderedBytes": 44087,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/EvidenceWorkspace.js",
+    "modules": 6,
+    "renderedBytes": 54185,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ExplorerWorkspace.js",
+    "modules": 51,
+    "renderedBytes": 322578,
+    "orbcraftRenderedBytes": 2648
+   },
+   {
+    "chunk": "assets/GaiaMotion.js",
+    "modules": 9,
+    "renderedBytes": 90444,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GaiaPlot.js",
+    "modules": 4,
+    "renderedBytes": 17100,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GaiaSky.js",
+    "modules": 8,
+    "renderedBytes": 51835,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/GuidedStoryOverlay.js",
+    "modules": 1,
+    "renderedBytes": 7585,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/LimbContour.js",
+    "modules": 2,
+    "renderedBytes": 9089,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/MessengerOrecon3Evidence.js",
+    "modules": 1,
+    "renderedBytes": 13570,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/MissionWorkspace.js",
+    "modules": 7,
+    "renderedBytes": 60427,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/OccultationLaboratory.js",
+    "modules": 4,
+    "renderedBytes": 38486,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/OrbitUncertainty.js",
+    "modules": 11,
+    "renderedBytes": 108386,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/PagedBodyList.js",
+    "modules": 8,
+    "renderedBytes": 9039,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/PckOrientationPanel.js",
+    "modules": 3,
+    "renderedBytes": 285866,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ReferenceFacts.js",
+    "modules": 1,
+    "renderedBytes": 4806,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/SpkLimbPanel.js",
+    "modules": 3,
+    "renderedBytes": 15898,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/StoriesWorkspace.js",
+    "modules": 1,
+    "renderedBytes": 9466,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/StoryCheckpoint.js",
+    "modules": 2,
+    "renderedBytes": 3269,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/TimelineWorkspace.js",
+    "modules": 7,
+    "renderedBytes": 28364,
+    "orbcraftRenderedBytes": 13116
+   },
+   {
+    "chunk": "assets/TrajectoryCanvas3D.js",
+    "modules": 17,
+    "renderedBytes": 113561,
+    "orbcraftRenderedBytes": 31382
+   },
+   {
+    "chunk": "assets/angularSeparation.js",
+    "modules": 1,
+    "renderedBytes": 863,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/bodyRegistry.js",
+    "modules": 6,
+    "renderedBytes": 25506,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987.js",
+    "modules": 1,
+    "renderedBytes": 14954,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/canvasCapture.js",
+    "modules": 1,
+    "renderedBytes": 207,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/catalogScan.js",
+    "modules": 2,
+    "renderedBytes": 6691,
+    "orbcraftRenderedBytes": 332
+   },
+   {
+    "chunk": "assets/conicPeriapsis.js",
+    "modules": 1,
+    "renderedBytes": 3668,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/covarianceProjection.js",
+    "modules": 1,
+    "renderedBytes": 1491,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/currentPositions.js",
+    "modules": 2,
+    "renderedBytes": 4602,
+    "orbcraftRenderedBytes": 1510
+   },
+   {
+    "chunk": "assets/d3-geo.js",
+    "modules": 2,
+    "renderedBytes": 28506,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/data-shards.js",
+    "modules": 1,
+    "renderedBytes": 333,
+    "orbcraftRenderedBytes": 333
+   },
+   {
+    "chunk": "assets/de440Dynamics.js",
+    "modules": 1,
+    "renderedBytes": 0,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/de440Gm.js",
+    "modules": 5,
+    "renderedBytes": 5198,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ephemeris-registry.js",
+    "modules": 4,
+    "renderedBytes": 685472,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/ephemeris.js",
+    "modules": 2,
+    "renderedBytes": 9867,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/evidence.js",
+    "modules": 1,
+    "renderedBytes": 785,
+    "orbcraftRenderedBytes": 785
+   },
+   {
+    "chunk": "assets/gm_de440.js",
+    "modules": 1,
+    "renderedBytes": 12885,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/groundObservation.js",
+    "modules": 1,
+    "renderedBytes": 9103,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/index.js",
+    "modules": 78,
+    "renderedBytes": 882903,
+    "orbcraftRenderedBytes": 52315
+   },
+   {
+    "chunk": "assets/kepler.js",
+    "modules": 1,
+    "renderedBytes": 2663,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/kernelStore.js",
+    "modules": 4,
+    "renderedBytes": 12485,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/majorBodies.js",
+    "modules": 5,
+    "renderedBytes": 17447,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/managedEphemerisWorker.js",
+    "modules": 1,
+    "renderedBytes": 1721,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/manifest.js",
+    "modules": 1,
+    "renderedBytes": 5772,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/manifest.js",
+    "modules": 1,
+    "renderedBytes": 4934,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/modelEvidence.js",
+    "modules": 1,
+    "renderedBytes": 2661,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/modelValidity.js",
+    "modules": 1,
+    "renderedBytes": 1601,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/occultationJob.js",
+    "modules": 6,
+    "renderedBytes": 42119,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/osculating.js",
+    "modules": 1,
+    "renderedBytes": 6253,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pck00011.source.js",
+    "modules": 1,
+    "renderedBytes": 465,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pckOrientation.js",
+    "modules": 1,
+    "renderedBytes": 6500,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/pckRadii.js",
+    "modules": 1,
+    "renderedBytes": 2474,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/procedural-planets.js",
+    "modules": 2,
+    "renderedBytes": 385244,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/projection.js",
+    "modules": 1,
+    "renderedBytes": 295,
+    "orbcraftRenderedBytes": 295
+   },
+   {
+    "chunk": "assets/r11-d22.js",
+    "modules": 1,
+    "renderedBytes": 15472,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/r11-d22.js",
+    "modules": 1,
+    "renderedBytes": 96224,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/reference.js",
+    "modules": 1,
+    "renderedBytes": 0,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/referenceData.js",
+    "modules": 1,
+    "renderedBytes": 2304,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/response.js",
+    "modules": 1,
+    "renderedBytes": 12097,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/rolldown-runtime.js",
+    "modules": 1,
+    "renderedBytes": 529,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/sbdb-67p-covariance.js",
+    "modules": 1,
+    "renderedBytes": 6307,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/sceneExport.js",
+    "modules": 2,
+    "renderedBytes": 6973,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/scientificSourceFile.js",
+    "modules": 1,
+    "renderedBytes": 2012,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/screenPointIndex.js",
+    "modules": 1,
+    "renderedBytes": 2364,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/solarPack.js",
+    "modules": 18,
+    "renderedBytes": 79870,
+    "orbcraftRenderedBytes": 70938
+   },
+   {
+    "chunk": "assets/stateTileClient.js",
+    "modules": 11,
+    "renderedBytes": 25147,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/stateTiles.js",
+    "modules": 2,
+    "renderedBytes": 36618,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/stateWindowClient.js",
+    "modules": 2,
+    "renderedBytes": 463,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/three.js",
+    "modules": 3,
+    "renderedBytes": 881250,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/timeScales.js",
+    "modules": 1,
+    "renderedBytes": 3272,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/trajectoryEvents.js",
+    "modules": 1,
+    "renderedBytes": 1425,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/units.js",
+    "modules": 1,
+    "renderedBytes": 216,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useCatalogSample.js",
+    "modules": 3,
+    "renderedBytes": 14165,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useEphemerides.js",
+    "modules": 1,
+    "renderedBytes": 3277,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/useSimulationClock.js",
+    "modules": 1,
+    "renderedBytes": 290,
+    "orbcraftRenderedBytes": 0
+   },
+   {
+    "chunk": "assets/viewport.js",
+    "modules": 1,
+    "renderedBytes": 1711,
+    "orbcraftRenderedBytes": 1711
+   }
+  ]
+ }
+}

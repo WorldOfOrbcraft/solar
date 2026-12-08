@@ -4,6 +4,17 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-09 — orbcraft 0.14.2, phrase search and 3D programs linked off the main thread
+
+- Library: orbcraft 0.14.2 (vendored tarball). The first screen is unchanged (4 requests,
+  141.9 KiB brotli). The `/content` chunk is split among the chunks that use it.
+- Global search matches the phrase with `search(query, {phrase: true})`. Results and order
+  are the same on 5,943 queries and on 5,965 queries with unusual white space. A query
+  takes 39.9 instead of 62.0 µs.
+- The 3D deck lets new shader programs link off the main thread where the driver supports
+  it. Desktop deck-3d TBT on an RTX 5070 Ti goes from 94.5 ms to 0, with the same pictures.
+- Budgets are tightened. The tables and the experiments not adopted are in PERFORMANCE.md.
+
 ### 2026-12-09 — orbcraft 0.14.1, a four-request first screen and an idle deck
 
 - Library: orbcraft 0.14.1 (vendored tarball).

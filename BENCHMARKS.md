@@ -28,7 +28,12 @@ The later passes are recorded the same way:
 - orbcraft 0.14.1, 2026-12-09: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0141-pass-2026-12-09)
   and [docs/benchmarks/perf-20261209-orbcraft0141](./docs/benchmarks/perf-20261209-orbcraft0141/),
   with the search equivalence record (`search.json`) and the outline field audit
-  (`outline-fields.json`).
+  (`outline-fields.json`);
+- orbcraft 0.14.2, 2026-12-09: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0142-pass-2026-12-09)
+  and [docs/benchmarks/perf-20261209-orbcraft0142](./docs/benchmarks/perf-20261209-orbcraft0142/),
+  with the search record (`search.json`), the module composition of every chunk before and
+  after (`bundle-modules.json`) and the focused runs (`focused-runs.md`: 3D shader programs on
+  an RTX GPU, mobile deck TBT, the catalog experiments not adopted).
 
 ## Focused SPK Type 21 construction reference
 

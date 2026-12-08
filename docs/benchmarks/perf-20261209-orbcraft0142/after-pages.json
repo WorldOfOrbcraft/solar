@@ -1,0 +1,506 @@
+{
+  "base": "http://127.0.0.1:47412",
+  "runs": 3,
+  "method": "median of separate runs measured alternately (before, after, before, after, before, after)",
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "results": [
+    {
+      "route": "deck",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 194,
+      "fcp": 680,
+      "lcp": 680,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 40,
+      "transferKiB": 407.5,
+      "dataRequests": 19,
+      "heapMiB": 11.9,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          684,
+          676,
+          680
+        ]
+      }
+    },
+    {
+      "route": "deck-3d",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 996,
+      "fcp": 184,
+      "lcp": 968,
+      "cls": 0,
+      "tbt": 448,
+      "longTasks": 4,
+      "requests": 60,
+      "transferKiB": 605.7,
+      "dataRequests": 20,
+      "heapMiB": 15.4,
+      "frameP50": 33.3,
+      "frameP95": 50,
+      "frameP99": 50,
+      "samples": {
+        "tbt": [
+          377,
+          555,
+          448
+        ],
+        "lcp": [
+          968,
+          1044,
+          960
+        ]
+      }
+    },
+    {
+      "route": "timeline",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 415,
+      "fcp": 172,
+      "lcp": 412,
+      "cls": 0.01,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 17,
+      "transferKiB": 310.1,
+      "dataRequests": 6,
+      "heapMiB": 9.5,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 33.3,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          1224,
+          412,
+          404
+        ]
+      }
+    },
+    {
+      "route": "catalog",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 415,
+      "fcp": 244,
+      "lcp": 672,
+      "cls": 0,
+      "tbt": 250,
+      "longTasks": 1,
+      "requests": 25,
+      "transferKiB": 1354,
+      "dataRequests": 7,
+      "heapMiB": 15.7,
+      "samples": {
+        "tbt": [
+          277,
+          250,
+          185
+        ],
+        "lcp": [
+          672,
+          696,
+          648
+        ]
+      }
+    },
+    {
+      "route": "elements",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 972,
+      "fcp": 164,
+      "lcp": 1144,
+      "cls": 0,
+      "tbt": 501,
+      "longTasks": 2,
+      "requests": 54,
+      "transferKiB": 1876,
+      "dataRequests": 23,
+      "heapMiB": 15.9,
+      "samples": {
+        "tbt": [
+          501,
+          528,
+          132
+        ],
+        "lcp": [
+          1144,
+          1332,
+          728
+        ]
+      }
+    },
+    {
+      "route": "events",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 422,
+      "fcp": 172,
+      "lcp": 520,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 43,
+      "transferKiB": 540.8,
+      "dataRequests": 19,
+      "heapMiB": 9.6,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          524,
+          520,
+          500
+        ]
+      }
+    },
+    {
+      "route": "mission",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 399,
+      "fcp": 164,
+      "lcp": 548,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 46,
+      "transferKiB": 551.7,
+      "dataRequests": 19,
+      "heapMiB": 10,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          560,
+          548,
+          532
+        ]
+      }
+    },
+    {
+      "route": "stories",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 402,
+      "fcp": 180,
+      "lcp": 672,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 11,
+      "transferKiB": 204.7,
+      "dataRequests": 3,
+      "heapMiB": 5.2,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          672,
+          712,
+          608
+        ]
+      }
+    },
+    {
+      "route": "about",
+      "profile": "desktop",
+      "runs": 3,
+      "readyMs": 430,
+      "fcp": 184,
+      "lcp": 584,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 0,
+      "requests": 51,
+      "transferKiB": 344.4,
+      "dataRequests": 4,
+      "heapMiB": 10.3,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          604,
+          584,
+          560
+        ]
+      }
+    },
+    {
+      "route": "deck",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 994,
+      "fcp": 956,
+      "lcp": 956,
+      "cls": 0,
+      "tbt": 165,
+      "longTasks": 3,
+      "requests": 40,
+      "transferKiB": 360.2,
+      "dataRequests": 19,
+      "heapMiB": 10.5,
+      "samples": {
+        "tbt": [
+          165,
+          154,
+          169
+        ],
+        "lcp": [
+          860,
+          964,
+          956
+        ]
+      }
+    },
+    {
+      "route": "deck-3d",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 2180,
+      "fcp": 840,
+      "lcp": 1908,
+      "cls": 0,
+      "tbt": 164,
+      "longTasks": 6,
+      "requests": 55,
+      "transferKiB": 537.8,
+      "dataRequests": 30,
+      "heapMiB": 20.9,
+      "frameP50": 16.7,
+      "frameP95": 33.4,
+      "frameP99": 666.6,
+      "samples": {
+        "tbt": [
+          323,
+          164,
+          151
+        ],
+        "lcp": [
+          1920,
+          1852,
+          1908
+        ]
+      }
+    },
+    {
+      "route": "timeline",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1224,
+      "fcp": 836,
+      "lcp": 1084,
+      "cls": 0.01,
+      "tbt": 0,
+      "longTasks": 2,
+      "requests": 17,
+      "transferKiB": 310.1,
+      "dataRequests": 6,
+      "heapMiB": 9.9,
+      "frameP50": 16.7,
+      "frameP95": 16.8,
+      "frameP99": 16.8,
+      "samples": {
+        "tbt": [
+          0,
+          14,
+          0
+        ],
+        "lcp": [
+          1004,
+          1088,
+          1084
+        ]
+      }
+    },
+    {
+      "route": "catalog",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1266,
+      "fcp": 816,
+      "lcp": 1696,
+      "cls": 0.02,
+      "tbt": 100,
+      "longTasks": 4,
+      "requests": 26,
+      "transferKiB": 1320.3,
+      "dataRequests": 7,
+      "heapMiB": 13.5,
+      "samples": {
+        "tbt": [
+          93,
+          100,
+          123
+        ],
+        "lcp": [
+          1696,
+          1608,
+          1716
+        ]
+      }
+    },
+    {
+      "route": "elements",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1951,
+      "fcp": 840,
+      "lcp": 1956,
+      "cls": 0,
+      "tbt": 231,
+      "longTasks": 5,
+      "requests": 55,
+      "transferKiB": 1871.5,
+      "dataRequests": 23,
+      "heapMiB": 16.1,
+      "samples": {
+        "tbt": [
+          108,
+          231,
+          293
+        ],
+        "lcp": [
+          1728,
+          1976,
+          1956
+        ]
+      }
+    },
+    {
+      "route": "events",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1737,
+      "fcp": 856,
+      "lcp": 1440,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 1,
+      "requests": 43,
+      "transferKiB": 530.9,
+      "dataRequests": 19,
+      "heapMiB": 9.7,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          1504,
+          1408,
+          1440
+        ]
+      }
+    },
+    {
+      "route": "mission",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1675,
+      "fcp": 832,
+      "lcp": 1580,
+      "cls": 0.01,
+      "tbt": 0,
+      "longTasks": 1,
+      "requests": 46,
+      "transferKiB": 549.3,
+      "dataRequests": 19,
+      "heapMiB": 10.9,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          134
+        ],
+        "lcp": [
+          1608,
+          1580,
+          1516
+        ]
+      }
+    },
+    {
+      "route": "stories",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1130,
+      "fcp": 816,
+      "lcp": 1148,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 1,
+      "requests": 11,
+      "transferKiB": 204.7,
+      "dataRequests": 3,
+      "heapMiB": 5.2,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          1148,
+          1140,
+          1208
+        ]
+      }
+    },
+    {
+      "route": "about",
+      "profile": "mobile",
+      "runs": 3,
+      "readyMs": 1200,
+      "fcp": 820,
+      "lcp": 1196,
+      "cls": 0,
+      "tbt": 0,
+      "longTasks": 1,
+      "requests": 35,
+      "transferKiB": 334.5,
+      "dataRequests": 4,
+      "heapMiB": 8.5,
+      "samples": {
+        "tbt": [
+          0,
+          0,
+          0
+        ],
+        "lcp": [
+          1172,
+          1196,
+          1224
+        ]
+      }
+    }
+  ]
+}

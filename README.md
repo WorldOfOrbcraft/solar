@@ -321,7 +321,7 @@ Run `npm run lint` for local linting and `npm run build` for the standard Web bu
 | `npm run perf:check` | Fails when `dist/` exceeds a budget (first-screen requests and brotli bytes, entry chunk, total JS, largest chunk, CSS, content pack, content outline). |
 | `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the before/after comparisons of each pass are in [PERFORMANCE.md](./PERFORMANCE.md). |
 | `npm run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
-| `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.1 pass from `docs/benchmarks/perf-20261209-orbcraft0141/` (give another directory as an argument for an earlier pass). |
+| `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.2 pass from `docs/benchmarks/perf-20261209-orbcraft0142/` (give another directory as an argument for an earlier pass). |
 | `npm run perf:screens -- --before <dist>` | Serves two builds and compares 17 fixed views by element screenshot (pixel by pixel) and markup; fails on any difference. |
 | `npm run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
 | `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode and in the opt-in word mode. |

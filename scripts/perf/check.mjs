@@ -9,15 +9,15 @@ import { brotliCompressSync, constants } from 'node:zlib'
 import { join } from 'node:path'
 
 const KiB = 1024
-// Budgets sit a few percent above the measured build of the orbcraft 0.14.1 pass
+// Budgets sit a few percent above the measured build of the orbcraft 0.14.2 pass
 // (2026-12-09) so that a real regression fails while routine content edits do not.
 export const BUDGETS = {
   firstScreenRequests: 5,
-  firstScreenBrotli: 145 * KiB,
+  firstScreenBrotli: 144 * KiB,
   // The entry chunk holds the whole static shell since the shell group of vite.config.ts.
   entryChunkBrotli: 130 * KiB,
-  totalJsBrotli: 1150 * KiB,
-  largestJsChunkRaw: 550 * KiB,
+  totalJsBrotli: 1140 * KiB,
+  largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,
   outlineBrotli: 36 * KiB,
@@ -25,7 +25,8 @@ export const BUDGETS = {
 export const PAGE_BUDGETS = {
   // Desktop deck-3d TBT is bimodal under SwiftShader on the reference machine: about 370 ms or
   // about 810 ms depending on whether WebGL setup splits into a fourth long task, in the
-  // 0.14.0 build and in this one alike (medians of three runs: 370 before, 816 after).
+  // 0.14.0 build and in this one alike (medians of three runs: 370 before, 816 after). Whether
+  // to keep 900 ms is the owner's decision; the 0.14.2 pass measured 386 and 448 ms (SwiftShader).
   desktop: { lcp: 1600, cls: 0.1, tbt: 900 },
   mobile: { lcp: 2400, cls: 0.1, tbt: 300 },
 }

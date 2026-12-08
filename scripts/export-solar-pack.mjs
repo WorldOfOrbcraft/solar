@@ -249,17 +249,14 @@ if (dispersalFeatures(dispersals).length || portalEndpoints(dispersals, dispersa
 const typeChunk = { mission: 'timeline', spacecraft: 'timeline', discoverer: 'timeline', moon: 'moons', feature: 'features' }
 const entityChunk = new Map(pack.entities.map(entity => [entity.ref, typeChunk[entity.type] ?? 'bodies']))
 const entityChunkById = new Map(pack.entities.map(entity => [entity.id, entityChunk.get(entity.ref)]))
-const claimChunk = new Map(pack.claims.map(claim => [claim.id, entityChunk.get(claim.subject) ?? 'timeline']))
-const sourceChunk = new Map()
-for (const claim of pack.claims) for (const link of claim.links) if (!sourceChunk.has(link.sourceId)) sourceChunk.set(link.sourceId, claimChunk.get(claim.id))
+// Claims and sources have no chunk of their own: each travels with the items that cite it.
 const chunks = splitContentPack(pack, {
   chunkOf: ({ kind, ref, id, value }) => {
     switch (kind) {
       case 'entity': return entityChunk.get(ref)
       case 'relation': return entityChunk.get(value.from)
       case 'frame': return entityChunkById.get(id) ?? 'timeline'
-      case 'claim': return claimChunk.get(id)
-      case 'source': return sourceChunk.get(id)
+      case 'claim': case 'source': return null
       default: return 'timeline'
     }
   },

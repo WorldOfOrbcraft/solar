@@ -99,6 +99,12 @@ export default defineConfig(({ command }) => {
         // initialization cycle (registry → decoder chunk → registry data undefined).
         test: (id) => id.replace(/\\/g, '/') === manifestModule || compactModules.has(id.replace(/\\/g, '/')) || id.replace(/\\/g, '/').endsWith('/src/data/runtimeJson.ts'),
         includeDependenciesRecursively: false,
+      }, {
+        // Everything the entry imports statically is loaded on every first screen anyway: one
+        // chunk instead of a dozen small ones the default splitter cuts out of it whenever a lazy
+        // route shares a module with the shell (first screen 14 → 4 requests, fewer bytes).
+        name: 'shell',
+        tags: ['$initial'],
       }] } } },
     },
   }

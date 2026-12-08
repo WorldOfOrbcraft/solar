@@ -12,9 +12,10 @@ const KiB = 1024
 // Budgets sit a few percent above the measured build of the orbcraft 0.14.0 pass
 // (2026-12-08) so that a real regression fails while routine content edits do not.
 export const BUDGETS = {
-  firstScreenRequests: 15,
-  firstScreenBrotli: 155 * KiB,
-  entryChunkBrotli: 123 * KiB,
+  firstScreenRequests: 5,
+  firstScreenBrotli: 147 * KiB,
+  // The entry chunk holds the whole static shell since the shell group of vite.config.ts.
+  entryChunkBrotli: 131 * KiB,
   totalJsBrotli: 1160 * KiB,
   largestJsChunkRaw: 560 * KiB,
   cssBrotli: 15 * KiB,

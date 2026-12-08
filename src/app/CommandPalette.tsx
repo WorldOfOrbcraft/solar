@@ -1,28 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ContentPack } from '@dajiaohuang/orbcraft/content'
-import storiesData from '../content/stories/stories.json'
-import type { Story } from '../content/stories/types'
-import { majorBodies } from '../data/majorBodies'
-import { satelliteSearchTerms } from '../data/satelliteIdentities'
 import { useI18n } from '../i18n/context'
-import { bodyDisplayName } from '../lib/bodyNames'
 import { catalogActions, catalogStore } from '../state/catalog-store'
-import { selectionActions } from '../state/selection-store'
-import { uiActions, type AppRoute } from '../state/ui-store'
-import { availabilityAttributes, bodyAvailability, routeAvailability, storyAvailability, type Availability } from '../lib/productAvailability'
+import { uiActions } from '../state/ui-store'
+import { availabilityAttributes, routeAvailability } from '../lib/productAvailability'
 import { availabilityActions } from '../state/availability-store'
-
-type SearchResult = {
-  id: string
-  icon: string
-  label: string
-  detail: string
-  keywords: string
-  availability: Availability
-  action: () => void
-}
-
-const stories = storiesData as Story[]
+import { searchEntries, type SearchEntry } from './searchEntries'
+import { createGlobalSearch } from './globalSearch'
 
 export function CommandPalette({ onClose }: { onClose: () => void }) {
   const { language, t } = useI18n()
@@ -66,85 +50,16 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     }
   }, [onClose])
 
-  const allResults = useMemo<SearchResult[]>(() => {
-    const routeSpecs: Array<[AppRoute, string, string, string]> = [
-      ['home', '☉', t('home'), t('homeIntro')], ['explorer', '◉', t('explorer'), t('searchExplorerDescription')],
-      ['catalog', '⌘', t('catalog'), t('searchCatalogDescription')], ['elements', '∷', t('elements'), t('searchElementsDescription')],
-      ['events', '⌁', t('events'), t('searchEventsDescription')], ['mission', '↗', t('mission'), t('searchMissionDescription')],
-      ['stories', '◇', t('stories'), t('storiesDescription')], ['about', 'ⓘ', t('about'), t('searchEvidenceDescription')],
-      ['timeline', '⏱', t('timeline'), language === 'zh' ? '有来源的发现与任务事件' : 'Sourced discoveries and mission events'],
-      ['compare', '⇆', t('compare'), language === 'zh' ? '并排比较带出处的天体参数' : 'Cited body parameters side by side'],
-      ['data', '⤓', t('data'), language === 'zh' ? '内容包与 CSV 下载及 SHA-256 校验和' : 'Content pack and CSV downloads with SHA-256 checksums'],
-    ]
-    const routes = routeSpecs.map(([route, icon, label, detail]) => ({
-      id: `route:${route}`, icon, label, detail, keywords: `${route} ${label} ${detail}`.toLowerCase(),
-      availability: routeAvailability(route),
-      action: () => uiActions.navigate(route),
-    }))
-    const bodies = majorBodies.map((body) => ({
-      id: `body:${body.id}`, icon: '●', label: bodyDisplayName(body, language), detail: `${t('objectResult')} · ${body.kind}`,
-      keywords: `${body.id} ${body.name} ${bodyDisplayName(body, 'en')} ${body.kind} ${satelliteSearchTerms(body)}`.toLowerCase(),
-      availability: bodyAvailability(body.id),
-      action: () => {
-        selectionActions.setSelectedIds([...new Set([...majorBodies.filter((item) => item.id !== 'sun' && ['earth', 'mars'].includes(item.id)).map((item) => item.id), body.id])].filter((id) => id !== 'sun'))
-        selectionActions.focus(body.id)
-        uiActions.navigate('explorer')
-      },
-    }))
-    const storyResults = stories.map((story) => ({
-      id: `story:${story.id}`, icon: '◇', label: story.title[language], detail: `${t('storyResult')} · ${story.summary[language]}`,
-      keywords: `${story.id} ${story.title.en} ${story.title.zh} ${story.summary.en} ${story.summary.zh}`.toLowerCase(),
-      availability: storyAvailability(story.id),
-      action: () => { uiActions.selectStory(story.id, 0); uiActions.navigate('stories') },
-    }))
-    const glossary = stories.flatMap((story) => (story.glossary ?? []).map((entry) => ({
-      id: `term:${story.id}:${entry.term.en}`, icon: '≡', label: entry.term[language], detail: `${t('termResult')} · ${entry.definition[language]}`,
-      keywords: `${entry.term.en} ${entry.term.zh} ${entry.definition.en} ${entry.definition.zh}`.toLowerCase(),
-      availability: storyAvailability(story.id),
-      action: () => { uiActions.selectStory(story.id, 0); uiActions.navigate('stories') },
-    })))
-    const featured = (featuredEntries ?? []).map((entry) => ({
-      id: `catalog:${entry.id}`, icon: '◆', label: entry.label, detail: `${t('catalogResult')} · ${entry.orbitClassCode}`,
-      keywords: `${entry.label} ${entry.shortLabel} ${entry.searchKey} ${entry.permanentNumber ?? ''} ${entry.orbitClassCode}`.toLowerCase(),
-      availability: routeAvailability('catalog'),
-      action: () => { catalogActions.patchFilters({ query: entry.permanentNumber ? String(entry.permanentNumber) : entry.label }); uiActions.navigate('catalog') },
-    }))
-    const entityNames = new Map((pack?.entities ?? []).map(entity => [entity.ref, entity.name]))
-    const timelineEvents = (pack?.events ?? []).map(event => {
-      const names = (event.participants ?? []).map(participant => entityNames.get(participant.ref))
-      return {
-        id: `event:${event.id}`, icon: '⏱', label: event.title[language] ?? event.title.en ?? event.id,
-        detail: `${language === 'zh' ? '时间线事件' : 'Timeline event'} · ${event.time.dates?.older ?? ''}`,
-        keywords: `${event.id} ${event.title.en ?? ''} ${event.title.zh ?? ''} ${event.time.dates?.older ?? ''} ${event.kind} ${names.map(name => `${name?.en ?? ''} ${name?.zh ?? ''}`).join(' ')}`.toLowerCase(),
-        availability: routeAvailability('timeline'),
-        action: () => { uiActions.setTimelineEvent(event.id); uiActions.navigate('timeline') },
-      }
-    })
-    const features = (pack?.entities ?? []).flatMap(entity => {
-      const body = entity.type === 'feature' ? majorBodies.find(item => item.id === entity.places?.[0]?.frame) : undefined
-      if (!body) return []
-      return [{
-        id: `feature:${entity.id}`, icon: '⌖', label: entity.name[language] ?? entity.name.en ?? entity.id,
-        detail: `${language === 'zh' ? '地表地名' : 'Surface feature'} · ${bodyDisplayName(body, language)}`,
-        keywords: `${entity.name.en ?? ''} ${entity.name.zh ?? ''} ${body.name} ${bodyDisplayName(body, 'en')}`.toLowerCase(),
-        availability: bodyAvailability(body.id),
-        action: () => {
-          selectionActions.setSelectedIds([...new Set(['earth', body.id])])
-          selectionActions.focus(body.id)
-          uiActions.navigate('explorer')
-        },
-      }]
-    })
-    return [...routes, ...storyResults, ...bodies, ...featured, ...timelineEvents, ...features, ...glossary]
-  }, [featuredEntries, language, t, pack])
+  const allResults = useMemo(() => searchEntries({ language, t, featured: featuredEntries, pack }), [featuredEntries, language, t, pack])
+  const search = useMemo(() => createGlobalSearch(allResults), [allResults])
 
   const normalized = query.trim().toLowerCase()
   const results = normalized
-    ? allResults.filter((result) => result.keywords.includes(normalized) || result.label.toLowerCase().includes(normalized)).slice(0, 12)
+    ? search(query, 12)
     : allResults.filter((result) => (result.id.startsWith('route:') && result.id !== 'route:home') || result.id.startsWith('story:')).slice(0, 12)
-  const visibleResults: SearchResult[] = normalized ? [...results, {
+  const visibleResults: SearchEntry[] = normalized ? [...results, {
     id: 'action:catalog-search', icon: '⌘', label: `${t('searchCatalogFor')} “${query.trim()}”`,
-    detail: t('searchCatalogDescription'), keywords: '', availability: routeAvailability('catalog'),
+    detail: t('searchCatalogDescription'), terms: [], availability: routeAvailability('catalog'),
     action: () => { catalogActions.patchFilters({ query: query.trim() }); uiActions.navigate('catalog') },
   }] : results
   const activeIndex = visibleResults.findIndex(result => result.id === activeId)
@@ -154,7 +69,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
     else if (resultsRef.current) resultsRef.current.scrollTop = 0
   }, [activeIndex, normalized])
 
-  function choose(result: SearchResult) {
+  function choose(result: SearchEntry) {
     onClose()
     if (availabilityActions.require(result.availability)) result.action()
   }

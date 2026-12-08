@@ -4,7 +4,7 @@ import { isOnboardingRendererReady, ONBOARDING_RENDER_READY_EVENT } from '../lib
 import { builtInSceneBodies } from '../app/bodyRegistry'
 import { selectionStore } from '../state/selection-store'
 import { simulationStore } from '../state/simulation-store'
-import { uiStore } from '../state/ui-store'
+import { uiStore, type AppRoute } from '../state/ui-store'
 import { missionStore } from '../state/mission-store'
 import { simulationClock } from '../engine/clock/SimulationClock'
 import { SEGMENTED_WEB } from '../lib/webExecution'
@@ -38,6 +38,9 @@ export function useEphemerisError() {
   return useSyncExternalStore(subscribe, getError)
 }
 
+/** Routes that draw ephemeris positions; other pages defer the ephemeris downloads. */
+const POSITION_ROUTES: ReadonlySet<AppRoute> = new Set<AppRoute>(['home', 'explorer', 'events', 'mission', 'elements'])
+
 /** No large transfer before the first-visit choice; Web assets load on demand. */
 export function useEphemerisLoading() {
   useEffect(() => {
@@ -48,7 +51,11 @@ export function useEphemerisLoading() {
     let active = true
     let pendingController: AbortController | null = null
     const load = () => {
-      if (!isOnboardingRendererReady() && uiStore.getState().route === 'explorer') return
+      const route = uiStore.getState().route
+      if (!isOnboardingRendererReady() && route === 'explorer') return
+      // Timeline, catalog, stories and evidence pages draw no ephemeris positions.
+      // Defer the manifest and coefficient downloads until a positional view opens.
+      if (!POSITION_ROUTES.has(route)) return
       const selection = selectionStore.getState()
       const simulation = simulationStore.getState()
       const selected = new Set([...selection.selectedIds, selection.focusedId, simulation.referenceId, simulation.comparisonReferenceId])

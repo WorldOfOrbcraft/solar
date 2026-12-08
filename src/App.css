@@ -722,3 +722,6 @@ button.welcome-path:hover { border-color: rgba(98,208,181,.5); transform: transl
 .gaia-sky { overflow-wrap: anywhere; }
 .gaia-sky .field { min-width: 0; }
 .gaia-sky .checksum { font: 10px var(--font-mono); color: var(--accent-2); }
+
+/* Reserve the loaded dataset card height on narrow screens while the manifest loads (CLS). */
+@media (max-width: 720px) { .dataset-card-loading:not(.compact) { min-height: 409px; } }

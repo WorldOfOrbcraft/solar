@@ -14,6 +14,15 @@ backpressure, allocations and process memory. It did not use a toy catalog
 or an empty handler, and the measurements are evidence for the recorded
 machine and dataset rather than universal guarantees.
 
+## Web front-end measurements (2026-12-08)
+
+Unlike the archived backend harness above, the front-end scripts in
+`scripts/perf/` run from the current checkout: `npm run perf:bundle`,
+`perf:build`, `perf:data`, `perf:pages` and `perf:check` (budgets, also run by
+`npm run check`). The before/after record of the 2026-12-08 pass, its method
+and its remaining regressions are in [PERFORMANCE.md](./PERFORMANCE.md#web-front-end-pass-2026-12-08);
+raw outputs are in [docs/benchmarks/perf-20261208](./docs/benchmarks/perf-20261208/).
+
 ## Focused SPK Type 21 construction reference
 
 The historical `npm run benchmark:spk` measured the DE440S hot-evaluation reference and the

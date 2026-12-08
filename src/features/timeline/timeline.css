@@ -6,7 +6,7 @@
 .timeline-axis-layout { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; margin-bottom: 12px; }
 .timeline-lanes { font-size: .75rem; }
 .timeline-lanes div { height: 24px; display: flex; align-items: center; }
-.timeline-axis-svg { min-height: 137px; }
+.timeline-axis-svg { min-height: 137px; will-change: transform; } /* own compositing layer: axis redraws during a drag do not repaint the event list */
 .timeline-columns { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.25fr); gap: 16px; align-items: start; margin-top: 16px; }
 .timeline-columns h2 { margin: 0 0 12px; }
 .timeline-events ol { list-style: none; margin: 0; padding: 0; }

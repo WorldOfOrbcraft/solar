@@ -5,7 +5,157 @@
 > repository. Test, regression and benchmark results in this document are
 > retained records of what was measured at the time. None of them is re-run or
 > gated by an automated check today. What can still be checked is lint, the
-> TypeScript build, `go vet`/`go build` and the data/build validators.
+> TypeScript build, `go vet`/`go build` and the data/build validators;
+> `npm run check` runs the Web ones together with the `perf:check` budgets,
+> and `npm run check:interactions` runs focused browser checks on demand.
+
+## Web front-end pass, 2026-12-08
+
+Every figure below is reproducible from the current checkout with the scripts in
+`scripts/perf/` (Node 24, local Chrome through `playwright-core`; no bundled
+browser and no test framework). "Before" is commit `e4e34c0` built with the same
+scripts; "after" is the working tree that became the 2026-12-08 commits. Raw
+outputs: [docs/benchmarks/perf-20261208](docs/benchmarks/perf-20261208/);
+`npm run perf:compare` prints these tables from them.
+
+| Command | Measures |
+| --- | --- |
+| `npm run perf:bundle` | every `dist/` file raw/gzip/brotli; the first-screen set (entry HTML, its module preloads and CSS) |
+| `npm run perf:build` | each step of the hosted build, warm |
+| `npm run perf:data` | size and `JSON.parse` time of the shipped data files |
+| `npm run perf:pages` | LCP, CLS, TBT (long tasks after FCP), requests, transfer, data requests, JS heap and drag/wheel frame times, 3 runs (median) per route; desktop 1440×900 unthrottled, mobile 390×844 with 4× CPU and 9 Mbps / 150 ms |
+| `npm run perf:check` | budgets (below); also the last step of `npm run check` |
+| `npm run check:interactions` | 25 focused browser checks of the new features (25/25 pass locally) |
+
+**What changed** (nothing a visitor sees, except fewer layout jumps):
+
+- Ephemeris manifests and position data are requested only on routes that draw
+  positions (`POSITION_ROUTES` in `src/hooks/useEphemerides.ts`). Timeline,
+  catalog, stories and about now make 3–7 data requests instead of 19–23.
+- CLS: the about page's lazy labs share one Suspense boundary with the static
+  sections after them; the catalog keeps a placeholder and a disabled load
+  button while its manifest loads, and the dataset card keeps its rows ("—")
+  until the summary arrives.
+- The timeline memoizes its event list and evidence panel, so dragging the
+  axis re-renders only the axis, and the axis sits in its own compositing layer
+  so its redraw does not repaint the 127-item list (desktop drag frame p95
+  317 ms → 17 ms under the software GPU; the timeline rows were re-measured
+  after this CSS-only change).
+- `tsc -b` is incremental: a warm build drops from 12.0 s to 1.5 s. A cold
+  type check still takes about 11 s.
+- A rolldown chunk cycle that left `majorBodies` reading an uninitialised
+  module (blank app) was fixed by keeping `src/data/runtimeJson.ts` in the
+  `ephemeris-registry` group (`vite.config.ts`).
+
+**Budgets** (`scripts/perf/check.mjs`, brotli unless stated): first-screen
+requests ≤ 20, first screen ≤ 270 KiB, entry chunk ≤ 130 KiB, all JS ≤ 1180 KiB,
+largest JS chunk ≤ 600 KiB raw, CSS ≤ 16 KiB, content pack ≤ 100 KiB. With
+`--pages <file>` it also checks mobile LCP/CLS/TBT from a `perf:pages` run.
+
+**Remaining regressions and limits.** The content pack grew from 19 to 127
+events (pack brotli 46.8 → 85.8 KiB, parse 2.2 → 3.4 ms); on the throttled
+mobile timeline this costs about 100 ms more TBT and 10–15% LCP. The first
+screen has two more requests (19 vs 17, +2.6 KiB brotli) because rolldown now
+splits shared modules into their own chunks. The 92 KiB satellite-registry
+chunk is still on every first screen. Mobile TBT on events/mission (≈50 → ≈100 ms)
+and deck (0 → 163 ms) varies by run on this machine; deck-3d uses SwiftShader,
+so its frame times are not GPU measurements. All runs are on one Windows
+desktop; they are not field data.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 167 | 179 | +7.2% |
+| Total raw (KiB) | 9995.0 | 10606.9 | +6.1% |
+| Total gzip (KiB) | 4691.6 | 4897.6 | +4.4% |
+| Total brotli (KiB) | 4361.6 | 4545.8 | +4.2% |
+| JS files | 90 | 98 | +8.9% |
+| JS brotli (KiB) | 1106.2 | 1117.0 | +1.0% |
+| CSS brotli (KiB) | 13.6 | 14.2 | +4.5% |
+| First-screen requests | 17 | 19 | +11.8% |
+| First-screen raw (KiB) | 1048.9 | 1062.8 | +1.3% |
+| First-screen gzip (KiB) | 309.1 | 312.9 | +1.2% |
+| First-screen brotli (KiB) | 250.3 | 252.9 | +1.0% |
+
+20 largest files after the change (raw / brotli KiB):
+
+`packs/solar.json` 1337.6 / 85.8 · `ephemeris-manifest.json` 1135.2 / 88.0 · `assets/three-D6um94Yq.js` 537.5 / 109.0 · `assets/ephemeris-registry-Bs2KujZt.js` 464.0 / 90.3 · `assets/index-DMWxKVCl.js` 446.3 / 123.7 · `assets/porkchop.worker-C5-mGN09.js` 291.0 / 63.3 · `assets/procedural-planets-Ie1onHEP.js` 290.5 / 75.6 · `readme-screenshot.png` 272.4 / 272.4 · `assets/PckOrientationPanel-BdbKWO6V.js` 265.8 / 23.6 · `assets/conjunction.worker-gM5az1wJ.js` 262.9 / 56.4 · `assets/trajectory.worker-DTBSi2Qh.js` 236.6 / 48.9 · `assets/occultation.worker-szHvOPVx.js` 230.9 / 49.2 · `assets/ExplorerWorkspace-BHuVEtNh.js` 153.3 / 43.4 · `og/stories/geocentric-model-en.png` 122.3 / 122.3 · `og/stories/voyagers-en.png` 120.8 / 120.8 · `og/stories/trojans-en.png` 119.8 / 119.8 · `og/stories/retrograde-mars-en.png` 119.7 / 119.7 · `og/stories/pluto-resonance-en.png` 119.5 / 119.5 · `og/stories/geocentric-model-zh.png` 119.4 / 119.4 · `og/stories/trojans-zh.png` 119.2 / 119.2
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 297 | 180 | -39.4% |
+| artifacts prepare | 196 | 131 | -33.2% |
+| tsc -b | 10169 | 93 | -99.1% |
+| vite build | 1000 | 777 | -22.3% |
+| artifacts finalize-hosted | 315 | 301 | -4.4% |
+| total | 11977 | 1485 | -87.6% |
+
+#### Data files (raw KiB · parse ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| src/data/ephemeris-manifest-vercel-wide.json raw KiB | 1805.6 | 1805.6 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json brotli KiB | 116.0 | 116.0 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json parse ms | 2.13 | 2.10 | -1.4% |
+| src/data/ephemeris-manifest.json raw KiB | 1135.6 | 1135.6 | +0.0% |
+| src/data/ephemeris-manifest.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest.json parse ms | 1.38 | 1.20 | -13.0% |
+| src/data/ephemeris-manifest-full.json raw KiB | 1135.2 | 1135.2 | +0.0% |
+| src/data/ephemeris-manifest-full.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest-full.json parse ms | 1.27 | 1.35 | +6.3% |
+| public/packs/solar.json raw KiB | 898.6 | 1337.6 | +48.9% |
+| public/packs/solar.json brotli KiB | 46.8 | 85.8 | +83.1% |
+| public/packs/solar.json parse ms | 2.22 | 3.42 | +54.1% |
+| src/data/ephemerisBodies.json raw KiB | 471.4 | 471.4 | +0.0% |
+| src/data/ephemerisBodies.json brotli KiB | 58.8 | 58.8 | +0.0% |
+| src/data/ephemerisBodies.json parse ms | 0.67 | 1.39 | +107.5% |
+| src/data/satelliteCatalog.json raw KiB | 362.4 | 362.4 | +0.0% |
+| src/data/satelliteCatalog.json brotli KiB | 10.6 | 10.6 | +0.0% |
+| src/data/satelliteCatalog.json parse ms | 0.81 | 0.47 | -42.0% |
+| src/data/borisovHorizonsUncertainty.json raw KiB | 89.7 | 89.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json brotli KiB | 12.7 | 12.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json parse ms | 0.19 | 0.12 | -36.8% |
+| src/data/modelEvidence.json raw KiB | 13.6 | 13.6 | +0.0% |
+| src/data/modelEvidence.json brotli KiB | 2.6 | 2.6 | +0.0% |
+| src/data/modelEvidence.json parse ms | 0.03 | 0.04 | +33.3% |
+| src/data/sourceOnlyBodies.json raw KiB | 1.8 | 1.8 | +0.0% |
+| src/data/sourceOnlyBodies.json brotli KiB | 0.4 | 0.4 | +0.0% |
+| src/data/sourceOnlyBodies.json parse ms | 0.00 | 0.00 | 0% |
+| src/data/preview-profile.json raw KiB | 1.0 | 1.0 | +0.1% |
+| src/data/preview-profile.json brotli KiB | 0.4 | 0.4 | +1.0% |
+| src/data/preview-profile.json parse ms | 0.00 | 0.00 | 0% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 264 → 296 (+12.1%) | 0.00 → 0.00 | 0 → 0 (0%) | 42 → 45 (+7.1%) | 407 → 412 (+1.2%) | 19 → 19 (+0.0%) | 45.6 → 50.6 (+11.0%) | — → — |
+| deck-3d | 1076 → 804 (-25.3%) | 0.00 → 0.00 | 542 → 281 (-48.2%) | 62 → 65 (+4.8%) | 605 → 610 (+0.8%) | 20 → 20 (+0.0%) | 78.9 → 50.9 (-35.5%) | 33/50/67 → 33/50/67 |
+| timeline | 444 → 480 (+8.1%) | 0.00 → 0.01 | 0 → 0 (0%) | 61 → 49 (-19.7%) | 662 → 531 (-19.8%) | 20 → 4 (-80.0%) | 13.2 → 10.8 (-18.2%) | 17/33/33 → 17/17/233 |
+| catalog | 628 → 664 (+5.7%) | 0.02 → 0.01 | 58 → 73 (+25.9%) | 64 → 51 (-20.3%) | 1703 → 1510 (-11.3%) | 23 → 7 (-69.6%) | 13.2 → 16.5 (+25.0%) | — → — |
+| elements | 1240 → 1204 (-2.9%) | 0.00 → 0.00 | 555 → 522 (-5.9%) | 67 → 71 (+6.0%) | 1911 → 1916 (+0.2%) | 23 → 23 (+0.0%) | 14.4 → 13.9 (-3.5%) | — → — |
+| events | 564 → 556 (-1.4%) | 0.00 → 0.00 | 0 → 0 (0%) | 59 → 62 (+5.1%) | 605 → 610 (+0.8%) | 19 → 19 (+0.0%) | 9.7 → 10.2 (+5.2%) | — → — |
+| mission | 600 → 668 (+11.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 60 → 63 (+5.0%) | 605 → 610 (+0.8%) | 19 → 19 (+0.0%) | 11.4 → 11.9 (+4.4%) | — → — |
+| stories | 604 → 596 (-1.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 58 → 45 (-22.4%) | 605 → 412 (-31.9%) | 19 → 3 (-84.2%) | 8.6 → 7.4 (-14.0%) | — → — |
+| about | 560 → 548 (-2.1%) | 0.00 → 0.00 | 0 → 0 (0%) | 82 → 69 (-15.9%) | 612 → 427 (-30.2%) | 20 → 4 (-80.0%) | 12.5 → 11.4 (-8.8%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 1388 → 1524 (+9.8%) | 0.00 → 0.00 | 0 → 163 (new) | 42 → 45 (+7.1%) | 358 → 361 (+1.0%) | 19 → 19 (+0.0%) | 18.5 → 16.2 (-12.4%) | — → — |
+| deck-3d | 2128 → 2184 (+2.6%) | 0.00 → 0.00 | 374 → 309 (-17.4%) | 59 → 65 (+10.2%) | 527 → 559 (+6.0%) | 32 → 34 (+6.3%) | 44.4 → 43.4 (-2.3%) | 17/17/50 → 17/33/50 |
+| timeline | 1692 → 1908 (+12.8%) | 0.00 → 0.01 | 27 → 121 (+348.1%) | 61 → 49 (-19.7%) | 617 → 480 (-22.2%) | 20 → 4 (-80.0%) | 12.5 → 15.9 (+27.2%) | 17/17/17 → 17/17/17 |
+| catalog | 4756 → 4384 (-7.8%) | 0.29 → 0.02 | 272 → 159 (-41.5%) | 65 → 52 (-20.0%) | 1653 → 1461 (-11.6%) | 23 → 7 (-69.6%) | 13.6 → 14.6 (+7.4%) | — → — |
+| elements | 2572 → 2460 (-4.4%) | 0.00 → 0.00 | 739 → 433 (-41.4%) | 68 → 71 (+4.4%) | 1861 → 1872 (+0.6%) | 23 → 23 (+0.0%) | 14.6 → 15.0 (+2.7%) | — → — |
+| events | 1888 → 1788 (-5.3%) | 0.00 → 0.00 | 48 → 91 (+89.6%) | 59 → 62 (+5.1%) | 555 → 560 (+0.8%) | 19 → 19 (+0.0%) | 9.4 → 10.0 (+6.4%) | — → — |
+| mission | 2096 → 1860 (-11.3%) | 0.01 → 0.01 | 53 → 100 (+88.7%) | 60 → 63 (+5.0%) | 555 → 562 (+1.2%) | 19 → 19 (+0.0%) | 10.8 → 11.6 (+7.4%) | — → — |
+| stories | 2032 → 1696 (-16.5%) | 0.00 → 0.00 | 44 → 0 (-100.0%) | 58 → 45 (-22.4%) | 555 → 361 (-35.0%) | 19 → 3 (-84.2%) | 8.2 → 7.3 (-11.0%) | — → — |
+| about | 2128 → 1916 (-10.0%) | 0.38 → 0.00 | 46 → 2 (-95.7%) | 82 → 69 (-15.9%) | 562 → 368 (-34.6%) | 20 → 4 (-80.0%) | 12.9 → 9.7 (-24.8%) | — → — |
+
 
 ## Interaction audit, 2026-10-03
 

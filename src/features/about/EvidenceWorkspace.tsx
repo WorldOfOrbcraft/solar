@@ -85,6 +85,8 @@ export function EvidenceWorkspace() {
     <div className="page-heading"><div><span className="eyebrow">{t('evidenceKicker')}</span><h1>{t('about')}</h1><p>{t('educationalWarning')}</p></div></div>
     <div className="evidence-grid">
       <SourceCoverageReport />
+      {/* Static modules after the lazy laboratories share their boundary, so they appear
+          with them instead of being pushed down when the laboratories load (CLS). */}
       <Suspense fallback={<p role="status">…</p>}>
       <OrbitUncertainty />
       <DynamicsLaboratory />
@@ -94,7 +96,6 @@ export function EvidenceWorkspace() {
       <GaiaSky />
       <GaiaMotion />
       <ConicLaboratory />
-      </Suspense>
       <OptionalEvidence title={language === 'zh' ? '彗星不确定度来源详情' : 'Comet uncertainty source details'}><CometUncertaintyEvidence /></OptionalEvidence>
       <OptionalEvidence title={language === 'zh' ? 'MESSENGER 历史重建误差资料' : 'MESSENGER historical reconstruction uncertainty'}><MessengerOrecon3Evidence /></OptionalEvidence>
       <section className="evidence-module glass-panel">
@@ -146,6 +147,7 @@ export function EvidenceWorkspace() {
       <section className="evidence-module source-links glass-panel"><div className="module-heading"><span>{t('source')}</span><em>PRIMARY</em></div><a href="https://www.minorplanetcenter.net/iau/MPCORB.html" target="_blank" rel="noreferrer"><span>MPCORB</span><small>{t('mpcSourceDescription')}</small><b>↗</b></a><a href="https://ssd-api.jpl.nasa.gov/doc/sbdb.html" target="_blank" rel="noreferrer"><span>JPL SBDB API</span><small>{t('sbdbSourceDescription')}</small><b>↗</b></a><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html" target="_blank" rel="noreferrer"><span>JPL approximate positions</span><small>{t('jplSourceDescription')}</small><b>↗</b></a><a href="https://ssd.jpl.nasa.gov/sats/elem/" target="_blank" rel="noreferrer"><span>JPL satellite mean elements</span><small>{t('jplSatelliteSourceDescription')}</small><b>↗</b></a><a href="https://ssd-api.jpl.nasa.gov/doc/horizons.html" target="_blank" rel="noreferrer"><span>NASA/JPL Horizons</span><small>{t('satelliteMeanElementsWarning')}</small><b>↗</b></a><a href={EARTH_MOON_MASS_PARTITION_EVIDENCE.sourceUrl} target="_blank" rel="noreferrer"><span>NAIF/JPL DE440 GM</span><small>{t('de440GmSourceDescription')}</small><b>↗</b></a></section>
 
       <section className="evidence-module glass-panel"><div className="module-heading"><span>{t('openSource')}</span><em>MIT</em></div><p className="large-copy">{t('openSourceCopy')}</p><p className="fine-print">{t('copyrightCopy')}</p></section>
+      </Suspense>
     </div>
   </div>
 }

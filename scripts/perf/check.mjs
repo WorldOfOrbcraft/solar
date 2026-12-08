@@ -1,0 +1,67 @@
+// Performance budget gate: measures the built dist/ with scripts/perf/bundle.mjs and
+// fails when any budget is exceeded. Optional --pages <file> also checks page metrics
+// recorded by scripts/perf/pages.mjs.
+// Usage: node scripts/perf/check.mjs [--dist dist] [--pages docs/benchmarks/…/after-pages.json]
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+const KiB = 1024
+// Budgets sit a few percent above the measured 2026-12-08 build so that a real
+// regression fails while routine content edits do not.
+export const BUDGETS = {
+  firstScreenRequests: 20,
+  firstScreenBrotli: 270 * KiB,
+  entryChunkBrotli: 130 * KiB,
+  totalJsBrotli: 1180 * KiB,
+  largestJsChunkRaw: 600 * KiB,
+  cssBrotli: 16 * KiB,
+  contentPackBrotli: 100 * KiB,
+}
+export const PAGE_BUDGETS = {
+  desktop: { lcp: 2000, cls: 0.1, tbt: 700 },
+  mobile: { lcp: 4000, cls: 0.1, tbt: 1200 },
+}
+
+const arg = (name, fallback) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback }
+const dist = arg('--dist', 'dist')
+const directory = mkdtempSync(join(tmpdir(), 'solar-perf-'))
+const out = join(directory, 'bundle.json')
+try {
+  execFileSync(process.execPath, ['scripts/perf/bundle.mjs', '--dist', dist, '--out', out], { stdio: 'ignore' })
+  const bundle = JSON.parse(readFileSync(out, 'utf8'))
+  const js = bundle.chunks ?? bundle.largest.filter(file => file.name.endsWith('.js'))
+  const entry = bundle.firstScreen.files.filter(file => /^assets\/index-[\w-]+\.js$/.test(file.name))
+  const measured = {
+    firstScreenRequests: bundle.firstScreen.requests,
+    firstScreenBrotli: bundle.firstScreen.brotli,
+    entryChunkBrotli: entry.reduce((sum, file) => sum + file.brotli, 0),
+    totalJsBrotli: bundle.totals.jsBrotli,
+    largestJsChunkRaw: Math.max(...js.filter(file => file.name.endsWith('.js')).map(file => file.raw)),
+    cssBrotli: bundle.totals.cssBrotli,
+    contentPackBrotli: bundle.largest.find(file => file.name === 'packs/solar.json')?.brotli ?? 0,
+  }
+  const rows = Object.entries(BUDGETS).map(([name, budget]) => ({ name, measured: measured[name], budget, ok: measured[name] <= budget }))
+  const pages = arg('--pages')
+  if (pages) {
+    const report = JSON.parse(readFileSync(pages, 'utf8'))
+    for (const row of report.results ?? report) {
+      const budget = PAGE_BUDGETS[row.profile]
+      if (!budget) continue
+      for (const metric of ['lcp', 'cls', 'tbt']) {
+        const value = row.median?.[metric] ?? row[metric]
+        if (typeof value === 'number') rows.push({ name: `${row.route}/${row.profile} ${metric}`, measured: value, budget: budget[metric], ok: value <= budget[metric] })
+      }
+    }
+  }
+  const format = (name, value) => /Brotli|Raw/.test(name) ? `${(value / KiB).toFixed(1)} KiB` : String(Math.round(value * 1000) / 1000)
+  for (const row of rows) console.log(`${row.ok ? 'ok  ' : 'FAIL'} ${row.name.padEnd(28)} ${format(row.name, row.measured).padStart(12)} / ${format(row.name, row.budget)}`)
+  const failed = rows.filter(row => !row.ok)
+  if (failed.length) {
+    console.error(`${failed.length} performance budget(s) exceeded`)
+    process.exitCode = 1
+  } else console.log('performance budgets OK')
+} finally {
+  rmSync(directory, { recursive: true, force: true })
+}

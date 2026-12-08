@@ -11,7 +11,7 @@ const option = (name, fallback) => { const index = args.indexOf(name); return in
 const runs = Number(option('--runs', '3'))
 let base = option('--url')
 const server = base ? undefined : await startServer()
-base ??= 'http://127.0.0.1:4173'
+base ??= `http://127.0.0.1:${option('--port', '4173')}`
 const executablePath = option('--chrome', process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe')
 
 const routes = [

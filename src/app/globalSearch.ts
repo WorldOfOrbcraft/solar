@@ -2,13 +2,9 @@ import { createScanSearch } from '@dajiaohuang/orbcraft/content'
 import type { SearchEntry } from './searchEntries'
 
 // The site's search matches the whole query, white space included, as one lower-cased phrase
-// inside the label or the joined terms, and lists matches in entry order. A scan search splits
-// a query at white space, so phrase mode shifts each white-space character into a private-use
-// plane first and the fold shifts it back: the scan then sees one word, the phrase.
-const SHIFT = 0xF0000
-const shifted = /[\u{F0000}-\u{FFFFD}]/gu
-const toPhrase = (query: string) => query.replace(/\s/g, space => String.fromCodePoint(SHIFT + space.codePointAt(0)!))
-const lowerCase = (text: string) => text.replace(shifted, char => String.fromCodePoint(char.codePointAt(0)! - SHIFT)).toLowerCase()
+// inside the label or the joined terms, and lists matches in entry order: a phrase search
+// (`phrase: true`) with a lower-casing fold, every hit, sorted back into entry order.
+const lowerCase = (text: string) => text.toLowerCase()
 
 /**
  * Word mode (off unless `localStorage['solar-atlas-search'] === 'words'`) uses the library's own
@@ -25,6 +21,6 @@ export function createGlobalSearch(entries: readonly SearchEntry[], words = word
     const trimmed = query.trim()
     if (!trimmed) return []
     if (words) return scan.search(trimmed, { limit }).map(hit => entries[hit.index])
-    return scan.search(toPhrase(trimmed), { limit: Infinity }).sort((a, b) => a.index - b.index).slice(0, limit).map(hit => entries[hit.index])
+    return scan.search(trimmed, { limit: Infinity, phrase: true }).sort((a, b) => a.index - b.index).slice(0, limit).map(hit => entries[hit.index])
   }
 }

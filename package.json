@@ -42,7 +42,7 @@
     "perf:profile": "node ./scripts/perf/profile.mjs"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.14.0.tgz",
+    "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.14.1.tgz",
     "@types/three": "^0.184.1",
     "procedural-planets": "0.5.1",
     "react": "^19.3.1",

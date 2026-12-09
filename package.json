@@ -39,6 +39,8 @@
     "check:interactions": "node ./scripts/perf/interactions.mjs",
     "perf:compare": "node ./scripts/perf/compare.mjs docs/benchmarks/perf-20261209-orbcraft0142",
     "perf:screens": "node ./scripts/perf/screens.mjs",
+    "perf:canvases": "node ./scripts/perf/canvases.mjs",
+    "perf:playback": "node ./scripts/perf/playback.mjs",
     "perf:profile": "node ./scripts/perf/profile.mjs",
     "perf:search": "node ./scripts/perf/search.mjs"
   },

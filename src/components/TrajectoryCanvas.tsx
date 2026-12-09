@@ -519,7 +519,9 @@ export function TrajectoryCanvas({
       drawFrame(Math.min(deviceRatio, pixelRatioLimit), upload, uploadPositions, upload && (resourcesCreated || !reusePoints), uploadPositions)
       upload = false
     }
-    viewport.flush()
+    // Drawn now, so that every upload reaches the GPU before the next geometry reuses it, at the
+    // size as last read: the viewport reads the host again only after it was resized.
+    drawRef.current(viewport.frame().pixelRatio)
     return () => { drawRef.current = null }
   }, [asteroidOpacity, catalogAppearance, catalogDrawCount, catalogOrigin, catalogPositions, catalogRecords, currentPositions, moonOpacity, orbitEllipses, pickingIndex, pixelRatioLimit, planetOpacity, pointGeometryKey, pointPositionKey, pointStreams, projection, referenceBody, showEcliptic, showOrbits, size.height, size.width, trajectories, webglUnavailable])
 
@@ -531,7 +533,7 @@ export function TrajectoryCanvas({
       const resources = resourcesRef.current
       if (document.hidden || !drawRef.current || !resources || resources.gl.isContextLost()) measure = false
       else {
-        if (continuous) viewportRef.current?.flush()
+        if (continuous) viewportRef.current?.invalidate()
         if (measure) onFrameDuration?.(elapsedMs)
         measure = true
       }

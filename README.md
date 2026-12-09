@@ -323,6 +323,8 @@ Run `npm run lint` for local linting and `npm run build` for the standard Web bu
 | `npm run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
 | `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.2 pass from `docs/benchmarks/perf-20261209-orbcraft0142/` (give another directory as an argument for an earlier pass). |
 | `npm run perf:screens -- --before <dist>` | Serves two builds and compares 17 fixed views by element screenshot (pixel by pixel) and markup; fails on any difference. |
+| `npm run perf:canvases -- --before <dist>` | Serves two builds, compares the deck (2D and 3D at a fixed epoch), element-space, Gaia and catalog canvases pixel by pixel, and checks on both builds that every canvas's bitmap follows its box after a window resize, a phone turned, the inspector opened and closed, the host hidden and shown and a route left and entered again. |
+| `npm run perf:playback -- --view 2d --profile mobile` | Script time, layouts forced by script and frame intervals per second while the deck plays (`--scenario catalog-stream`: while the catalog's expanded snapshot streams in). |
 | `npm run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
 | `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode and in the opt-in word mode. |
 | `npm run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |

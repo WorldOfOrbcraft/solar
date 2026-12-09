@@ -420,7 +420,9 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       setDisplay({ count: 0, visible: 0, pending: false })
       if (active) setStatus({ ...count, phase: 'error', error: error instanceof Error ? error.message : String(error) })
     }
-    const draw = (verifyGpu = false) => {
+    // A capture reads the canvas's size now; other draws use the size as last read, which the
+    // viewport reads again only after the canvas was resized.
+    const draw = (verifyGpu = false, capture = false) => {
       if (!renderer || restoring) return false
       try {
         if (appendPending) {
@@ -429,7 +431,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
           else if (gl?.isContextLost()) throw new Error('Catalog WebGL context is lost')
           return true
         }
-        const frame = viewport.measure(), ratio = frame.pixelRatio
+        const frame = capture ? viewport.measure() : viewport.frame(), ratio = frame.pixelRatio
         resizeViewportCanvas(canvas, frame)
         const { width, height } = canvas
         const detail = detailRef.current
@@ -774,7 +776,7 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       if (worker && (loading || epochBusy || appendPending)) cancel()
     }
     const stopObservingContext = observeContextLoss(canvas, { lost, restored: initialize })
-    const prepareCapture = () => { draw(true) }
+    const prepareCapture = () => { draw(true, true) }
     canvas.addEventListener('solar-atlas-prepare-canvas-capture', prepareCapture)
     drawRef.current = draw
     const viewport = mountViewport(canvas, { render: () => { draw() }, pixelRatio: () => Math.min(window.devicePixelRatio, 2) })

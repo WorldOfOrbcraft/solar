@@ -1,0 +1,51 @@
+{
+  "method": "median of three alternating runs per step (before, after ×3); the first before run had a cold tsc -b",
+  "steps": [
+    {
+      "step": "solar-pack check",
+      "ms": 213,
+      "samples": [
+        213,
+        211,
+        214
+      ]
+    },
+    {
+      "step": "artifacts prepare",
+      "ms": 107,
+      "samples": [
+        107,
+        106,
+        113
+      ]
+    },
+    {
+      "step": "tsc -b",
+      "ms": 73,
+      "samples": [
+        7174,
+        70,
+        73
+      ]
+    },
+    {
+      "step": "vite build",
+      "ms": 605,
+      "samples": [
+        658,
+        605,
+        593
+      ]
+    },
+    {
+      "step": "artifacts finalize-hosted",
+      "ms": 219,
+      "samples": [
+        229,
+        219,
+        217
+      ]
+    }
+  ],
+  "total": 1217
+}

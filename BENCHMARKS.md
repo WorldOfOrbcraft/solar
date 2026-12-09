@@ -33,7 +33,12 @@ The later passes are recorded the same way:
   and [docs/benchmarks/perf-20261209-orbcraft0142](./docs/benchmarks/perf-20261209-orbcraft0142/),
   with the search record (`search.json`), the module composition of every chunk before and
   after (`bundle-modules.json`) and the focused runs (`focused-runs.md`: 3D shader programs on
-  an RTX GPU, mobile deck TBT, the catalog experiments not adopted).
+  an RTX GPU, mobile deck TBT, the catalog experiments not adopted);
+- orbcraft 0.14.3, 2026-12-09: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0143-pass-2026-12-09)
+  and [docs/benchmarks/perf-20261209-orbcraft0143](./docs/benchmarks/perf-20261209-orbcraft0143/),
+  with the playback and streaming runs (`playback.jsonl`, from `npm run perf:playback`), the
+  layout inside the mobile deck-3d load (`load-layout.txt`) and the focused runs
+  (`focused-runs.md`, `focused-pages.json`).
 
 ## Focused SPK Type 21 construction reference
 

@@ -1,0 +1,6 @@
+before {"longTasks":7,"longTaskMs":693,"layoutsInLongTasks":7,"layoutMs":303.9,"forced":1,"forcedMs":0.4,"forcedBy":["a viewport-CO5HID0G.js"]}
+after {"longTasks":8,"longTaskMs":663,"layoutsInLongTasks":8,"layoutMs":268.2,"forced":2,"forcedMs":1.2,"forcedBy":[" TrajectoryCanvas3D-DcnKBrB3.js","s viewport-DBJBXml6.js"]}
+before {"longTasks":9,"longTaskMs":733,"layoutsInLongTasks":7,"layoutMs":270.4,"forced":1,"forcedMs":0.4,"forcedBy":["a viewport-CO5HID0G.js"]}
+after {"longTasks":9,"longTaskMs":802,"layoutsInLongTasks":7,"layoutMs":302.9,"forced":1,"forcedMs":0.6,"forcedBy":["s viewport-DBJBXml6.js"]}
+before {"longTasks":8,"longTaskMs":826,"layoutsInLongTasks":7,"layoutMs":268.4,"forced":3,"forcedMs":93.3,"forcedBy":[" TrajectoryCanvas3D-D-TX2_s4.js","a viewport-CO5HID0G.js"]}
+after {"longTasks":9,"longTaskMs":746,"layoutsInLongTasks":7,"layoutMs":276.9,"forced":1,"forcedMs":0.6,"forcedBy":["s viewport-DBJBXml6.js"]}

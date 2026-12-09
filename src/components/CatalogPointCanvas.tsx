@@ -45,9 +45,9 @@ export function CatalogPointCanvas({ records, positions, viewRadiusAU, opacity =
     let renderer: ReturnType<typeof createCatalogPointRenderer> | null = null
     let active = true
     const report = (failed: boolean) => queueMicrotask(() => { if (active) setUnavailable(failed) })
-    const draw = () => {
+    // The size as last read: the viewport reads the canvas again only after it was resized.
+    const draw = (frame = viewport.frame()) => {
       if (!renderer || !frameRef.current) return false
-      const frame = viewport.measure()
       resizeViewportCanvas(canvas, frame)
       try { renderer.draw(frameRef.current, canvas.width, canvas.height, frame.pixelRatio); return true }
       catch { renderer.dispose(); renderer = null; report(true); return false }
@@ -69,7 +69,7 @@ export function CatalogPointCanvas({ records, positions, viewRadiusAU, opacity =
       renderer?.dispose(); renderer = null
       report(true)
     }
-    const viewport = mountViewport(canvas, { render: draw, pixelRatio: () => Math.min(window.devicePixelRatio, 2) })
+    const viewport = mountViewport(canvas, { render: frame => { draw(frame) }, pixelRatio: () => Math.min(window.devicePixelRatio, 2) })
     const stopObservingContext = observeContextLoss(canvas, { lost: onLost, restored: initialize })
     retryRef.current = initialize
     drawRef.current = draw

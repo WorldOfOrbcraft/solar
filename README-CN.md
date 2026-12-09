@@ -309,6 +309,8 @@ scripts/               数据集与构建工具
 | `npm run perf:reproducible` | 构建两次，`dist/` 中任一文件不同即失败。 |
 | `npm run perf:compare` | 从 `docs/benchmarks/perf-20261208-orbcraft0140/` 输出 orbcraft 0.14.0 这一轮优化前后的对比表。 |
 | `npm run perf:screens -- --before <dist>` | 同时启动两个构建，对 17 个固定视图逐像素比较元素截图并比较标记；有任何差异即失败。 |
+| `npm run perf:canvases -- --before <dist>` | 同时启动两个构建，逐像素比较观测台（固定历元的 2D 与 3D）、轨道根数空间、Gaia 与星表画布，并在两个构建上核对窗口缩放、手机横竖屏切换、检查器开合、宿主隐藏后再显示、离开路由再回来之后每块画布的位图是否跟上它的尺寸。 |
+| `npm run perf:playback -- --view 2d --profile mobile` | 观测台播放时每秒的脚本时间、脚本强制的布局和帧间隔（`--scenario catalog-stream`：星表扩展快照流式载入时）。 |
 | `npm run perf:profile -- --path '/?page=about'` | 一次页面加载中各脚本、各函数的 CPU 自耗时（默认移动端配置）。 |
 | `npm run data:solar-world` / `check:solar-world` | 导出内容包、CSV 下载与清单 / 校验其为最新。 |
 | `npm run content:apply` | 由审定批次（草稿、核对结果与 lead 决定）重建 `scripts/lib/solar-content.json`。 |

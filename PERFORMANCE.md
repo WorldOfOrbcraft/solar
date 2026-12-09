@@ -9,6 +9,145 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.14.3 pass, 2026-12-09
+
+Fifth pass, after upgrading to orbcraft 0.14.3. "Before" is `2320cd3` (0.14.2); "0.14.3" is
+`78cceb0`, the library alone; "after" is `2006d7c` and the documentation commit after it.
+Page figures are medians of three separate `perf:pages` runs measured alternately; every
+figure questioned below and every playback figure is the median of six alternating runs.
+Raw outputs and the focused runs: [docs/benchmarks/perf-20261209-orbcraft0143](docs/benchmarks/perf-20261209-orbcraft0143/);
+`npm run perf:compare` prints these tables.
+
+**What changed.** No number, date or source changed; `packs/solar.json` and its chunks are
+byte for byte the same. `perf:screens` finds all 17 views identical, `check:interactions`
+passes 39 of 39 checks, and `npm run perf:canvases` finds the deck (2D and 3D at a fixed
+epoch), element-space, Gaia and catalog canvases unchanged apart from SwiftShader's
+one-level noise, which the same build also shows against itself.
+
+- **orbcraft 0.14.3.** Only two chunks changed: `viewport` (1,394 → 1,570 bytes, its
+  `ResizeObserver`) and `solarPack` (54,669 → 54,819, `localeNumber`'s decimals). The first
+  screen is still 4 requests, its script the same 476,622 bytes (141.9 → 142.0 KiB brotli,
+  hashes only). `mountViewport` no longer reads its host in every frame. That alone took the
+  layouts forced while the 3D deck plays from 6.9 a second to 0 on desktop, and from 8.6 a
+  second and 11.5 ms a second to 0 at 4× CPU.
+- **Size reads in Solar's own draws.** `CatalogPointCanvas` and `CatalogStreamCanvas` drew at
+  `viewport.measure()`, which reads the canvas every time; they now draw at `viewport.frame()`,
+  the size as last read. A canvas capture still measures. The 2D deck drew with
+  `viewport.flush()` after every clock snapshot (about 9 a second while playing) and in its
+  continuous loop; the first is now a draw at `frame()`, still at once so that every upload
+  reaches the GPU before the next geometry reuses it, and the loop calls `invalidate()`.
+  Layouts forced while the 2D deck plays: 9.0 → 0 a second on desktop (2.46 → 0 ms), 8.7 → 0
+  at 4× CPU (10.8 → 0 ms); while the catalog streams, 0.4 → 0. Frames per second and frame
+  p95 are unchanged everywhere. `GaiaPlot` still reads `clientWidth` in its draw, which runs
+  once per batch of stars and not per frame. The viewport's size is the fractional border box,
+  `clientWidth` an integer, so the swap could change the plot's backing store by a pixel; it
+  was not made.
+- **Following the box.** `npm run perf:canvases` resizes the window, opens and closes the
+  inspector, hides and shows each canvas's host, leaves and re-enters the route and turns a
+  phone. In 0.14.2, 0.14.3 and after, every canvas's bitmap follows its box.
+- **Not applicable.** `viewGeometry` and the region culling corrections: no Solar canvas
+  draws through a d3 projection or `planeFrameProjection`. `sendCached`: there is no server.
+  `localeNumber`: the one `Intl.NumberFormat` rounds to six significant digits, and no
+  number formatting shows in the first-screen profiles. The legs split: only the timeline
+  imports `portalEndpoints`, and its chunk is unchanged.
+
+**Budgets.** The bundle budgets already sit 1.3–1.9% above this build and stay. A new
+optional check, `node scripts/perf/check.mjs --playback <file>`, fails when a recorded
+`perf:playback` run forces more than 0.5 layouts a second (36 of 36 runs force none).
+
+#### Playback and streaming (medians of six alternating runs)
+
+| Scenario | Script ms/s before → 0.14.3 → after | Forced layouts /s | Forced layout ms/s |
+| --- | --- | --- | --- |
+| deck 3D desktop | 131.7 → 92.1 → 97.4 | 6.9 → 0 → 0 | 1.71 → 0 → 0 |
+| deck 2D desktop | 45.4 → 44.3 → 42.0 | 9.0 → 9.1 → 0 | 2.46 → 2.46 → 0 |
+| deck 3D mobile | 381.8 → 365.2 → 363.3 | 8.6 → 0 → 0 | 11.48 → 0 → 0 |
+| deck 2D mobile | 209.9 → 196.0 → 182.0 | 8.7 → 8.5 → 0 | 10.85 → 10.11 → 0 |
+| catalog stream desktop | 4.5 → 5.2 → 5.5 | 0.4 → 0.4 → 0 | 0.17 → 0.17 → 0 |
+| catalog stream mobile | 26.4 → 26.7 → 26.0 | 0.4 → 0.2 → 0 | 1.48 → 0.72 → 0 |
+
+The 3D desktop script figure before is bimodal (83–281 ms/s), so the drop from 131.7 is not
+all the library's; the other script differences are within run-to-run spread.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 184 | 184 | +0.0% |
+| Total raw (KiB) | 12537.9 | 12538.2 | +0.0% |
+| Total gzip (KiB) | 5125.9 | 5126.0 | +0.0% |
+| Total brotli (KiB) | 4694.9 | 4695.2 | +0.0% |
+| JS files | 97 | 97 | +0.0% |
+| JS brotli (KiB) | 1125.1 | 1125.4 | +0.0% |
+| CSS brotli (KiB) | 14.2 | 14.2 | +0.0% |
+| First-screen requests | 4 | 4 | +0.0% |
+| First-screen raw (KiB) | 544.4 | 544.4 | +0.0% |
+| First-screen gzip (KiB) | 170.9 | 170.9 | +0.0% |
+| First-screen brotli (KiB) | 141.9 | 142.0 | +0.1% |
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 213 | 221 | +3.8% |
+| artifacts prepare | 107 | 113 | +5.6% |
+| tsc -b | 73 | 71 | -2.7% |
+| vite build | 605 | 603 | -0.3% |
+| artifacts finalize-hosted | 219 | 226 | +3.2% |
+| total | 1217 | 1234 | +1.4% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 636 → 628 (-1.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 40 → 40 (+0.0%) | 408 → 408 (+0.2%) | 19 → 19 (+0.0%) | 12.8 → 12.8 (+0.0%) | — → — |
+| deck-3d | 976 → 840 (-13.9%) | 0.00 → 0.00 | 488 → 386 (-20.9%) | 60 → 60 (+0.0%) | 606 → 606 (+0.1%) | 20 → 20 (+0.0%) | 15.3 → 15.3 (+0.0%) | 33/33/50 → 33/33/50 |
+| timeline | 1176 → 1132 (-3.7%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 310 → 310 (-0.1%) | 6 → 6 (+0.0%) | 9.4 → 9.6 (+2.1%) | 17/17/17 → 17/17/33 |
+| catalog | 500 → 676 (+35.2%) | 0.04 → 0.00 | 241 → 225 (-6.6%) | 25 → 25 (+0.0%) | 1354 → 1354 (-0.0%) | 7 → 7 (+0.0%) | 14.5 → 14.4 (-0.7%) | — → — |
+| elements | 768 → 1328 (+72.9%) | 0.00 → 0.00 | 164 → 487 (+197.0%) | 54 → 54 (+0.0%) | 1876 → 1876 (-0.0%) | 23 → 23 (+0.0%) | 14.3 → 16.0 (+11.9%) | — → — |
+| events | 488 → 516 (+5.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 541 → 541 (-0.1%) | 19 → 19 (+0.0%) | 8.9 → 9.6 (+7.9%) | — → — |
+| mission | 536 → 536 (+0.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 46 → 46 (+0.0%) | 552 → 551 (-0.1%) | 19 → 19 (+0.0%) | 10.0 → 10.0 (+0.0%) | — → — |
+| stories | 632 → 676 (+7.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 205 → 204 (-0.1%) | 3 → 3 (+0.0%) | 5.2 → 5.2 (+0.0%) | — → — |
+| about | 544 → 600 (+10.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 51 → 51 (+0.0%) | 343 → 343 (-0.1%) | 4 → 4 (+0.0%) | 10.3 → 10.2 (-1.0%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 916 → 868 (-5.2%) | 0.00 → 0.00 | 0 → 119 (new) | 40 → 40 (+0.0%) | 358 → 360 (+0.6%) | 19 → 19 (+0.0%) | 10.7 → 11.8 (+10.3%) | — → — |
+| deck-3d | 1996 → 1868 (-6.4%) | 0.00 → 0.00 | 175 → 166 (-5.1%) | 60 → 60 (+0.0%) | 556 → 558 (+0.3%) | 35 → 35 (+0.0%) | 20.6 → 19.1 (-7.3%) | 17/33/467 → 17/33/683 |
+| timeline | 1060 → 1072 (+1.1%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 310 → 310 (-0.1%) | 6 → 6 (+0.0%) | 9.8 → 9.9 (+1.0%) | 17/17/17 → 17/17/17 |
+| catalog | 1708 → 1744 (+2.1%) | 0.02 → 0.02 | 15 → 69 (+360.0%) | 26 → 26 (+0.0%) | 1320 → 1320 (-0.0%) | 7 → 7 (+0.0%) | 12.9 → 13.5 (+4.7%) | — → — |
+| elements | 1756 → 1912 (+8.9%) | 0.00 → 0.00 | 144 → 265 (+84.0%) | 55 → 55 (+0.0%) | 1869 → 1871 (+0.1%) | 23 → 23 (+0.0%) | 16.1 → 16.1 (+0.0%) | — → — |
+| events | 1428 → 1384 (-3.1%) | 0.00 → 0.00 | 0 → 76 (new) | 43 → 43 (+0.0%) | 531 → 531 (-0.1%) | 19 → 19 (+0.0%) | 9.7 → 9.7 (+0.0%) | — → — |
+| mission | 1548 → 1576 (+1.8%) | 0.01 → 0.01 | 4 → 9 (+125.0%) | 46 → 46 (+0.0%) | 540 → 539 (-0.1%) | 19 → 19 (+0.0%) | 10.8 → 10.7 (-0.9%) | — → — |
+| stories | 1148 → 1156 (+0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 205 → 204 (-0.1%) | 3 → 3 (+0.0%) | 5.2 → 5.1 (-1.9%) | — → — |
+| about | 1148 → 1140 (-0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 35 → 35 (+0.0%) | 335 → 334 (-0.1%) | 4 → 4 (+0.0%) | 7.9 → 8.4 (+6.3%) | — → — |
+
+**Reading the regressions.** Each was measured six more times alternately (`focused-runs.md`);
+all are noise of figures that were bimodal before:
+
+- **Desktop elements TBT (164 → 487 ms) and LCP.** 522.5 vs 508.5 ms; LCP 1310 vs 1280 ms.
+- **Desktop catalog LCP (500 → 676 ms).** 674 vs 682 ms; both builds give about 510 or about
+  680 ms.
+- **Mobile deck TBT (0 → 119 ms).** 109.5 vs 105 ms.
+- **Mobile catalog TBT (15 → 69 ms), elements TBT (144 → 265 ms) and events TBT (0 → 76 ms).**
+  78 vs 75.5, 213 vs 195.5 and 70.5 vs 31.5 ms.
+- **Build steps (+1.4%).** Per-step medians of three alternating runs within 8 ms.
+
+**Remaining limits.**
+
+- **Mobile deck-3d TBT** is 226.5 ms before and 202.5 after (six runs each). Its long tasks
+  hold no layout that script forces beyond the viewport's first read (under a millisecond).
+  They do hold the browser's own layout: 268–303 ms over seven layouts in the first 6 s at 4×
+  CPU. In some runs the Explorer's mount reads `container.clientWidth` before the page is laid
+  out, which pulls the first full layout of the Explorer (93–105 ms) into that task. The
+  layout is moved, not added; deferring the read to the viewport would change when the
+  camera's first aspect is set, so it was not done in this pass.
+- **Desktop deck-3d TBT** under SwiftShader (386 vs 414 ms, six runs) and **mobile catalog
+  LCP** (1620 vs 1634 ms) have not regressed; both remain bound as recorded in the 0.14.2 pass.
+- All runs are on one shared Windows desktop; they are not field data.
+
 ## orbcraft 0.14.2 pass, 2026-12-09
 
 Fourth pass, after upgrading to orbcraft 0.14.2. "Before" is `35be097` (0.14.1); "after" is

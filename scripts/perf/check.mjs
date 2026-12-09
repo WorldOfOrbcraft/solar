@@ -1,7 +1,9 @@
 // Performance budget gate: measures the built dist/ with scripts/perf/bundle.mjs and
 // fails when any budget is exceeded. Optional --pages <file> also checks page metrics
-// recorded by scripts/perf/pages.mjs.
+// recorded by scripts/perf/pages.mjs, and --playback <file> the layouts forced while the deck
+// plays as recorded by scripts/perf/playback.mjs (one JSON object a line, or its --out file).
 // Usage: node scripts/perf/check.mjs [--dist dist] [--pages docs/benchmarks/…/after-pages.json]
+//   [--playback docs/benchmarks/…/playback.jsonl]
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -9,8 +11,9 @@ import { brotliCompressSync, constants } from 'node:zlib'
 import { join } from 'node:path'
 
 const KiB = 1024
-// Budgets sit a few percent above the measured build of the orbcraft 0.14.2 pass
-// (2026-12-09) so that a real regression fails while routine content edits do not.
+// Budgets sit a few percent above the measured build of the orbcraft 0.14.3 pass
+// (2026-12-09: first screen 142.0, entry 127.6, all JS 1125.5 and largest chunk 537.5 KiB) so
+// that a real regression fails while routine content edits do not.
 export const BUDGETS = {
   firstScreenRequests: 5,
   firstScreenBrotli: 144 * KiB,
@@ -26,10 +29,15 @@ export const PAGE_BUDGETS = {
   // Desktop deck-3d TBT is bimodal under SwiftShader on the reference machine: about 370 ms or
   // about 810 ms depending on whether WebGL setup splits into a fourth long task, in the
   // 0.14.0 build and in this one alike (medians of three runs: 370 before, 816 after). Whether
-  // to keep 900 ms is the owner's decision; the 0.14.2 pass measured 386 and 448 ms (SwiftShader).
+  // to keep 900 ms is the owner's decision; the 0.14.2 pass measured 386 and 448 ms, the 0.14.3
+  // pass 488 and 386 ms (medians of three runs), 386 and 414 ms over six (SwiftShader).
   desktop: { lcp: 1600, cls: 0.1, tbt: 900 },
   mobile: { lcp: 2400, cls: 0.1, tbt: 300 },
 }
+
+// Since the orbcraft 0.14.3 pass no canvas reads its host's size while the deck plays or the
+// catalog streams: a frame forcing a layout again fails (0 in 36 runs of each after the pass).
+export const PLAYBACK_BUDGETS = { forcedLayoutsPerSecond: 0.5 }
 
 const arg = (name, fallback) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback }
 const dist = arg('--dist', 'dist')
@@ -62,6 +70,16 @@ try {
         const value = row.median?.[metric] ?? row[metric]
         if (typeof value === 'number') rows.push({ name: `${row.route}/${row.profile} ${metric}`, measured: value, budget: budget[metric], ok: value <= budget[metric] })
       }
+    }
+  }
+  const playback = arg('--playback')
+  if (playback) {
+    const text = readFileSync(playback, 'utf8').trim()
+    // A playback.mjs --out file holds one object with results; a series holds one object a line.
+    const entries = text.startsWith('{"round"') ? text.split(/\r?\n/).map(line => JSON.parse(line)) : JSON.parse(text).results.map(result => ({ result }))
+    for (const entry of entries.filter(item => !item.variant || item.variant === 'after')) {
+      const value = entry.result.forcedLayoutsPerSecond
+      rows.push({ name: `${entry.scenario ?? 'playback'} ${entry.view ?? ''} ${entry.profile ?? ''} forced layouts/s`.replace(/\s+/g, ' '), measured: value, budget: PLAYBACK_BUDGETS.forcedLayoutsPerSecond, ok: value <= PLAYBACK_BUDGETS.forcedLayoutsPerSecond })
     }
   }
   const format = (name, value) => /Brotli|Raw/.test(name) ? `${(value / KiB).toFixed(1)} KiB` : String(Math.round(value * 1000) / 1000)

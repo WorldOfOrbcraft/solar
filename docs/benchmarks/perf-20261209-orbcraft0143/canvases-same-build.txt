@@ -1,0 +1,6 @@
+# perf:canvases, the 0.14.3 build (78cceb0) against itself: SwiftShader's noise floor (the run stopped at the Mission Lab view, since removed)
+same deck-2d    canvas 0 pixels 0 (identical bytes)
+DIFF deck-3d    canvas 0 pixels 12 (max 1/255) (1030×792)
+same elements   canvas 0 pixels 0 (identical bytes)
+same elements   canvas 1 pixels 0 (identical bytes)
+same about      canvas 0 pixels 0 (identical bytes)

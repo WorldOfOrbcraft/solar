@@ -4,6 +4,17 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-09 — orbcraft 0.14.3 and no layout forced while the deck plays
+
+- Library: orbcraft 0.14.3 (vendored tarball). The first screen is unchanged (4 requests,
+  142.0 KiB brotli); only the `viewport` and `solarPack` chunks changed.
+- The catalog canvases and the 2D deck draw at the size the viewport last read, and the 2D
+  deck's continuous loop invalidates instead of flushing. With the library's own change, no
+  layout is forced while the deck plays or the catalog streams (2D mobile: 8.7 a second and
+  10.8 ms to 0; 3D mobile: 8.6 and 11.5 ms to 0). Pictures and canvas sizes are unchanged.
+- New measurement scripts: `npm run perf:playback` and `npm run perf:canvases`; the budget
+  check takes `--playback`. The tables are in PERFORMANCE.md.
+
 ### 2026-12-09 — orbcraft 0.14.2, phrase search and 3D programs linked off the main thread
 
 - Library: orbcraft 0.14.2 (vendored tarball). The first screen is unchanged (4 requests,

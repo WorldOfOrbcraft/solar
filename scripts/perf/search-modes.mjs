@@ -1,8 +1,9 @@
-// Phrase mode (the default) against word mode on representative queries: for each query, the
+// Phrase mode against word mode (the default since 2026-12-10) on representative queries: for each query, the
 // entries a reader would be looking for, and where each mode ranks the first of them in its 12
 // results (0 when none is listed). Then the time of each mode per keystroke, typing every query
 // one character at a time, and the time to build the index, the modes alternated over 20 rounds
-// (medians). The rule for changing the default: as good or better and not slower.
+// (medians). The default changed on 2026-12-10 on quality (76 of 76 against 57) with a keystroke
+// still far below a millisecond.
 // Usage: node scripts/perf/search-modes.mjs [--out file.json] [--data-origin https://solar-atlas-data.vercel.app]
 import { createServer } from 'vite'
 import { readFileSync, writeFileSync } from 'node:fs'

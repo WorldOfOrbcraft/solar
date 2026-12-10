@@ -1,0 +1,1760 @@
+{
+ "queries": [
+  {
+   "language": "en",
+   "query": "mars",
+   "expected": [
+    "body:mars"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 12,
+    "top3": [
+     "story:retrograde-mars",
+     "body:mars",
+     "body:naif:401"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 12,
+    "top3": [
+     "body:mars",
+     "event:pathfinder-mars",
+     "event:mgs-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "titan",
+   "expected": [
+    "body:titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 7,
+    "top3": [
+     "body:titan",
+     "body:naif:703",
+     "event:huygens-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 7,
+    "top3": [
+     "body:titan",
+     "body:naif:703",
+     "event:huygens-titan"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "ceres",
+   "expected": [
+    "body:ceres"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:ceres",
+     "event:ceres-discovery",
+     "event:dawn-ceres"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:ceres",
+     "event:ceres-discovery",
+     "event:dawn-ceres"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "io",
+   "expected": [
+    "body:io"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 12,
+    "top3": [
+     "route:home",
+     "route:explorer",
+     "route:catalog"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 12,
+    "top3": [
+     "body:io",
+     "body:naif:524",
+     "event:galilei-io"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "ganymede",
+   "expected": [
+    "body:ganymede"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "body:ganymede",
+     "event:galilei-ganymede"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "body:ganymede",
+     "event:galilei-ganymede"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "Ganymède",
+   "expected": [
+    "body:ganymede"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "body:ganymede",
+     "event:galilei-ganymede"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "europa",
+   "expected": [
+    "body:europa"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "body:europa",
+     "body:asteroid:52",
+     "event:europa-clipper-launch"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "body:europa",
+     "body:asteroid:52",
+     "event:europa-clipper-launch"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "olympus mons",
+   "expected": [
+    "feature:olympus-mons"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "olympus",
+   "expected": [
+    "feature:olympus-mons"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "valles marineris",
+   "expected": [
+    "feature:valles-marineris"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:valles-marineris"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:valles-marineris"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "kraken mare",
+   "expected": [
+    "feature:kraken-mare-titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:kraken-mare-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:kraken-mare-titan"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "apollo 11",
+   "expected": [
+    "event:apollo-launch"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:apollo-launch",
+     "event:apollo-landing"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "event:apollo-launch",
+     "event:apollo12-moon",
+     "event:apollo17-moon"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "cassini saturn",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-saturn-atmosphere"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "saturn cassini",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:cassini-saturn"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-saturn-atmosphere"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "cassini",
+   "expected": [
+    "event:cassini-saturn",
+    "event:cassini-launch"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "event:cassini-saturn",
+     "event:huygens-titan",
+     "event:cassini-launch"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-launch",
+     "event:cassini-phoebe"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "huygens titan",
+   "expected": [
+    "event:huygens-titan"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:huygens-titan",
+     "event:discovery-titan"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "titan huygens",
+   "expected": [
+    "event:huygens-titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:huygens-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:huygens-titan",
+     "event:discovery-titan"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "curiosity",
+   "expected": [
+    "event:curiosity-mars"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:curiosity-mars"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:curiosity-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "mars rover",
+   "expected": [
+    "event:curiosity-mars",
+    "event:perseverance-mars"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 3,
+    "results": 5,
+    "top3": [
+     "event:spirit-mars",
+     "event:opportunity-mars",
+     "event:curiosity-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "rover mars",
+   "expected": [
+    "event:curiosity-mars",
+    "event:perseverance-mars"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 3,
+    "results": 5,
+    "top3": [
+     "event:spirit-mars",
+     "event:opportunity-mars",
+     "event:curiosity-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "perseverance",
+   "expected": [
+    "event:perseverance-mars"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:perseverance-mars"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:perseverance-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "voyager 2 neptune",
+   "expected": [
+    "event:voyager2-neptune"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:voyager2-neptune"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "neptune voyager",
+   "expected": [
+    "event:voyager2-neptune"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:voyager2-neptune"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:voyager2-neptune"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "new horizons pluto",
+   "expected": [
+    "event:new-horizons-pluto"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:new-horizons-pluto"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "pluto new horizons",
+   "expected": [
+    "event:new-horizons-pluto"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:new-horizons-pluto"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:new-horizons-pluto"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "halley",
+   "expected": [
+    "event:giotto-halley"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:giotto-halley"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:giotto-halley"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "philae",
+   "expected": [
+    "event:philae-67p"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:philae-67p"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:philae-67p"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "67p",
+   "expected": [
+    "event:philae-67p"
+   ],
+   "phrase": {
+    "rank": 3,
+    "results": 4,
+    "top3": [
+     "body:67p",
+     "event:rosetta-67p-arrival",
+     "event:philae-67p"
+    ]
+   },
+   "words": {
+    "rank": 3,
+    "results": 4,
+    "top3": [
+     "body:67p",
+     "event:rosetta-67p-arrival",
+     "event:philae-67p"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "bennu",
+   "expected": [
+    "catalog:asteroid:mpc:A1955"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "catalog:asteroid:mpc:A1955",
+     "event:osiris-rex-bennu-arrival",
+     "event:osiris-rex-bennu-sample"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "catalog:asteroid:mpc:A1955",
+     "event:osiris-rex-bennu-arrival",
+     "event:osiris-rex-bennu-sample"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "ryugu",
+   "expected": [
+    "body:asteroid:162173",
+    "catalog:asteroid:mpc:G2173"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:asteroid:162173",
+     "catalog:asteroid:mpc:G2173",
+     "event:hayabusa2-ryugu"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:asteroid:162173",
+     "catalog:asteroid:mpc:G2173",
+     "event:hayabusa2-ryugu"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "vesta",
+   "expected": [
+    "catalog:asteroid:mpc:00004"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 3,
+    "top3": [
+     "body:asteroid:4",
+     "catalog:asteroid:mpc:00004",
+     "event:dawn-vesta"
+    ]
+   },
+   "words": {
+    "rank": 2,
+    "results": 3,
+    "top3": [
+     "body:asteroid:4",
+     "catalog:asteroid:mpc:00004",
+     "event:dawn-vesta"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "apophis",
+   "expected": [
+    "catalog:asteroid:mpc:99942"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 2,
+    "top3": [
+     "body:asteroid:99942",
+     "catalog:asteroid:mpc:99942"
+    ]
+   },
+   "words": {
+    "rank": 2,
+    "results": 2,
+    "top3": [
+     "body:asteroid:99942",
+     "catalog:asteroid:mpc:99942"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "retrograde",
+   "expected": [
+    "story:retrograde-mars"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:retrograde-mars"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:retrograde-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "mars retrograde",
+   "expected": [
+    "story:retrograde-mars"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:retrograde-mars"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "kirkwood",
+   "expected": [
+    "story:kirkwood-gaps"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:kirkwood-gaps"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:kirkwood-gaps"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "trojans",
+   "expected": [
+    "story:trojans"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "resonance pluto",
+   "expected": [
+    "story:pluto-resonance"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:pluto-resonance"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:pluto-resonance"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "gravity assist",
+   "expected": [
+    "term:voyagers:Gravity assist"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "term:voyagers:Gravity assist"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "term:voyagers:Gravity assist"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "timeline",
+   "expected": [
+    "route:timeline"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "route:timeline"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "route:timeline"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "compare",
+   "expected": [
+    "route:compare"
+   ],
+   "phrase": {
+    "rank": 3,
+    "results": 4,
+    "top3": [
+     "route:elements",
+     "route:mission",
+     "route:compare"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "route:compare",
+     "route:elements",
+     "route:mission"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "data",
+   "expected": [
+    "route:data"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 2,
+    "top3": [
+     "route:about",
+     "route:data"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "route:data",
+     "route:about"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "mission",
+   "expected": [
+    "route:mission"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 9,
+    "top3": [
+     "route:home",
+     "route:mission",
+     "route:timeline"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 9,
+    "top3": [
+     "route:mission",
+     "event:magellan-end",
+     "event:galileo-end"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "galileo io",
+   "expected": [
+    "event:galilei-io"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:galilei-io",
+     "event:galileo-end"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "dawn ceres",
+   "expected": [
+    "event:dawn-ceres"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:dawn-ceres",
+     "event:dawn-end"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "osiris rex",
+   "expected": [
+    "event:osiris-rex-bennu-arrival",
+    "event:osiris-rex-bennu-sample"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 3,
+    "top3": [
+     "event:osiris-rex-bennu-arrival",
+     "event:osiris-rex-bennu-sample",
+     "event:osiris-rex-sample-return"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "osiris-rex",
+   "expected": [
+    "event:osiris-rex-bennu-arrival",
+    "event:osiris-rex-bennu-sample"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 3,
+    "top3": [
+     "event:osiris-rex-bennu-arrival",
+     "event:osiris-rex-bennu-sample",
+     "event:osiris-rex-sample-return"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 3,
+    "top3": [
+     "event:osiris-rex-bennu-arrival",
+     "event:osiris-rex-bennu-sample",
+     "event:osiris-rex-sample-return"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "jupiter moon",
+   "expected": [
+    "body:io",
+    "body:europa",
+    "body:ganymede"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 12,
+    "top3": [
+     "body:io",
+     "body:europa",
+     "body:ganymede"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "near earth",
+   "expected": [
+    "story:neo-types"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:neo-types"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "l4",
+   "expected": [
+    "story:trojans"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   }
+  },
+  {
+   "language": "en",
+   "query": "1977",
+   "expected": [
+    "event:voyager2-launch"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:voyager2-launch",
+     "event:voyager1-launch"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:voyager2-launch",
+     "event:voyager1-launch"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "火星",
+   "expected": [
+    "body:mars"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 12,
+    "top3": [
+     "story:retrograde-mars",
+     "body:mars",
+     "body:naif:401"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 12,
+    "top3": [
+     "body:mars",
+     "body:naif:401",
+     "body:naif:402"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "土卫六",
+   "expected": [
+    "body:titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 6,
+    "top3": [
+     "body:titan",
+     "event:huygens-titan",
+     "event:discovery-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 6,
+    "top3": [
+     "body:titan",
+     "event:huygens-titan",
+     "event:discovery-titan"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "谷神星",
+   "expected": [
+    "body:ceres"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:ceres",
+     "event:ceres-discovery",
+     "event:dawn-ceres"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "body:ceres",
+     "event:ceres-discovery",
+     "event:dawn-ceres"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "木卫三",
+   "expected": [
+    "body:ganymede"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "body:ganymede",
+     "event:galilei-ganymede"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "body:ganymede",
+     "event:galilei-ganymede"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "奥林波斯山",
+   "expected": [
+    "feature:olympus-mons"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "水手峡谷",
+   "expected": [
+    "feature:valles-marineris"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:valles-marineris"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:valles-marineris"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "克拉肯海",
+   "expected": [
+    "feature:kraken-mare-titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:kraken-mare-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:kraken-mare-titan"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "阿波罗",
+   "expected": [
+    "event:apollo-launch"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 9,
+    "top3": [
+     "story:neo-types",
+     "event:apollo-launch",
+     "event:apollo-landing"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 9,
+    "top3": [
+     "event:apollo-launch",
+     "event:apollo8-moon",
+     "event:apollo12-moon"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "阿波罗 11",
+   "expected": [
+    "event:apollo-launch"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:apollo-launch",
+     "event:apollo-landing"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 4,
+    "top3": [
+     "event:apollo-launch",
+     "event:apollo12-moon",
+     "event:apollo17-moon"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "卡西尼",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "event:cassini-saturn",
+     "event:huygens-titan",
+     "event:cassini-launch"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 5,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-launch",
+     "event:cassini-phoebe"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "卡西尼 土星",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 3,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-saturn-atmosphere",
+     "event:cassini-phoebe"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "土星 卡西尼",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 3,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-saturn-atmosphere",
+     "event:cassini-phoebe"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "惠更斯",
+   "expected": [
+    "event:huygens-titan"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 6,
+    "top3": [
+     "event:cassini-saturn",
+     "event:huygens-titan",
+     "event:cassini-launch"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 6,
+    "top3": [
+     "event:huygens-titan",
+     "event:discovery-titan",
+     "event:cassini-saturn"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "好奇号",
+   "expected": [
+    "event:curiosity-mars"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:curiosity-mars"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:curiosity-mars"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "火星 着陆",
+   "expected": [
+    "event:curiosity-mars",
+    "event:perseverance-mars"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 7,
+    "results": 10,
+    "top3": [
+     "event:pathfinder-mars",
+     "event:viking1-mars",
+     "event:viking2-mars"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "哈雷",
+   "expected": [
+    "event:giotto-halley"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:giotto-halley"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:giotto-halley"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "菲莱",
+   "expected": [
+    "event:philae-67p"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:philae-67p"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:philae-67p"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "逆行",
+   "expected": [
+    "story:retrograde-mars"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:retrograde-mars"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:retrograde-mars"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "柯克伍德",
+   "expected": [
+    "story:kirkwood-gaps"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:kirkwood-gaps"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:kirkwood-gaps"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "特洛伊",
+   "expected": [
+    "story:trojans"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "story:trojans"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "共振",
+   "expected": [
+    "story:pluto-resonance",
+    "story:kirkwood-gaps"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 7,
+    "top3": [
+     "route:elements",
+     "story:kirkwood-gaps",
+     "story:pluto-resonance"
+    ]
+   },
+   "words": {
+    "rank": 2,
+    "results": 7,
+    "top3": [
+     "term:pluto-resonance:Resonant angle",
+     "story:pluto-resonance",
+     "term:kirkwood-gaps:Mean-motion resonance"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "伽利略 木卫一",
+   "expected": [
+    "event:galilei-io"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "event:galilei-io"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "mars",
+   "expected": [
+    "body:mars"
+   ],
+   "phrase": {
+    "rank": 2,
+    "results": 12,
+    "top3": [
+     "story:retrograde-mars",
+     "body:mars",
+     "body:naif:401"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 12,
+    "top3": [
+     "body:mars",
+     "event:mars-express-mars",
+     "story:retrograde-mars"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "titan",
+   "expected": [
+    "body:titan"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 7,
+    "top3": [
+     "body:titan",
+     "body:naif:703",
+     "event:huygens-titan"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 7,
+    "top3": [
+     "body:titan",
+     "body:naif:703",
+     "event:huygens-titan"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "cassini saturn",
+   "expected": [
+    "event:cassini-saturn"
+   ],
+   "phrase": {
+    "rank": 0,
+    "results": 0,
+    "top3": []
+   },
+   "words": {
+    "rank": 1,
+    "results": 2,
+    "top3": [
+     "event:cassini-saturn",
+     "event:cassini-saturn-atmosphere"
+    ]
+   }
+  },
+  {
+   "language": "zh",
+   "query": "olympus mons",
+   "expected": [
+    "feature:olympus-mons"
+   ],
+   "phrase": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   },
+   "words": {
+    "rank": 1,
+    "results": 1,
+    "top3": [
+     "feature:olympus-mons"
+    ]
+   }
+  }
+ ],
+ "quality": {
+  "en": {
+   "queries": 50,
+   "phrase": {
+    "first": 29,
+    "top3": 36,
+    "top12": 36
+   },
+   "words": {
+    "first": 45,
+    "top3": 50,
+    "top12": 50
+   }
+  },
+  "zh": {
+   "queries": 26,
+   "phrase": {
+    "first": 16,
+    "top3": 21,
+    "top12": 21
+   },
+   "words": {
+    "first": 24,
+    "top3": 25,
+    "top12": 26
+   }
+  }
+ },
+ "timing": {
+  "en": {
+   "keystrokes": 463,
+   "phraseBuildMs": 0.4675999999999476,
+   "phraseMsPerKeystroke": 0.08380358531317486,
+   "phrasePerKeystrokeRange": [
+    0.07733948164146867,
+    0.09316643628509719
+   ],
+   "wordsBuildMs": 0.5058500000004642,
+   "wordsMsPerKeystroke": 0.11265192224622038,
+   "wordsPerKeystrokeRange": [
+    0.10667572354211717,
+    0.12352591792656571
+   ]
+  },
+  "zh": {
+   "keystrokes": 116,
+   "phraseBuildMs": 0.5355000000017753,
+   "phraseMsPerKeystroke": 0.058701896551723746,
+   "phrasePerKeystrokeRange": [
+    0.042558965517240845,
+    0.07794086206896313
+   ],
+   "wordsBuildMs": 0.5864499999988766,
+   "wordsMsPerKeystroke": 0.06747172413792966,
+   "wordsPerKeystrokeRange": [
+    0.05421448275862123,
+    0.08884896551724147
+   ]
+  }
+ }
+}

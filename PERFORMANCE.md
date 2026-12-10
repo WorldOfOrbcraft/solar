@@ -9,6 +9,57 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## Word search by default, 2026-12-10
+
+The coordinator overruled the "not slower" half of the rule below: word mode lists the entry a
+reader is looking for in 76 of 76 representative queries against 57, and first in 69 against 45,
+for a few hundredths of a millisecond a keystroke, far below anything a reader can notice. Word
+mode is now the default. Raw outputs are in
+[docs/benchmarks/perf-20261210-word-default](docs/benchmarks/perf-20261210-word-default/).
+
+- **Switching.** `localStorage['solar-atlas-search'] = 'phrase'` keeps the phrase search (every
+  hit in entry order); `'words'`, the former opt-in, still selects word mode; anything else or
+  nothing is word mode. There is no URL parameter for the mode, before or after.
+- **The one worse query is fixed.** In Chinese, `titan` ranked the body second, after
+  `天王星卫星 NAIF 703 · Titania`, whose label starts a word with the query while Titan's label is
+  `土卫六`. A body's name in the other language now ranks like its label in word mode (an
+  `alias` field: `Titan` in Chinese, `土卫六` in English), except a name that starts with a number,
+  so that a designation such as `52872 Okyrhoe` does not outrank the moon NAIF 528 for `528`.
+  `perf:search-modes` changes in that query only (Titan first); on 6,217 queries drawn from every
+  entry's label, prefixes and terms, the first result changes in 45 (Chinese `Io`, `Europa`,
+  `Pluto`, `Makemake`, `Titan`, `Ear`; English `火星`, `木星`, `冥王星`: the body now comes first,
+  and in English fragments such as `521 ` the moon NAIF 521 before the asteroid 19521). Phrase
+  mode does not read the alias.
+
+  | 76 queries, expected entry | Phrase | Words before | Words now |
+  | --- | ---: | ---: | ---: |
+  | Listed in 12 (en / zh) | 36 / 21 | 50 / 26 | 50 / 26 |
+  | First (en / zh) | 29 / 16 | 45 / 23 | 45 / 24 |
+  | ms a keystroke, en (median of 20) | 0.084 | — | 0.113 |
+  | ms a keystroke, zh (median of 20) | 0.059 | — | 0.067 |
+
+  The keystroke times were taken with other sites' agents measuring on the machine (0.080 and
+  0.100 ms in the decision run below); the alias adds nothing measurable.
+- **Phone input latency.** `npm run perf:search-input` types nine queries a character at a time
+  into the palette on the phone profile with the CPU slowed 4x and reads every keystroke's
+  interaction duration from the Event Timing API (input delay, processing and the next paint, as
+  INP counts it; Chrome rounds it to 8 ms), the modes alternated over six rounds on one build:
+
+  | Phone, 4x CPU, ms | Words | Phrase |
+  | --- | ---: | ---: |
+  | English keystroke, median (range of round medians) | 64 (64–72) | 64 (64–64) |
+  | English p90 / max | 84 / 104 | 80 / 224 |
+  | Chinese keystroke, median (range) | 76 (72–80) | 72 (64–80) |
+  | Chinese p90 / max | 92 / 120 | 96 / 104 |
+  | keydown handler, median | 0.8 / 1.2 | 0.85 / 1.1 |
+
+  The difference is within one 8 ms step and the ranges overlap: no perceptible change.
+- **Checks.** `perf:search` (phrase mode identical to the former rule on 5,943 queries and every
+  hit in order on 5,965; word mode missing none of their hits), `npm run check` and
+  `check:interactions` pass; the interaction checks add two (46 in all): the default lists
+  `Cassini enters Saturn orbit` first for `cassini saturn`, and a stored `'phrase'` does not
+  find it.
+
 ## Owner's decisions, 2026-12-10
 
 Three items left to the owner in the 0.14.x passes, decided on 2026-12-10. "Before" is
@@ -23,7 +74,8 @@ alternates the builds run by run.
   share the machine (610 and 515 ms in the 0.14.4 pass with six other sites measuring), so a
   single run under load can exceed 700 ms. The budget is judged by alternating runs in a quiet
   period, not by one loaded run.
-- **Search: phrase mode stays the default.** `npm run perf:search-modes` puts 76
+- **Search: phrase mode stays the default** (superseded the same day: word mode is the default,
+  see above). `npm run perf:search-modes` puts 76
   representative queries (50 English, 26 Chinese: bodies, features, events, stories, routes,
   words in either order, an accented name) to both modes and checks whether the entries a
   reader is looking for are among the 12 results. Word mode is better: the expected entry is

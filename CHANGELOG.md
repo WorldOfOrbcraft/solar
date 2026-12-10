@@ -4,6 +4,21 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — word search by default
+
+- Global search matches every query word in any order and lists the best match first by
+  default: the expected entry is listed in 76 of 76 representative queries against 57 as a
+  phrase and first in 69 against 45 (`cassini saturn`, `mars rover`, `Ganymède`, `卡西尼 土星`
+  now find their entries). A keystroke costs a few hundredths of a millisecond more; on a phone
+  profile with the CPU slowed 4x the input latency is unchanged within Chrome's 8 ms step.
+  `localStorage['solar-atlas-search'] = 'phrase'` keeps the phrase search; `'words'` still
+  selects word mode.
+- In word mode a body's name in the other language ranks like its label, so `titan` lists Titan
+  first in Chinese (it came second, after Titania), as do `Io`, `Europa` or `Pluto`, and `火星`
+  lists Mars first in English. Names that start with a number are left out.
+- `npm run perf:search-input` measures search input latency on the phone profile;
+  `check:interactions` adds two search-mode checks (46 in all).
+
 ### 2026-12-10 — owner's decisions: about laboratories, search mode, desktop TBT budget
 
 - About: on desktop and tablet widths only the laboratories beside the coverage report in the

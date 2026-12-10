@@ -1,10 +1,10 @@
 // Global search equivalence: the former rule (the whole lower-cased query inside the label or
 // the joined terms, entry order, 12 results) against createGlobalSearch on the real entries,
 // English and Chinese, with the outline pack and the featured catalog entries of the hosted
-// dataset. Phrase mode (the default) must match exactly, every hit and its order, and so must the
+// dataset. Phrase mode (localStorage solar-atlas-search = phrase) must match exactly, every hit and its order, and so must the
 // 0.14.1 phrase search it replaced (white space shifted into a private-use plane so that the scan
 // saw one word), on the same queries and on extra queries with tabs, runs of spaces, ideographic,
-// no-break and line-break white space. Word mode is reported.
+// no-break and line-break white space. Word mode, the default, is reported.
 // Usage: node scripts/perf/search.mjs [--out file.json] [--data-origin https://solar-atlas-data.vercel.app]
 import { createServer } from 'vite'
 import { readFileSync, writeFileSync } from 'node:fs'

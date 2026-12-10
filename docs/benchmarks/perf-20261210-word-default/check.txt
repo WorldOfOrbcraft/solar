@@ -1,0 +1,240 @@
+
+▶ lint
+✓ lint (27.3 s)
+
+▶ type check (strict)
+✓ type check (strict) (3.5 s)
+
+▶ content pack is current
+{
+  "files": [
+    {
+      "path": "packs/solar.json",
+      "format": "orbcraft-content-pack+json",
+      "bytes": 1369720,
+      "sha256": "8799b46c436e35742ffa11df80d115feb561b4a2bb81b8bf3e751b5ce3230a38"
+    },
+    {
+      "path": "packs/solar-events.csv",
+      "format": "text/csv",
+      "bytes": 39975,
+      "sha256": "2ba856b93390839f62067a645ef3b683a4a9632cab39adc6fd7bb68fce6605ed"
+    },
+    {
+      "path": "packs/solar-facts.csv",
+      "format": "text/csv",
+      "bytes": 84445,
+      "sha256": "77b39bb4ed0475333c420225ea696b2e116e7b9f593b1f05875225daac9faad1"
+    },
+    {
+      "path": "packs/solar-features.csv",
+      "format": "text/csv",
+      "bytes": 11666,
+      "sha256": "6dab3128b60f0ef533961d66ec0b8aa0427101dcc2e32f360b43f3519bbe6cf0"
+    }
+  ],
+  "reviewed": {
+    "batch": "2026-12-08",
+    "events": 108,
+    "facts": 317,
+    "features": 48,
+    "gaps": 123
+  },
+  "contentPackDigest": "a833628bb50a082109a8bd34fd94022368fddd2aa974872e4a9930ac921a5e74",
+  "entities": 853,
+  "relations": 881,
+  "events": 127,
+  "frames": 672,
+  "dispersals": 1,
+  "knownRadiusFrames": 82,
+  "unknownRadiusFrames": 581,
+  "inertialFrames": 9,
+  "ephemerides": 13,
+  "eventsWithEphemerides": 15
+}
+✓ content pack is current (0.5 s)
+
+▶ content pack audit
+note: entity solar:comet:borisov is linked by no relation, event, dispersal, lineage, region or attribute
+known gap: 21 pre-review event/coordinate claims have no source quote
+entities 853 · events 127 · relations 881 · claims 2106 (473 reviewed) · sources 487
+pack audit: references, bilingual labels, quotes and duplicates OK
+✓ content pack audit (0.2 s)
+
+▶ hosted build
+{
+  "files": [
+    {
+      "path": "packs/solar.json",
+      "format": "orbcraft-content-pack+json",
+      "bytes": 1369720,
+      "sha256": "8799b46c436e35742ffa11df80d115feb561b4a2bb81b8bf3e751b5ce3230a38"
+    },
+    {
+      "path": "packs/solar-events.csv",
+      "format": "text/csv",
+      "bytes": 39975,
+      "sha256": "2ba856b93390839f62067a645ef3b683a4a9632cab39adc6fd7bb68fce6605ed"
+    },
+    {
+      "path": "packs/solar-facts.csv",
+      "format": "text/csv",
+      "bytes": 84445,
+      "sha256": "77b39bb4ed0475333c420225ea696b2e116e7b9f593b1f05875225daac9faad1"
+    },
+    {
+      "path": "packs/solar-features.csv",
+      "format": "text/csv",
+      "bytes": 11666,
+      "sha256": "6dab3128b60f0ef533961d66ec0b8aa0427101dcc2e32f360b43f3519bbe6cf0"
+    }
+  ],
+  "reviewed": {
+    "batch": "2026-12-08",
+    "events": 108,
+    "facts": 317,
+    "features": 48,
+    "gaps": 123
+  },
+  "contentPackDigest": "a833628bb50a082109a8bd34fd94022368fddd2aa974872e4a9930ac921a5e74",
+  "entities": 853,
+  "relations": 881,
+  "events": 127,
+  "frames": 672,
+  "dispersals": 1,
+  "knownRadiusFrames": 82,
+  "unknownRadiusFrames": 581,
+  "inertialFrames": 9,
+  "ephemerides": 13,
+  "eventsWithEphemerides": 15
+}
+Prepared build identity 0.11.0 @ 54a0e21e171c
+[36mvite v8.4.2 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 460 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                                                             4.78 kB │ gzip:   1.66 kB
+dist/assets/catalog-points.worker-Cdjxs9SZ.js                                               8.36 kB
+dist/assets/gaia.worker-D19U0aWg.js                                                        42.36 kB
+dist/assets/catalog-scan.worker-B4n9h2a1.js                                                42.68 kB
+dist/assets/backend-trajectories.worker-Bod9wdym.js                                        43.78 kB
+dist/assets/current-states.worker-RdRyXtvO.js                                              44.91 kB
+dist/assets/stellarMotionBatch.worker-trPXeO9s.js                                          48.92 kB
+dist/assets/catalog-stream.worker-D_HJdJ2X.js                                              87.66 kB
+dist/assets/dynamics.worker-C6kfmt_X.js                                                   111.10 kB
+dist/assets/occultation.worker-DUct3VFP.js                                                236.43 kB
+dist/assets/trajectory.worker-BCE8FcWL.js                                                 242.62 kB
+dist/assets/conjunction.worker-qOld7VHT.js                                                269.50 kB
+dist/assets/porkchop.worker-CjO0nkFl.js                                                   298.29 kB
+dist/assets/reference-BpdNMyM5.css                                                          1.49 kB │ gzip:   0.55 kB
+dist/assets/TimelineWorkspace-_0cz4YVI.css                                                  2.46 kB │ gzip:   0.93 kB
+dist/assets/index--ejmfMZF.css                                                             75.97 kB │ gzip:  15.70 kB
+dist/assets/de440Dynamics-tOH40YP6.js                                                       0.03 kB │ gzip:   0.05 kB
+dist/assets/canvasCapture-CDfSZxw9.js                                                       0.10 kB │ gzip:   0.11 kB
+dist/assets/units-CAh_K12w.js                                                               0.11 kB │ gzip:   0.11 kB
+dist/assets/projection-DLa3fyp-.js                                                          0.16 kB │ gzip:   0.13 kB
+dist/assets/useSimulationClock-BVrREbP5.js                                                  0.17 kB │ gzip:   0.15 kB
+dist/assets/data-shards-xBugUg0X.js                                                         0.19 kB │ gzip:   0.15 kB
+dist/assets/rolldown-runtime-DRW34idl.js                                                    0.29 kB │ gzip:   0.23 kB
+dist/assets/pck00011.source-BavNCLos.js                                                     0.33 kB │ gzip:   0.28 kB
+dist/assets/stateWindowClient-DvrJj4hv.js                                                   0.34 kB │ gzip:   0.27 kB
+dist/assets/angularSeparation-0BZQO8zb.js                                                   0.40 kB │ gzip:   0.27 kB
+dist/assets/trajectoryEvents-DoQobyol.js                                                    0.53 kB │ gzip:   0.35 kB
+dist/assets/evidence-Bf2FjGS4.js                                                            0.57 kB │ gzip:   0.35 kB
+dist/assets/modelValidity-BOmTD-Tu.js                                                       0.82 kB │ gzip:   0.54 kB
+dist/assets/managedEphemerisWorker-CyM5u6NV.js                                              0.84 kB │ gzip:   0.49 kB
+dist/assets/covarianceProjection-DjPz8u7W.js                                                0.86 kB │ gzip:   0.47 kB
+dist/assets/kepler-BESWYbWM.js                                                              0.97 kB │ gzip:   0.60 kB
+dist/assets/scientificSourceFile-DkgUrLI1.js                                                1.17 kB │ gzip:   0.64 kB
+dist/assets/referenceData-ZNyGFpMm.js                                                       1.27 kB │ gzip:   0.64 kB
+dist/assets/screenPointIndex-gZN1fD-2.js                                                    1.39 kB │ gzip:   0.64 kB
+dist/assets/viewport-DBJBXml6.js                                                            1.57 kB │ gzip:   0.67 kB
+dist/assets/useEphemerides-D1pD9pxm.js                                                      1.65 kB │ gzip:   0.88 kB
+dist/assets/pckRadii-C3ESUmtd.js                                                            1.81 kB │ gzip:   1.07 kB
+dist/assets/StoryCheckpoint-DpkG7-kv.js                                                     1.92 kB │ gzip:   0.97 kB
+dist/assets/conicPeriapsis-D8sMQ2U3.js                                                      1.97 kB │ gzip:   1.05 kB
+dist/assets/timeScales-CL6hGvw7.js                                                          2.07 kB │ gzip:   1.04 kB
+dist/assets/modelEvidence-jPmXREoM.js                                                       2.32 kB │ gzip:   1.10 kB
+dist/assets/osculating-CJIm7iQp.js                                                          2.79 kB │ gzip:   1.41 kB
+dist/assets/currentPositions-BjrPxpzT.js                                                    2.91 kB │ gzip:   1.28 kB
+dist/assets/ReferenceFacts-CL7ShwM6.js                                                      3.00 kB │ gzip:   1.44 kB
+dist/assets/catalogScan-Da84y9v5.js                                                         3.78 kB │ gzip:   1.65 kB
+dist/assets/de440Gm-BItxTVGq.js                                                             3.78 kB │ gzip:   2.02 kB
+dist/assets/pckOrientation-BUZK3mPU.js                                                      3.88 kB │ gzip:   2.03 kB
+dist/assets/GuidedStoryOverlay-CWv7AeiK.js                                                  4.15 kB │ gzip:   1.72 kB
+dist/assets/sceneExport-CE_skzfC.js                                                         4.51 kB │ gzip:   2.62 kB
+dist/assets/manifest-Ccgmd-BO.js                                                            4.54 kB │ gzip:   1.77 kB
+dist/assets/PagedBodyList-B4jncise.js                                                       4.59 kB │ gzip:   2.17 kB
+dist/assets/CompareWorkspace-BGJUgGtB.js                                                    4.62 kB │ gzip:   2.20 kB
+dist/assets/StoriesWorkspace-BAQUD3XV.js                                                    4.74 kB │ gzip:   1.61 kB
+dist/assets/DatasetCard-DoYVYNWH.js                                                         4.83 kB │ gzip:   1.82 kB
+dist/assets/kernelStore-Cc82zO18.js                                                         4.89 kB │ gzip:   2.23 kB
+dist/assets/AnalysisSourceSummary-PN4xiMOE.js                                               5.12 kB │ gzip:   2.31 kB
+dist/assets/ephemeris-uV8kvqTF.js                                                           5.21 kB │ gzip:   2.06 kB
+dist/assets/d3-geo-D1GotlST.js                                                              5.31 kB │ gzip:   2.19 kB
+dist/assets/DataWorkspace-Bv2bIGN3.js                                                       5.33 kB │ gzip:   2.58 kB
+dist/assets/manifest-Bgru4H2v.js                                                            5.33 kB │ gzip:   1.97 kB
+dist/assets/sbdb-67p-covariance-RDPXpY-F.js                                                 5.48 kB │ gzip:   2.17 kB
+dist/assets/groundObservation-BuW6TyaQ.js                                                   5.91 kB │ gzip:   2.44 kB
+dist/assets/LimbContour-BToA89z0.js                                                         6.23 kB │ gzip:   3.03 kB
+dist/assets/useCatalogSample-ATD_JzEv.js                                                    7.33 kB │ gzip:   2.38 kB
+dist/assets/MessengerOrecon3Evidence-Df7KY8vR.js                                            9.48 kB │ gzip:   4.37 kB
+dist/assets/ConicLaboratory-BeUT1Vkx.js                                                     9.72 kB │ gzip:   4.42 kB
+dist/assets/GaiaPlot-BaJkJ9_3.js                                                           10.52 kB │ gzip:   4.33 kB
+dist/assets/response-Ctfw-nQu.js                                                           10.58 kB │ gzip:   3.32 kB
+dist/assets/SpkLimbPanel-f636KtSQ.js                                                       10.80 kB │ gzip:   4.77 kB
+dist/assets/ElementSpaceWorkspace-CH0F9wj0.js                                              11.66 kB │ gzip:   4.54 kB
+dist/assets/CommandPalette-Cwk2doCU.js                                                     11.89 kB │ gzip:   5.22 kB
+dist/assets/stateTileClient-dfBH_TFe.js                                                    12.38 kB │ gzip:   5.17 kB
+dist/assets/gm_de440-DsiwF51j.js                                                           12.53 kB │ gzip:   4.00 kB
+dist/assets/majorBodies-hyfOZ3zl.js                                                        12.56 kB │ gzip:   4.75 kB
+dist/assets/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987-1qaSgSkS.js   13.09 kB │ gzip:   4.23 kB
+dist/assets/r11-d22-ByCQIzA8.js                                                            14.28 kB │ gzip:   3.98 kB
+dist/assets/bodyRegistry-lbbyQ5nO.js                                                       15.06 kB │ gzip:   5.84 kB
+dist/assets/DynamicsLaboratory-DOoT7zmt.js                                                 16.17 kB │ gzip:   6.81 kB
+dist/assets/TimelineWorkspace-B6fJau9t.js                                                  16.97 kB │ gzip:   6.88 kB
+dist/assets/stateTiles-DgoaGyrZ.js                                                         21.38 kB │ gzip:   7.14 kB
+dist/assets/EventsWorkspace-CCaXKyKX.js                                                    23.42 kB │ gzip:   7.83 kB
+dist/assets/EvidenceWorkspace-CDUd3Lox.js                                                  24.25 kB │ gzip:   5.89 kB
+dist/assets/occultationJob-Dg54VuqP.js                                                     24.93 kB │ gzip:   8.42 kB
+dist/assets/OccultationLaboratory-C5C1EpZ2.js                                              25.85 kB │ gzip:   8.44 kB
+dist/assets/MissionWorkspace-DxWtoE3E.js                                                   31.39 kB │ gzip:  10.11 kB
+dist/assets/GaiaSky-BwAaHwJE.js                                                            32.41 kB │ gzip:  10.88 kB
+dist/assets/solarPack-6lxIEEVN.js                                                          54.85 kB │ gzip:  20.27 kB
+dist/assets/GaiaMotion-iCeobc_X.js                                                         57.95 kB │ gzip:  18.87 kB
+dist/assets/CometUncertaintyEvidence-DOfAr-Tu.js                                           60.97 kB │ gzip:  21.31 kB
+dist/assets/TrajectoryCanvas3D-M5lsUQyz.js                                                 67.37 kB │ gzip:  25.74 kB
+dist/assets/OrbitUncertainty-CbbPShfL.js                                                   71.99 kB │ gzip:  23.22 kB
+dist/assets/DynamicsDiagnostics-CZNbdT5k.js                                                78.19 kB │ gzip:  26.37 kB
+dist/assets/r11-d22-C5yLGx7o.js                                                            89.38 kB │ gzip:  18.92 kB
+dist/assets/CatalogWorkspace-BPgl8pX3.js                                                  107.04 kB │ gzip:  34.69 kB
+dist/assets/ExplorerWorkspace-BdIN8ZSm.js                                                 156.58 kB │ gzip:  52.85 kB
+dist/assets/PckOrientationPanel-3ryhfeBl.js                                               272.10 kB │ gzip:  57.02 kB
+dist/assets/procedural-planets-oSznTvxd.js                                                297.51 kB │ gzip:  97.58 kB
+dist/assets/ephemeris-registry-BupFUOYn.js                                                475.13 kB │ gzip: 124.73 kB
+dist/assets/index-oFJpxeWh.js                                                             477.07 kB │ gzip: 159.11 kB
+dist/assets/three-D6um94Yq.js                                                             550.42 kB │ gzip: 137.43 kB
+
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 700ms[39m
+Built 12.2 MiB artifact (433.5 MiB dataset)
+✓ hosted build (2.7 s)
+
+▶ performance budgets
+ok   firstScreenRequests                     4 / 5
+ok   firstScreenBrotli               142.1 KiB / 144.0 KiB
+ok   entryChunkBrotli                127.6 KiB / 130.0 KiB
+ok   totalJsBrotli                  1126.1 KiB / 1140.0 KiB
+ok   largestJsChunkRaw               537.5 KiB / 545.0 KiB
+ok   cssBrotli                        14.2 KiB / 15.0 KiB
+ok   contentPackBrotli                85.8 KiB / 88.0 KiB
+ok   outlineBrotli                    34.7 KiB / 36.0 KiB
+performance budgets OK
+✓ performance budgets (15.0 s)
+
+All checks passed.

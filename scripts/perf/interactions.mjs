@@ -147,6 +147,23 @@ async function open(path, mobile = false) {
   check('search has no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
+// Search mode: word mode by default (words in any order, best match first, so "cassini saturn"
+// lists the Cassini arrival first, which a phrase does not find); a stored 'phrase' keeps the phrase.
+for (const stored of [null, 'phrase']) {
+  const { page, context, errors } = await open('/?page=about&lang=en')
+  if (stored) await page.evaluate(value => localStorage.setItem('solar-atlas-search', value), stored)
+  if (stored) await page.reload({ waitUntil: 'load' })
+  await page.waitForSelector('.workspace-page', { timeout: 20000 })
+  await page.keyboard.press('Control+k')
+  await page.waitForSelector('.command-palette input', { timeout: 5000 })
+  await page.fill('.command-palette input', 'cassini saturn')
+  await page.waitForTimeout(300)
+  const options = await page.locator('.command-results [role=option]').allTextContents()
+  if (stored) check('stored phrase mode keeps the phrase search', !options.some(text => /Cassini enters Saturn orbit/.test(text)), `${options.length} results`)
+  else check('search defaults to word mode', /Cassini enters Saturn orbit/.test(options[0] ?? ''), options.slice(0, 2).join(' / '))
+  check(`search mode ${stored ?? 'default'} has no page errors`, errors.length === 0, errors.join(' | '))
+  await context.close()
+}
 // Shell without the body registry: mission endpoints from the URL, body titles, the guided
 // story overlay and the first search all load it on demand.
 {

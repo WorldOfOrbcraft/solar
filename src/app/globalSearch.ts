@@ -7,15 +7,17 @@ import type { SearchEntry } from './searchEntries'
 const lowerCase = (text: string) => text.toLowerCase()
 
 /**
- * Word mode (off unless `localStorage['solar-atlas-search'] === 'words'`) uses the library's own
- * rules instead: every query word anywhere, accents and compatibility forms folded, best match first.
+ * Word mode, the default since 2026-12-10, uses the library's own rules instead: every query word
+ * anywhere, accents and compatibility forms folded, best match first; a body's name in the other
+ * language ranks like its label (`alias`). `localStorage['solar-atlas-search'] = 'phrase'` keeps
+ * the phrase search; `'words'`, the former opt-in, still selects word mode.
  */
 export function wordSearchEnabled() {
-  try { return localStorage.getItem('solar-atlas-search') === 'words' } catch { return false }
+  try { return localStorage.getItem('solar-atlas-search') !== 'phrase' } catch { return true }
 }
 
 export function createGlobalSearch(entries: readonly SearchEntry[], words = wordSearchEnabled()) {
-  const scan = createScanSearch(entries.map(entry => ({ ref: entry.id, fields: { name: entry.label, body: entry.terms.join(' ') } })),
+  const scan = createScanSearch(entries.map(entry => ({ ref: entry.id, fields: words ? { name: entry.label, alias: entry.aliases, body: entry.terms.join(' ') } : { name: entry.label, body: entry.terms.join(' ') } })),
     words ? {} : { fold: lowerCase })
   return (query: string, limit: number): SearchEntry[] => {
     const trimmed = query.trim()

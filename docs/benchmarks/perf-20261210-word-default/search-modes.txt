@@ -1,0 +1,29 @@
+en "mars" phrase 2 of 12 · words 1 of 12
+en "io" phrase 0 of 12 · words 1 of 12
+en "Ganymède" phrase 0 of 0 · words 1 of 2
+en "cassini saturn" phrase 0 of 0 · words 1 of 2
+en "huygens titan" phrase 0 of 0 · words 1 of 2
+en "mars rover" phrase 0 of 0 · words 3 of 5
+en "rover mars" phrase 0 of 0 · words 3 of 5
+en "voyager 2 neptune" phrase 0 of 0 · words 1 of 1
+en "new horizons pluto" phrase 0 of 0 · words 1 of 1
+en "mars retrograde" phrase 0 of 0 · words 1 of 1
+en "compare" phrase 3 of 4 · words 1 of 4
+en "data" phrase 2 of 2 · words 1 of 2
+en "mission" phrase 2 of 9 · words 1 of 9
+en "galileo io" phrase 0 of 0 · words 1 of 2
+en "dawn ceres" phrase 0 of 0 · words 1 of 2
+en "osiris rex" phrase 0 of 0 · words 1 of 3
+en "jupiter moon" phrase 0 of 0 · words 1 of 12
+en "near earth" phrase 0 of 0 · words 1 of 1
+en {"queries":50,"phrase":{"first":29,"top3":36,"top12":36},"words":{"first":45,"top3":50,"top12":50}} {"keystrokes":463,"phraseBuildMs":0.4675999999999476,"phraseMsPerKeystroke":0.08380358531317486,"phrasePerKeystrokeRange":[0.07733948164146867,0.09316643628509719],"wordsBuildMs":0.5058500000004642,"wordsMsPerKeystroke":0.11265192224622038,"wordsPerKeystrokeRange":[0.10667572354211717,0.12352591792656571]}
+zh "火星" phrase 2 of 12 · words 1 of 12
+zh "阿波罗" phrase 2 of 9 · words 1 of 9
+zh "卡西尼 土星" phrase 0 of 0 · words 1 of 3
+zh "土星 卡西尼" phrase 0 of 0 · words 1 of 3
+zh "惠更斯" phrase 2 of 6 · words 1 of 6
+zh "火星 着陆" phrase 0 of 0 · words 7 of 10
+zh "伽利略 木卫一" phrase 0 of 0 · words 1 of 1
+zh "mars" phrase 2 of 12 · words 1 of 12
+zh "cassini saturn" phrase 0 of 0 · words 1 of 2
+zh {"queries":26,"phrase":{"first":16,"top3":21,"top12":21},"words":{"first":24,"top3":25,"top12":26}} {"keystrokes":116,"phraseBuildMs":0.5355000000017753,"phraseMsPerKeystroke":0.058701896551723746,"phrasePerKeystrokeRange":[0.042558965517240845,0.07794086206896313],"wordsBuildMs":0.5864499999988766,"wordsMsPerKeystroke":0.06747172413792966,"wordsPerKeystrokeRange":[0.05421448275862123,0.08884896551724147]}

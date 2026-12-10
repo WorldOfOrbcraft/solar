@@ -48,7 +48,7 @@
     "perf:surface-map": "node ./scripts/perf/surface-map.mjs"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.15.5.tgz",
+    "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.15.6.tgz",
     "@types/d3-geo": "3.1.1",
     "@types/three": "^0.184.1",
     "d3-geo": "3.1.2",

@@ -104,7 +104,7 @@ The 2026-12-08 review batch added 108 sourced mission and discovery events, 317 
 - **Guided Stories** — eight six-stage, observation-first courses. The core course separates historical geocentrism from the modern use of a geocentric reference frame.
 - **Object atlas and Evidence** — five-section body profiles, source links, model validity, dataset provenance, build identity, scientific validation, and release evidence.
 
-Global search (`Ctrl/⌘ K` or `/`) covers workspaces, objects, stories, glossary terms, timeline events and IAU surface features. Browser Back/Forward, bilingual route titles, keyboard scene controls, a four-button mobile navigation surface, and reduced-motion behavior are part of the supported interface.
+Global search (`Ctrl/⌘ K` or `/`) matches every query word in any order, best match first (`localStorage['solar-atlas-search'] = 'phrase'` switches to matching the query as one phrase), and covers workspaces, objects, stories, glossary terms, timeline events and IAU surface features. Browser Back/Forward, bilingual route titles, keyboard scene controls, a four-button mobile navigation surface, and reduced-motion behavior are part of the supported interface.
 
 ## Reproducible scenes
 
@@ -326,7 +326,9 @@ Run `npm run lint` for local linting and `npm run build` for the standard Web bu
 | `npm run perf:canvases -- --before <dist>` | Serves two builds, compares the deck (2D and 3D at a fixed epoch), element-space, Gaia and catalog canvases pixel by pixel, and checks on both builds that every canvas's bitmap follows its box after a window resize, a phone turned, the inspector opened and closed, the host hidden and shown and a route left and entered again. |
 | `npm run perf:playback -- --view 2d --profile mobile` | Script time, layouts forced by script and frame intervals per second while the deck plays (`--scenario catalog-stream`: while the catalog's expanded snapshot streams in). |
 | `npm run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
-| `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode and in the opt-in word mode. |
+| `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode (`localStorage['solar-atlas-search'] = 'phrase'`) and in word mode, the default. |
+| `npm run perf:search-modes` | Where each search mode ranks the entry a reader is looking for in 76 representative English and Chinese queries, and the time a keystroke takes in each. |
+| `npm run perf:search-input` | Search input latency per keystroke on a phone profile (CPU slowed 4x), word and phrase mode alternated on one build (`dist/` or a deployed origin). |
 | `npm run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |
 | `npm run content:apply` | Rebuild `scripts/lib/solar-content.json` from the review batch (drafts, checker results and lead decisions). |
 | `npm run content:gazetteer` / `content:sbdb` | Lead machine re-reads of IAU Gazetteer pages and full-precision SBDB elements. |

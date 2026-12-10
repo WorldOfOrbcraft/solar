@@ -1,0 +1,5 @@
+en {"formerRuleMsPerQueryLowerCasingEveryEntry":0.4557712508185986,"shiftedPhraseMsPerQuery":0.06630615586116562,"phraseMsPerQuery":0.06278772102161137,"wordsMsPerQuery":0.11402721021610965,"firstPhraseQueryMs":1.5083999999997104}
+zh {"formerRuleMsPerQueryLowerCasingEveryEntry":0.5101016960886116,"shiftedPhraseMsPerQuery":0.05893174108688078,"phraseMsPerQuery":0.05597400484596671,"wordsMsPerQuery":0.10483921772239504,"firstPhraseQueryMs":0.6041000000004715}
+entries 888 888 queries 5943 phrase differences 0
+every hit in order (with 11 white-space queries a language): queries 5965 differences from the former rule or the 0.14.1 search 0
+word mode: queries with a different set 353 missing any 0 different top 12 788

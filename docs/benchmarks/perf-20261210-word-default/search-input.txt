@@ -1,0 +1,28 @@
+{"round":0,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":96,"medianProcessingMs":0.800000011920929,"maxProcessingMs":28.5}
+{"round":0,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":88,"maxMs":88,"medianProcessingMs":1.2000000178813934,"maxProcessingMs":25.400000005960464}
+{"round":0,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":96,"maxMs":224,"medianProcessingMs":0.9000000059604645,"maxProcessingMs":28.599999994039536}
+{"round":0,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":64,"p90Ms":96,"maxMs":96,"medianProcessingMs":1.0999999940395355,"maxProcessingMs":23.099999994039536}
+{"round":1,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":96,"medianProcessingMs":0.8999999761581421,"maxProcessingMs":27.5}
+{"round":1,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":80,"p90Ms":96,"maxMs":96,"medianProcessingMs":1.2000000178813934,"maxProcessingMs":28.19999998807907}
+{"round":1,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":96,"medianProcessingMs":0.800000011920929,"maxProcessingMs":27.599999994039536}
+{"round":1,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":80,"p90Ms":120,"maxMs":120,"medianProcessingMs":1.399999976158142,"maxProcessingMs":26.099999994039536}
+{"round":2,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":72,"p90Ms":88,"maxMs":104,"medianProcessingMs":0.9000000059604645,"maxProcessingMs":29.200000017881393}
+{"round":2,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":80,"maxMs":80,"medianProcessingMs":1.300000011920929,"maxProcessingMs":24.799999982118607}
+{"round":2,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":88,"medianProcessingMs":0.800000011920929,"maxProcessingMs":25.599999994039536}
+{"round":2,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":96,"maxMs":96,"medianProcessingMs":1.2000000178813934,"maxProcessingMs":25.30000001192093}
+{"round":3,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":88,"maxMs":96,"medianProcessingMs":0.800000011920929,"maxProcessingMs":29.599999994039536}
+{"round":3,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":96,"maxMs":96,"medianProcessingMs":1.0999999940395355,"maxProcessingMs":26.5}
+{"round":3,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":88,"maxMs":104,"medianProcessingMs":0.800000011920929,"maxProcessingMs":30.600000023841858}
+{"round":3,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":80,"p90Ms":96,"maxMs":96,"medianProcessingMs":1,"maxProcessingMs":24.400000005960464}
+{"round":4,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":96,"medianProcessingMs":0.800000011920929,"maxProcessingMs":30.599999994039536}
+{"round":4,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":80,"p90Ms":96,"maxMs":96,"medianProcessingMs":1.2000000178813934,"maxProcessingMs":24}
+{"round":4,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":112,"medianProcessingMs":0.800000011920929,"maxProcessingMs":49.89999997615814}
+{"round":4,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":104,"maxMs":104,"medianProcessingMs":1,"maxProcessingMs":27}
+{"round":5,"mode":"phrase","language":"en","keystrokes":53,"measured":57,"medianMs":64,"p90Ms":80,"maxMs":96,"medianProcessingMs":0.9000000059604645,"maxProcessingMs":27.400000005960464}
+{"round":5,"mode":"phrase","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":88,"maxMs":88,"medianProcessingMs":1.0999999940395355,"maxProcessingMs":24.299999982118607}
+{"round":5,"mode":"words","language":"en","keystrokes":53,"measured":57,"medianMs":72,"p90Ms":88,"maxMs":96,"medianProcessingMs":0.800000011920929,"maxProcessingMs":28.900000005960464}
+{"round":5,"mode":"words","language":"zh","keystrokes":16,"measured":9,"medianMs":72,"p90Ms":88,"maxMs":88,"medianProcessingMs":1.199999988079071,"maxProcessingMs":22.900000005960464}
+en words {"medianMs":64,"p90Ms":84,"maxMs":104,"medianProcessingMs":0.800000011920929,"maxProcessingMs":30.600000023841858,"medianRange":[64,72]}
+en phrase {"medianMs":64,"p90Ms":80,"maxMs":224,"medianProcessingMs":0.8499999940395355,"maxProcessingMs":49.89999997615814,"medianRange":[64,64]}
+zh words {"medianMs":76,"p90Ms":92,"maxMs":120,"medianProcessingMs":1.2000000178813934,"maxProcessingMs":26.099999994039536,"medianRange":[72,80]}
+zh phrase {"medianMs":72,"p90Ms":96,"maxMs":104,"medianProcessingMs":1.0999999940395355,"maxProcessingMs":28.19999998807907,"medianRange":[64,80]}

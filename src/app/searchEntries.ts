@@ -18,6 +18,8 @@ export type SearchEntry = {
   detail: string
   /** Texts a query is matched against besides the label, in the order they are joined. */
   terms: string[]
+  /** Other names of the item that rank like its label in word mode (a body's name in the other language). */
+  aliases?: string[]
   availability: Availability
   action: () => void
 }
@@ -48,6 +50,9 @@ export function searchEntries({ language, t, featured, pack }: {
   const bodies = majorBodies.map((body) => ({
     id: `body:${body.id}`, icon: '●', label: bodyDisplayName(body, language), detail: `${t('objectResult')} · ${body.kind}`,
     terms: [body.id, body.name, bodyDisplayName(body, 'en'), body.kind, satelliteSearchTerms(body)],
+    // Not a name that starts with a number: a designation ("52872 Okyrhoe") would outrank the moon
+    // whose label holds that number as a word.
+    aliases: [bodyDisplayName(body, language === 'zh' ? 'en' : 'zh')].filter(name => !/^\d/.test(name)),
     availability: bodyAvailability(body.id),
     action: () => {
       selectionActions.setSelectedIds([...new Set([...majorBodies.filter((item) => item.id !== 'sun' && ['earth', 'mars'].includes(item.id)).map((item) => item.id), body.id])].filter((id) => id !== 'sun'))

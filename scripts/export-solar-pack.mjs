@@ -8,7 +8,7 @@ import {
 } from '@dajiaohuang/orbcraft/content'
 import { majorBodies } from '../src/data/majorBodies.ts'
 import { bodyNaifId } from '../src/data/ephemerisTargets.ts'
-import { loadPckRadii, PCK_RADII_SOURCE } from '../src/data/loaders/pckRadii.ts'
+import { loadPckRadii, PCK_RADII_SOURCE, readPinnedPckData } from '../src/data/loaders/pckRadii.ts'
 import { SPACECRAFT_IDENTITIES, SPACECRAFT_IDENTITY_SOURCE } from '../src/data/spacecraftIdentities.ts'
 import ephemerisBodies from '../src/data/ephemerisBodies.json' with { type: 'json' }
 import satelliteCatalog from '../src/data/satelliteCatalog.json' with { type: 'json' }
@@ -148,6 +148,54 @@ for (const [id, day, kind, title, target, mission, actor, source = mission ?? id
 }
 
 addReviewedContent({ ref, entities, addEntity, entityRef, cite, claims, sources, relations, events, frames })
+
+// Triaxial shapes for the bodies whose surface map draws the night and the scale bar on the ellipsoid. a, b and c
+// are read from the pinned pck00011 (its SHA-256 checked by the loader), each a claim quoting the kernel's
+// assignment: BODYnnn_RADII lists the largest equatorial radius, the smaller equatorial radius and the polar
+// radius (NAIF PCK Required Reading, "Shape models in Text PCK Kernels"), in km, along the x (0° E), y (90° E) and
+// z axes of the body-fixed frame of the same kernel. The kind of latitude is the one the gazetteer states for every
+// feature of the body in this pack (planetographic coordinates are those of the normal to the ellipsoid).
+const TRIAXIAL_MAPS = ['naif:601', 'naif:705']
+const pckData = await readPinnedPckData(pckBytes.buffer)
+const AXES = [
+  ['ellipsoidRadiusA', 'a', 'largest equatorial, along the body-fixed x axis toward 0° E', '最长赤道半轴，沿本体固连坐标 x 轴指向 0°E'],
+  ['ellipsoidRadiusB', 'b', 'smaller equatorial, along the y axis toward 90° E', '较短赤道半轴，沿 y 轴指向 90°E'],
+  ['ellipsoidRadiusC', 'c', 'polar, along the z axis', '极半轴，沿 z 轴'],
+]
+for (const id of TRIAXIAL_MAPS) {
+  const entity = entities.get(id)
+  const naif = Number(/^naif:(\d+)$/.exec(id)?.[1])
+  const lines = pckData.split('\n').filter(line => new RegExp(`^\\s*BODY${naif}_RADII\\s*=`).test(line))
+  const radii = pck.get(naif)
+  assert.equal(lines.length, 1, `one BODY${naif}_RADII assignment in pck00011`)
+  assert.ok(entity && radii && radii.representation === 'triaxial-ellipsoid', `${id} is triaxial in pck00011`)
+  const quote = lines[0].trim()
+  assert.deepEqual(quote.slice(quote.indexOf('(') + 1, quote.indexOf(')')).trim().split(/\s+/).map(Number), radii.radiiKm, `${quote} against the loader`)
+  const [a, b, c] = radii.radiiKm
+  assert.ok(a >= b && b >= c, `${id}: a ≥ b ≥ c`)
+  entity.attributes ??= {}
+  AXES.forEach(([parameter, axis, en, zh], index) => {
+    const value = radii.radiiKm[index]
+    const claimId = cite(entity.ref, `fact-${id}-${parameter}`, label(
+      `Ellipsoid radius ${axis} (${en}): ${value} km, from BODY${naif}_RADII of pck00011.tpc (NAIF, 27 December 2022).`,
+      `三轴椭球半径 ${axis}（${zh}）：${value} 千米，取自 pck00011.tpc（NAIF，2022 年 12 月 27 日）的 BODY${naif}_RADII。`,
+    ), ['pck00011'])
+    claims.at(-1).links[0].quote = quote
+    entity.attributes[parameter] = value
+    entity.claims.push(claimId)
+  })
+  const features = reviewedContent.features.filter(feature => feature.body === id)
+  const kinds = new Set(features.map(feature => /^(Planetocentric|Planetographic),/.exec(feature.coordinateSystem)?.[1]?.toLowerCase()))
+  assert.ok(features.length && kinds.size === 1 && !kinds.has(undefined), `${id}: one stated latitude kind for its features`)
+  const [kind] = kinds
+  const featureClaims = features.map(feature => claims.find(claim => claim.id === `coordinates-${feature.id}`))
+  const claimId = cite(entity.ref, `gazetteer-latitude-${id}`, label(
+    `The gazetteer gives the coordinates of ${entity.name.en}'s features in this pack as ${kind} (${features[0].coordinateSystem}).`,
+    `本包中${entity.name.zh}的地名，辞典坐标为${kind === 'planetographic' ? '行星面（planetographic）' : '行星中心（planetocentric）'}坐标（${features[0].coordinateSystem}）。`,
+  ), [...new Set(featureClaims.flatMap(claim => claim.links.map(link => link.sourceId)))])
+  entity.attributes.gazetteerLatitude = kind
+  entity.claims.push(claimId)
+}
 
 const [from, to] = apolloSites.map(({ id, frame, name, position, source }) => {
   const place = { kind: 'place', position, frame, label: name, ref: ref('feature', id) }

@@ -8,6 +8,8 @@
 // Usage: node scripts/checks/surface-map.mjs   (a step of npm run check)
 import { readFile } from 'node:fs/promises'
 import { sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
+import { nightHemisphere, triaxialEllipsoid } from '@dajiaohuang/orbcraft/guides'
+import { loadPckRadii } from '../../src/data/loaders/pckRadii.ts'
 import { loadPckOrientation } from '../../src/data/loaders/pckOrientation.ts'
 import { pckIdForBody, subsolarPoint } from '../../src/features/reference/subsolar.ts'
 
@@ -63,6 +65,30 @@ for (const [bodyId, features] of featuresByBody) {
   const id = pckIdForBody(bodyId)
   check(`${bodyId}: PCK rotation model`, id !== undefined && models.evaluate(id, 0) !== null, `NAIF ${id}`)
   check(`${bodyId}: ${features.length} feature positions in range`, features.every(({ position: [lon, lat] }) => lon >= -180 && lon <= 360 && lat >= -90 && lat <= 90))
+}
+
+// 4. Triaxial bodies: the pack's a, b and c equal the pinned PCK's BODYnnn_RADII, and every vertex of the night the map
+// draws (orbcraft's nightHemisphere on triaxialEllipsoid) sees the Sun at an altitude of 0, computed here
+// independently from the gradient of x²/a² + y²/b² + z²/c² at the point, for Sun directions round the sky.
+const radii = await loadPckRadii(pck.buffer.slice(pck.byteOffset, pck.byteOffset + pck.byteLength))
+const unit = ([lon, lat]) => { const l = lon * Math.PI / 180, p = lat * Math.PI / 180; return [Math.cos(p) * Math.cos(l), Math.cos(p) * Math.sin(l), Math.sin(p)] }
+for (const entity of pack.entities.filter(entity => typeof entity.attributes?.ellipsoidRadiusA === 'number')) {
+  const { ellipsoidRadiusA: a, ellipsoidRadiusB: b, ellipsoidRadiusC: c, gazetteerLatitude: latitude } = entity.attributes
+  const pckId = pckIdForBody(entity.id)
+  check(`${entity.id}: a, b, c are BODY${pckId}_RADII`, JSON.stringify(radii.get(pckId)?.radiiKm) === JSON.stringify([a, b, c]), `${a} ${b} ${c} km, ${latitude}`)
+  const body = triaxialEllipsoid({ a: a * 1000, b: b * 1000, c: c * 1000, latitude })
+  let worstAltitude = 0
+  for (let i = 0; i < 24; i++) {
+    const sun = [i * 37 % 360 - 180, (i * 23 % 170) - 85]
+    for (const vertex of nightHemisphere(sun, { body }).coordinates[0]) {
+      const point = latitude === 'planetocentric' ? unit(vertex).map((u, k, v) => u / Math.hypot(v[0] / a, v[1] / b, v[2] / c)) : null
+      // Planetocentric: the surface point on the ray; the normal is the gradient there. Planetographic: the coordinates are the normal.
+      const n = point ? [point[0] / a / a, point[1] / b / b, point[2] / c / c] : unit(vertex)
+      const s = unit(sun), dot = (n[0] * s[0] + n[1] * s[1] + n[2] * s[2]) / Math.hypot(...n)
+      worstAltitude = Math.max(worstAltitude, Math.abs(Math.asin(dot)) * 180 / Math.PI)
+    }
+  }
+  check(`${entity.id}: the triaxial night's edge has the Sun on the horizon`, worstAltitude < 1e-9, `largest |altitude| ${worstAltitude.toExponential(1)}° over 24 Sun directions`)
 }
 
 if (failures) { console.error(`${failures} surface map check(s) failed`); process.exit(1) }

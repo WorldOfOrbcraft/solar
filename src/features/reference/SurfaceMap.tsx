@@ -14,16 +14,21 @@ import { SURFACE_MAP_VIEWS, type SurfaceMapView } from './surfaceMapViews'
 import type { SurfaceFeature } from './referenceData'
 import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
+import { triaxialBody } from './triaxialBody'
 import './surface-map.css'
 
 export type SunFromBody = () => { sunFromBodyEcliptic: Vec3; etSeconds: number } | null
 export type CitedRadius = { km: number; source?: SourceRecord }
+/** Cited semi-axes in km along the body-fixed x (0° E), y (90° E) and z axes, and the kind of the gazetteer's latitudes. */
+export type CitedEllipsoid = { a: number; b: number; c: number; latitude: 'planetocentric' | 'planetographic'; source?: SourceRecord }
 
 type Props = {
   bodyId: string
   bodyName: string
   features: SurfaceFeature[]
   radius: CitedRadius | null
+  /** Present for a body whose night and scale bar are drawn on its triaxial ellipsoid. */
+  ellipsoid: CitedEllipsoid | null
   view: SurfaceMapView
   onView: (view: SurfaceMapView) => void
   /** Present when the body's position at the simulation time comes from the site's ephemerides. */
@@ -88,7 +93,7 @@ const labelWidth = (text: string) => Math.ceil([...text].reduce((sum, char) => s
 const formatKm = (km: number, zh: boolean) => `${km.toLocaleString(zh ? 'zh-CN' : 'en-US', { maximumFractionDigits: km < 100 ? 1 : 0 })} ${zh ? '千米' : 'km'}`
 const formatScale = (metres: number, zh: boolean) => metres >= 1000 ? formatKm(metres / 1000, zh) : `${metres} ${zh ? '米' : 'm'}`
 
-export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, sunFromBody, zh }: Props) {
+export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view, onView, sunFromBody, zh }: Props) {
   const id = useId()
   const host = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(240)
@@ -134,6 +139,28 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, s
   const center: [number, number] = start ? [start.lon, start.lat] : [0, 0]
   const height = SQUARE.has(view) ? Math.min(width, 420) : Math.round(width / 2)
   const radiusM = radius ? radius.km * 1000 : null
+  // The triaxial body is imported with the map: loaded apart, it would cost every map a request for a part of
+  // d3-geo it shares with the map (596 bytes brotli) to save 332 bytes where the body is a sphere.
+  const shape = ellipsoid ? `${ellipsoid.a}/${ellipsoid.b}/${ellipsoid.c}/${ellipsoid.latitude}` : ''
+  // shape stands for the radii and the latitude kind.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const shaped = useMemo(() => ellipsoid ? triaxialBody(ellipsoid) : null, [shape])
+  const body = shaped?.body ?? null
+  // On a triaxial body the circles are geodesic circles of the ellipsoid, computed once per body; the map draws none
+  // until they are ready rather than the sphere's in between.
+  const [ellipseCircles, setEllipseCircles] = useState<{ body: object; value: Map<string, GeoJSON.Polygon> } | null>(null)
+  useEffect(() => {
+    if (!body) return
+    let cancelled = false
+    void import('./triaxialCircles').then(module => {
+      if (cancelled) return
+      const value = new Map(features.filter(feature => feature.diameterKm).map(feature => [feature.entity.id, module.triaxialCircle(body, [feature.lon, feature.lat], feature.diameterKm! * 500)]))
+      setEllipseCircles({ body, value })
+    })
+    return () => { cancelled = true }
+  }, [body, features])
+  const triaxialCircles = body && ellipseCircles?.body === body ? ellipseCircles.value : null
+  const sunOverhead = useMemo(() => typeof daylight === 'object' && daylight ? shaped ? shaped.overhead(daylight.subsolar) : daylight.subsolar : null, [daylight, shaped])
 
   const drawing = useMemo(() => {
     if (ready !== BASE[view]) return null
@@ -148,7 +175,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, s
       .filter(label => cylindrical ? label.kind === 'parallel' || label.value % 60 === 0 : label.kind === 'parallel' ? label.value !== 0 : label.value % 60 === 0)
     const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
     // The scale bar sits bottom right; labels keep out of it.
-    const bar = radiusM ? scaleBar(projection, center, radiusM, { maxPixels: Math.min(110, width / 3) }) : null
+    const bar = body ?? radiusM ? scaleBar(projection, center, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null
     const barText = bar ? `${formatScale(bar.metres, zh)}${bar.isotropic ? '' : zh ? '（东西向）' : ' (east–west)'}` : ''
     const barBox: MapKeepOut | null = bar ? [width - Math.max(bar.pixels, labelWidth(barText) * 10 / 11) - 18, height - 30, width - 4, height - 4] : null
     const outside = ([x, y]: [number, number]) => !barBox || x < barBox[0] - 40 || y < barBox[1] - 4
@@ -161,16 +188,17 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, s
       const xy = visible(label.position)
       return xy && outside(xy) ? [{ ...label, xy }] : []
     })
-    const circles = radiusM ? features.filter(feature => feature.diameterKm).map(feature => ({
-      id: feature.entity.id, d: d(geodesicCircle([feature.lon, feature.lat], feature.diameterKm! * 500, radiusM, { steps: 72 })),
-    })) : []
-    const night = typeof daylight === 'object' && daylight ? d(nightHemisphere(daylight.subsolar)) : ''
-    const subsolar = typeof daylight === 'object' && daylight ? visible(daylight.subsolar) : null
+    const circles = body ? [...triaxialCircles ?? []].map(([id, circle]) => ({ id, d: d(circle) }))
+      : radiusM ? features.filter(feature => feature.diameterKm).map(feature => ({
+        id: feature.entity.id, d: d(geodesicCircle([feature.lon, feature.lat], feature.diameterKm! * 500, radiusM, { steps: 72 })),
+      })) : []
+    const night = typeof daylight === 'object' && daylight ? d(nightHemisphere(daylight.subsolar, body ? { body } : {})) : ''
+    const subsolar = sunOverhead ? visible(sunOverhead) : null
     const route = start && end && start !== end ? d({ type: 'LineString', coordinates: [[start.lon, start.lat], [end.lon, end.lat]] }) : ''
     return { sphere: d(SPHERE), lines: lines.map(line => d(line)).join(''), grid, points, placed, circles, bar, barText, barBox, night, subsolar, route }
     // center derives from start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, view, width, height, features, radiusM, daylight, start, end, zh])
+  }, [ready, view, width, height, features, radiusM, body, triaxialCircles, daylight, sunOverhead, start, end, zh])
 
   const distance = start && end && start !== end && radiusM ? {
     km: sphereDistance([start.lon, start.lat], [end.lon, end.lat], radiusM) / 1000,
@@ -187,7 +215,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, s
     </div>
     <svg className="surface-map-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
       aria-label={zh ? `${bodyName} 的 IAU 地名分布图，${viewLabel(view, zh)}` : `IAU surface features of ${bodyName}, ${viewLabel(view, zh)}`}
-      data-view={view} data-ready={drawing ? 'true' : 'false'}>
+      data-view={view} data-ready={drawing ? 'true' : 'false'} data-shape={body ? 'triaxial' : undefined}>
       {drawing && <>
         <path className="surface-map-sphere" d={drawing.sphere} />
         {drawing.night && <path className="surface-map-night" d={drawing.night} data-testid="surface-map-night" />}
@@ -224,17 +252,24 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, s
       {zh ? '显示模拟时刻的昼夜' : 'Show day and night at the simulation time'}
     </label>
     {showNight && daylight === 'unavailable' && <p className="fine-print" role="status">{zh ? '此时刻没有这个天体的星历位置或自转模型，不显示昼夜。' : 'No ephemeris position or rotation model for this body at this time, so day and night are not shown.'}</p>}
-    {showNight && typeof daylight === 'object' && daylight && <p className="fine-print" data-testid="surface-map-subsolar" data-lon={daylight.subsolar[0].toFixed(3)} data-lat={daylight.subsolar[1].toFixed(3)}>
-      {zh ? '日下点' : 'Subsolar point'} {Math.abs(daylight.subsolar[1]).toFixed(2)}°{daylight.subsolar[1] >= 0 ? 'N' : 'S'}, {((daylight.subsolar[0] + 360) % 360).toFixed(2)}°E.{' '}
-      {zh ? `太阳方向取自站点星历，天体朝向取自 pck00011 的 IAU 自转模型（NAIF ${daylight.pckId}）；阴影为几何半球（天体视为球体，太阳视为无穷远的点），不计大气折射、地形和光行时。`
+    {showNight && typeof daylight === 'object' && daylight && sunOverhead && <p className="fine-print" data-testid="surface-map-subsolar" data-lon={sunOverhead[0].toFixed(3)} data-lat={sunOverhead[1].toFixed(3)}>
+      {zh ? '日下点' : 'Subsolar point'} {Math.abs(sunOverhead[1]).toFixed(2)}°{sunOverhead[1] >= 0 ? 'N' : 'S'}, {((sunOverhead[0] + 360) % 360).toFixed(2)}°E.{' '}
+      {body && ellipsoid ? (zh ? `太阳方向取自站点星历，天体朝向取自 pck00011 的 IAU 自转模型（NAIF ${daylight.pckId}）；阴影为三轴椭球 ${ellipsoid.a} × ${ellipsoid.b} × ${ellipsoid.c} 千米上太阳低于地平的部分（日下点是太阳位于天顶处，坐标为辞典的${ellipsoid.latitude === 'planetographic' ? '行星面' : '行星中心'}坐标；太阳视为无穷远的点），不计地形和光行时。`
+        : `The Sun's direction comes from the site's ephemerides and the body's orientation from the IAU rotation model of pck00011 (NAIF ${daylight.pckId}); the shade is where the Sun is below the horizon of the triaxial ellipsoid ${ellipsoid.a} × ${ellipsoid.b} × ${ellipsoid.c} km (the subsolar point is where the Sun stands at the zenith, in the gazetteer's ${ellipsoid.latitude} coordinates; the Sun a point at infinity), without terrain or light time.`)
+        : zh ? `太阳方向取自站点星历，天体朝向取自 pck00011 的 IAU 自转模型（NAIF ${daylight.pckId}）；阴影为几何半球（天体视为球体，太阳视为无穷远的点），不计大气折射、地形和光行时。`
         : `The Sun's direction comes from the site's ephemerides and the body's orientation from the IAU rotation model of pck00011 (NAIF ${daylight.pckId}); the shade is the geometric hemisphere (the body a sphere, the Sun a point at infinity), without refraction, terrain or light time.`}
     </p>}
     {!sunFromBody && <p className="fine-print">{zh ? '只有在星历给出这个天体当前位置时才能显示昼夜。' : 'Day and night need the body\'s current position from the ephemerides.'}</p>}
 
     <p className="fine-print">
-      {zh ? '点为 IAU 地名辞典给出的中心坐标（东经为正），按辞典原样使用；本图把天体画成球体，标为行星图形坐标的纬度没有换算。'
+      {ellipsoid ? <>{zh ? `点为 IAU 地名辞典给出的中心坐标（东经为正），按辞典原样使用。昼夜、比例尺和虚线圈按三轴椭球 a = ${ellipsoid.a}、b = ${ellipsoid.b}、c = ${ellipsoid.c} 千米（a 指向 0°E，b 指向 90°E，c 为极半轴）计算，坐标视为辞典声明的${ellipsoid.latitude === 'planetographic' ? '行星面' : '行星中心'}坐标`
+        : `Points are the centre coordinates of the IAU gazetteer (east positive), used as printed. Day and night, the scale bar and the dashed circles use the triaxial ellipsoid a = ${ellipsoid.a}, b = ${ellipsoid.b}, c = ${ellipsoid.c} km (a toward 0° E, b toward 90° E, c polar), the coordinates taken as ${ellipsoid.latitude}, as the gazetteer states`}
+        {ellipsoid.source?.url ? <>{zh ? '（' : ' ('}<a href={ellipsoid.source.url} target="_blank" rel="noreferrer">{ellipsoid.source.title} ↗</a>{zh ? '）' : ')'}</> : null}{zh ? '。' : '.'}</>
+        : zh ? '点为 IAU 地名辞典给出的中心坐标（东经为正），按辞典原样使用；本图把天体画成球体，标为行星图形坐标的纬度没有换算。'
         : 'Points are the centre coordinates of the IAU gazetteer (east positive), used as printed; the map draws the body as a sphere and does not convert planetographic latitudes.'}
-      {radius && <>{' '}{zh ? `虚线圈以辞典给出的直径围绕中心画出，只表示尺度，不是地貌轮廓。距离、比例尺和圆按平均半径 ${radius.km} 千米的球面计算` : `Dashed circles have the gazetteer's diameter about the centre and show size only, not the outline. Distances, the scale and the circles use a sphere of the mean radius, ${radius.km} km`}
+      {ellipsoid && <>{' '}{zh ? '虚线圈上各点到中心的椭球测地距离为辞典直径的一半，只表示尺度，不是地貌轮廓。' : 'Each point of a dashed circle lies half the gazetteer\'s diameter from the centre along a geodesic of the ellipsoid; the circles show size only, not the outline.'}</>}
+      {radius && <>{' '}{ellipsoid ? (zh ? `距离按平均半径 ${radius.km} 千米的球面计算` : `Distances use a sphere of the mean radius, ${radius.km} km`)
+        : zh ? `虚线圈以辞典给出的直径围绕中心画出，只表示尺度，不是地貌轮廓。距离、比例尺和圆按平均半径 ${radius.km} 千米的球面计算` : `Dashed circles have the gazetteer's diameter about the centre and show size only, not the outline. Distances, the scale and the circles use a sphere of the mean radius, ${radius.km} km`}
         {radius.source?.url ? <>{zh ? '（' : ' ('}<a href={radius.source.url} target="_blank" rel="noreferrer">{radius.source.title} ↗</a>{zh ? '）' : ')'}</> : null}{zh ? '，不计扁率与地形。' : ', without flattening or terrain.'}</>}
     </p>
   </div>

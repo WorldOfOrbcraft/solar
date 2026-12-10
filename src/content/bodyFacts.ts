@@ -14,6 +14,11 @@ export type FactParameter = {
 export const FACT_PARAMETERS: Record<string, FactParameter> = {
   meanRadius: { label: { en: 'Mean radius', zh: '平均半径' }, unit: 'km', unitLabel: { en: 'km', zh: '千米' }, group: 'physical' },
   equatorialRadius: { label: { en: 'Equatorial radius', zh: '赤道半径' }, unit: 'km', unitLabel: { en: 'km', zh: '千米' }, group: 'physical' },
+  // The semi-axes of a triaxial ellipsoid (BODYnnn_RADII of a NAIF text PCK): a along the body-fixed x axis
+  // (0° E), b along y (90° E), c along the pole. Published only where the map draws on the ellipsoid.
+  ellipsoidRadiusA: { label: { en: 'Ellipsoid radius a (largest equatorial, toward 0° E)', zh: '三轴椭球半径 a（最长赤道半轴，指向 0°E）' }, unit: 'km', unitLabel: { en: 'km', zh: '千米' }, group: 'physical' },
+  ellipsoidRadiusB: { label: { en: 'Ellipsoid radius b (smaller equatorial, toward 90° E)', zh: '三轴椭球半径 b（较短赤道半轴，指向 90°E）' }, unit: 'km', unitLabel: { en: 'km', zh: '千米' }, group: 'physical' },
+  ellipsoidRadiusC: { label: { en: 'Ellipsoid radius c (polar)', zh: '三轴椭球半径 c（极半轴）' }, unit: 'km', unitLabel: { en: 'km', zh: '千米' }, group: 'physical' },
   mass: { label: { en: 'Mass', zh: '质量' }, unit: 'kg', unitLabel: { en: 'kg', zh: '千克' }, group: 'physical' },
   gm: { label: { en: 'Gravitational parameter GM', zh: '引力参数 GM' }, unit: 'km^3/s^2', unitLabel: { en: 'km³/s²', zh: 'km³/s²' }, group: 'physical' },
   bulkDensity: { label: { en: 'Bulk density', zh: '平均密度' }, unit: 'g/cm^3', unitLabel: { en: 'g/cm³', zh: 'g/cm³' }, group: 'physical' },

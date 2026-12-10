@@ -25,6 +25,11 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
   const features = index.features(bodyId)
   const attributes = index.entities.get(bodyId)?.attributes
   const meanRadius = facts.find(fact => fact.name === 'meanRadius')
+  // The triaxial ellipsoid, where the pack cites all three radii and the kind of the gazetteer's latitudes.
+  const [axisA, axisB, axisC] = ['ellipsoidRadiusA', 'ellipsoidRadiusB', 'ellipsoidRadiusC'].map(name => facts.find(fact => fact.name === name))
+  const latitudeKind = attributes?.gazetteerLatitude
+  const ellipsoid = axisA && axisB && axisC && (latitudeKind === 'planetocentric' || latitudeKind === 'planetographic')
+    ? { a: axisA.value, b: axisB.value, c: axisC.value, latitude: latitudeKind, source: axisA.source } as const : null
   if (!facts.length && !features.length) return null
   return <section className="reference-facts" aria-label={zh ? '带出处的参考数据' : 'Cited reference data'}>
     {facts.length > 0 && <>
@@ -47,7 +52,7 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
       </button>
       {surfaceMap && <Suspense fallback={<p className="muted-copy" role="status">{zh ? '正在读取地图…' : 'Loading the map…'}</p>}>
         <SurfaceMap bodyId={bodyId} bodyName={bodyName ?? index.entities.get(bodyId)?.name[language] ?? bodyId} features={features} view={surfaceMap} onView={uiActions.setSurfaceMap} sunFromBody={sunFromBody} zh={zh}
-          radius={meanRadius ? { km: meanRadius.value, source: meanRadius.source } : null} />
+          radius={meanRadius ? { km: meanRadius.value, source: meanRadius.source } : null} ellipsoid={ellipsoid} />
       </Suspense>}
       <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>
         {/* The IAU name is authoritative; Chinese names are editorial translations. */}

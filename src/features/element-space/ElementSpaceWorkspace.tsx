@@ -201,7 +201,7 @@ export function ElementSpaceWorkspace() {
   const mode = uiStore.useStore((state) => state.elementPlot)
   const catalog = catalogStore.useStore()
   const selection = selectionStore.useStore()
-  const { bodiesById } = useBodyRegistry()
+  const { bodiesById, ephemerisRevision } = useBodyRegistry()
   const clock = useSimulationClock()
   const { t, language } = useI18n()
 
@@ -250,7 +250,12 @@ export function ElementSpaceWorkspace() {
     .filter((datum): datum is PlotDatum => datum !== null), [mode, records])
   const selectedSet = useMemo(() => new Set(selection.selectedIds), [selection.selectedIds])
   const miniBodies = useMemo(() => selection.selectedIds.map((id) => bodiesById.get(id)).filter((body): body is CelestialBody => Boolean(body)), [bodiesById, selection.selectedIds])
-  const miniFrame = useMemo(() => buildCurrentPositions({ bodies: miniBodies, bodiesById, referenceId: 'sun', julianDay: clock.julianDay }), [bodiesById, clock.julianDay, miniBodies])
+  // Positions resolve from ephemeris chunks that can arrive after mount;
+  // the revision recomputes them, and the canvas frames them on arrival.
+  const miniFrame = useMemo(() => {
+    void ephemerisRevision
+    return buildCurrentPositions({ bodies: miniBodies, bodiesById, referenceId: 'sun', julianDay: clock.julianDay })
+  }, [bodiesById, clock.julianDay, miniBodies, ephemerisRevision])
   // eslint-disable-next-line react-hooks/exhaustive-deps -- identity token: a new object requests a refit when the selection changes.
   const miniStateFitToken = useMemo(() => ({}), [miniBodies])
   const [xLabel, yLabel] = labelsFor(mode)

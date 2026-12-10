@@ -1,0 +1,14 @@
+same deck-3d    canvas 0 pixels 0 (identical bytes)
+same deck-3d mount 1280×860                           canvas 0 pixels 0 (identical bytes)
+same deck-3d resize 1000×700                          canvas 0 pixels 0 (identical bytes)
+same deck-3d resize 1440×900                          canvas 0 pixels 0 (identical bytes)
+same deck-3d resize 1280×860                          canvas 0 pixels 0 (identical bytes)
+same deck-3d inspector open                           canvas 0 pixels 0 (identical bytes)
+DIFF deck-3d inspector closed                         canvas 0 pixels 20 (max 2/255) (1030×792)
+same deck-3d hidden, resized to 1100×760 and shown    canvas 0 pixels 0 (identical bytes)
+same deck-3d phone portrait mount                     canvas 0 pixels 0 (identical bytes)
+same deck-3d phone landscape                          canvas 0 pixels 0 (identical bytes)
+same deck-3d phone portrait again                     canvas 0 pixels 0 (identical bytes)
+ok   before deck-3d    size follows
+ok   after deck-3d    size follows
+1 problem(s)

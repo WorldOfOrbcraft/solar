@@ -1,0 +1,17 @@
+same deck-2d    canvas 0 pixels 0 (identical bytes)
+same deck-3d    canvas 0 pixels 0 (identical bytes)
+same elements   canvas 0 pixels 0 (identical bytes)
+same elements   canvas 1 pixels 0 (identical bytes)
+same about      canvas 0 pixels 0 (identical bytes)
+same catalog    canvas 0 pixels 0 (identical bytes)
+ok   before deck-2d    size follows
+ok   before deck-3d    size follows
+ok   before elements   size follows
+ok   before about      size follows
+ok   before catalog    size follows
+ok   after deck-2d    size follows
+ok   after deck-3d    size follows
+ok   after elements   size follows
+ok   after about      size follows
+ok   after catalog    size follows
+all canvases identical and following their boxes

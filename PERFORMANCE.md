@@ -9,7 +9,23 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
-## orbcraft 0.14.4 pass, 2026-12-10
+## Element space mini 3D framing, 2026-12-10
+
+A fix, not a pass: the element-space mini 3D view now frames the selected bodies once their
+ephemeris chunks arrive, and leaves a camera the reader has moved alone (see CHANGELOG).
+"Before" is the `c2fb1d6` build; raw outputs are in
+[docs/benchmarks/perf-20261210-minifit](docs/benchmarks/perf-20261210-minifit/).
+
+- **Framing** (`scripts/perf/mini-framing.mjs`, 10 loads per timing at a fixed epoch): before,
+  undelayed 9 of 10 Sun-only, 1.5 s per data request 10 of 10, random 0–1.2 s delays 10 of 10;
+  after, all 30 loads one identical picture, the same bytes as the one lucky load before.
+- **Pictures** (`perf:canvases --sequence elements,deck-3d`): after against itself, the
+  element-space canvases are identical at every size step; the deck-3d differences (up to 74
+  pixels, mostly 1–2/255) appear as well when the before build is compared with itself.
+- **Mobile element space** (`perf:pages --routes elements --profiles mobile`, six alternating
+  runs, medians): TBT 286 → 220 ms (both bimodal, 140–560 ms), longest task 208 → 175 ms,
+  LCP 2,144 → 2,032 ms, 55 requests and 1,871 KiB either way. Not slower.
+
 
 Sixth pass, after upgrading to orbcraft 0.14.4. "Before" is `4299c09` (0.14.3); "after" is
 `c2fb1d6`, the library alone, and the documentation commit after it: no change to Solar's own

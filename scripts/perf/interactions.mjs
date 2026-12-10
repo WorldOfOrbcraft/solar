@@ -194,6 +194,48 @@ async function open(path, mobile = false) {
   check('first search has no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
+// Element space: the mini 3D view frames the selected bodies whatever the order in which their
+// ephemeris chunks arrive (held until after mount here, picture equal to an unheld load), and a
+// camera turned by hand before they arrive is left where the reader put it.
+{
+  const path = '/?page=elements&lang=en&jd=2461000.5'
+  const mini = '.linked-space-panel canvas'
+  async function miniPicture({ hold = false, drag = false } = {}) {
+    const context = await browser.newContext({ viewport: { width: 1280, height: 860 } })
+    await context.addInitScript(() => localStorage.setItem('solar-atlas-first-run-v1', 'complete'))
+    let release = () => {}
+    const held = new Promise(resolve => { release = resolve })
+    let heldCount = 0
+    if (hold) await context.route('**/data/approximation/chunks/**', async route => { heldCount++; await held; await route.continue() })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', error => errors.push(String(error)))
+    await page.goto(`${origin}${path}`, { waitUntil: 'load' })
+    await page.waitForSelector(mini, { timeout: 60000 })
+    if (hold) for (let step = 0; step < 120 && !heldCount; step++) await page.waitForTimeout(250)
+    if (hold) await page.waitForTimeout(1000)
+    const early = hold ? (await page.locator(mini).screenshot()).toString('base64') : null
+    if (drag) {
+      const box = await page.locator(mini).boundingBox()
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+      await page.mouse.down()
+      await page.mouse.move(box.x + box.width / 2 + 90, box.y + box.height / 2 + 40, { steps: 8 })
+      await page.mouse.up()
+    }
+    release()
+    await page.waitForLoadState('networkidle', { timeout: 120000 })
+    await page.waitForTimeout(2500)
+    const picture = (await page.locator(mini).screenshot()).toString('base64')
+    await context.close()
+    return { picture, early, errors, heldCount }
+  }
+  const plain = await miniPicture()
+  const late = await miniPicture({ hold: true })
+  const turned = await miniPicture({ hold: true, drag: true })
+  check('element-space mini view frames bodies whose positions arrive late', late.heldCount > 0 && late.picture !== late.early && late.picture === plain.picture, `${late.heldCount} chunks held`)
+  check('element-space mini view keeps a camera turned before positions arrive', turned.heldCount > 0 && turned.picture !== late.picture)
+  check('element-space has no page errors', [plain, late, turned].every(run => run.errors.length === 0), [plain, late, turned].flatMap(run => run.errors).join(' | '))
+}
 // Mobile: timeline and compare fit 390 px without horizontal page scroll.
 for (const path of ['/?page=timeline&lang=zh', '/?page=compare&lang=zh&cmp=earth,mars,titan,ceres', '/?page=data&lang=zh']) {
   const { page, context } = await open(path, true)

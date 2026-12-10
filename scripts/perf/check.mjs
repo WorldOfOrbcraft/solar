@@ -30,7 +30,10 @@ export const BUDGETS = {
   // /projections/<id> entry per extended projection in place of the catalogue: 1168.1 → 1164.1 KiB
   // (the d3-geo chunk solarPack loads 2.0 → 0.7 KiB, the map's d3 no longer a second copy, the
   // first extended projection 1.1 instead of 5.8 KiB). The budget is the measured total plus 1.7%.
-  totalJsBrotli: 1184 * KiB,
+  // orbcraft 0.15.4 (2026-12-10): d3's small parts merged into the shared d3-geo chunk, one chunk
+  // per /projections/<id> entry and the map's names from the name constants: 1164.3 → 1162.8 KiB,
+  // so the budget is 1183 KiB (measured + 1.7%).
+  totalJsBrotli: 1183 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

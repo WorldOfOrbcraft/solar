@@ -60,7 +60,13 @@ The later passes are recorded the same way:
   with the alternating page and surface map runs (`pages-runs.jsonl`, `surface-map-runs.jsonl`),
   the bundle at each step (`upgrade-`, `split-`, `ids-bundle.json`), the surface map views compared
   at each step (`surface-map-views-*.txt`) and the build with and without `splitModules()`
-  (`build-runs.jsonl`).
+  (`build-runs.jsonl`);
+- orbcraft 0.15.4, 2026-12-10: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0154-pass-2026-12-10)
+  and [docs/benchmarks/perf-20261210-orbcraft0154](./docs/benchmarks/perf-20261210-orbcraft0154/),
+  with the alternating page and surface map runs (`pages-runs.jsonl`, `focused-mobile*.jsonl`,
+  `surface-map-runs.jsonl`), the bundle after the vendoring (`upgrade-bundle.json`), the views
+  compared at each step, the requests of deck-3d and elements, the build with and without
+  `splitModules()` (`build-runs.jsonl`) and the check of the triaxial night (`triaxial-*`).
 
 ## Focused SPK Type 21 construction reference
 

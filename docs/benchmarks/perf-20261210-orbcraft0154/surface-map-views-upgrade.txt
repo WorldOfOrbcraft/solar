@@ -1,0 +1,19 @@
+same mars equirectangular markup same · png identical bytes · 36939 chars
+same mars mollweide markup same · png identical bytes · 49690 chars
+same mars orthographic markup same · png identical bytes · 33672 chars
+same mars north-polar markup same · png identical bytes · 30751 chars
+same mars south-polar markup same · png identical bytes · 31031 chars
+same mars azimuthal-equidistant markup same · png identical bytes · 56408 chars
+same moon equirectangular markup same · png identical bytes · 37366 chars
+same moon mollweide markup same · png identical bytes · 50012 chars
+same moon orthographic markup same · png identical bytes · 36935 chars
+same moon north-polar markup same · png identical bytes · 33643 chars
+same moon south-polar markup same · png identical bytes · 27892 chars
+same moon azimuthal-equidistant markup same · png identical bytes · 56757 chars
+same mercury equirectangular markup same · png identical bytes · 29590 chars
+same mercury mollweide markup same · png identical bytes · 42009 chars
+same mercury orthographic markup same · png identical bytes · 27629 chars
+same mercury north-polar markup same · png identical bytes · 23880 chars
+same mercury south-polar markup same · png identical bytes · 27555 chars
+same mercury azimuthal-equidistant markup same · png identical bytes · 48485 chars
+18 of 18 surface map views identical

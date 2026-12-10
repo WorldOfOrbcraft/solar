@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import { splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { ephemerisProfile } from './src/data/ephemerisProfile.ts'
 import { productProfile } from './src/data/productProfile.ts'
 import { productDelivery } from './scripts/lib/product-delivery.ts'
@@ -83,23 +84,13 @@ export default defineConfig(({ command }) => {
     },
   })
 
-  // d3-geo ships as one module, so a chunk holds the union of every export the main thread
-  // uses from it. The surface map (its projections, the library's projection registry,
-  // guides and geodesy) reads its own copy, so that the d3-geo chunk solarPack and the
-  // command palette share keeps only what they use (2.0 KiB brotli instead of 9.4).
-  const surfaceMapImporter = /\/src\/features\/reference\/SurfaceMap\.tsx$|\/@dajiaohuang\/orbcraft\/dist\/(core\/projection|projections|guides\/[^/]+|geodesy\/[^/]+)\.js$|\/node_modules\/d3-geo-projection\//
-  const surfaceMapD3 = () => ({
-    name: 'solar-surface-map-d3',
-    enforce: 'pre' as const,
-    async resolveId(this: { resolve: (source: string, importer?: string, options?: { skipSelf?: boolean }) => Promise<{ id: string } | null> }, source: string, importer?: string) {
-      if (source !== 'd3-geo' || !importer || !surfaceMapImporter.test(importer.replace(/\\/g, '/'))) return null
-      const resolved = await this.resolve(source, importer, { skipSelf: true })
-      return resolved ? `${resolved.id}?surface-map` : null
-    },
-  })
-
   return {
-    plugins: [manifestPlugin(), firstRequestPreload(), surfaceMapD3(), react()],
+    // d3-geo and d3-array ship as one module each, and a bundler places whole modules: without
+    // the split, what the lazy surface map uses of d3-geo (its projections, the library's
+    // registry, guides and geodesy) would land in the d3-geo chunk that solarPack loads on most
+    // pages. splitModules() cuts them into a module per declaration group (build only). No
+    // worker imports d3, so worker.plugins does without it.
+    plugins: [manifestPlugin(), firstRequestPreload(), splitModules(), react()],
     resolve: { dedupe: ['three'] },
     worker: { plugins: () => [manifestPlugin()] },
     base,

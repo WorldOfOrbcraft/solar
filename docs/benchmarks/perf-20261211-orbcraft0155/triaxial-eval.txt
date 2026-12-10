@@ -1,0 +1,14 @@
+Mimas: a b c 207.8 196.7 190.6 km, planetographic, mean radius 198.2 km, centre -111.76,-1.38
+  jd 2461384.5: Sun -102.472,-8.464; night edge off the sphere's terminator by up to 0.000° (0.00 km on the mean sphere)
+  jd 2462000.5: Sun 48.564,-15.709; night edge off the sphere's terminator by up to 0.000° (0.00 km on the mean sphere)
+  equirectangular at Herschel: sphere 1.9814 km/px; triaxial east 2.1432 km/px (8.16%), north 1.8325 km/px, isotropic false
+  equirectangular: triaxialDistortion against distortion over a 10° grid: angular distortion up to 9.888° apart (at -90,0), area scale up to 20.68% apart; groundFrame at the centre east 0.4666,-0.0010 north 0.0000,-0.5457 px/km against the sphere's 0.5047,0.0000 / 0.0000,-0.5045
+  orthographic at Herschel: sphere 1.9820 km/px; triaxial east 2.1438 km/px (8.16%), north 1.8325 km/px, isotropic false
+  orthographic: triaxialDistortion against distortion over a 10° grid: angular distortion up to 9.841° apart (at -90,0), area scale up to 20.68% apart; groundFrame at the centre east 0.4665,-0.0010 north 0.0000,-0.5457 px/km against the sphere's 0.5045,0.0000 / 0.0000,-0.5045
+Miranda: a b c 240.4 234.2 232.9 km, planetocentric, mean radius 235.8 km, centre -12.2,-18.3
+  jd 2461384.5: Sun -109.411,77.352; night edge off the sphere's terminator by up to 0.284° (1.17 km on the mean sphere)
+  jd 2462000.5: Sun -159.916,83.451; night edge off the sphere's terminator by up to 0.376° (1.55 km on the mean sphere)
+  equirectangular at Verona Rupes: sphere 2.2387 km/px; triaxial east 2.2728 km/px (1.52%), north 2.3941 km/px, isotropic false
+  equirectangular: triaxialDistortion against distortion over a 10° grid: angular distortion up to 0.028° apart (at 0,-40), area scale up to 3.79% apart; groundFrame at the centre east 0.4400,0.0001 north 0.0000,-0.4177 px/km against the sphere's 0.4467,0.0000 / 0.0000,-0.4241
+  orthographic at Verona Rupes: sphere 2.3580 km/px; triaxial east 2.3938 km/px (1.52%), north 2.3941 km/px, isotropic true
+  orthographic: triaxialDistortion against distortion over a 10° grid: angular distortion up to 0.027° apart (at -20,-40), area scale up to 3.79% apart; groundFrame at the centre east 0.4177,0.0001 north 0.0000,-0.4177 px/km against the sphere's 0.4241,0.0000 / 0.0000,-0.4241

@@ -1,0 +1,10 @@
+Ellipsoid radius a (largest equatorial, toward 0° E)	207.8 km	JPL NAIF pck00011 text kernel ↗
+Ellipsoid radius b (smaller equatorial, toward 90° E)	196.7 km	JPL NAIF pck00011 text kernel ↗
+Ellipsoid radius c (polar)	190.6 km	JPL NAIF pck00011 text kernel ↗
+BODY601_RADII     = (  207.8     196.7     190.6   )
+Points are the centre coordinates of the IAU gazetteer (east positive), used as printed. Day and night, the scale bar and the dashed circles use the triaxial ellipsoid a = 207.8, b = 196.7, c = 190.6 km (a toward 0° E, b toward 90° E, c polar), the coordinates taken as planetographic, as the gazetteer states (JPL NAIF pck00011 text kernel ↗). Each point of a dashed circle lies half the gazetteer's diameter from the centre along a geodesic of the ellipsoid; the circles show size only, not the outline. Distances use a sphere of the mean radius, 198.2 km (JPL SSD Planetary Satellite Physical Parameters ↗), without flattening or terrain.
+三轴椭球半径 a（最长赤道半轴，指向 0°E）	207.8 千米	JPL NAIF pck00011 text kernel ↗
+三轴椭球半径 b（较短赤道半轴，指向 90°E）	196.7 千米	JPL NAIF pck00011 text kernel ↗
+三轴椭球半径 c（极半轴）	190.6 千米	JPL NAIF pck00011 text kernel ↗
+BODY601_RADII     = (  207.8     196.7     190.6   )
+点为 IAU 地名辞典给出的中心坐标（东经为正），按辞典原样使用。昼夜、比例尺和虚线圈按三轴椭球 a = 207.8、b = 196.7、c = 190.6 千米（a 指向 0°E，b 指向 90°E，c 为极半轴）计算，坐标视为辞典声明的行星面坐标（JPL NAIF pck00011 text kernel ↗）。 虚线圈上各点到中心的椭球测地距离为辞典直径的一半，只表示尺度，不是地貌轮廓。 距离按平均半径 198.2 千米的球面计算（JPL SSD Planetary Satellite Physical Parameters ↗），不计扁率与地形。

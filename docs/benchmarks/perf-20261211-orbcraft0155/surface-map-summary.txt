@@ -1,0 +1,8 @@
+desktop   open       upgrade 552 (474–583)  triaxial 550 (473–583)
+desktop   extended   upgrade 69 (67–71)  triaxial 70 (67–79)
+desktop   core       upgrade 134 (125–145)  triaxial 126 (124–134)
+desktop   night      upgrade 106 (102–116)  triaxial 116 (111–119)
+mobile    open       upgrade 893 (476–902)  triaxial 894 (473–906)
+mobile    extended   upgrade 133 (122–150)  triaxial 138 (132–148)
+mobile    core       upgrade 146 (126–148)  triaxial 143 (127–149)
+mobile    night      upgrade 184 (89–208)  triaxial 193 (104–202)

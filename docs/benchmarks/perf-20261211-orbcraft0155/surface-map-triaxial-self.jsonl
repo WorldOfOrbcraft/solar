@@ -1,0 +1,8 @@
+{"body":"mimas","jd":"2461384.5","view":"equirectangular","pixels":16904,"sphere":{"scale":"200 km","subsolar":"Subsolar point 8.46"},"triaxial":{"shape":null,"scale":"200 km","subsolar":"Subsolar point 8.46"}}
+{"body":"mimas","jd":"2461384.5","view":"orthographic","pixels":3,"sphere":{"scale":"100 km","subsolar":"Subsolar point 8.46"},"triaxial":{"shape":null,"scale":"100 km","subsolar":"Subsolar point 8.46"}}
+{"body":"mimas","jd":"2462000.5","view":"equirectangular","pixels":0,"sphere":{"scale":"200 km","subsolar":"Subsolar point 15.71"},"triaxial":{"shape":null,"scale":"200 km","subsolar":"Subsolar point 15.71"}}
+{"body":"mimas","jd":"2462000.5","view":"orthographic","pixels":2,"sphere":{"scale":"100 km","subsolar":"Subsolar point 15.71"},"triaxial":{"shape":null,"scale":"100 km","subsolar":"Subsolar point 15.71"}}
+{"body":"miranda","jd":"2461384.5","view":"equirectangular","pixels":0,"sphere":{"scale":"200 km (east–west)","subsolar":"Subsolar point 77.35"},"triaxial":{"shape":null,"scale":"200 km (east–west)","subsolar":"Subsolar point 77.35"}}
+{"body":"miranda","jd":"2461384.5","view":"orthographic","pixels":41271,"sphere":{"scale":"100 km","subsolar":"Subsolar point 77.35"},"triaxial":{"shape":null,"scale":"100 km","subsolar":"Subsolar point 77.35"}}
+{"body":"miranda","jd":"2462000.5","view":"equirectangular","pixels":0,"sphere":{"scale":"200 km (east–west)","subsolar":"Subsolar point 83.45"},"triaxial":{"shape":null,"scale":"200 km (east–west)","subsolar":"Subsolar point 83.45"}}
+{"body":"miranda","jd":"2462000.5","view":"orthographic","pixels":1,"sphere":{"scale":"100 km","subsolar":"Subsolar point 83.45"},"triaxial":{"shape":null,"scale":"100 km","subsolar":"Subsolar point 83.45"}}

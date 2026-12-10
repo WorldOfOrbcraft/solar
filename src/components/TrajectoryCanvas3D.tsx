@@ -249,6 +249,11 @@ export function TrajectoryCanvas3D({
   const activeTouchPointersRef = useRef(new Set<number>())
   const fitKeyRef = useRef('')
   const stateFitTokenRef = useRef<object | undefined>(undefined)
+  // Bodies framed by the last automatic fit, and whether the camera has been
+  // turned or zoomed by hand since. Positions that resolve after the fit (an
+  // ephemeris chunk arriving after mount) refit only an untouched camera.
+  const fittedBodyIdsRef = useRef<ReadonlySet<string>>(new Set())
+  const cameraMovedRef = useRef(false)
   const appliedZoomRef = useRef(clamp3dZoom(zoomLevel))
   const appliedResetKeyRef = useRef(resetViewKey)
   const onUnavailableRef = useRef(onUnavailable)
@@ -481,6 +486,8 @@ export function TrajectoryCanvas3D({
     resources.viewport = viewport
     resources.invalidate = render
     controls.addEventListener('change', render)
+    const markCameraMoved = () => { cameraMovedRef.current = true }
+    controls.addEventListener('start', markCameraMoved)
     const prepareCapture = () => {
       capturing = true
       try { viewport.flush() } finally { capturing = false }
@@ -494,6 +501,7 @@ export function TrajectoryCanvas3D({
       stopObservingContext()
       renderer.domElement.removeEventListener(PREPARE_CANVAS_CAPTURE_EVENT, prepareCapture)
       controls.removeEventListener('change', render)
+      controls.removeEventListener('start', markCameraMoved)
       controls.dispose()
       for (const line of resources.trajectoryLines.values()) disposeObject(line)
       for (const line of resources.trailBatches ?? []) disposeObject(line)
@@ -694,8 +702,17 @@ export function TrajectoryCanvas3D({
     // scenes (including outbound spacecraft paths) discoverable.
     const catalogReady = catalogDrawCount > 0 && catalogPositions3D.length >= 3
     const fitKey = `${referenceBody.id}|selected-state|${catalogReady ? catalogFitKey : ''}|${resetViewKey}`
-    if (fitKeyRef.current !== fitKey || stateFitTokenRef.current !== stateFitToken) {
+    let positionsArrived = false
+    if (!cameraMovedRef.current && framePositions.length > fittedBodyIdsRef.current.size) {
+      const fitted = fittedBodyIdsRef.current
+      for (let index = 0; !positionsArrived && index < framePositions.length; index++) positionsArrived = !fitted.has(framePositions.bodyAt(index).id)
+    }
+    if (fitKeyRef.current !== fitKey || stateFitTokenRef.current !== stateFitToken || positionsArrived) {
       fitKeyRef.current = fitKey
+      const fittedIds = new Set<string>()
+      for (let index = 0; index < framePositions.length; index++) fittedIds.add(framePositions.bodyAt(index).id)
+      fittedBodyIdsRef.current = fittedIds
+      cameraMovedRef.current = false
       stateFitTokenRef.current = stateFitToken
       let radius = stateFitRadius ?? 0
       let nearest = Infinity
@@ -763,6 +780,7 @@ export function TrajectoryCanvas3D({
     cameraOffset.setLength(nextDistance)
     resources.camera.position.copy(resources.controls.target).add(cameraOffset)
     appliedZoomRef.current = nextZoom
+    cameraMovedRef.current = true
     resources.controls.update()
     resources.invalidate()
   }, [zoomLevel])

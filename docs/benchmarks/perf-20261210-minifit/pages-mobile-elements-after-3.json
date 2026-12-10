@@ -1,0 +1,23 @@
+{
+  "base": "http://127.0.0.1:4402",
+  "runs": 1,
+  "chrome": "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "results": [
+    {
+      "route": "elements",
+      "profile": "mobile",
+      "runs": 1,
+      "readyMs": 2350,
+      "fcp": 1060,
+      "lcp": 2460,
+      "cls": 0,
+      "tbt": 559,
+      "longestTask": 307,
+      "longTasks": 7,
+      "requests": 55,
+      "transferKiB": 1876.3,
+      "dataRequests": 23,
+      "heapMiB": 13.8
+    }
+  ]
+}

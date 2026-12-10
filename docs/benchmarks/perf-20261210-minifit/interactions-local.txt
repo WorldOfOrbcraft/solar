@@ -1,0 +1,43 @@
+PASS timeline deep link selects event — Cassini enters Saturn orbit
+PASS kind filter narrows list — 23/127
+PASS text search finds Hayabusa2 — 2
+PASS selection updates URL event — http://127.0.0.1:4410/?v=4&page=timeline&dataset=mpcorb-26bbcb75e45b7cbb-full&mode=full&compareRef=earth&bodies=mercury%2Cvenus%2Cearth%2Cmoon%2Cmars%2Cjupiter%2Csaturn&jd=2461384.75298&history=30&view=3d&focused=earth&plot=a-e&a=0%2C10000&e=0%2C0.999&i=0%2C180&h=-5%2C40&q=0%2C10000&layers=ecliptic&event=hayabusa2-ryugu&lang=en
+PASS deck link has jd and focused — /?v=4&bodies=mercury%2Cvenus%2Cearth%2Cmoon%2Cmars%2Cjupiter%2Csaturn&jd=2456146.00000&focused=mars
+PASS evidence links present — 2 links
+PASS evidence link is official https source — https://science.nasa.gov/resource/curiosity-has-landed/
+PASS timeline has no page errors
+PASS evidence waits for full items — Loading evidence… · 0 lists before
+PASS evidence lists every claim after loading — 4/4
+PASS compare shows two bodies — 2 bodies
+PASS adding body updates URL — http://127.0.0.1:4410/?v=4&page=compare&dataset=mpcorb-26bbcb75e45b7cbb-full&mode=full&compareRef=earth&bodies=mercury%2Cvenus%2Cearth%2Cmoon%2Cmars%2Cjupiter%2Csaturn&jd=2461384.75301&history=30&view=3d&focused=earth&plot=a-e&a=0%2C10000&e=0%2C0.999&i=0%2C180&h=-5%2C40&q=0%2C10000&layers=ecliptic&cmp=earth%2Cmars%2Ctitan&lang=en
+PASS compare has parameter rows — 13 rows
+PASS compare has no page errors
+PASS data page lists checksums — 5
+PASS served files match published SHA-256 — [true,true,true,true]
+PASS data has no page errors
+PASS inspector shows cited Mars parameters — 12 rows
+PASS inspector lists Mars IAU features — 13 features
+PASS deck has no page errors
+PASS search finds IAU feature
+PASS search finds timeline event
+PASS enter opens timeline event — http://127.0.0.1:4410/?v=4&page=timeline&dataset=mpcorb-26bbcb75e45b7cbb-full&mode=full&compareRef=earth&bodies=mercury%2Cvenus%2Cearth%2Cmoon%2Cmars%2Cjupiter%2Csaturn&jd=2461384.75306&history=30&view=3d&focused=earth&plot=a-e&a=0%2C10000&e=0%2C0.999&i=0%2C180&h=-5%2C40&q=0%2C10000&layers=ecliptic&event=philae-67p&lang=en
+PASS search has no page errors
+PASS mission deep link keeps endpoints — venus → jupiter
+PASS mission title names the bodies — Venus → Jupiter — Solar Atlas
+PASS mission has no page errors
+PASS unknown mission endpoint falls back — earth → jupiter
+PASS mission fallback has no page errors
+PASS explorer title names the focused body — Mars — Solar Atlas
+PASS explorer has no page errors
+PASS guided story overlay opens from the URL
+PASS guided story has no page errors
+PASS timeline first screen has no body registry
+PASS first search loads and finds a body — 3
+PASS first search has no page errors
+PASS element-space mini view frames bodies whose positions arrive late — 7 chunks held
+PASS element-space mini view keeps a camera turned before positions arrive
+PASS element-space has no page errors
+PASS mobile no horizontal scroll /?page=timeline&lang=zh — 0px
+PASS mobile no horizontal scroll /?page=compare&lang=zh&cmp=earth,mars,titan,ceres — 0px
+PASS mobile no horizontal scroll /?page=data&lang=zh — 0px
+42/42 passed

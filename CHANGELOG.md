@@ -4,6 +4,19 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — element space frames its mini 3D view once positions arrive
+
+- The mini 3D view on the element-space page framed whatever was positioned at mount, often
+  only the Sun: the selected bodies' positions come from ephemeris chunks that can arrive
+  later, the page did not recompute them on the ephemeris revision, and the canvas did not
+  refit while the selection stayed the same. The page now recomputes them, and the 3D canvas
+  refits when bodies it had not framed gain positions, unless the reader has turned or zoomed
+  the camera since the last fit. Before: 29 of 30 loads framed only the Sun; after: 30 of 30
+  loads (undelayed, slowed and out-of-order data) give one identical picture of the selection.
+- `check:interactions` adds three element-space checks (42 in all): late positions are framed,
+  a camera turned before they arrive is kept, no page errors. `scripts/perf/mini-framing.mjs`
+  counts the pictures under the three timings.
+
 ### 2026-12-10 — orbcraft 0.14.4
 
 - Library: orbcraft 0.14.4 (vendored tarball). Pictures, interactions, `packs/solar.json` and

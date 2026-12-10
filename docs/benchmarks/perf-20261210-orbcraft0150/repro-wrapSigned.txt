@@ -1,0 +1,2 @@
+0.14.4 195 bytes minified, 147 brotli, d3 geoMercator present: false
+0.15.0 27949 bytes minified, 8219 brotli, d3 geoMercator present: true

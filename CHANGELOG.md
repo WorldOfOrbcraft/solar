@@ -4,6 +4,23 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — orbcraft 0.15.0
+
+- Library: orbcraft 0.15.0 (vendored tarball; it brings `d3-geo-projection` into the lock file,
+  which nothing in Solar's build includes). `packs/solar.json` and its chunks are byte for byte
+  the same and the first screen is still 4 requests (the entry +9 bytes raw).
+- All JS grows 1126.0 → 1194.3 KiB brotli: the library's root entry now registers its five core
+  projections when it loads, so the nine workers that import only `wrapAngle` or `wrapSigned`
+  from it each carry d3-geo's projection code (+7.0 KiB), and the shared `d3-geo` and
+  `projection` chunks grow by 6.0 KiB (one more request on deck, events, mission and about). The
+  `totalJsBrotli` budget is 1215 KiB (measured +1.7%). A copy of the two helpers in Solar would
+  undo the growth but gave no measurable timing gain in six alternating mobile runs, so the fix
+  is left to the library.
+- Solar uses none of 0.15.0's culling changes, does not call the library's `createProjection` or
+  name a `ProjectionId`, and has no terminator, night side or spherical Sun altitude to hand to
+  `./guides` (the ground-visibility Sun limit is the backend's apparent topocentric altitude on
+  the WGS84 ellipsoid).
+
 ### 2026-12-10 — word search by default
 
 - Global search matches every query word in any order and lists the best match first by

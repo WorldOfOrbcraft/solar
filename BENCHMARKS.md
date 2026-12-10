@@ -44,7 +44,13 @@ The later passes are recorded the same way:
   with the playback runs (`playback.jsonl`), the 3D deck measured without its mount read and not
   adopted (`mount-pages.jsonl`, `mount-load-layout.txt`, the step-by-step pictures in
   `canvases-deck3d-sequence.txt`), the Gaia plot's width rule (`gaia-width-sweep*.txt`,
-  `gaia-forced-layout.txt`) and the focused runs (`focused-runs.md`, `focused-*.jsonl`).
+  `gaia-forced-layout.txt`) and the focused runs (`focused-runs.md`, `focused-*.jsonl`);
+- orbcraft 0.15.0, 2026-12-10: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0150-pass-2026-12-10)
+  and [docs/benchmarks/perf-20261210-orbcraft0150](./docs/benchmarks/perf-20261210-orbcraft0150/),
+  with the alternating page runs (`pages-runs.jsonl`), the focused mobile and timeline runs
+  (`focused-pages.jsonl`, `focused-timeline.jsonl`), Solar's own copy of the wrap helpers measured
+  and not adopted (`focused-variant.jsonl`) and the one-line reproduction of the workers' growth
+  (`repro-wrapSigned*`).
 
 ## Focused SPK Type 21 construction reference
 

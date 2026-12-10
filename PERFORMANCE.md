@@ -9,6 +9,199 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.15.4 pass, 2026-12-10
+
+Tenth pass. "Before" is `708b55a` (orbcraft 0.15.3). `4cf1197` vendors 0.15.4 alone and `b3e94b1`
+names the surface map's projections from the name constants. Page figures are medians of six
+separate `perf:pages` runs per build, alternated (0153, 0154, 0154, 0153, … ; `pages-runs.jsonl`),
+with ten more alternating mobile runs per build in the reverse order for every route whose median
+moved (`focused-mobile*.jsonl`); the surface map is six rounds per build alternated the same way
+(`surface-map-runs.jsonl`). Other sites' agents were serving and measuring on the machine
+throughout (three of their servers and about 18 Chrome processes at the start). Raw outputs:
+[docs/benchmarks/perf-20261210-orbcraft0154](docs/benchmarks/perf-20261210-orbcraft0154/);
+`npm run perf:compare` prints the tables below from them.
+
+**The vendoring alone** (`upgrade-bundle.json`): all checks, 57 of 57 interaction checks, 17 of 17
+views (a second run; the first had `inspector-mars` 24 pixels apart with the same markup, and the
+0.15.3 build against itself shows `timeline-apollo-legs` and `search-event` apart,
+`screens-baseline-self.txt`), the markup and pixels of 18 of 18 surface map views and
+`packs/solar.json` with its chunks byte for byte unchanged.
+
+- **`splitModules()` merges d3's small parts by default.** The 34-byte `Math.abs` chunk is gone;
+  the shared d3-geo chunk is one file of 978 bytes brotli (666 + 34 before). deck-3d loads 37 JS
+  files instead of 38 and elements 27 instead of 28 (`route-count-upgrade.txt`): the desktop
+  page counts are back to 60 and 54, the 0.15.2 figures.
+- **Each `/projections/<id>` is one chunk.** Mollweide 569 + 533 → 610 bytes; stereographic and
+  azimuthal equidistant 232 / 226 + 533 + 422 → 436 / 466. The shared definition and azimuthal
+  chunks are gone. The first time a reader picks Mollweide on the phone profile: 144 → 138 ms
+  (spreads 141–160 and 130–146).
+- **Build.** `splitModules()` now costs about 12 ms of `vite build` (723 against 711 ms, medians of
+  six alternating builds with and without the plugin, `build-runs.jsonl`; within the spread of
+  either), against 87 ms with 0.15.3.
+- No manual chunk group matches split parts, so there is nothing to move to `isSplitPart` or
+  `splitSource`.
+
+**Names.** `SurfaceMap.tsx` imports `equirectangularName`, `mollweideName`, `orthographicName`,
+`stereographicName` and `azimuthalEquidistantName` instead of searching `projectionNames`
+(4 lines replaced by 8: a table of the six views' names in place of a `find`). The map's chunk
+carries five names instead of fifty: 14,541 → 13,547 bytes brotli. The choices read the same in
+English and Chinese (`surface-map-labels.txt`); the markup of 18 of 18 surface map views is the
+same. Their pictures differed in 1–3 of 18 views in two runs; repeated loads of either build give
+0–4 pixels (up to 28/255 within the same build, `surface-map-mollweide-repeats.txt`).
+
+**Sizes (brotli bytes).**
+
+| Chunk | 0.15.3 | 0.15.4 | + name constants |
+| --- | ---: | ---: | ---: |
+| shared `d3-geo` | 666 + 34 | 978 | 978 |
+| SurfaceMap | 14,539 | 14,541 | 13,547 |
+| Mollweide / stereographic / azimuthal equidistant | 569 / 232 / 226 | 610 / 436 / 466 | 611 / 436 / 470 |
+| shared definition / azimuthal parts | 533 / 422 | — | — |
+| JS files | 105 | 102 | 102 |
+| all JS (KiB) | 1164.3 | 1163.9 | 1162.8 |
+| first screen (requests / bytes) | 4 / 145,602 | 4 / 145,637 | 4 / 145,609 |
+
+**Triaxial moons: not adopted.** `triaxialEllipsoid({a, b, c, latitude})` needs the radii along the
+three axes, and the pack has none for the two triaxial bodies with IAU features, Mimas (`naif:601`)
+and Miranda (`naif:705`): their cited facts are the mean radius of JPL SSD (198.2 and 235.8 km) and
+a claim of the volume-equivalent sphere derived from `BODY601_RADII` / `BODY705_RADII` of pck00011
+(198,240 and 235,811 m); a, b and c themselves are not claims of the pack. The map keeps the
+sphere of the cited mean radius for the night and the scale bar, and the request for writers is
+below. What the library would give was checked once, off the site, with the radii read from the
+pinned pck00011 (the same SHA-256 the pack's source cites) and the subsolar points the map shows
+for two epochs (`triaxial-subsolar.jsonl`, planetocentric: the direction of the Sun from the body,
+SPICE `INTERCEPT/ELLIPSOID`): every vertex of `terminator` and `nightHemisphere` has an altitude of
+the Sun, computed independently from the gradient of the ellipsoid at the point, within 6.4e-14°
+of 0, lies on the conjugate diameter plane to 1.1e-15, and `solarAltitude` agrees with the
+independent altitude to 1.7e-14°. The triaxial terminator stands up to 1.4° and 3.4° (4.8 and
+11.8 km) off the sphere's on Mimas and 0.3° and 0.4° (1.2 and 1.5 km) on Miranda
+(`triaxial-check.txt`, `tools/triaxial-check.mjs`).
+
+**Pages.** First screen, requests and transfer as above; desktop deck-3d 61 → 60 and elements
+55 → 54 requests, mobile elements 56 → 55 (mobile deck-3d loads 54–61 in both builds, depending on
+when the run stops). The rest moves within spreads that are wider than the changes:
+
+- Desktop deck-3d transfer reads 607 → 710 KiB because each run transfers either about 606 or
+  about 814 KiB (a data response arriving inside the measured window or not), and the six 0.15.4
+  runs split three and three; 0.15.3 has both values too.
+- Mobile deck-3d TBT is bimodal in both builds (about 110 or about 350 ms). Over 16 runs each
+  0.15.4 falls into the higher mode 12 times and 0.15.3 8 times (medians 239 → 293 in the six
+  runs, 268 → 340 in the ten reverse-order runs), LCP 2050 → 2086 ms within 1964–2264 and
+  1968–2240. No chunk this route runs changed beyond the merged d3 part and a few bytes of hashes;
+  this is not a measured regression, but it is the one figure to re-measure in a quiet period.
+- Mobile timeline, events and mission TBT medians rose in the first six runs (0 → 34, 1 → 35,
+  6 → 19); in ten reverse-order runs they are 0 → 0, 72 → 33 and 0 → 0, and catalog 102 → 88.
+- Desktop timeline LCP is bimodal (about 0.41 or 1.1–1.34 s) as in earlier passes.
+
+**Budget.** `totalJsBrotli` 1184 → 1183 KiB (1162.8 measured, +1.7%).
+
+**For writers (data).** For the night and the scale bar on Mimas and Miranda, the pack needs the
+three radii as cited claims, for example "BODY601_RADII 207.8 196.7 190.6 km" from pck00011 (the
+pinned kernel, the source the pack already has), with which axis is which. It also needs, for each
+body's gazetteer coordinates, whether they are planetocentric or planetographic on that ellipsoid:
+the pack's Herschel (Mimas) is "Planetographic, +West, converted to +East", Verona Rupes (Miranda)
+"Planetocentric, +East". A planetographic body draws its night as the sphere does, so the change
+would show only where the gazetteer's kind is planetocentric, unless the map also converts between
+the two (the library leaves that to `surfacePoint` and `position`).
+
+**For the library.** Nothing blocks this site. `distortion`, `localFrame` and the geodesy of
+`/geodesy` on a triaxial body would let the map's distances and circles follow the same ellipsoid
+as its night and scale bar.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 193 | 190 | -1.6% |
+| Total raw (KiB) | 12722.9 | 12717.0 | -0.0% |
+| Total gzip (KiB) | 5174.4 | 5172.5 | -0.0% |
+| Total brotli (KiB) | 4735.3 | 4733.6 | -0.0% |
+| JS files | 105 | 102 | -2.9% |
+| JS brotli (KiB) | 1164.3 | 1162.8 | -0.1% |
+| CSS brotli (KiB) | 14.9 | 14.9 | +0.0% |
+| First-screen requests | 4 | 4 | +0.0% |
+| First-screen raw (KiB) | 545.3 | 545.3 | -0.0% |
+| First-screen gzip (KiB) | 171.2 | 171.2 | -0.0% |
+| First-screen brotli (KiB) | 142.2 | 142.2 | +0.0% |
+
+20 largest files after the change (raw / brotli KiB):
+
+`packs/solar.json` 1337.6 / 85.8 · `ephemeris-manifest.json` 1135.2 / 88.0 · `packs/solar/moons-4f99ae6c684dfe8e.json` 669.7 / 32.4 · `assets/three-D6um94Yq.js` 537.5 / 109.0 · `assets/index-DBCuhczr.js` 466.3 / 127.7 · `assets/ephemeris-registry-BupFUOYn.js` 464.0 / 90.8 · `packs/solar.outline.json` 447.6 / 34.7 · `packs/solar/bodies-39c6d58948cfc2f5.json` 422.3 / 34.5 · `assets/porkchop.worker-CjO0nkFl.js` 291.3 / 63.3 · `assets/procedural-planets-C8AGg-OH.js` 290.5 / 75.6 · `readme-screenshot.png` 272.4 / 272.4 · `assets/PckOrientationPanel-CmAdunK7.js` 265.7 / 23.5 · `assets/conjunction.worker-qOld7VHT.js` 263.2 / 56.4 · `packs/solar/timeline-3a825dbcbf1f5c99.json` 248.6 / 26.8 · `assets/trajectory.worker-BCE8FcWL.js` 236.9 / 48.9 · `assets/occultation.worker-DUct3VFP.js` 230.9 / 49.2 · `assets/ExplorerWorkspace-CA73qRtS.js` 153.8 / 43.6 · `assets/daylight-D8i8gimi.js` 129.3 / 20.8 · `og/stories/geocentric-model-en.png` 122.3 / 122.3 · `og/stories/voyagers-en.png` 120.8 / 120.8
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 224 | 248 | +10.7% |
+| artifacts prepare | 111 | 129 | +16.2% |
+| tsc -b | 91 | 85 | -6.6% |
+| vite build | 739 | 715 | -3.2% |
+| artifacts finalize-hosted | 310 | 235 | -24.2% |
+| total | 1475 | 1412 | -4.3% |
+
+#### Data files (raw KiB · parse ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| src/data/ephemeris-manifest-vercel-wide.json raw KiB | 1805.6 | 1805.6 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json brotli KiB | 116.0 | 116.0 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json parse ms | 1.83 | 1.88 | +2.7% |
+| public/packs/solar.json raw KiB | 1337.6 | 1337.6 | +0.0% |
+| public/packs/solar.json brotli KiB | 85.8 | 85.8 | +0.0% |
+| public/packs/solar.json parse ms | 3.18 | 3.02 | -5.0% |
+| src/data/ephemeris-manifest.json raw KiB | 1135.6 | 1135.6 | +0.0% |
+| src/data/ephemeris-manifest.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest.json parse ms | 1.13 | 1.11 | -1.8% |
+| src/data/ephemeris-manifest-full.json raw KiB | 1135.2 | 1135.2 | +0.0% |
+| src/data/ephemeris-manifest-full.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest-full.json parse ms | 1.13 | 1.12 | -0.9% |
+| src/data/ephemerisBodies.json raw KiB | 471.4 | 471.4 | +0.0% |
+| src/data/ephemerisBodies.json brotli KiB | 58.8 | 58.8 | +0.0% |
+| src/data/ephemerisBodies.json parse ms | 0.64 | 0.64 | +0.0% |
+| public/packs/solar.outline.json raw KiB | 447.6 | 447.6 | +0.0% |
+| public/packs/solar.outline.json brotli KiB | 34.7 | 34.7 | +0.0% |
+| public/packs/solar.outline.json parse ms | 1.21 | 1.22 | +0.8% |
+| src/data/satelliteCatalog.json raw KiB | 362.4 | 362.4 | +0.0% |
+| src/data/satelliteCatalog.json brotli KiB | 10.6 | 10.6 | +0.0% |
+| src/data/satelliteCatalog.json parse ms | 0.43 | 0.44 | +2.3% |
+| src/data/borisovHorizonsUncertainty.json raw KiB | 89.7 | 89.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json brotli KiB | 12.7 | 12.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json parse ms | 0.10 | 0.10 | +0.0% |
+| public/packs/solar.chunks.json raw KiB | 36.9 | 36.9 | +0.0% |
+| public/packs/solar.chunks.json brotli KiB | 3.8 | 3.8 | +0.0% |
+| public/packs/solar.chunks.json parse ms | 0.14 | 0.14 | +0.0% |
+| src/data/modelEvidence.json raw KiB | 13.6 | 13.6 | +0.0% |
+| src/data/modelEvidence.json brotli KiB | 2.6 | 2.6 | +0.0% |
+| src/data/modelEvidence.json parse ms | 0.02 | 0.02 | +0.0% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 676 → 670 (-0.9%) | 0.00 → 0.00 | 0 → 0 (0%) | 40 → 40 (+0.0%) | 409 → 408 (-0.3%) | 19 → 19 (+0.0%) | 11.0 → 11.0 (+0.0%) | — → — |
+| deck-3d | 952 → 826 (-13.2%) | 0.00 → 0.00 | 448 → 468 (+4.6%) | 61 → 60 (-1.6%) | 607 → 710 (+17.0%) | 20 → 20 (+0.0%) | 15.3 → 15.3 (+0.0%) | 33/42/50 → 33/33/50 |
+| timeline | 440 → 774 (+75.9%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 309 → 308 (-0.3%) | 6 → 6 (+0.0%) | 10.0 → 10.0 (+0.0%) | 17/17/17 → 17/17/17 |
+| catalog | 688 → 658 (-4.4%) | 0.00 → 0.00 | 224 → 221 (-1.3%) | 25 → 25 (+0.0%) | 1354 → 1353 (-0.1%) | 7 → 7 (+0.0%) | 15.1 → 15.2 (+0.7%) | — → — |
+| elements | 936 → 750 (-19.9%) | 0.00 → 0.00 | 308 → 135 (-56.1%) | 55 → 54 (-1.8%) | 1875 → 1874 (-0.1%) | 23 → 23 (+0.0%) | 16.1 → 16.1 (+0.0%) | — → — |
+| events | 516 → 504 (-2.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 541 → 540 (-0.2%) | 19 → 19 (+0.0%) | 9.6 → 9.6 (+0.5%) | — → — |
+| mission | 550 → 550 (+0.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 46 → 46 (+0.0%) | 552 → 551 (-0.2%) | 19 → 19 (+0.0%) | 10.0 → 10.0 (+0.0%) | — → — |
+| stories | 656 → 634 (-3.4%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 205 → 204 (-0.5%) | 3 → 3 (+0.0%) | 5.2 → 5.3 (+1.0%) | — → — |
+| about | 558 → 538 (-3.6%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 344 → 341 (-0.7%) | 4 → 4 (+0.0%) | 9.2 → 9.1 (-0.5%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 850 → 878 (+3.3%) | 0.00 → 0.00 | 78 → 4 (-95.5%) | 40 → 40 (+0.0%) | 359 → 357 (-0.7%) | 19 → 19 (+0.0%) | 11.0 → 10.4 (-5.9%) | — → — |
+| deck-3d | 1964 → 2056 (+4.7%) | 0.00 → 0.00 | 239 → 293 (+22.6%) | 61 → 56 (-8.2%) | 553 → 540 (-2.4%) | 35 → 31 (-11.4%) | 19.4 → 20.3 (+4.9%) | 17/33/600 → 17/33/500 |
+| timeline | 1058 → 1068 (+0.9%) | 0.01 → 0.01 | 0 → 34 (new) | 17 → 17 (+0.0%) | 309 → 308 (-0.4%) | 6 → 6 (+0.0%) | 10.2 → 10.2 (+0.0%) | 17/17/17 → 17/17/17 |
+| catalog | 1668 → 1744 (+4.6%) | 0.02 → 0.02 | 91 → 122 (+34.3%) | 26 → 26 (+0.0%) | 1320 → 1319 (-0.1%) | 7 → 7 (+0.0%) | 12.9 → 13.5 (+5.1%) | — → — |
+| elements | 1982 → 1896 (-4.3%) | 0.00 → 0.00 | 223 → 160 (-28.3%) | 56 → 55 (-1.8%) | 1869 → 1868 (-0.1%) | 23 → 23 (+0.0%) | 16.1 → 16.2 (+0.3%) | — → — |
+| events | 1470 → 1456 (-1.0%) | 0.00 → 0.00 | 1 → 35 (+3350.0%) | 43 → 43 (+0.0%) | 531 → 530 (-0.2%) | 19 → 19 (+0.0%) | 9.7 → 9.3 (-4.1%) | — → — |
+| mission | 1522 → 1584 (+4.1%) | 0.01 → 0.01 | 6 → 19 (+236.4%) | 46 → 46 (+0.0%) | 540 → 539 (-0.2%) | 19 → 19 (+0.0%) | 10.8 → 10.9 (+0.5%) | — → — |
+| stories | 1184 → 1192 (+0.7%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 205 → 204 (-0.5%) | 3 → 3 (+0.0%) | 5.1 → 5.2 (+1.0%) | — → — |
+| about | 1200 → 1194 (-0.5%) | 0.00 → 0.00 | 0 → 0 (0%) | 35 → 35 (+0.0%) | 334 → 333 (-0.3%) | 4 → 4 (+0.0%) | 8.0 → 8.4 (+5.7%) | — → — |
+
 ## orbcraft 0.15.3 pass, 2026-12-10
 
 Ninth pass. "Before" is `30d6bbc` (orbcraft 0.15.2 with the surface map's own copy of d3-geo).

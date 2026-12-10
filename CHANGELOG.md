@@ -4,6 +4,21 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — owner's decisions: about laboratories, search mode, desktop TBT budget
+
+- About: on desktop and tablet widths only the laboratories beside the coverage report in the
+  grid's first row start with the page; the others start when the reader scrolls within half a
+  screen of them, as phones already did (within a screen). At 1440×900 the page loads with
+  43 requests instead of 51 (377.8 → 354.1 KiB); the first screen, the finished page and its
+  layout shifts are unchanged. Not-yet-loaded laboratories hold a 640 px placeholder in two or
+  three columns.
+- Search: phrase mode stays the default. Word mode finds the expected entry in 76 of 76
+  representative queries against 57 (first place 68 against 45) but takes 12–25% longer a
+  keystroke, and the rule for changing the default asks for both. `npm run perf:search-modes`
+  repeats the comparison.
+- `perf:check`: the desktop TBT budget is 700 ms again, not 900; loaded-machine runs can exceed
+  it, and the budget is judged by alternating runs in a quiet period.
+
 ### 2026-12-10 — element space frames its mini 3D view once positions arrive
 
 - The mini 3D view on the element-space page framed whatever was positioned at mount, often

@@ -1,0 +1,10 @@
+{"w":1440,"h":900,"build":"before","placeholdersAtLoad":0,"placeholdersAfterScroll":0,"loadCls":0.0027,"clsAfterScroll":0.0027,"layout":"a6e96fb6aa","markup":"d63d24c25c","errors":0}
+{"w":1440,"h":900,"build":"after","placeholdersAtLoad":3,"placeholdersAfterScroll":0,"loadCls":0.0027,"clsAfterScroll":0.0027,"layout":"a6e96fb6aa","markup":"d63d24c25c","errors":0}
+{"w":1920,"h":1080,"build":"before","placeholdersAtLoad":0,"placeholdersAfterScroll":0,"loadCls":0.0015,"clsAfterScroll":0.0015,"layout":"b9d5c2d29f","markup":"d63d24c25c","errors":0}
+{"w":1920,"h":1080,"build":"after","placeholdersAtLoad":0,"placeholdersAfterScroll":0,"loadCls":0.0015,"clsAfterScroll":0.0015,"layout":"b9d5c2d29f","markup":"d63d24c25c","errors":0}
+{"w":1100,"h":800,"build":"before","placeholdersAtLoad":0,"placeholdersAfterScroll":0,"loadCls":0,"clsAfterScroll":0,"layout":"fd4a4434c9","markup":"d63d24c25c","errors":0}
+{"w":1100,"h":800,"build":"after","placeholdersAtLoad":3,"placeholdersAfterScroll":0,"loadCls":0,"clsAfterScroll":0,"layout":"fd4a4434c9","markup":"d63d24c25c","errors":0}
+{"w":800,"h":1000,"build":"before","placeholdersAtLoad":1,"placeholdersAfterScroll":0,"loadCls":0.0016,"clsAfterScroll":0.0016,"layout":"c6514dd562","markup":"d63d24c25c","errors":0}
+{"w":800,"h":1000,"build":"after","placeholdersAtLoad":3,"placeholdersAfterScroll":0,"loadCls":0.0016,"clsAfterScroll":0.0016,"layout":"c6514dd562","markup":"d63d24c25c","errors":0}
+{"w":390,"h":844,"build":"before","placeholdersAtLoad":6,"placeholdersAfterScroll":0,"loadCls":0,"clsAfterScroll":0,"layout":"4c834c65ed","markup":"d63d24c25c","errors":0}
+{"w":390,"h":844,"build":"after","placeholdersAtLoad":6,"placeholdersAfterScroll":0,"loadCls":0,"clsAfterScroll":0,"layout":"4c834c65ed","markup":"d63d24c25c","errors":0}

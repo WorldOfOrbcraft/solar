@@ -26,12 +26,15 @@ export const BUDGETS = {
   outlineBrotli: 36 * KiB,
 }
 export const PAGE_BUDGETS = {
-  // Desktop deck-3d TBT is bimodal under SwiftShader on the reference machine: about 370 ms or
-  // about 810 ms depending on whether WebGL setup splits into a fourth long task, in the
-  // 0.14.0 build and in this one alike (medians of three runs: 370 before, 816 after). Whether
-  // to keep 900 ms is the owner's decision; the 0.14.2 pass measured 386 and 448 ms, the 0.14.3
-  // pass 488 and 386 ms (medians of three runs), 386 and 414 ms over six (SwiftShader).
-  desktop: { lcp: 1600, cls: 0.1, tbt: 900 },
+  // Desktop TBT stays at 700 ms (owner's decision, 2026-12-10; it was 900 ms from the 0.14.1 pass
+  // pending that decision). Desktop deck-3d TBT is bimodal under SwiftShader on the reference
+  // machine, about 370 or about 810 ms depending on whether WebGL setup splits into a fourth
+  // long task, and runs measured while other sites build and measure on the same machine read
+  // higher still and can exceed 700 ms. Judge the budget by alternating runs in a quiet period,
+  // not by one run under load: the 0.14.2 pass measured 386 and 448 ms, the 0.14.3 pass 488 and
+  // 386 ms (medians of three runs), 386 and 414 ms over six, the 0.14.4 pass 610 and 515 ms
+  // with six other sites measuring.
+  desktop: { lcp: 1600, cls: 0.1, tbt: 700 },
   mobile: { lcp: 2400, cls: 0.1, tbt: 300 },
 }
 

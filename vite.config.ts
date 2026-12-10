@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { splitModules } from '@dajiaohuang/orbcraft/bundler'
+import { copySharedChunks, firstScreenGuard, splitModules } from '@dajiaohuang/orbcraft/bundler'
 import { ephemerisProfile } from './src/data/ephemerisProfile.ts'
 import { productProfile } from './src/data/productProfile.ts'
 import { productDelivery } from './scripts/lib/product-delivery.ts'
@@ -84,15 +84,23 @@ export default defineConfig(({ command }) => {
     },
   })
 
+  // copySharedChunks() copies a small chunk that lazy chunks share into each of them, so that each loads in one request.
+  // Up to 1,536 bytes for a part of d3-geo: the one the surface map shares with the triaxial body's chunk renders at
+  // 1,274 bytes, and without the copy every map would cost a second request for it.
+  const d3Part = (ids: readonly string[]) => ids.every(id => id.replace(/\\/g, '/').includes('/node_modules/d3-'))
+  // Rolldown adds its runtime module to chunks without an import that the module graph lists, so the guard would
+  // report it in every worker entry; it is the bundler's own code, not a module of the site.
+  const rolldownRuntime = (id: string) => id.replace(/^\0/, '') === 'rolldown/runtime.js'
+
   return {
     // d3-geo and d3-array ship as one module each, and a bundler places whole modules: without
     // the split, what the lazy surface map uses of d3-geo (its projections, the library's
     // registry, guides and geodesy) would land in the d3-geo chunk that solarPack loads on most
     // pages. splitModules() cuts them into a module per declaration group (build only). No
     // worker imports d3, so worker.plugins does without it.
-    plugins: [manifestPlugin(), firstRequestPreload(), splitModules(), react()],
+    plugins: [manifestPlugin(), firstRequestPreload(), splitModules(), copySharedChunks(), copySharedChunks({ maxBytes: 1536, include: d3Part }), firstScreenGuard({ allow: rolldownRuntime }), react()],
     resolve: { dedupe: ['three'] },
-    worker: { plugins: () => [manifestPlugin()] },
+    worker: { plugins: () => [manifestPlugin(), copySharedChunks(), firstScreenGuard({ allow: rolldownRuntime })] },
     base,
     publicDir: command === 'serve' ? 'public' : false,
     // Immutable science archives are not code inputs. Large generated trees

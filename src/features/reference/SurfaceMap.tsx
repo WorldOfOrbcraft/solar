@@ -14,7 +14,7 @@ import { SURFACE_MAP_VIEWS, type SurfaceMapView } from './surfaceMapViews'
 import type { SurfaceFeature } from './referenceData'
 import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
-import { triaxialBody } from './triaxialBody'
+import type { TriaxialBody } from './triaxialBody'
 import './surface-map.css'
 
 export type SunFromBody = () => { sunFromBodyEcliptic: Vec3; etSeconds: number } | null
@@ -139,31 +139,34 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   const center: [number, number] = start ? [start.lon, start.lat] : [0, 0]
   const height = SQUARE.has(view) ? Math.min(width, 420) : Math.round(width / 2)
   const radiusM = radius ? radius.km * 1000 : null
-  // The triaxial body is imported with the map: loaded apart, it would cost every map a request for a part of
-  // d3-geo it shares with the map (596 bytes brotli) to save 332 bytes where the body is a sphere.
+  // The triaxial body and the geodesic circles of the ellipsoid load in one chunk, only for a body whose pack cites a, b
+  // and c (Mimas, Miranda): a map of a sphere carries neither. The map draws nothing of such a body until both are
+  // ready, rather than the sphere's night, scale bar and circles in between. (copySharedChunks() copies the part of
+  // d3-geo that the chunk shares with the map, so loading it apart costs no request for that part.)
   const shape = ellipsoid ? `${ellipsoid.a}/${ellipsoid.b}/${ellipsoid.c}/${ellipsoid.latitude}` : ''
-  // shape stands for the radii and the latitude kind.
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const shaped = useMemo(() => ellipsoid ? triaxialBody(ellipsoid) : null, [shape])
-  const body = shaped?.body ?? null
-  // On a triaxial body the circles are geodesic circles of the ellipsoid, computed once per body; the map draws none
-  // until they are ready rather than the sphere's in between.
-  const [ellipseCircles, setEllipseCircles] = useState<{ body: object; value: Map<string, GeoJSON.Polygon> } | null>(null)
+  const [triaxial, setTriaxial] = useState<{ shape: string; features: SurfaceFeature[]; shaped: TriaxialBody; circles: Map<string, GeoJSON.Polygon> } | null>(null)
   useEffect(() => {
-    if (!body) return
+    if (!ellipsoid) return
     let cancelled = false
     void import('./triaxialCircles').then(module => {
       if (cancelled) return
-      const value = new Map(features.filter(feature => feature.diameterKm).map(feature => [feature.entity.id, module.triaxialCircle(body, [feature.lon, feature.lat], feature.diameterKm! * 500)]))
-      setEllipseCircles({ body, value })
+      const shaped = module.triaxialBody(ellipsoid)
+      const circles = new Map(features.filter(feature => feature.diameterKm).map(feature => [feature.entity.id, module.triaxialCircle(shaped.body, [feature.lon, feature.lat], feature.diameterKm! * 500)]))
+      setTriaxial({ shape, features, shaped, circles })
     })
     return () => { cancelled = true }
-  }, [body, features])
-  const triaxialCircles = body && ellipseCircles?.body === body ? ellipseCircles.value : null
+    // shape stands for the radii and the latitude kind.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shape, features])
+  const current = ellipsoid && triaxial?.shape === shape && triaxial.features === features ? triaxial : null
+  const shaped = current?.shaped ?? null
+  const body = shaped?.body ?? null
+  const triaxialCircles = current?.circles ?? null
+  const shapePending = !!ellipsoid && !current
   const sunOverhead = useMemo(() => typeof daylight === 'object' && daylight ? shaped ? shaped.overhead(daylight.subsolar) : daylight.subsolar : null, [daylight, shaped])
 
   const drawing = useMemo(() => {
-    if (ready !== BASE[view]) return null
+    if (ready !== BASE[view] || shapePending) return null
     const projection = makeProjection(view, center, width, height)
     if (!projection) return null
     const path = geoPath(projection)
@@ -203,7 +206,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     return { sphere: d(SPHERE), lines: lines.map(line => d(line)).join(''), grid, points, placed, circles, bar, barText, barBox, night, subsolar, route }
     // center derives from start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, view, width, height, features, radiusM, body, triaxialCircles, daylight, sunOverhead, start, end, zh])
+  }, [ready, shapePending, view, width, height, features, radiusM, body, triaxialCircles, daylight, sunOverhead, start, end, zh])
 
   const distance = start && end && start !== end && radiusM ? {
     km: sphereDistance([start.lon, start.lat], [end.lon, end.lat], radiusM) / 1000,

@@ -593,6 +593,8 @@ button.welcome-path:hover { border-color: rgba(98,208,181,.5); transform: transl
 /* Evidence */
 .evidence-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .evidence-module { min-width: 0; padding: 18px; min-height: 270px; }
+/* A laboratory not yet loaded, in two or three columns: about the shortest row of laboratories (643 px at 1920 wide). */
+@media (min-width: 621px) { .evidence-placeholder { min-height: 640px; } }
 .build-identity { grid-column: span 1; }
 .identity-list { margin: 14px 0 0; display: grid; gap: 0; }.identity-list > div { display: grid; grid-template-columns: 112px 1fr; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }.identity-list dt { color: var(--muted); font-size: 9px; }.identity-list dd { margin: 0; font: 9px var(--font-mono); overflow-wrap: anywhere; }.identity-list .checksum { color: var(--accent-2); }
 .model-provenance > .checksum { display: block; margin-top: 10px; color: var(--accent-2); font: 8px var(--font-mono); overflow-wrap: anywhere; }

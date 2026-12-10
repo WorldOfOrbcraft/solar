@@ -5,7 +5,7 @@
 // Loaded only when a reader opens the map.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
-import { projectionDefinition, projectionNames, registeredProjections, visiblePointProjector, type ProjectionId } from '@dajiaohuang/orbcraft'
+import { azimuthalEquidistantName, equirectangularName, mollweideName, orthographicName, projectionDefinition, registeredProjections, stereographicName, visiblePointProjector, type ProjectionId, type ProjectionName } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, graticuleLabels, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
 import { placeMapLabels, type MapKeepOut } from '@dajiaohuang/orbcraft/view'
@@ -38,11 +38,15 @@ const BASE: Record<SurfaceMapView, ProjectionId> = {
 const SQUARE = new Set<SurfaceMapView>(['orthographic', 'north-polar', 'south-polar', 'azimuthal-equidistant'])
 const SPHERE = { type: 'Sphere' } as const
 
-// Names from the library's table, which needs neither d3 nor the projection to be registered,
+// Names from the library's constants, which need neither d3 nor the projection to be registered,
 // so that the choices read the same before an extended projection has loaded.
+const NAME: Record<SurfaceMapView, ProjectionName> = {
+  equirectangular: equirectangularName, mollweide: mollweideName, orthographic: orthographicName,
+  'north-polar': stereographicName, 'south-polar': stereographicName, 'azimuthal-equidistant': azimuthalEquidistantName,
+}
+
 function viewLabel(view: SurfaceMapView, zh: boolean) {
-  const entry = projectionNames.find(item => item.id === BASE[view])
-  const name = entry ? entry.name[zh ? 'zh' : 'en'] : BASE[view]
+  const name = NAME[view].name[zh ? 'zh' : 'en']
   if (view === 'north-polar') return zh ? '北极立体（半球）' : 'North polar stereographic (hemisphere)'
   if (view === 'south-polar') return zh ? '南极立体（半球）' : 'South polar stereographic (hemisphere)'
   if (view === 'azimuthal-equidistant') return zh ? `${name}（以起点为中心）` : `${name} (centred on the start)`

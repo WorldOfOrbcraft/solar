@@ -1,15 +1,21 @@
 
+import { lazy, Suspense } from 'react'
 import { factUnitLabel, formatFactValue } from '../../content/bodyFacts'
 import { useSolarBodies } from '../../content/solarPack'
 import { useI18n } from '../../i18n/context'
-import { uiActions } from '../../state/ui-store'
+import { uiActions, uiStore } from '../../state/ui-store'
+import type { SunFromBody } from './SurfaceMap'
 import { parameterLabel, referenceIndex } from './referenceData'
 import './reference.css'
 
+// The map, its projections and the geodesy load only when a reader opens it.
+const SurfaceMap = lazy(() => import('./SurfaceMap').then(module => ({ default: module.SurfaceMap })))
+
 /** Cited physical/orbital parameters and IAU surface features for one body. */
-export function ReferenceFacts({ bodyId }: { bodyId: string }) {
+export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyId: string; bodyName?: string; sunFromBody?: SunFromBody | null }) {
   const { language } = useI18n()
   const zh = language === 'zh'
+  const surfaceMap = uiStore.useStore(state => state.surfaceMap)
   // Values, sources and features are read from the full items of this body's chunks.
   const { pack, failed } = useSolarBodies([bodyId])
   if (failed) return <p className="muted-copy">{zh ? '无法读取参考数据。' : 'Reference data could not be loaded.'}</p>
@@ -18,6 +24,7 @@ export function ReferenceFacts({ bodyId }: { bodyId: string }) {
   const facts = index.facts(bodyId)
   const features = index.features(bodyId)
   const attributes = index.entities.get(bodyId)?.attributes
+  const meanRadius = facts.find(fact => fact.name === 'meanRadius')
   if (!facts.length && !features.length) return null
   return <section className="reference-facts" aria-label={zh ? '带出处的参考数据' : 'Cited reference data'}>
     {facts.length > 0 && <>
@@ -35,6 +42,13 @@ export function ReferenceFacts({ bodyId }: { bodyId: string }) {
     </>}
     {features.length > 0 && <>
       <h4>{zh ? 'IAU 地表地名' : 'IAU surface features'}</h4>
+      <button className="quiet-button surface-map-toggle" aria-expanded={surfaceMap !== null} onClick={() => uiActions.setSurfaceMap(surfaceMap ? null : 'equirectangular')}>
+        {surfaceMap ? (zh ? '收起地图' : 'Hide the map') : (zh ? '在地图上查看与测距' : 'Show on a map and measure')}
+      </button>
+      {surfaceMap && <Suspense fallback={<p className="muted-copy" role="status">{zh ? '正在读取地图…' : 'Loading the map…'}</p>}>
+        <SurfaceMap bodyId={bodyId} bodyName={bodyName ?? index.entities.get(bodyId)?.name[language] ?? bodyId} features={features} view={surfaceMap} onView={uiActions.setSurfaceMap} sunFromBody={sunFromBody} zh={zh}
+          radius={meanRadius ? { km: meanRadius.value, source: meanRadius.source } : null} />
+      </Suspense>}
       <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>
         {/* The IAU name is authoritative; Chinese names are editorial translations. */}
         <strong lang="en">{feature.entity.name.en}</strong>{zh && feature.entity.name.zh && <span>{feature.entity.name.zh}（译名）</span>}

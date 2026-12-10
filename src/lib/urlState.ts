@@ -2,6 +2,7 @@ import { APP_ROUTES, type AppRoute, type ElementPlotMode } from '../state/ui-sto
 import type { BodyId, DatasetMode, MagnitudeStatus, RenderQuality } from '../types'
 import { matchingMissionEpoch } from './missionEpoch'
 import type { AnalysisEphemerisPolicy } from '../engine/ephemeris/analysisEphemeris'
+import { isSurfaceMapView, type SurfaceMapView } from '../features/reference/surfaceMapViews'
 
 export const SCENE_URL_VERSION = 4 as const
 type SceneUrlVersion = typeof SCENE_URL_VERSION
@@ -56,6 +57,8 @@ export type AppUrlState = {
   lang?: 'zh' | 'en'
   timelineEvent?: string
   compareBodies?: string[]
+  /** Surface-feature map of the focused body in the inspector. */
+  surfaceMap?: SurfaceMapView
 }
 
 function finite(value: string | null) {
@@ -142,6 +145,7 @@ export function encodeUrlState(state: AppUrlState) {
   if (state.offset && (state.offset[0] !== 0 || state.offset[1] !== 0)) setRange(params, 'pan', state.offset)
   if (state.route === 'timeline' && state.timelineEvent) params.set('event', state.timelineEvent)
   if (state.route === 'compare' && state.compareBodies?.length) params.set('cmp', state.compareBodies.join(','))
+  if (state.surfaceMap && state.focused) params.set('smap', state.surfaceMap)
   if (state.lang) params.set('lang', state.lang)
   return params.toString()
 }
@@ -241,6 +245,8 @@ export function decodeUrlState(search = typeof window === 'undefined' ? '' : win
     const knownLayers: ScientificLayer[] = ['ecliptic', 'orbits', 'lagrange', 'hill', 'soi', 'spacecraft']
     state.layers = (params.get('layers') ?? '').split(',').filter((layer): layer is ScientificLayer => knownLayers.includes(layer as ScientificLayer))
   }
+  const surfaceMap = params.get('smap')
+  if (isSurfaceMapView(surfaceMap)) state.surfaceMap = surfaceMap
   const lang = params.get('lang')
   if (lang === 'zh' || lang === 'en') state.lang = lang
   return state

@@ -44,11 +44,14 @@
     "perf:profile": "node ./scripts/perf/profile.mjs",
     "perf:search": "node ./scripts/perf/search.mjs",
     "perf:search-modes": "node ./scripts/perf/search-modes.mjs",
-    "perf:search-input": "node ./scripts/perf/search-input.mjs"
+    "perf:search-input": "node ./scripts/perf/search-input.mjs",
+    "perf:surface-map": "node ./scripts/perf/surface-map.mjs"
   },
   "dependencies": {
     "@dajiaohuang/orbcraft": "file:third-party/orbcraft/dajiaohuang-orbcraft-0.15.2.tgz",
+    "@types/d3-geo": "3.1.1",
     "@types/three": "^0.184.1",
+    "d3-geo": "3.1.2",
     "procedural-planets": "0.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

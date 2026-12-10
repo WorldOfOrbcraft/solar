@@ -4,6 +4,40 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — surface map of IAU features
+
+- The body inspector's Physical tab has a button under the IAU features that opens a map of the
+  body (loaded only then): equirectangular (simple cylindrical, the default), Mollweide
+  (equal-area), orthographic or azimuthal equidistant about a chosen feature, and north or south
+  polar stereographic hemispheres, from orbcraft's projection catalogue; the choice is the `smap`
+  URL parameter, and a link with it opens the inspector on the map.
+- A 30° graticule, a scale bar and dashed circles of the gazetteer's diameters, all on the body's
+  cited mean radius; feature labels keep clear of the scale bar (`placeMapLabels` with
+  `keepOut`). Great-circle distance and initial bearing between any two features, with the route.
+  Bodies without a cited mean radius (Pluto) get no distance or scale.
+- Day and night at the simulation time, on request: the Sun's direction from the site's
+  ephemerides (SPK or its segmented approximation, never a schematic or catalog orbit), the
+  body's orientation from the pinned pck00011 IAU rotation model, the night side as a geometric
+  hemisphere (a spherical body, no refraction, terrain or light time). The ground observer's
+  WGS84 altitudes stay with the backend.
+- `npm run check` adds `scripts/checks/surface-map.mjs` (the subsolar point at the June solstice
+  of 2026 0.003° from the Tropic and 0.13° from local apparent noon, 392 feature distances against a
+  haversine, a rotation model for every body with features); `check:interactions` adds 11
+  checks (57 in all); `npm run perf:surface-map` times opening the map, switching projections
+  and turning on day and night.
+- All JS 1126.3 → 1168.2 KiB brotli (+41.9 KiB, all in lazy chunks); the `totalJsBrotli` budget is
+  1188 KiB. The first screen is still 4 requests (+177 bytes brotli). The map's d3 projections
+  come from its own copy of d3-geo, so the `d3-geo` chunk shared with the content pack and the
+  command palette stays at 2.0 KiB.
+
+### 2026-12-10 — orbcraft 0.15.2
+
+- Library: orbcraft 0.15.2, which moves the angle helpers out of the projection registry's
+  module. The nine workers that import only `wrapAngle` or `wrapSigned` are back to their 0.14.4
+  bytes, the `d3-geo` chunk to 2.0 KiB and the deck, events, mission and about pages to their
+  0.14.4 request counts. All JS 1194.3 → 1126.3 KiB brotli; the `totalJsBrotli` budget comes back
+  from 1215 to 1145 KiB.
+
 ### 2026-12-10 — orbcraft 0.15.0
 
 - Library: orbcraft 0.15.0 (vendored tarball; it brings `d3-geo-projection` into the lock file,

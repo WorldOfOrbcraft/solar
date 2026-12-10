@@ -1,6 +1,7 @@
 import { createStore } from './createStore'
 import { routeAvailability, storyAvailability } from '../lib/productAvailability'
 import { availabilityActions } from './availability-store'
+import type { SurfaceMapView } from '../features/reference/surfaceMapViews'
 
 export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'compare' | 'data' | 'mission' | 'stories' | 'about'
 export const APP_ROUTES: readonly AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'timeline', 'compare', 'data', 'mission', 'stories', 'about']
@@ -30,6 +31,8 @@ type UiState = {
   timelineEvent: string | null
   /** Bodies in the comparison table, shared through the `cmp` URL parameter. */
   compareBodies: string[]
+  /** Open surface-feature map in the body inspector, shared through the `smap` URL parameter. */
+  surfaceMap: SurfaceMapView | null
 }
 
 const initialUiState: UiState = {
@@ -43,6 +46,7 @@ const initialUiState: UiState = {
   storyGuideOpen: false,
   timelineEvent: null,
   compareBodies: [],
+  surfaceMap: null,
 }
 
 export const uiStore = createStore(initialUiState)
@@ -76,6 +80,9 @@ export const uiActions = {
   },
   setCompareBodies(compareBodies: string[]) {
     uiStore.setState({ compareBodies: [...new Set(compareBodies)].slice(0, 6) })
+  },
+  setSurfaceMap(surfaceMap: SurfaceMapView | null) {
+    uiStore.setState({ surfaceMap })
   },
   stopStory() {
     uiStore.setState({ storyGuideOpen: false })

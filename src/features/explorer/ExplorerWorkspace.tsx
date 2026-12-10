@@ -48,7 +48,7 @@ import { exportBackendTrajectoryAudit } from '../../lib/backendTrajectories'
 import { saveTextExport } from '../../lib/platform'
 import { sourcePinFor } from '../../lib/sourceScene'
 import type { TranslationKey } from '../../i18n/en'
-import { uiActions } from '../../state/ui-store'
+import { uiActions, uiStore } from '../../state/ui-store'
 import { catalogFramingRadius } from '../../lib/catalogScenePresentation'
 import { julianDayToDate } from '../../lib/julianDate'
 import { buildCurrentPositions } from '../../lib/trajectory'
@@ -536,7 +536,11 @@ export function ExplorerWorkspace() {
   const [hoverState, setHoverState] = useState<({ body: CelestialBody; distance: number; x: number; y: number; context: string }) | null>(null)
   const hovered = hoverState?.context === hoverContext ? hoverState : null
   const updateHover = useCallback<FrameViewProps['onHover']>(item => setHoverState(item ? { ...item, context: hoverContext } : null), [hoverContext])
-  const [inspectorOpen, setInspectorOpen] = useState(false)
+  const [inspectorOpen, setInspectorOpen] = useState(() => uiStore.getState().surfaceMap !== null)
+  // A link that opens a surface map (`smap`) opens the inspector it lives in.
+  const surfaceMap = uiStore.useStore(state => state.surfaceMap)
+  const [seenSurfaceMap, setSeenSurfaceMap] = useState(surfaceMap)
+  if (surfaceMap !== seenSurfaceMap) { setSeenSurfaceMap(surfaceMap); if (surfaceMap) setInspectorOpen(true) }
   const selectBody = useCallback((id: BodyId) => {
     selectionActions.focus(id)
   }, [])
@@ -626,7 +630,7 @@ export function ExplorerWorkspace() {
         {simulation.showCatalogCloud && catalogPointCloud.error && (
           <div className="error-banner catalog-cloud-error" role="alert">{catalogPointCloud.error} <button type="button" onClick={catalogPointCloud.retry}>{t('retry')}</button></div>
         )}
-        <button className="inspector-toggle glass-panel" aria-expanded={inspectorOpen} onClick={() => setInspectorOpen((value) => !value)}>
+        <button className="inspector-toggle glass-panel" aria-expanded={inspectorOpen} onClick={() => { if (inspectorOpen) uiActions.setSurfaceMap(null); setInspectorOpen(!inspectorOpen) }}>
           <span>{inspectorOpen ? t('hideBodyDetails') : t('showBodyDetails')}</span>
           <strong>{focusedBody ? bodyDisplayName(focusedBody, language) : t('noBody')}</strong>
         </button>

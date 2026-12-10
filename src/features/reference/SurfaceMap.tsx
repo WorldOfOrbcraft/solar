@@ -1,0 +1,227 @@
+// The IAU surface features of one body on a map of that body: a choice of projections,
+// a graticule, a scale bar and circles of the gazetteer's diameters from the body's cited
+// mean radius, great-circle distances between features, and the day side at the
+// simulation time from the site's ephemerides and the pinned PCK rotation model.
+// Loaded only when a reader opens the map.
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
+import { projectionDefinition, registeredProjections, visiblePointProjector, type ExtendedProjectionId, type ProjectionId } from '@dajiaohuang/orbcraft'
+import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
+import { graticule, graticuleLabels, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
+import { placeMapLabels, type MapKeepOut } from '@dajiaohuang/orbcraft/view'
+import type { SourceRecord } from '@dajiaohuang/orbcraft/content'
+import { SURFACE_MAP_VIEWS, type SurfaceMapView } from './surfaceMapViews'
+import type { SurfaceFeature } from './referenceData'
+import type { Vec3 } from './subsolar'
+import type { Daylight } from './daylight'
+import './surface-map.css'
+
+export type SunFromBody = () => { sunFromBodyEcliptic: Vec3; etSeconds: number } | null
+export type CitedRadius = { km: number; source?: SourceRecord }
+
+type Props = {
+  bodyId: string
+  bodyName: string
+  features: SurfaceFeature[]
+  radius: CitedRadius | null
+  view: SurfaceMapView
+  onView: (view: SurfaceMapView) => void
+  /** Present when the body's position at the simulation time comes from the site's ephemerides. */
+  sunFromBody: SunFromBody | null
+  zh: boolean
+}
+
+const BASE: Record<SurfaceMapView, ProjectionId> = {
+  equirectangular: 'equirectangular', mollweide: 'mollweide', orthographic: 'orthographic',
+  'north-polar': 'stereographic', 'south-polar': 'stereographic', 'azimuthal-equidistant': 'azimuthal-equidistant',
+}
+const SQUARE = new Set<SurfaceMapView>(['orthographic', 'north-polar', 'south-polar', 'azimuthal-equidistant'])
+const SPHERE = { type: 'Sphere' } as const
+
+function viewLabel(view: SurfaceMapView, zh: boolean) {
+  const definition = projectionDefinition(BASE[view])
+  const name = definition ? definition.name[zh ? 'zh' : 'en'] : BASE[view]
+  if (view === 'north-polar') return zh ? '北极立体（半球）' : 'North polar stereographic (hemisphere)'
+  if (view === 'south-polar') return zh ? '南极立体（半球）' : 'South polar stereographic (hemisphere)'
+  if (view === 'azimuthal-equidistant') return zh ? `${name}（以起点为中心）` : `${name} (centred on the start)`
+  if (view === 'orthographic') return zh ? `${name}（以起点为中心）` : `${name} (centred on the start)`
+  if (view === 'equirectangular') return zh ? `${name}（简单圆柱）` : `${name} (simple cylindrical)`
+  return zh ? `${name}（等积）` : `${name} (equal-area)`
+}
+
+/** Extended projections are registered on first use, from their own chunk. */
+async function ensureProjection(id: ProjectionId) {
+  if (registeredProjections().includes(id)) return
+  const { registerExtendedProjections } = await import('@dajiaohuang/orbcraft/projections')
+  registerExtendedProjections([id as ExtendedProjectionId])
+}
+
+function makeProjection(view: SurfaceMapView, center: [number, number], width: number, height: number): GeoProjection | null {
+  const definition = projectionDefinition(BASE[view])
+  if (!definition) return null
+  const projection = definition.create()
+  if (view === 'north-polar') projection.rotate([0, -90, 0]).clipAngle(90)
+  else if (view === 'south-polar') projection.rotate([0, 90, 0]).clipAngle(90)
+  else if (view === 'orthographic' || view === 'azimuthal-equidistant') projection.rotate([-center[0], -center[1], 0])
+  projection.precision(0.3)
+  return projection.fitExtent([[6, 6], [width - 6, height - 6]], SPHERE)
+}
+
+// Label widths at 11 px: CJK and full-width characters are about a full em, Latin about 0.56 em.
+const wide = (char: string) => { const code = char.codePointAt(0) ?? 0; return (code >= 0x3000 && code <= 0x9fff) || (code >= 0xff00 && code <= 0xffef) }
+const labelWidth = (text: string) => Math.ceil([...text].reduce((sum, char) => sum + (wide(char) ? 11 : 6.2), 0))
+
+const formatKm = (km: number, zh: boolean) => `${km.toLocaleString(zh ? 'zh-CN' : 'en-US', { maximumFractionDigits: km < 100 ? 1 : 0 })} ${zh ? '千米' : 'km'}`
+const formatScale = (metres: number, zh: boolean) => metres >= 1000 ? formatKm(metres / 1000, zh) : `${metres} ${zh ? '米' : 'm'}`
+
+export function SurfaceMap({ bodyId, bodyName, features, radius, view, onView, sunFromBody, zh }: Props) {
+  const id = useId()
+  const host = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(240)
+  // Bumped when an extended projection has been registered, so that the map draws it.
+  const [, setRegistrations] = useState(0)
+  const ready = registeredProjections().includes(BASE[view]) ? BASE[view] : null
+  const [from, setFrom] = useState(features[0]?.entity.id ?? '')
+  const [to, setTo] = useState(features[1]?.entity.id ?? '')
+  const [showNight, setShowNight] = useState(false)
+  const [computed, setComputed] = useState<{ key: string; value: Daylight | 'unavailable' } | null>(null)
+
+  useEffect(() => {
+    const element = host.current
+    if (!element) return
+    const observer = new ResizeObserver(([entry]) => setWidth(Math.max(200, Math.floor(entry.contentRect.width))))
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [])
+
+  useEffect(() => {
+    if (ready) return
+    let cancelled = false
+    void ensureProjection(BASE[view]).then(() => { if (!cancelled) setRegistrations(count => count + 1) })
+    return () => { cancelled = true }
+  }, [ready, view])
+
+  // Day and night follow the simulation clock while shown.
+  const sun = showNight && sunFromBody ? sunFromBody() : null
+  const sunKey = sun ? `${bodyId}/${sun.etSeconds}/${sun.sunFromBodyEcliptic.join(',')}` : ''
+  useEffect(() => {
+    if (!sun) return
+    let cancelled = false
+    void import('./daylight').then(module => module.daylightAt(bodyId, sun.sunFromBodyEcliptic, sun.etSeconds))
+      .then(result => { if (!cancelled) setComputed({ key: sunKey, value: result ?? 'unavailable' }) }, () => { if (!cancelled) setComputed({ key: sunKey, value: 'unavailable' }) })
+    return () => { cancelled = true }
+    // sunKey stands for the vector and epoch.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sunKey])
+  const daylight: Daylight | 'unavailable' | null = !showNight ? null : !sun ? 'unavailable' : computed?.value ?? null
+
+  const start = features.find(feature => feature.entity.id === from)
+  const end = features.find(feature => feature.entity.id === to)
+  const center: [number, number] = start ? [start.lon, start.lat] : [0, 0]
+  const height = SQUARE.has(view) ? Math.min(width, 420) : Math.round(width / 2)
+  const radiusM = radius ? radius.km * 1000 : null
+
+  const drawing = useMemo(() => {
+    if (ready !== BASE[view]) return null
+    const projection = makeProjection(view, center, width, height)
+    if (!projection) return null
+    const path = geoPath(projection)
+    const visible = visiblePointProjector(projection)
+    const d = (object: GeoPermissibleObjects) => path(object) ?? ''
+    const lines = graticule({ step: [30, 30], precision: 2 })
+    const cylindrical = view === 'equirectangular' || view === 'mollweide'
+    const gridLabels = graticuleLabels(lines, { meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0] })
+      .filter(label => cylindrical ? label.kind === 'parallel' || label.value % 60 === 0 : label.kind === 'parallel' ? label.value !== 0 : label.value % 60 === 0)
+    const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
+    // The scale bar sits bottom right; labels keep out of it.
+    const bar = radiusM ? scaleBar(projection, center, radiusM, { maxPixels: Math.min(110, width / 3) }) : null
+    const barText = bar ? `${formatScale(bar.metres, zh)}${bar.isotropic ? '' : zh ? '（东西向）' : ' (east–west)'}` : ''
+    const barBox: MapKeepOut | null = bar ? [width - Math.max(bar.pixels, labelWidth(barText) * 10 / 11) - 18, height - 30, width - 4, height - 4] : null
+    const outside = ([x, y]: [number, number]) => !barBox || x < barBox[0] - 40 || y < barBox[1] - 4
+    const placed = placeMapLabels(points.flatMap(({ feature, xy }) => {
+      if (!xy) return []
+      const text = zh && feature.entity.name.zh ? feature.entity.name.zh : feature.entity.name.en
+      return [{ id: feature.entity.id, x: xy[0], y: xy[1], width: labelWidth(text), text }]
+    }), width, height, { keepOut: barBox ? [barBox] : [] })
+    const grid = gridLabels.flatMap(label => {
+      const xy = visible(label.position)
+      return xy && outside(xy) ? [{ ...label, xy }] : []
+    })
+    const circles = radiusM ? features.filter(feature => feature.diameterKm).map(feature => ({
+      id: feature.entity.id, d: d(geodesicCircle([feature.lon, feature.lat], feature.diameterKm! * 500, radiusM, { steps: 72 })),
+    })) : []
+    const night = typeof daylight === 'object' && daylight ? d(nightHemisphere(daylight.subsolar)) : ''
+    const subsolar = typeof daylight === 'object' && daylight ? visible(daylight.subsolar) : null
+    const route = start && end && start !== end ? d({ type: 'LineString', coordinates: [[start.lon, start.lat], [end.lon, end.lat]] }) : ''
+    return { sphere: d(SPHERE), lines: lines.map(line => d(line)).join(''), grid, points, placed, circles, bar, barText, barBox, night, subsolar, route }
+    // center derives from start.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, view, width, height, features, radiusM, daylight, start, end, zh])
+
+  const distance = start && end && start !== end && radiusM ? {
+    km: sphereDistance([start.lon, start.lat], [end.lon, end.lat], radiusM) / 1000,
+    bearing: initialBearing([start.lon, start.lat], [end.lon, end.lat]),
+  } : null
+  const name = (feature: SurfaceFeature) => zh && feature.entity.name.zh ? `${feature.entity.name.zh} · ${feature.entity.name.en}` : feature.entity.name.en
+
+  return <div className="surface-map" ref={host}>
+    <div className="surface-map-controls">
+      <label htmlFor={`${id}-view`}>{zh ? '投影' : 'Projection'}</label>
+      <select id={`${id}-view`} value={view} onChange={event => onView(event.target.value as SurfaceMapView)}>
+        {SURFACE_MAP_VIEWS.map(option => <option key={option} value={option}>{viewLabel(option, zh)}</option>)}
+      </select>
+    </div>
+    <svg className="surface-map-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
+      aria-label={zh ? `${bodyName} 的 IAU 地名分布图，${viewLabel(view, zh)}` : `IAU surface features of ${bodyName}, ${viewLabel(view, zh)}`}
+      data-view={view} data-ready={drawing ? 'true' : 'false'}>
+      {drawing && <>
+        <path className="surface-map-sphere" d={drawing.sphere} />
+        {drawing.night && <path className="surface-map-night" d={drawing.night} data-testid="surface-map-night" />}
+        <path className="surface-map-graticule" d={drawing.lines} />
+        {drawing.circles.map(circle => <path key={circle.id} className="surface-map-extent" d={circle.d} />)}
+        {drawing.route && <path className="surface-map-route" d={drawing.route} />}
+        <path className="surface-map-outline" d={drawing.sphere} />
+        {drawing.grid.map(label => <text key={`${label.kind}${label.value}`} className="surface-map-grid-label" x={label.xy[0] + 2} y={label.xy[1] - 2}>{label.text}</text>)}
+        {drawing.points.map(({ feature, xy }) => xy && <circle key={feature.entity.id} className={`surface-map-point${feature === start || feature === end ? ' selected' : ''}`} cx={xy[0]} cy={xy[1]} r={feature === start || feature === end ? 4 : 3}
+          onClick={() => setFrom(feature.entity.id)}><title>{name(feature)}</title></circle>)}
+        {drawing.placed.map(label => <text key={label.id} className="surface-map-label" x={label.x} y={label.y + 11}>{label.text}</text>)}
+        {drawing.subsolar && <g className="surface-map-subsolar" transform={`translate(${drawing.subsolar[0]},${drawing.subsolar[1]})`}><circle r={5} /><circle r={1.5} /></g>}
+        {drawing.bar && drawing.barBox && <g className="surface-map-scale" data-testid="surface-map-scale">
+          <rect x={drawing.barBox[0]} y={drawing.barBox[1]} width={drawing.barBox[2] - drawing.barBox[0]} height={drawing.barBox[3] - drawing.barBox[1]} rx={3} />
+          <path d={`M${width - drawing.bar.pixels - 10},${height - 10}h${drawing.bar.pixels}`} />
+          <text x={width - 10} y={height - 15} textAnchor="end">{drawing.barText}</text>
+        </g>}
+      </>}
+    </svg>
+    {!drawing && <p className="muted-copy" role="status">{zh ? '正在准备投影…' : 'Preparing the projection…'}</p>}
+
+    {features.length > 1 && <fieldset className="surface-map-distance">
+      <legend>{zh ? '两地之间的大圆距离' : 'Great-circle distance between two features'}</legend>
+      <label>{zh ? '起点' : 'Start'}<select value={from} onChange={event => setFrom(event.target.value)}>{features.map(feature => <option key={feature.entity.id} value={feature.entity.id}>{name(feature)}</option>)}</select></label>
+      <label>{zh ? '终点' : 'End'}<select value={to} onChange={event => setTo(event.target.value)}>{features.map(feature => <option key={feature.entity.id} value={feature.entity.id}>{name(feature)}</option>)}</select></label>
+      {!radius ? <p className="fine-print">{zh ? '本站没有这个天体带出处的平均半径，不给出距离和比例尺。' : 'Solar has no cited mean radius for this body, so no distance or scale is given.'}</p>
+        : distance ? <p className="surface-map-result" role="status" data-testid="surface-map-distance" data-km={distance.km.toFixed(3)}>
+          <strong>{formatKm(distance.km, zh)}</strong> · {zh ? '起始方位' : 'initial bearing'} {distance.bearing.toFixed(1)}°
+        </p> : <p className="fine-print">{zh ? '请选择两个不同的地名。' : 'Choose two different features.'}</p>}
+    </fieldset>}
+
+    <label className="surface-map-night-toggle">
+      <input type="checkbox" checked={showNight} disabled={!sunFromBody} onChange={event => setShowNight(event.target.checked)} />
+      {zh ? '显示模拟时刻的昼夜' : 'Show day and night at the simulation time'}
+    </label>
+    {showNight && daylight === 'unavailable' && <p className="fine-print" role="status">{zh ? '此时刻没有这个天体的星历位置或自转模型，不显示昼夜。' : 'No ephemeris position or rotation model for this body at this time, so day and night are not shown.'}</p>}
+    {showNight && typeof daylight === 'object' && daylight && <p className="fine-print" data-testid="surface-map-subsolar" data-lon={daylight.subsolar[0].toFixed(3)} data-lat={daylight.subsolar[1].toFixed(3)}>
+      {zh ? '日下点' : 'Subsolar point'} {Math.abs(daylight.subsolar[1]).toFixed(2)}°{daylight.subsolar[1] >= 0 ? 'N' : 'S'}, {((daylight.subsolar[0] + 360) % 360).toFixed(2)}°E.{' '}
+      {zh ? `太阳方向取自站点星历，天体朝向取自 pck00011 的 IAU 自转模型（NAIF ${daylight.pckId}）；阴影为几何半球（天体视为球体，太阳视为无穷远的点），不计大气折射、地形和光行时。`
+        : `The Sun's direction comes from the site's ephemerides and the body's orientation from the IAU rotation model of pck00011 (NAIF ${daylight.pckId}); the shade is the geometric hemisphere (the body a sphere, the Sun a point at infinity), without refraction, terrain or light time.`}
+    </p>}
+    {!sunFromBody && <p className="fine-print">{zh ? '只有在星历给出这个天体当前位置时才能显示昼夜。' : 'Day and night need the body\'s current position from the ephemerides.'}</p>}
+
+    <p className="fine-print">
+      {zh ? '点为 IAU 地名辞典给出的中心坐标（东经为正），按辞典原样使用；本图把天体画成球体，标为行星图形坐标的纬度没有换算。'
+        : 'Points are the centre coordinates of the IAU gazetteer (east positive), used as printed; the map draws the body as a sphere and does not convert planetographic latitudes.'}
+      {radius && <>{' '}{zh ? `虚线圈以辞典给出的直径围绕中心画出，只表示尺度，不是地貌轮廓。距离、比例尺和圆按平均半径 ${radius.km} 千米的球面计算` : `Dashed circles have the gazetteer's diameter about the centre and show size only, not the outline. Distances, the scale and the circles use a sphere of the mean radius, ${radius.km} km`}
+        {radius.source?.url ? <>{zh ? '（' : ' ('}<a href={radius.source.url} target="_blank" rel="noreferrer">{radius.source.title} ↗</a>{zh ? '）' : ')'}</> : null}{zh ? '，不计扁率与地形。' : ', without flattening or terrain.'}</>}
+    </p>
+  </div>
+}

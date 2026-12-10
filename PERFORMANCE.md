@@ -9,6 +9,214 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.15.5 pass, 2026-12-11
+
+Eleventh pass. "Before" is `1f9941c` (orbcraft 0.15.4). `5aa28ce` vendors 0.15.5 alone, `325fbde` draws Mimas and
+Miranda on their triaxial ellipsoids and `fd6fdd5` keeps the map's grid labels apart by their boxes. Page figures
+are medians of six separate `perf:pages` runs per build, alternated (0154, 0155, 0155, 0154, … ;
+`pages-runs.jsonl`); the surface map is six rounds per build alternated the same way (`surface-map-runs.jsonl`,
+the vendored 0.15.5 against the final build). Only the routes that load the pack were run (deck-3d, timeline and events, both profiles): a run of all nine routes took about 16 minutes on this machine, and nothing else this pass changed reaches a page load. At the start other sites' agents had 26 Chrome and 5 Node processes running; the ten extra deck-3d runs below had 10 Chrome processes.
+Raw outputs: [docs/benchmarks/perf-20261211-orbcraft0155](docs/benchmarks/perf-20261211-orbcraft0155/);
+`npm run perf:compare` prints the tables below from them.
+
+**The vendoring alone** (`bundle-upgrade.json`): all checks, 57 of 57 interaction checks, 17 of 17 views,
+the markup and pixels of 18 of 18 surface map views and `packs/solar.json` with its chunks byte for byte unchanged
+(`screens-upgrade.txt`, `surface-map-views-upgrade.txt`, `interactions-upgrade.txt`). The baseline is a hosted
+build of `1f9941c` made the same way as the after build. JS files 102 → 102, all JS 1163.0 → 1163.1 KiB brotli,
+the first screen 4 requests (145,585 → 145,530 bytes; the entry differs only in chunk hashes and build info).
+The surface map's chunk grows 13,578 → 13,881 bytes: the library's culling fix and the registry module that
+`visiblePointProjector` and `projectionDefinition` carry. The extended projections are within 4 bytes
+(stereographic 439 → 442, azimuthal equidistant 470 → 466): each was one chunk without the core table already.
+
+**Triaxial Mimas and Miranda** (the brief's (a) and (b)).
+
+- *Source.* `pck00011.tpc` downloaded from `naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/` on 2026-12-11
+  (Last-Modified 2022-12-27, 131,226 bytes, SHA-256 `3dff7b1d…ee28bb1`) is byte for byte the kernel the site has
+  pinned since 2026-09-23. Its data block reads `BODY601_RADII = ( 207.8 196.7 190.6 )` and
+  `BODY705_RADII = ( 240.4 234.2 232.9 )`. The kernel's "Shape models" section and NAIF's PCK Required Reading
+  ("Shape models in Text PCK Kernels") order the three as the largest equatorial radius (a), the smaller equatorial
+  radius (b) and the polar radius (c); SPICE's ellipsoid routines take them along the x, y and z axes of the body-fixed
+  frame (x toward 0° E, y toward 90° E), and the kernel's `BODY601_LONG_AXIS` / `BODY705_LONG_AXIS` are 0 (a
+  deprecated variable, "not used by SPICE"). Units are km, as everywhere in SPICE (the site's loader and the existing
+  volume-equivalent claims read them so).
+- *Pack.* The exporter reads the two lines from the pinned kernel (its SHA-256 checked), refuses values that differ
+  from the loader's, and publishes `ellipsoidRadiusA/B/C` as cited facts of `naif:601` and `naif:705`, each claim
+  quoting the kernel's line and naming the axis, the unit, the file and its date. It also publishes
+  `gazetteerLatitude`, the kind of latitude the gazetteer states for every feature of the body in the pack (Mimas
+  "Planetographic, +West, 0 - 360; converted to +East", Miranda "Planetocentric, +East, 0 - 360"), as a claim linked
+  to those gazetteer pages; the exporter refuses a body whose features disagree. The gazetteer states the kind but
+  not the reference ellipsoid: the map takes the kernel's. The facts CSV (the reviewed records) is unchanged.
+  `packs/solar.json` 1,369,720 → 1,374,588 bytes, the content pack 85.8 → 86.4 KiB brotli.
+- *Map.* `ReferenceFacts` hands the ellipsoid to `SurfaceMap`, which gives it to `nightHemisphere` and `scaleBar`
+  (`triaxialEllipsoid`), puts the subsolar point where the Sun stands at the zenith, and draws the gazetteer's
+  circles as geodesic circles of the ellipsoid (`triaxialGeodesicDirect` every 5° of azimuth, in
+  `triaxialCircles.ts`, loaded apart: 1,170 bytes brotli, about 6 ms for Mimas and 3.4 ms for Miranda, once per
+  body, `triaxial-circles.txt`). Distances still use the sphere of the mean radius; neither body has two features,
+  so the map shows none. The parameter table lists the three radii with the kernel's line as the source quote
+  (`mimas-reference-text.txt`, `shots/mimas-reference-*.png`). The fine print says which surface each element uses.
+- *Against the sphere* (`triaxial-eval.txt`, `surface-map-triaxial.jsonl`, `shots/`):
+
+  | | Mimas (planetographic) | Miranda (planetocentric) |
+  | --- | --- | --- |
+  | night edge off the sphere's terminator, two epochs | 0 (the normal's coordinates draw the sphere's night) | up to 0.28° and 0.38° (1.2 and 1.6 km) |
+  | subsolar point printed | unchanged | 77.35 → 77.14° N, 83.45 → 83.07° N |
+  | ground per pixel at the feature (orthographic, centred there), east / north | +8.2% / −7.5% | +1.5% / +1.5% |
+  | scale bar | 200 km and 100 km, now "(east–west)" | unchanged values, shorter bars |
+  | gazetteer circle, longitude × latitude | 40.2° × 40.2° → 37.3° × 43.2° | 29.7° × 28.2° → 29.3° × 27.8° |
+
+  On Mimas the change is the metric of planetographic coordinates: near 112° W a degree of normal longitude covers
+  the ellipsoid's curvature radius along the equator (between a²/b = 219.5 and b²/a = 186.2 km) rather than 198.2 km.
+  The markup of the eight views (two bodies, two epochs, equirectangular and orthographic) differs only in the night
+  (Miranda), the circles, the scale bar and the subsolar marker; their pixel counts are not a measure here, because
+  the same build against itself differs by up to 41,000 pixels in some loads (the map's translucent panel over the
+  live 3D view, `surface-map-triaxial-self.jsonl`). The other 18 views (Mars, the Moon, Mercury) are unchanged in
+  markup and pixels (`surface-map-views-triaxial.txt`).
+- *Checked independently* (`npm run check`, `scripts/checks/surface-map.mjs`): the pack's a, b and c equal the
+  kernel's, and every vertex of the night for 24 Sun directions has the Sun on the horizon within 6.7e-14°, the
+  altitude computed from the gradient of x²/a² + y²/b² + z²/c² at the point.
+- *Not adopted:* `triaxialDistortion` and `groundFrame`. The map draws no indicatrices and prints no distortion; its
+  scale bar already measures the same ground scale (`scaleBar` with the body). For the record: over a 10° grid the
+  triaxial indicatrix of Mimas differs from the sphere's by up to 9.9° in angular distortion and 20.7% in area scale
+  (at 90° W on the equator), Miranda's by 0.03° and 3.8%. `triaxialGeodesicInverse`: no distance to measure (one
+  feature per body). `terminator` and `solarAltitude`: the map draws the night's area and prints no altitude.
+- *Loading.* A separate chunk for `triaxialBody.ts` (the ellipsoid, 970 bytes) was tried and dropped: `triaxial.js`
+  imports `geoCircle`, so `splitModules()` cut a 596-byte d3-geo part shared by the map and that chunk, one more
+  request on every map to save 332 bytes where the body is a sphere. The ellipsoid comes with the map; the geodesic
+  integrator, which nothing else imports, loads apart.
+
+**Grid labels** (`fd6fdd5`). `graticuleLabels({projection, measure})` keeps the labels' boxes apart: on the six
+cylindrical views the equator's 0° no longer prints over 180° at the left edge (it read "080",
+`shots-labels/`). That label is the only change in those views; the 12 azimuthal views are unchanged
+(`surface-map-views-labels.txt`). The views pick their lines before labelling, so a label the map does not show
+takes no room. +24 bytes brotli.
+
+**Surface map timings** (Mars, `surface-map-summary.txt`, medians of six alternating rounds): opening it
+552 → 550 ms on desktop and 893 → 894 ms on the phone profile, every step within its spread except day and night on
+desktop, 106 → 116 ms (102–116 against 111–119; Mars's night code path is the sphere's, the extra work is a memo).
+
+**Inventory of 0.15.5** (what the brief lists, for this site):
+
+| Change | Here | Why |
+| --- | --- | --- |
+| `VectorEditor.pointerDown` result, still click | not applicable | Solar has no editor |
+| `graticuleLabels` `measure` | adopted | fixes 0° over 180° on the cylindrical maps |
+| `graticuleLabels` pair `minSpacingPx` | not adopted | `measure` alone separates the only crowded pair; the views already label every 60°/30° |
+| `graticuleLabels` `seamLabels: 'both'` | not adopted | the map labels meridians every 60° at the equator: a second 180° on the right edge repeats the left one and needs right-aligned text |
+| `matchZoom`/`fitZoom` on definitions, azimuthal closed forms | not applicable | the map fits each view to its box (`fitExtent`); no zoom is matched between projections |
+| `/projections/<id>` `register()` 0.5 kB smaller | no change measured | the site's entries were one chunk without the core table since 0.15.4 (±4 bytes) |
+| `<camel>Label` constants | tried, not adopted | the map's five names: 15,295 → 15,294 bytes brotli (−364 raw); no measurable gain |
+| conic and transverse Mercator frames, culling fix | not applicable | the map draws with `geoPath` and `visiblePointProjector`, no `viewGeometry`, and shows none of these projections |
+| azimuthal long lines judged in runs | not applicable | the same: no `viewGeometry`; its own orthographic and azimuthal views go to d3 directly |
+| `setViewIdle(sliceIdle())` in workers | not applicable | no worker prepares view geometry |
+| `writeKmlPoints`/`writeGpxWaypoints`, `quoteEntities`, −0 as 0 | not applicable | Solar writes no KML or GPX (its downloads are CSV and the pack) |
+| `triaxialEllipsoid` with `nightHemisphere`, `scaleBar` | adopted | Mimas and Miranda, with cited radii |
+| `triaxialGeodesicDirect` | adopted | the gazetteer circles on the ellipsoid |
+| `triaxialGeodesicInverse` | not applicable | no pair of features on a triaxial body |
+| `groundFrame`, `triaxialDistortion` | evaluated, not adopted | the map shows no distortion; numbers above |
+| `docs/bundling.md`: groups that match file names | nothing to change | Solar's groups test `/node_modules/three/`, `/node_modules/procedural-planets/` and exact module paths |
+
+**Pages.** The first screen is 4 requests and 142.2 KiB in both builds. Every median moves within the spreads of the
+six runs: desktop deck-3d LCP 1268 → 1226 ms, TBT 407 → 399; timeline LCP 1092 → 1274 ms is the known bimodal
+reading (400–1340 and 400–1288 in the two builds); mobile events LCP 1450 → 1406, TBT 76 → 80 (0–141 and 0–84);
+transfer +0.2 KiB on timeline (the pack's bodies chunk). Mobile deck-3d requests 57 → 60 and transfer 544 → 557 KiB
+depend on when a run stops (53–60 requests in both builds).
+
+**Mobile deck-3d TBT, re-measured** (the open question of the 0.15.4 pass, `deck3d-mobile.jsonl`,
+`deck3d-mobile-summary.txt`). Ten more runs per build in the reverse order (B A A B …) at a quieter time, with the
+six above: medians over 16 runs 283.5 ms (0.15.4) and 285 ms (0.15.5), below 200 ms in 2 and 4 runs. The readings
+spread over 118–396 and 131–519 ms rather than falling into the two modes the last pass saw; LCP medians 2092 and
+2122 ms in the ten runs. No regression between the two library versions; the route's JS is unchanged but for chunk
+hashes and the d3-geo part.
+
+**Budget.** `totalJsBrotli` 1183 → 1186 KiB (1166.1 measured, +1.7%); the others hold.
+
+**For the library.** A way to judge parts by importer: `triaxial.js`'s `geoCircle` made a separate d3 part as soon
+as the ellipsoid was loaded apart; a `splitModules()` option to merge a part into its only static importer would
+let small lazy modules stay one request. Distances on a triaxial body need a proved shortest inverse before a site
+could show them as "the distance".
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 190 | 191 | +0.5% |
+| Total raw (KiB) | 12717.0 | 12736.3 | +0.2% |
+| Total gzip (KiB) | 5172.5 | 5178.1 | +0.1% |
+| Total brotli (KiB) | 4733.8 | 4738.3 | +0.1% |
+| JS files | 102 | 103 | +1.0% |
+| JS brotli (KiB) | 1163.0 | 1166.1 | +0.3% |
+| CSS brotli (KiB) | 14.9 | 14.9 | +0.0% |
+| First-screen requests | 4 | 4 | +0.0% |
+| First-screen raw (KiB) | 545.3 | 545.3 | +0.0% |
+| First-screen gzip (KiB) | 171.1 | 171.2 | +0.0% |
+| First-screen brotli (KiB) | 142.2 | 142.2 | +0.0% |
+
+20 largest files after the change (raw / brotli KiB):
+
+`packs/solar.json` 1342.4 / 86.4 · `ephemeris-manifest.json` 1135.2 / 88.0 · `packs/solar/moons-c5d1d2ae1de99dbb.json` 674.8 / 33.0 · `assets/three-D6um94Yq.js` 537.5 / 109.0 · `assets/index-BIea0hZQ.js` 466.3 / 127.7 · `assets/ephemeris-registry-BupFUOYn.js` 464.0 / 90.8 · `packs/solar.outline.json` 447.8 / 34.8 · `packs/solar/bodies-39c6d58948cfc2f5.json` 422.3 / 34.5 · `assets/porkchop.worker-CjO0nkFl.js` 291.3 / 63.3 · `assets/procedural-planets-DZaBuXiP.js` 290.5 / 75.7 · `readme-screenshot.png` 272.4 / 272.4 · `assets/PckOrientationPanel-DGARxvST.js` 265.7 / 23.5 · `assets/conjunction.worker-qOld7VHT.js` 263.2 / 56.4 · `packs/solar/timeline-3a825dbcbf1f5c99.json` 248.6 / 26.8 · `assets/trajectory.worker-BCE8FcWL.js` 236.9 / 48.9 · `assets/occultation.worker-DUct3VFP.js` 230.9 / 49.2 · `assets/ExplorerWorkspace-Dsu8okBM.js` 153.8 / 43.6 · `assets/daylight-BJBWFWcI.js` 129.3 / 20.8 · `og/stories/geocentric-model-en.png` 122.3 / 122.3 · `og/stories/voyagers-en.png` 120.8 / 120.8
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 248 | 222 | -10.5% |
+| artifacts prepare | 129 | 141 | +9.3% |
+| tsc -b | 85 | 78 | -8.2% |
+| vite build | 715 | 639 | -10.6% |
+| artifacts finalize-hosted | 235 | 247 | +5.1% |
+| total | 1412 | 1327 | -6.0% |
+
+#### Data files (raw KiB · parse ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| src/data/ephemeris-manifest-vercel-wide.json raw KiB | 1805.6 | 1805.6 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json brotli KiB | 116.0 | 116.0 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json parse ms | 1.88 | 1.79 | -4.8% |
+| public/packs/solar.json raw KiB | 1337.6 | 1342.4 | +0.4% |
+| public/packs/solar.json brotli KiB | 85.8 | 86.4 | +0.7% |
+| public/packs/solar.json parse ms | 3.02 | 3.04 | +0.7% |
+| src/data/ephemeris-manifest.json raw KiB | 1135.6 | 1135.6 | +0.0% |
+| src/data/ephemeris-manifest.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest.json parse ms | 1.11 | 1.12 | +0.9% |
+| src/data/ephemeris-manifest-full.json raw KiB | 1135.2 | 1135.2 | +0.0% |
+| src/data/ephemeris-manifest-full.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest-full.json parse ms | 1.12 | 1.14 | +1.8% |
+| src/data/ephemerisBodies.json raw KiB | 471.4 | 471.4 | +0.0% |
+| src/data/ephemerisBodies.json brotli KiB | 58.8 | 58.8 | +0.0% |
+| src/data/ephemerisBodies.json parse ms | 0.64 | 0.64 | +0.0% |
+| public/packs/solar.outline.json raw KiB | 447.6 | 447.8 | +0.0% |
+| public/packs/solar.outline.json brotli KiB | 34.7 | 34.8 | +0.3% |
+| public/packs/solar.outline.json parse ms | 1.22 | 1.21 | -0.8% |
+| src/data/satelliteCatalog.json raw KiB | 362.4 | 362.4 | +0.0% |
+| src/data/satelliteCatalog.json brotli KiB | 10.6 | 10.6 | +0.0% |
+| src/data/satelliteCatalog.json parse ms | 0.44 | 0.42 | -4.5% |
+| src/data/borisovHorizonsUncertainty.json raw KiB | 89.7 | 89.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json brotli KiB | 12.7 | 12.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json parse ms | 0.10 | 0.17 | +70.0% |
+| public/packs/solar.chunks.json raw KiB | 36.9 | 36.9 | +0.0% |
+| public/packs/solar.chunks.json brotli KiB | 3.8 | 3.9 | +0.8% |
+| public/packs/solar.chunks.json parse ms | 0.14 | 0.15 | +7.1% |
+| src/data/modelEvidence.json raw KiB | 13.6 | 13.6 | +0.0% |
+| src/data/modelEvidence.json brotli KiB | 2.6 | 2.6 | +0.0% |
+| src/data/modelEvidence.json parse ms | 0.02 | 0.02 | +0.0% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck-3d | 1268 → 1226 (-3.3%) | 0.00 → 0.00 | 407 → 399 (-2.0%) | 60 → 60 (+0.0%) | 814 → 814 (+0.0%) | 20 → 20 (+0.0%) | 19.8 → 29.9 (+51.1%) | 33/33/33 → 33/33/33 |
+| timeline | 1092 → 1274 (+16.7%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 308 → 309 (+0.1%) | 6 → 6 (+0.0%) | 10.0 → 9.2 (-8.0%) | 17/17/17 → 17/17/17 |
+| events | 514 → 508 (-1.2%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 540 → 540 (+0.0%) | 19 → 19 (+0.0%) | 9.7 → 9.7 (+0.0%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck-3d | 1878 → 1876 (-0.1%) | 0.00 → 0.00 | 254 → 242 (-4.5%) | 57 → 60 (+5.3%) | 544 → 557 (+2.4%) | 32 → 35 (+9.4%) | 21.3 → 17.7 (-16.7%) | 17/33/675 → 17/33/675 |
+| timeline | 1020 → 1036 (+1.6%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 308 → 309 (+0.1%) | 6 → 6 (+0.0%) | 10.2 → 10.1 (-1.0%) | 17/17/17 → 17/17/17 |
+| events | 1450 → 1406 (-3.0%) | 0.00 → 0.00 | 76 → 80 (+4.6%) | 43 → 43 (+0.0%) | 530 → 530 (+0.0%) | 19 → 19 (+0.0%) | 9.7 → 9.7 (+0.0%) | — → — |
+
 ## orbcraft 0.15.4 pass, 2026-12-10
 
 Tenth pass. "Before" is `708b55a` (orbcraft 0.15.3). `4cf1197` vendors 0.15.4 alone and `b3e94b1`

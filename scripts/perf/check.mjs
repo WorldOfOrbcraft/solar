@@ -33,7 +33,10 @@ export const BUDGETS = {
   // orbcraft 0.15.4 (2026-12-10): d3's small parts merged into the shared d3-geo chunk, one chunk
   // per /projections/<id> entry and the map's names from the name constants: 1164.3 → 1162.8 KiB,
   // so the budget is 1183 KiB (measured + 1.7%).
-  totalJsBrotli: 1183 * KiB,
+  // orbcraft 0.15.5 (2026-12-11): Mimas and Miranda drawn on their triaxial ellipsoids (the map's
+  // chunk +1.4 KiB, the geodesic circles 1.1 KiB apart) and the map's grid labels kept apart by
+  // their boxes: 1163.0 → 1166.1 KiB, so the budget is 1186 KiB (measured + 1.7%).
+  totalJsBrotli: 1186 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

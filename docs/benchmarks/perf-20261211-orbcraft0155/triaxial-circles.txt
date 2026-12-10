@@ -1,0 +1,2 @@
+Mimas circle of 69.5 km: median 6.0 ms (7 runs, first 7 sorted 4.8 4.8 5.0 6.0 6.1 7.5 9.4); extent lon × lat 37.33,43.24° against the sphere's 40.19,40.18°
+Miranda circle of 58 km: median 3.4 ms (7 runs, first 7 sorted 3.2 3.3 3.4 3.4 3.6 3.7 4.2); extent lon × lat 29.29,27.77° against the sphere's 29.72,28.18°

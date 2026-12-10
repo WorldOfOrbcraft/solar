@@ -9,6 +9,67 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## Owner's decisions, 2026-12-10
+
+Three items left to the owner in the 0.14.x passes, decided on 2026-12-10. "Before" is
+`1669774`; raw outputs are in
+[docs/benchmarks/perf-20261210-decisions](docs/benchmarks/perf-20261210-decisions/). The
+machine was shared with other sites' agents measuring at the same time; every comparison
+alternates the builds run by run.
+
+- **Desktop TBT budget: 700 ms, not 900.** `perf:check`'s desktop TBT budget, raised to
+  900 ms in the 0.14.1 pass pending this decision, is 700 ms again. Desktop deck-3d TBT under
+  SwiftShader is bimodal (about 370 or 810 ms) and reads higher while other builds and browsers
+  share the machine (610 and 515 ms in the 0.14.4 pass with six other sites measuring), so a
+  single run under load can exceed 700 ms. The budget is judged by alternating runs in a quiet
+  period, not by one loaded run.
+- **Search: phrase mode stays the default.** `npm run perf:search-modes` puts 76
+  representative queries (50 English, 26 Chinese: bodies, features, events, stories, routes,
+  words in either order, an accented name) to both modes and checks whether the entries a
+  reader is looking for are among the 12 results. Word mode is better: the expected entry is
+  listed for 50 of 50 English and 26 of 26 Chinese queries against 36 and 21, and comes first
+  for 45 and 23 against 29 and 16 (`cassini saturn`, `huygens titan`, `mars rover`,
+  `Ganymède`, `jupiter moon`, `卡西尼 土星` find nothing as a phrase); it ranks one entry
+  lower in one query (`titan` in Chinese, the body second after its NAIF entry). But it is
+  slower: typing every query a character at a time, 0.080 → 0.100 ms a keystroke in English
+  and 0.055 → 0.062 ms in Chinese (medians of 20 alternating rounds; the English ranges do not
+  overlap), with the same index build time (about 0.4–0.5 ms). The rule for changing the default
+  is "as good or better and not slower", so it stays off unless
+  `localStorage['solar-atlas-search'] = 'words'`. `perf:search` still finds phrase mode the
+  same as the former rule on 5,943 queries, and word mode missing none of their hits.
+- **About laboratories start on scroll on desktop too.** The rule that let a laboratory start
+  with the page counted each grid row as at least 284 px tall, so at desktop heights every
+  laboratory started at once. In two or three columns the coverage report sets the first
+  row's height (643–797 px at 1440 and 1920 px wide), so only the laboratories beside it in
+  that row start with the page now. The others start when the reader scrolls within half a
+  screen of them, and until then hold a 640 px placeholder, about the shortest row of
+  laboratories measured, so that rows further down are not taken for near before the rows above
+  load. Phones keep their rule (within a screen, 270 px placeholders). At 1440×900 the Occultation,
+  ellipsoid and orientation row (146 px below the fold) still starts at load; the SPK limb, both
+  Gaia laboratories and the conic laboratory wait. At 1920×1080 the third row falls inside the
+  half screen and everything starts as before.
+
+  | about, medians of six alternating runs | Before | After |
+  | --- | ---: | ---: |
+  | Desktop LCP ms | 860 (792–1292) | 800 (772–820) |
+  | Desktop FCP ms | 668 | 650 |
+  | Desktop CLS / TBT ms | 0 / 0 | 0 / 0 |
+  | Desktop requests | 51 | 43 |
+  | Desktop transfer KiB | 377.8 | 354.1 |
+  | Desktop JS heap MiB | 10.3 | 9.4 |
+  | Mobile LCP ms | 1274 | 1228 |
+  | Mobile requests / transfer KiB | 35 / 334.6 | 35 / 334.6 |
+
+  The LCP ranges overlap; the requests, transfer and heap are the gain. Scrolling the page to
+  the end at 1440×900, 1920×1080, 1100×800, 800×1000 and 390×844 (`about-scroll.txt`) gives
+  the same layout shifts at load and after the scroll in both builds (at most 0.0027), the same
+  final grid markup and the same position and height of every module, and no page error.
+  `perf:screens`: 15 of 17 views are identical; the two search views, whose palette sits over
+  the about page, differ in 5 pixels by 1/255 in one channel while the page below the fold is
+  shorter, and are byte for byte identical once every laboratory has loaded. The first screen
+  is still 4 requests (145,452 → 145,515 bytes brotli, the placeholder rule and its CSS);
+  `check:interactions` passes 42 of 42.
+
 ## Element space mini 3D framing, 2026-12-10
 
 A fix, not a pass: the element-space mini 3D view now frames the selected bodies once their

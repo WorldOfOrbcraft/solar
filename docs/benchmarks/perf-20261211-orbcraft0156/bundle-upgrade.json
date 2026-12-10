@@ -1,0 +1,813 @@
+{
+  "dist": ".cache/dist-0156u",
+  "totals": {
+    "files": 191,
+    "raw": 13043049,
+    "gzip": 5302904,
+    "brotli": 4852645,
+    "jsFiles": 103,
+    "jsRaw": 4983737,
+    "jsGzip": 1458957,
+    "jsBrotli": 1194731,
+    "cssRaw": 81994,
+    "cssBrotli": 15217
+  },
+  "firstScreen": {
+    "requests": 4,
+    "raw": 558394,
+    "gzip": 175262,
+    "brotli": 145586,
+    "files": [
+      {
+        "name": "index.html",
+        "raw": 4624,
+        "gzip": 1659,
+        "brotli": 1272
+      },
+      {
+        "name": "assets/index-BmR-Qje5.js",
+        "raw": 477501,
+        "gzip": 157816,
+        "brotli": 130761
+      },
+      {
+        "name": "assets/rolldown-runtime-DRW34idl.js",
+        "raw": 299,
+        "gzip": 232,
+        "brotli": 192
+      },
+      {
+        "name": "assets/index--ejmfMZF.css",
+        "raw": 75970,
+        "gzip": 15555,
+        "brotli": 13361
+      }
+    ]
+  },
+  "chunks": [
+    {
+      "name": "assets/three-D6um94Yq.js",
+      "raw": 550427,
+      "gzip": 136007,
+      "brotli": 111656
+    },
+    {
+      "name": "assets/index-BmR-Qje5.js",
+      "raw": 477501,
+      "gzip": 157816,
+      "brotli": 130761
+    },
+    {
+      "name": "assets/ephemeris-registry-BupFUOYn.js",
+      "raw": 475137,
+      "gzip": 122806,
+      "brotli": 92957
+    },
+    {
+      "name": "assets/porkchop.worker-CjO0nkFl.js",
+      "raw": 298298,
+      "gzip": 77687,
+      "brotli": 64864
+    },
+    {
+      "name": "assets/procedural-planets-BfdlUgFO.js",
+      "raw": 297512,
+      "gzip": 96607,
+      "brotli": 77526
+    },
+    {
+      "name": "assets/PckOrientationPanel-CoRkfl1m.js",
+      "raw": 272108,
+      "gzip": 56081,
+      "brotli": 24162
+    },
+    {
+      "name": "assets/conjunction.worker-qOld7VHT.js",
+      "raw": 269507,
+      "gzip": 69192,
+      "brotli": 57768
+    },
+    {
+      "name": "assets/trajectory.worker-BCE8FcWL.js",
+      "raw": 242623,
+      "gzip": 60565,
+      "brotli": 50109
+    },
+    {
+      "name": "assets/occultation.worker-DUct3VFP.js",
+      "raw": 236437,
+      "gzip": 60599,
+      "brotli": 50341
+    },
+    {
+      "name": "assets/ExplorerWorkspace-BnnO5EOC.js",
+      "raw": 157444,
+      "gzip": 52786,
+      "brotli": 44739
+    },
+    {
+      "name": "assets/daylight-cJDB2-p6.js",
+      "raw": 132378,
+      "gzip": 26734,
+      "brotli": 21282
+    },
+    {
+      "name": "assets/dynamics.worker-C6kfmt_X.js",
+      "raw": 111102,
+      "gzip": 37213,
+      "brotli": 32261
+    },
+    {
+      "name": "assets/CatalogWorkspace-DL-nTgNK.js",
+      "raw": 107029,
+      "gzip": 34483,
+      "brotli": 29427
+    },
+    {
+      "name": "assets/r11-d22-C5yLGx7o.js",
+      "raw": 89380,
+      "gzip": 17531,
+      "brotli": 13542
+    },
+    {
+      "name": "assets/catalog-stream.worker-D_HJdJ2X.js",
+      "raw": 87666,
+      "gzip": 29163,
+      "brotli": 25951
+    },
+    {
+      "name": "assets/DynamicsDiagnostics-605CROid.js",
+      "raw": 78196,
+      "gzip": 26205,
+      "brotli": 22591
+    },
+    {
+      "name": "assets/index--ejmfMZF.css",
+      "raw": 75970,
+      "gzip": 15555,
+      "brotli": 13361
+    },
+    {
+      "name": "assets/OrbitUncertainty-BKKBq_jY.js",
+      "raw": 71990,
+      "gzip": 23062,
+      "brotli": 19071
+    },
+    {
+      "name": "assets/TrajectoryCanvas3D-O7mWHb8a.js",
+      "raw": 68255,
+      "gzip": 25912,
+      "brotli": 23267
+    },
+    {
+      "name": "assets/CometUncertaintyEvidence-AW-OFYMa.js",
+      "raw": 60975,
+      "gzip": 20863,
+      "brotli": 15136
+    },
+    {
+      "name": "assets/GaiaMotion-D_0qt8HF.js",
+      "raw": 57950,
+      "gzip": 18795,
+      "brotli": 16217
+    },
+    {
+      "name": "assets/solarPack-CrKT29_3.js",
+      "raw": 56928,
+      "gzip": 20954,
+      "brotli": 18058
+    },
+    {
+      "name": "assets/stellarMotionBatch.worker-trPXeO9s.js",
+      "raw": 48922,
+      "gzip": 15701,
+      "brotli": 14262
+    },
+    {
+      "name": "assets/current-states.worker-RdRyXtvO.js",
+      "raw": 44916,
+      "gzip": 13943,
+      "brotli": 12628
+    },
+    {
+      "name": "assets/SurfaceMap-D4qAob4E.js",
+      "raw": 44484,
+      "gzip": 17566,
+      "brotli": 15520
+    },
+    {
+      "name": "assets/backend-trajectories.worker-Bod9wdym.js",
+      "raw": 43789,
+      "gzip": 14431,
+      "brotli": 12979
+    },
+    {
+      "name": "assets/catalog-scan.worker-B4n9h2a1.js",
+      "raw": 42685,
+      "gzip": 14246,
+      "brotli": 12914
+    },
+    {
+      "name": "assets/gaia.worker-D19U0aWg.js",
+      "raw": 42360,
+      "gzip": 14028,
+      "brotli": 12747
+    },
+    {
+      "name": "assets/GaiaSky-B-vsKnmx.js",
+      "raw": 32414,
+      "gzip": 10843,
+      "brotli": 9371
+    },
+    {
+      "name": "assets/MissionWorkspace-B958m5-5.js",
+      "raw": 31391,
+      "gzip": 10038,
+      "brotli": 9080
+    },
+    {
+      "name": "assets/OccultationLaboratory-DNkbrS-k.js",
+      "raw": 25857,
+      "gzip": 8406,
+      "brotli": 6910
+    },
+    {
+      "name": "assets/occultationJob-k6q1cMJu.js",
+      "raw": 24934,
+      "gzip": 8383,
+      "brotli": 7332
+    },
+    {
+      "name": "assets/EvidenceWorkspace-tFLu5d4J.js",
+      "raw": 24255,
+      "gzip": 5877,
+      "brotli": 5120
+    },
+    {
+      "name": "assets/EventsWorkspace-ElSK1DQ0.js",
+      "raw": 23425,
+      "gzip": 7791,
+      "brotli": 7071
+    },
+    {
+      "name": "assets/stateTiles-zQMGEWgK.js",
+      "raw": 21383,
+      "gzip": 7104,
+      "brotli": 6369
+    },
+    {
+      "name": "assets/TimelineWorkspace-B9Va2tzi.js",
+      "raw": 17260,
+      "gzip": 6951,
+      "brotli": 6071
+    },
+    {
+      "name": "assets/DynamicsLaboratory-_nJzd-5o.js",
+      "raw": 16177,
+      "gzip": 6796,
+      "brotli": 5578
+    },
+    {
+      "name": "assets/bodyRegistry-CKXQH9Ne.js",
+      "raw": 15062,
+      "gzip": 5826,
+      "brotli": 5250
+    },
+    {
+      "name": "assets/r11-d22-ByCQIzA8.js",
+      "raw": 14289,
+      "gzip": 3736,
+      "brotli": 3044
+    },
+    {
+      "name": "assets/c9024403ab74ad1863cca2d1b481ac1976c4f6954c0515f99320949c46d60987-1qaSgSkS.js",
+      "raw": 13097,
+      "gzip": 4206,
+      "brotli": 3564
+    },
+    {
+      "name": "assets/majorBodies-hyfOZ3zl.js",
+      "raw": 12565,
+      "gzip": 4742,
+      "brotli": 4084
+    },
+    {
+      "name": "assets/gm_de440-DsiwF51j.js",
+      "raw": 12533,
+      "gzip": 3952,
+      "brotli": 3239
+    },
+    {
+      "name": "assets/stateTileClient-1l26LvW1.js",
+      "raw": 12381,
+      "gzip": 5162,
+      "brotli": 4657
+    },
+    {
+      "name": "assets/CommandPalette-Chgc2shE.js",
+      "raw": 11893,
+      "gzip": 5227,
+      "brotli": 4577
+    },
+    {
+      "name": "assets/ElementSpaceWorkspace-3XcyCLE5.js",
+      "raw": 11664,
+      "gzip": 4529,
+      "brotli": 4114
+    },
+    {
+      "name": "assets/SpkLimbPanel-Cnxckiq_.js",
+      "raw": 10801,
+      "gzip": 4757,
+      "brotli": 3887
+    },
+    {
+      "name": "assets/response-Ctfw-nQu.js",
+      "raw": 10589,
+      "gzip": 3310,
+      "brotli": 2880
+    },
+    {
+      "name": "assets/GaiaPlot-C8B-goJg.js",
+      "raw": 10528,
+      "gzip": 4321,
+      "brotli": 3852
+    },
+    {
+      "name": "assets/ConicLaboratory-C63btYz6.js",
+      "raw": 9725,
+      "gzip": 4426,
+      "brotli": 3791
+    },
+    {
+      "name": "assets/MessengerOrecon3Evidence-DWq6RwBD.js",
+      "raw": 9482,
+      "gzip": 4373,
+      "brotli": 3604
+    },
+    {
+      "name": "assets/catalog-points.worker-Cdjxs9SZ.js",
+      "raw": 8362,
+      "gzip": 3419,
+      "brotli": 3064
+    },
+    {
+      "name": "assets/useCatalogSample-DY50kVCn.js",
+      "raw": 7334,
+      "gzip": 2382,
+      "brotli": 2175
+    },
+    {
+      "name": "assets/LimbContour-b4rtLzPy.js",
+      "raw": 6234,
+      "gzip": 3022,
+      "brotli": 2479
+    },
+    {
+      "name": "assets/groundObservation-Dexj86jP.js",
+      "raw": 5916,
+      "gzip": 2441,
+      "brotli": 2165
+    },
+    {
+      "name": "assets/sbdb-67p-covariance-RDPXpY-F.js",
+      "raw": 5489,
+      "gzip": 2157,
+      "brotli": 1846
+    },
+    {
+      "name": "assets/ReferenceFacts-C1dyyAuU.js",
+      "raw": 5483,
+      "gzip": 2671,
+      "brotli": 2291
+    },
+    {
+      "name": "assets/DataWorkspace-DJlWtGb_.js",
+      "raw": 5335,
+      "gzip": 2584,
+      "brotli": 2009
+    },
+    {
+      "name": "assets/manifest-Bgru4H2v.js",
+      "raw": 5335,
+      "gzip": 1970,
+      "brotli": 1712
+    },
+    {
+      "name": "assets/ephemeris-BypgjJ7t.js",
+      "raw": 5209,
+      "gzip": 2058,
+      "brotli": 1878
+    },
+    {
+      "name": "assets/AnalysisSourceSummary-BoJUnUrQ.js",
+      "raw": 5125,
+      "gzip": 2305,
+      "brotli": 2073
+    },
+    {
+      "name": "assets/kernelStore-C-Z9aOWa.js",
+      "raw": 4896,
+      "gzip": 2226,
+      "brotli": 2013
+    },
+    {
+      "name": "assets/DatasetCard-BKWLpVqA.js",
+      "raw": 4839,
+      "gzip": 1817,
+      "brotli": 1396
+    },
+    {
+      "name": "assets/StoriesWorkspace-CgUyuPtk.js",
+      "raw": 4743,
+      "gzip": 1616,
+      "brotli": 1406
+    },
+    {
+      "name": "assets/CompareWorkspace-DKRsEDG4.js",
+      "raw": 4625,
+      "gzip": 2200,
+      "brotli": 1795
+    },
+    {
+      "name": "assets/PagedBodyList-XvGi76dH.js",
+      "raw": 4590,
+      "gzip": 2161,
+      "brotli": 1962
+    },
+    {
+      "name": "assets/manifest-Ccgmd-BO.js",
+      "raw": 4542,
+      "gzip": 1768,
+      "brotli": 1522
+    },
+    {
+      "name": "assets/sceneExport-CR3Kri0c.js",
+      "raw": 4515,
+      "gzip": 2622,
+      "brotli": 2158
+    },
+    {
+      "name": "assets/GuidedStoryOverlay-CjP1oNPJ.js",
+      "raw": 4151,
+      "gzip": 1720,
+      "brotli": 1466
+    },
+    {
+      "name": "assets/pckOrientation-CabXINJo.js",
+      "raw": 3885,
+      "gzip": 2033,
+      "brotli": 1797
+    },
+    {
+      "name": "assets/catalogScan-C3sxue33.js",
+      "raw": 3781,
+      "gzip": 1654,
+      "brotli": 1493
+    },
+    {
+      "name": "assets/de440Gm-BItxTVGq.js",
+      "raw": 3781,
+      "gzip": 2023,
+      "brotli": 1791
+    },
+    {
+      "name": "assets/currentPositions-BjrPxpzT.js",
+      "raw": 2911,
+      "gzip": 1285,
+      "brotli": 1173
+    },
+    {
+      "name": "assets/osculating-MCmWdQ0w.js",
+      "raw": 2790,
+      "gzip": 1417,
+      "brotli": 1268
+    },
+    {
+      "name": "assets/d3-geo-Bc5vVpXK.js",
+      "raw": 2505,
+      "gzip": 1098,
+      "brotli": 978
+    },
+    {
+      "name": "assets/triaxialCircles-DtYCsJ02.js",
+      "raw": 2501,
+      "gzip": 1314,
+      "brotli": 1170
+    },
+    {
+      "name": "assets/TimelineWorkspace-_0cz4YVI.css",
+      "raw": 2462,
+      "gzip": 932,
+      "brotli": 761
+    },
+    {
+      "name": "assets/modelEvidence-jPmXREoM.js",
+      "raw": 2324,
+      "gzip": 1096,
+      "brotli": 964
+    },
+    {
+      "name": "assets/timeScales-CL6hGvw7.js",
+      "raw": 2078,
+      "gzip": 1035,
+      "brotli": 876
+    },
+    {
+      "name": "assets/SurfaceMap-DBv2ucvp.css",
+      "raw": 2068,
+      "gzip": 749,
+      "brotli": 649
+    },
+    {
+      "name": "assets/conicPeriapsis-D8sMQ2U3.js",
+      "raw": 1971,
+      "gzip": 1048,
+      "brotli": 952
+    },
+    {
+      "name": "assets/StoryCheckpoint-bU02wnEv.js",
+      "raw": 1929,
+      "gzip": 974,
+      "brotli": 857
+    },
+    {
+      "name": "assets/pckRadii-JhfbcLhR.js",
+      "raw": 1815,
+      "gzip": 1073,
+      "brotli": 904
+    },
+    {
+      "name": "assets/useEphemerides-Cm1sCAre.js",
+      "raw": 1646,
+      "gzip": 886,
+      "brotli": 787
+    },
+    {
+      "name": "assets/viewport-DBJBXml6.js",
+      "raw": 1570,
+      "gzip": 674,
+      "brotli": 595
+    },
+    {
+      "name": "assets/reference-BpdNMyM5.css",
+      "raw": 1494,
+      "gzip": 554,
+      "brotli": 446
+    },
+    {
+      "name": "assets/screenPointIndex-gZN1fD-2.js",
+      "raw": 1399,
+      "gzip": 632,
+      "brotli": 571
+    },
+    {
+      "name": "assets/referenceData-BmaFyDui.js",
+      "raw": 1277,
+      "gzip": 648,
+      "brotli": 582
+    },
+    {
+      "name": "assets/mollweide-Cky4XRum.js",
+      "raw": 1240,
+      "gzip": 746,
+      "brotli": 694
+    },
+    {
+      "name": "assets/scientificSourceFile-DHJ4C1iO.js",
+      "raw": 1179,
+      "gzip": 646,
+      "brotli": 555
+    },
+    {
+      "name": "assets/azimuthal-equidistant-DhAxu8YU.js",
+      "raw": 1034,
+      "gzip": 604,
+      "brotli": 542
+    },
+    {
+      "name": "assets/kepler-CNbgPCsW.js",
+      "raw": 969,
+      "gzip": 599,
+      "brotli": 550
+    },
+    {
+      "name": "assets/stereographic-BJj7ULVh.js",
+      "raw": 913,
+      "gzip": 580,
+      "brotli": 515
+    },
+    {
+      "name": "assets/covarianceProjection-DjPz8u7W.js",
+      "raw": 869,
+      "gzip": 475,
+      "brotli": 424
+    },
+    {
+      "name": "assets/managedEphemerisWorker-L5VahHvG.js",
+      "raw": 842,
+      "gzip": 500,
+      "brotli": 449
+    },
+    {
+      "name": "assets/modelValidity-lOyWkHvj.js",
+      "raw": 823,
+      "gzip": 548,
+      "brotli": 446
+    },
+    {
+      "name": "assets/evidence-Bf2FjGS4.js",
+      "raw": 572,
+      "gzip": 350,
+      "brotli": 314
+    },
+    {
+      "name": "assets/trajectoryEvents-DoQobyol.js",
+      "raw": 537,
+      "gzip": 355,
+      "brotli": 314
+    },
+    {
+      "name": "assets/angularSeparation-0BZQO8zb.js",
+      "raw": 405,
+      "gzip": 279,
+      "brotli": 259
+    },
+    {
+      "name": "assets/stateWindowClient-BD-9QmIz.js",
+      "raw": 343,
+      "gzip": 272,
+      "brotli": 249
+    },
+    {
+      "name": "assets/pck00011.source-BavNCLos.js",
+      "raw": 335,
+      "gzip": 281,
+      "brotli": 258
+    },
+    {
+      "name": "assets/rolldown-runtime-DRW34idl.js",
+      "raw": 299,
+      "gzip": 232,
+      "brotli": 192
+    },
+    {
+      "name": "assets/data-shards-xBugUg0X.js",
+      "raw": 196,
+      "gzip": 156,
+      "brotli": 135
+    },
+    {
+      "name": "assets/useSimulationClock-DxRNEL_8.js",
+      "raw": 171,
+      "gzip": 157,
+      "brotli": 131
+    },
+    {
+      "name": "assets/angles-DLa3fyp-.js",
+      "raw": 169,
+      "gzip": 139,
+      "brotli": 124
+    },
+    {
+      "name": "assets/units-CAh_K12w.js",
+      "raw": 112,
+      "gzip": 115,
+      "brotli": 101
+    },
+    {
+      "name": "assets/canvasCapture-CDfSZxw9.js",
+      "raw": 109,
+      "gzip": 112,
+      "brotli": 96
+    },
+    {
+      "name": "assets/de440Dynamics-tOH40YP6.js",
+      "raw": 30,
+      "gzip": 50,
+      "brotli": 34
+    }
+  ],
+  "largest": [
+    {
+      "name": "packs/solar.json",
+      "raw": 1374588,
+      "gzip": 143397,
+      "brotli": 88452
+    },
+    {
+      "name": "ephemeris-manifest.json",
+      "raw": 1162441,
+      "gzip": 118500,
+      "brotli": 90135
+    },
+    {
+      "name": "packs/solar/moons-c5d1d2ae1de99dbb.json",
+      "raw": 691027,
+      "gzip": 57643,
+      "brotli": 33754
+    },
+    {
+      "name": "assets/three-D6um94Yq.js",
+      "raw": 550427,
+      "gzip": 136007,
+      "brotli": 111656
+    },
+    {
+      "name": "assets/index-BmR-Qje5.js",
+      "raw": 477501,
+      "gzip": 157816,
+      "brotli": 130761
+    },
+    {
+      "name": "assets/ephemeris-registry-BupFUOYn.js",
+      "raw": 475137,
+      "gzip": 122806,
+      "brotli": 92957
+    },
+    {
+      "name": "packs/solar.outline.json",
+      "raw": 458576,
+      "gzip": 58068,
+      "brotli": 35599
+    },
+    {
+      "name": "packs/solar/bodies-39c6d58948cfc2f5.json",
+      "raw": 432449,
+      "gzip": 51277,
+      "brotli": 35279
+    },
+    {
+      "name": "assets/porkchop.worker-CjO0nkFl.js",
+      "raw": 298298,
+      "gzip": 77687,
+      "brotli": 64864
+    },
+    {
+      "name": "assets/procedural-planets-BfdlUgFO.js",
+      "raw": 297512,
+      "gzip": 96607,
+      "brotli": 77526
+    },
+    {
+      "name": "readme-screenshot.png",
+      "raw": 278976,
+      "gzip": 278976,
+      "brotli": 278976
+    },
+    {
+      "name": "assets/PckOrientationPanel-CoRkfl1m.js",
+      "raw": 272108,
+      "gzip": 56081,
+      "brotli": 24162
+    },
+    {
+      "name": "assets/conjunction.worker-qOld7VHT.js",
+      "raw": 269507,
+      "gzip": 69192,
+      "brotli": 57768
+    },
+    {
+      "name": "packs/solar/timeline-3a825dbcbf1f5c99.json",
+      "raw": 254613,
+      "gzip": 40669,
+      "brotli": 27410
+    },
+    {
+      "name": "assets/trajectory.worker-BCE8FcWL.js",
+      "raw": 242623,
+      "gzip": 60565,
+      "brotli": 50109
+    },
+    {
+      "name": "assets/occultation.worker-DUct3VFP.js",
+      "raw": 236437,
+      "gzip": 60599,
+      "brotli": 50341
+    },
+    {
+      "name": "assets/ExplorerWorkspace-BnnO5EOC.js",
+      "raw": 157444,
+      "gzip": 52786,
+      "brotli": 44739
+    },
+    {
+      "name": "assets/daylight-cJDB2-p6.js",
+      "raw": 132378,
+      "gzip": 26734,
+      "brotli": 21282
+    },
+    {
+      "name": "og/stories/geocentric-model-en.png",
+      "raw": 125244,
+      "gzip": 125244,
+      "brotli": 125244
+    },
+    {
+      "name": "og/stories/voyagers-en.png",
+      "raw": 123738,
+      "gzip": 123738,
+      "brotli": 123738
+    }
+  ]
+}

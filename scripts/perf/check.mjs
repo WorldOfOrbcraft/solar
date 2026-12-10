@@ -19,11 +19,11 @@ export const BUDGETS = {
   firstScreenBrotli: 144 * KiB,
   // The entry chunk holds the whole static shell since the shell group of vite.config.ts.
   entryChunkBrotli: 130 * KiB,
-  // orbcraft 0.15.0 (2026-12-10): 1126.0 → 1194.3 KiB. The root entry now registers its five
-  // core projections at module scope, so a worker that imports only wrapAngle or wrapSigned
-  // carries d3-geo's projection code (+7.0 KiB in each of nine workers, +6.0 KiB in the shared
-  // d3-geo and projection chunks); the budget is the measured total plus 1.7%.
-  totalJsBrotli: 1215 * KiB,
+  // orbcraft 0.15.2 (2026-12-10): 1194.3 → 1126.3 KiB. 0.15.0 registered its core projections in
+  // the module of wrapAngle and wrapSigned, so nine workers carried d3-geo's projection code
+  // (+7.0 KiB each); 0.15.2 moved the angle helpers out and every worker is byte for byte the
+  // 0.14.4 size again. The budget is the measured total plus 1.7%.
+  totalJsBrotli: 1145 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

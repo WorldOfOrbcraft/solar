@@ -1,0 +1,184 @@
+[
+  {
+    "path": "src/data/ephemeris-manifest-vercel-wide.json",
+    "raw": 1848921,
+    "gzip": 169839,
+    "brotli": 118737,
+    "parseMs": 1.96
+  },
+  {
+    "path": "public/packs/solar.json",
+    "raw": 1369720,
+    "gzip": 146555,
+    "brotli": 87846,
+    "parseMs": 3.42
+  },
+  {
+    "path": "dist/packs/solar.json",
+    "raw": 1369720,
+    "gzip": 146555,
+    "brotli": 87846,
+    "parseMs": 2.77
+  },
+  {
+    "path": "src/data/ephemeris-manifest.json",
+    "raw": 1162877,
+    "gzip": 121505,
+    "brotli": 90062,
+    "parseMs": 1.21
+  },
+  {
+    "path": "src/data/ephemeris-manifest-full.json",
+    "raw": 1162441,
+    "gzip": 121664,
+    "brotli": 90135,
+    "parseMs": 1.29
+  },
+  {
+    "path": "src/data/ephemerisBodies.json",
+    "raw": 482760,
+    "gzip": 76267,
+    "brotli": 60189,
+    "parseMs": 0.69
+  },
+  {
+    "path": "public/packs/solar.outline.json",
+    "raw": 458352,
+    "gzip": 59613,
+    "brotli": 35504,
+    "parseMs": 1.32
+  },
+  {
+    "path": "dist/packs/solar.outline.json",
+    "raw": 458352,
+    "gzip": 59613,
+    "brotli": 35504,
+    "parseMs": 1.18
+  },
+  {
+    "path": "src/data/satelliteCatalog.json",
+    "raw": 371058,
+    "gzip": 17732,
+    "brotli": 10808,
+    "parseMs": 0.46
+  },
+  {
+    "path": "src/data/borisovHorizonsUncertainty.json",
+    "raw": 91806,
+    "gzip": 18545,
+    "brotli": 13054,
+    "parseMs": 0.1
+  },
+  {
+    "path": "public/packs/solar.chunks.json",
+    "raw": 37760,
+    "gzip": 5513,
+    "brotli": 3916,
+    "parseMs": 0.14
+  },
+  {
+    "path": "dist/packs/solar.chunks.json",
+    "raw": 37760,
+    "gzip": 5513,
+    "brotli": 3916,
+    "parseMs": 0.13
+  },
+  {
+    "path": "src/data/modelEvidence.json",
+    "raw": 13954,
+    "gzip": 3309,
+    "brotli": 2629,
+    "parseMs": 0.02
+  },
+  {
+    "path": "src/data/sourceOnlyBodies.json",
+    "raw": 1836,
+    "gzip": 535,
+    "brotli": 445,
+    "parseMs": 0
+  },
+  {
+    "path": "public/packs/solar.manifest.json",
+    "raw": 1215,
+    "gzip": 562,
+    "brotli": 509,
+    "parseMs": 0
+  },
+  {
+    "path": "dist/packs/solar.manifest.json",
+    "raw": 1215,
+    "gzip": 562,
+    "brotli": 509,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/preview-profile.json",
+    "raw": 977,
+    "gzip": 477,
+    "brotli": 417,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/dynamics-eros-example.json",
+    "raw": 879,
+    "gzip": 484,
+    "brotli": 429,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/gaiaColumnsV2.json",
+    "raw": 717,
+    "gzip": 215,
+    "brotli": 205,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/gaiaColumns.json",
+    "raw": 526,
+    "gzip": 187,
+    "brotli": 177,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/gaiaCapacity.json",
+    "raw": 504,
+    "gzip": 243,
+    "brotli": 214,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/venus-transit-reception-example.json",
+    "raw": 487,
+    "gzip": 302,
+    "brotli": 255,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/venus-transit-contact-example.json",
+    "raw": 446,
+    "gzip": 284,
+    "brotli": 240,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/pck00011.source.json",
+    "raw": 345,
+    "gzip": 280,
+    "brotli": 260,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/dallas-ground-contacts-example.json",
+    "raw": 257,
+    "gzip": 179,
+    "brotli": 157,
+    "parseMs": 0
+  },
+  {
+    "path": "src/data/moon-limb-example.json",
+    "raw": 229,
+    "gzip": 180,
+    "brotli": 149,
+    "parseMs": 0
+  }
+]

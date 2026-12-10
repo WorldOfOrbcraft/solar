@@ -1,0 +1,26 @@
+{
+  "method": "median of three alternating warm runs",
+  "steps": [
+    {
+      "step": "solar-pack check",
+      "ms": 232
+    },
+    {
+      "step": "artifacts prepare",
+      "ms": 131
+    },
+    {
+      "step": "tsc -b",
+      "ms": 101
+    },
+    {
+      "step": "vite build",
+      "ms": 688
+    },
+    {
+      "step": "artifacts finalize-hosted",
+      "ms": 308
+    }
+  ],
+  "total": 1464
+}

@@ -9,6 +9,134 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.15.0 pass, 2026-12-10
+
+Seventh pass, after upgrading to orbcraft 0.15.0. "Before" is `24b0daf` (0.14.4); "after" is
+`23f1b48`, the library alone (with the total JS budget), and the documentation commit after it:
+no change to Solar's own code was kept. Page figures are medians of three separate `perf:pages`
+runs measured alternately (before, after, after, before, before, after); every figure questioned
+below is the median of six more alternating runs. Other sites' agents were measuring on the
+machine throughout. Raw outputs: [docs/benchmarks/perf-20261210-orbcraft0150](docs/benchmarks/perf-20261210-orbcraft0150/);
+`npm run perf:compare` prints these tables.
+
+**What changed.** No number, date or source changed; `packs/solar.json` and its ten chunk and
+outline files are byte for byte the same (SHA-256 of all 11 files in `dist/packs`).
+`perf:screens` finds all 17 views identical and `check:interactions` passes 46 of 46 checks.
+
+- **None of 0.15.0's map changes reaches Solar.** No canvas draws through a d3 projection, so
+  the culling of 13 maps, the pole polygons, `drawPlaneRegions` and `paintMapGeometry`'s `view`
+  do not apply. Solar never calls the library's `createProjection` (the 2D deck's
+  `createProjection` is its own, in `src/lib/viewProjection.ts`) and names no `ProjectionId`,
+  so the throw on an unknown id and the wider union change nothing; `tsc -b` passes unchanged.
+  `TimeAxis` is not used.
+- **`./guides` has nothing to replace.** No page draws a terminator or night side, and the only
+  Sun altitude is the ground-visibility limit, computed by the backend
+  (`internal/observation/visibility.go`) as the apparent airless topocentric altitude from the
+  ephemerides at a WGS84 station. `solarAltitude` is the angle from a subsolar point on a sphere
+  (no parallax, geocentric latitude), which would be less accurate, so it is not used.
+- **The library's growth.** The entry changed by 9 bytes and the first screen is still 4
+  requests (145,420 bytes brotli, the same 142.0 KiB). But all JS grows 1126.0 → 1194.3 KiB
+  brotli (+6.1%): `core/projection.js` now registers the five core projections at module scope,
+  and `wrapAngle` and `wrapSigned` live in that module, so the nine workers that import only
+  those from the root entry (via `kepler.ts`, `osculating.ts`, `moonPhase.ts`, `ephemeris.ts`,
+  `gaiaCollection.ts`, `pckOrientation.ts`) each carry d3-geo's projection code:
+
+  | Chunk | brotli bytes before → after |
+  | --- | ---: |
+  | nine workers (porkchop, conjunction, trajectory, occultation, dynamics, catalog-stream, stellarMotionBatch, gaia, catalog-points) | +6,940 to +7,190 each, +63,582 in all |
+  | `d3-geo` (shared, lazy) | 2,019 → 7,474 |
+  | `projection` (shared, lazy) | 124 → 678 |
+  | everything else | within ±83 each |
+
+  On the main thread, the `d3-geo` chunk, which `solarPack` and the command palette already
+  loaded, is 5.4 KiB larger (timeline 310.3 → 315.7 KiB in every run), and pages that load the
+  `projection` chunk (deck, events, mission, about) now load it as well: one more request and
+  about 8–9 KiB more transfer there.
+  The smallest reproduction is one line, `import { wrapSigned } from '@dajiaohuang/orbcraft'`,
+  built with Vite: 147 bytes brotli with 0.14.4, 8,219 with 0.15.0 (`repro-wrapSigned*`). This
+  is reported to the library, which can move the wrap helpers out of the registry's module.
+- **Not adopted: Solar's own copy of the two helpers.** Importing a verbatim copy of
+  `wrapAngle`/`wrapSigned` instead of the root entry takes all JS back to 1126.2 KiB, the
+  `d3-geo` chunk back to the 0.14.4 bytes and the extra request away. But in six alternating
+  mobile runs of deck, deck-3d, catalog, events and mission against 0.15.0
+  (`focused-variant.jsonl`) no timing improved beyond noise (TBT 95.5 vs 193, 374.5 vs 378,
+  107.5 vs 116, 10.5 vs 5.5, 8 vs 13 ms), so the library stays the one source and the fix is
+  left to it. The total JS budget is the measured 1194.3 KiB plus 1.7% (1215 KiB).
+- **lock file.** 0.15.0 depends on `d3-geo-projection` (with `commander`); no chunk Solar
+  builds reaches it.
+
+**Reading the regressions.** The three-run table shows higher mobile TBT on deck-3d (208 → 387),
+catalog (49 → 120), events (2 → 82) and mission (6 → 158). Six more alternating runs
+(`focused-pages.jsonl`): deck 22.5 vs 230 ms, deck-3d 316 vs 392, catalog 171 vs 196, events
+37 vs 65, mission 7.5 vs 22, every range overlapping; and the six runs against Solar's copy of
+the helpers above, with the extra request and the larger workers gone, give the same spread in
+both directions. Nothing that 0.15.0 changed runs on the main thread beyond parsing 16 KB more
+of the `d3-geo` chunk on four pages; these are the bimodal figures of earlier passes on a loaded
+machine. Desktop timeline LCP (452 → 1260 ms) is bimodal (about 0.75 or 1.45 s) in both builds:
+six more alternating runs give 1414 vs 1440 ms, two fast runs in before and one in after
+(`focused-timeline.jsonl`); the build steps (1,369 → 1,464 ms, medians of three alternating runs) are
+dominated by `artifacts finalize-hosted` (248 → 308 ms), which 0.15.0 does not touch.
+
+**Not in the library yet** (not written in Solar): nothing this pass needed.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 184 | 184 | +0.0% |
+| Total raw (KiB) | 12541.6 | 12734.1 | +1.5% |
+| Total gzip (KiB) | 5127.0 | 5205.1 | +1.5% |
+| Total brotli (KiB) | 4695.7 | 4764.1 | +1.5% |
+| JS files | 97 | 97 | +0.0% |
+| JS brotli (KiB) | 1126.0 | 1194.3 | +6.1% |
+| CSS brotli (KiB) | 14.2 | 14.2 | +0.0% |
+| First-screen requests | 4 | 4 | +0.0% |
+| First-screen raw (KiB) | 544.9 | 544.9 | +0.0% |
+| First-screen gzip (KiB) | 171.0 | 171.0 | -0.0% |
+| First-screen brotli (KiB) | 142.0 | 142.0 | -0.0% |
+
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 240 | 232 | -3.3% |
+| artifacts prepare | 120 | 131 | +9.2% |
+| tsc -b | 88 | 101 | +14.8% |
+| vite build | 682 | 688 | +0.9% |
+| artifacts finalize-hosted | 248 | 308 | +24.2% |
+| total | 1369 | 1464 | +6.9% |
+
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 644 → 728 (+13.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 40 → 41 (+2.5%) | 409 → 417 (+2.2%) | 19 → 19 (+0.0%) | 11.0 → 11.0 (+0.0%) | — → — |
+| deck-3d | 952 → 1016 (+6.7%) | 0.00 → 0.00 | 461 → 714 (+54.9%) | 60 → 60 (+0.0%) | 607 → 616 (+1.5%) | 20 → 20 (+0.0%) | 15.3 → 16.7 (+9.2%) | 33/33/50 → 33/50/50 |
+| timeline | 452 → 1260 (+178.8%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 310 → 316 (+1.9%) | 6 → 6 (+0.0%) | 9.6 → 9.9 (+3.1%) | 17/17/33 → 17/17/17 |
+| catalog | 668 → 700 (+4.8%) | 0.00 → 0.01 | 189 → 322 (+70.4%) | 25 → 25 (+0.0%) | 1354 → 1354 (+0.0%) | 7 → 7 (+0.0%) | 13.1 → 15.6 (+19.1%) | — → — |
+| elements | 1188 → 1156 (-2.7%) | 0.00 → 0.00 | 471 → 499 (+5.9%) | 54 → 54 (+0.0%) | 1876 → 1883 (+0.3%) | 23 → 23 (+0.0%) | 16.1 → 16.1 (+0.0%) | — → — |
+| events | 512 → 508 (-0.8%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 44 (+2.3%) | 541 → 550 (+1.6%) | 19 → 19 (+0.0%) | 9.6 → 9.7 (+1.0%) | — → — |
+| mission | 564 → 548 (-2.8%) | 0.00 → 0.00 | 0 → 0 (0%) | 46 → 47 (+2.2%) | 552 → 561 (+1.6%) | 19 → 19 (+0.0%) | 10.5 → 10.1 (-3.8%) | — → — |
+| stories | 732 → 692 (-5.5%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 205 → 205 (+0.0%) | 3 → 3 (+0.0%) | 5.2 → 5.2 (+0.0%) | — → — |
+| about | 580 → 572 (-1.4%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 44 (+2.3%) | 342 → 344 (+0.4%) | 4 → 4 (+0.0%) | 9.3 → 9.3 (+0.0%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 892 → 920 (+3.1%) | 0.00 → 0.00 | 2 → 11 (+450.0%) | 40 → 41 (+2.5%) | 360 → 369 (+2.4%) | 19 → 19 (+0.0%) | 11.4 → 10.7 (-6.1%) | — → — |
+| deck-3d | 2076 → 2188 (+5.4%) | 0.00 → 0.00 | 208 → 387 (+86.1%) | 60 → 55 (-8.3%) | 559 → 547 (-2.1%) | 35 → 30 (-14.3%) | 20.5 → 20.0 (-2.4%) | 17/33/850 → 17/33/733 |
+| timeline | 1088 → 1048 (-3.7%) | 0.01 → 0.01 | 0 → 4 (new) | 17 → 17 (+0.0%) | 303 → 316 (+4.4%) | 6 → 6 (+0.0%) | 9.8 → 10.2 (+4.1%) | 17/17/17 → 17/17/17 |
+| catalog | 1828 → 1708 (-6.6%) | 0.01 → 0.02 | 49 → 120 (+144.9%) | 26 → 26 (+0.0%) | 1321 → 1321 (+0.0%) | 7 → 7 (+0.0%) | 14.5 → 12.9 (-11.0%) | — → — |
+| elements | 1968 → 1844 (-6.3%) | 0.00 → 0.00 | 309 → 135 (-56.3%) | 55 → 55 (+0.0%) | 1839 → 1878 (+2.1%) | 23 → 23 (+0.0%) | 14.8 → 14.8 (+0.0%) | — → — |
+| events | 1488 → 1412 (-5.1%) | 0.00 → 0.00 | 2 → 82 (+4000.0%) | 43 → 44 (+2.3%) | 531 → 540 (+1.7%) | 19 → 19 (+0.0%) | 9.7 → 9.8 (+1.0%) | — → — |
+| mission | 1596 → 1732 (+8.5%) | 0.01 → 0.01 | 6 → 158 (+2533.3%) | 46 → 47 (+2.2%) | 540 → 558 (+3.4%) | 19 → 19 (+0.0%) | 10.6 → 11.0 (+3.8%) | — → — |
+| stories | 1184 → 1364 (+15.2%) | 0.00 → 0.00 | 0 → 4 (new) | 11 → 11 (+0.0%) | 205 → 205 (+0.0%) | 3 → 3 (+0.0%) | 5.1 → 5.2 (+2.0%) | — → — |
+| about | 1216 → 1288 (+5.9%) | 0.00 → 0.00 | 0 → 0 (0%) | 35 → 36 (+2.9%) | 335 → 335 (+0.0%) | 4 → 4 (+0.0%) | 8.4 → 8.5 (+1.2%) | — → — |
+
+
 ## Word search by default, 2026-12-10
 
 The coordinator overruled the "not slower" half of the rule below: word mode lists the entry a
@@ -139,6 +267,7 @@ ephemeris chunks arrive, and leaves a camera the reader has moved alone (see CHA
   runs, medians): TBT 286 → 220 ms (both bimodal, 140–560 ms), longest task 208 → 175 ms,
   LCP 2,144 → 2,032 ms, 55 requests and 1,871 KiB either way. Not slower.
 
+## orbcraft 0.14.4 pass, 2026-12-10
 
 Sixth pass, after upgrading to orbcraft 0.14.4. "Before" is `4299c09` (0.14.3); "after" is
 `c2fb1d6`, the library alone, and the documentation commit after it: no change to Solar's own

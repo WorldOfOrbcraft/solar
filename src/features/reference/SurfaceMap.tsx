@@ -5,7 +5,7 @@
 // Loaded only when a reader opens the map.
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
-import { projectionDefinition, registeredProjections, visiblePointProjector, type ExtendedProjectionId, type ProjectionId } from '@dajiaohuang/orbcraft'
+import { projectionDefinition, projectionNames, registeredProjections, visiblePointProjector, type ProjectionId } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, graticuleLabels, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
 import { placeMapLabels, type MapKeepOut } from '@dajiaohuang/orbcraft/view'
@@ -38,9 +38,11 @@ const BASE: Record<SurfaceMapView, ProjectionId> = {
 const SQUARE = new Set<SurfaceMapView>(['orthographic', 'north-polar', 'south-polar', 'azimuthal-equidistant'])
 const SPHERE = { type: 'Sphere' } as const
 
+// Names from the library's table, which needs neither d3 nor the projection to be registered,
+// so that the choices read the same before an extended projection has loaded.
 function viewLabel(view: SurfaceMapView, zh: boolean) {
-  const definition = projectionDefinition(BASE[view])
-  const name = definition ? definition.name[zh ? 'zh' : 'en'] : BASE[view]
+  const entry = projectionNames.find(item => item.id === BASE[view])
+  const name = entry ? entry.name[zh ? 'zh' : 'en'] : BASE[view]
   if (view === 'north-polar') return zh ? '北极立体（半球）' : 'North polar stereographic (hemisphere)'
   if (view === 'south-polar') return zh ? '南极立体（半球）' : 'South polar stereographic (hemisphere)'
   if (view === 'azimuthal-equidistant') return zh ? `${name}（以起点为中心）` : `${name} (centred on the start)`
@@ -49,11 +51,19 @@ function viewLabel(view: SurfaceMapView, zh: boolean) {
   return zh ? `${name}（等积）` : `${name} (equal-area)`
 }
 
-/** Extended projections are registered on first use, from their own chunk. */
+// Extended projections are registered on first use, each from its own entry and chunk.
+const EXTENDED: Partial<Record<ProjectionId, () => Promise<{ register: () => void }>>> = {
+  mollweide: () => import('@dajiaohuang/orbcraft/projections/mollweide'),
+  stereographic: () => import('@dajiaohuang/orbcraft/projections/stereographic'),
+  'azimuthal-equidistant': () => import('@dajiaohuang/orbcraft/projections/azimuthal-equidistant'),
+}
+
 async function ensureProjection(id: ProjectionId) {
   if (registeredProjections().includes(id)) return
-  const { registerExtendedProjections } = await import('@dajiaohuang/orbcraft/projections')
-  registerExtendedProjections([id as ExtendedProjectionId])
+  const load = EXTENDED[id]
+  if (!load) throw new Error(`No entry for the projection ${id}`)
+  const entry = await load()
+  entry.register()
 }
 
 function makeProjection(view: SurfaceMapView, center: [number, number], width: number, height: number): GeoProjection | null {

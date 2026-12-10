@@ -32,38 +32,47 @@ const GaiaMotion = lazy(() => import('./GaiaMotion').then(module => ({ default: 
 const ConicLaboratory = lazy(() => import('./ConicLaboratory').then(module => ({ default: module.ConicLaboratory })))
 const LABORATORIES = [OrbitUncertainty, DynamicsLaboratory, OccultationLaboratory, PckOrientationPanel, SpkLimbPanel, GaiaSky, GaiaMotion, ConicLaboratory]
 
-/**
- * Whether laboratory `index` can start within the first screen. Grid items keep the module's
- * minimum height (270 px plus the 14 px gap) and the coverage report comes first, so a
- * laboratory in row r starts at least r × 284 px below the top of the grid; the column count
- * follows the media queries of `.evidence-grid` in App.css. Decided before the first render,
- * so no measurement re-renders the page.
- */
-function startsOnFirstScreen(index: number) {
-  const columns = window.matchMedia('(max-width: 620px)').matches ? 1 : window.matchMedia('(max-width: 980px)').matches ? 2 : 3
-  return Math.floor((index + 1) / columns) * 284 < window.innerHeight
+/** The column count of `.evidence-grid`, following its media queries in App.css. */
+function gridColumns() {
+  return window.matchMedia('(max-width: 620px)').matches ? 1 : window.matchMedia('(max-width: 980px)').matches ? 2 : 3
 }
 
 /**
- * The laboratories that can start on the first screen load with the page inside the shared
- * boundary, as before, so the first screen is unchanged. The others hold a placeholder of the
- * module's minimum height and load when the reader scrolls within a screen height of them.
+ * Whether laboratory `index` starts with the page. The coverage report comes first in the grid.
+ * In one column, a laboratory in row r starts at least r × 284 px below the top of the grid
+ * (the module's minimum height of 270 px plus the 14 px gap), so those that can be within the
+ * first screen start at once. In two or three columns the coverage report sets the first row's
+ * height (643–797 px at 1440 and 1920 px wide), so only the laboratories beside it in the first
+ * row start at once. Decided before the first render, so no measurement re-renders the page.
+ */
+function startsWithPage(index: number, columns: number) {
+  if (columns > 1) return index + 1 < columns
+  return (index + 1) * 284 < window.innerHeight
+}
+
+/**
+ * The laboratories that start with the page load inside the shared boundary, as before, so the
+ * first screen is unchanged. The others hold a placeholder and load when the reader scrolls
+ * near them: within a screen height in one column, within half a screen in two or three, where
+ * a placeholder is as tall as the shortest row of laboratories measured (`.evidence-placeholder`
+ * in App.css) so that rows further down are not counted as near before the rows above load.
  */
 function Laboratories() {
   const slots = useRef<(HTMLElement | null)[]>([])
-  const [eager] = useState(() => LABORATORIES.map((_, index) => startsOnFirstScreen(index)))
+  const [columns] = useState(gridColumns)
+  const [eager] = useState(() => LABORATORIES.map((_, index) => startsWithPage(index, columns)))
   const [shown, setShown] = useState(eager)
   useEffect(() => {
     if (shown.every(Boolean)) return
     const observer = new IntersectionObserver(entries => {
       const near = entries.filter(entry => entry.isIntersecting).map(entry => slots.current.indexOf(entry.target as HTMLElement))
       if (near.length) setShown(current => current.map((value, index) => value || near.includes(index)))
-    }, { rootMargin: `0px 0px ${window.innerHeight}px 0px` })
+    }, { rootMargin: `0px 0px ${Math.round(window.innerHeight / (columns > 1 ? 2 : 1))}px 0px` })
     shown.forEach((value, index) => { const slot = slots.current[index]; if (!value && slot) observer.observe(slot) })
     return () => observer.disconnect()
-  }, [shown])
+  }, [shown, columns])
   return LABORATORIES.map((Laboratory, index) => {
-    const placeholder = <section ref={element => { slots.current[index] = element }} className="evidence-module glass-panel" aria-busy="true"><p role="status">…</p></section>
+    const placeholder = <section ref={element => { slots.current[index] = element }} className="evidence-module evidence-placeholder glass-panel" aria-busy="true"><p role="status">…</p></section>
     if (!shown[index]) return <Fragment key={index}>{placeholder}</Fragment>
     return eager[index] ? <Laboratory key={index} /> : <Suspense key={index} fallback={placeholder}><Laboratory /></Suspense>
   })

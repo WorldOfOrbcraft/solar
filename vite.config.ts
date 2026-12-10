@@ -83,8 +83,23 @@ export default defineConfig(({ command }) => {
     },
   })
 
+  // d3-geo ships as one module, so a chunk holds the union of every export the main thread
+  // uses from it. The surface map (its projections, the library's projection registry,
+  // guides and geodesy) reads its own copy, so that the d3-geo chunk solarPack and the
+  // command palette share keeps only what they use (2.0 KiB brotli instead of 9.4).
+  const surfaceMapImporter = /\/src\/features\/reference\/SurfaceMap\.tsx$|\/@dajiaohuang\/orbcraft\/dist\/(core\/projection|projections|guides\/[^/]+|geodesy\/[^/]+)\.js$|\/node_modules\/d3-geo-projection\//
+  const surfaceMapD3 = () => ({
+    name: 'solar-surface-map-d3',
+    enforce: 'pre' as const,
+    async resolveId(this: { resolve: (source: string, importer?: string, options?: { skipSelf?: boolean }) => Promise<{ id: string } | null> }, source: string, importer?: string) {
+      if (source !== 'd3-geo' || !importer || !surfaceMapImporter.test(importer.replace(/\\/g, '/'))) return null
+      const resolved = await this.resolve(source, importer, { skipSelf: true })
+      return resolved ? `${resolved.id}?surface-map` : null
+    },
+  })
+
   return {
-    plugins: [manifestPlugin(), firstRequestPreload(), react()],
+    plugins: [manifestPlugin(), firstRequestPreload(), surfaceMapD3(), react()],
     resolve: { dedupe: ['three'] },
     worker: { plugins: () => [manifestPlugin()] },
     base,

@@ -1,5 +1,6 @@
 // One command for every repository check, in the order a failure is cheapest to fix:
-// lint → strict type check → content pack freshness → pack audit → hosted build → performance budgets.
+// lint → strict type check → content pack freshness → pack audit → surface map science → hosted build →
+// performance budgets.
 // Usage: node scripts/check.mjs [--skip-build]   (npm run check)
 import { execFileSync } from 'node:child_process'
 
@@ -9,6 +10,7 @@ const steps = [
   ['type check (strict)', ['node_modules/typescript/bin/tsc', '-b']],
   ['content pack is current', ['scripts/export-solar-pack.mjs', '--check']],
   ['content pack audit', ['scripts/content/audit-pack.mjs']],
+  ['surface map science', ['scripts/checks/surface-map.mjs']],
   ...(skipBuild ? [] : [['hosted build', ['scripts/build-hosted-app.mjs']]]),
   ['performance budgets', ['scripts/perf/check.mjs']],
 ]

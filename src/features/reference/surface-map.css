@@ -1,0 +1,27 @@
+.surface-map { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.5rem; min-width: 0; font-size: 0.8rem; overflow-wrap: anywhere; }
+.surface-map-controls { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; }
+.surface-map-controls select, .surface-map-distance select { width: 100%; max-width: 100%; min-width: 0; }
+.surface-map-svg { display: block; max-width: 100%; height: auto; border-radius: 6px; background: rgb(0 0 0 / 20%); touch-action: manipulation; }
+.surface-map-sphere { fill: #1d2633; }
+.surface-map-outline { fill: none; stroke: rgb(255 255 255 / 45%); stroke-width: 1; }
+.surface-map-night { fill: rgb(0 0 0 / 55%); }
+.surface-map-graticule { fill: none; stroke: rgb(255 255 255 / 14%); stroke-width: 0.75; }
+.surface-map-grid-label { fill: rgb(255 255 255 / 45%); font-size: 9px; font-variant-numeric: tabular-nums; pointer-events: none; }
+.surface-map-extent { fill: rgb(126 200 255 / 8%); stroke: rgb(126 200 255 / 55%); stroke-width: 1; stroke-dasharray: 3 2; }
+.surface-map-route { fill: none; stroke: #ffcf5a; stroke-width: 1.75; }
+.surface-map-point { fill: #7ec8ff; stroke: #0b1220; stroke-width: 1; cursor: pointer; }
+.surface-map-point.selected { fill: #ffcf5a; }
+.surface-map-label { fill: #e8eef6; font-size: 11px; paint-order: stroke; stroke: #0b1220; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.surface-map-subsolar circle:first-child { fill: none; stroke: #ffcf5a; stroke-width: 1.5; }
+.surface-map-subsolar circle:last-child { fill: #ffcf5a; }
+.surface-map-scale rect { fill: rgb(11 18 32 / 80%); }
+.surface-map-scale path { stroke: #e8eef6; stroke-width: 2; fill: none; }
+.surface-map-scale text { fill: #e8eef6; font-size: 10px; font-variant-numeric: tabular-nums; }
+.surface-map-distance { display: grid; gap: 0.35rem; margin: 0; padding: 0.4rem 0.5rem; border: 1px solid rgb(255 255 255 / 10%); border-radius: 6px; min-width: 0; }
+.surface-map-distance label { display: grid; gap: 0.15rem; min-width: 0; }
+.surface-map-result { margin: 0; font-variant-numeric: tabular-nums; }
+.surface-map-night-toggle { display: flex; gap: 0.4rem; align-items: flex-start; min-width: 0; }
+.surface-map .fine-print { margin: 0; }
+/* With the map open, the inspector widens on desktop so that the map is legible. */
+@media (min-width: 1321px) { .explorer-workspace.inspector-open:has(.surface-map) { grid-template-columns: 286px minmax(0, 1fr) 440px; } }
+@media (min-width: 981px) and (max-width: 1320px) { .inspector-panel:has(.surface-map) { width: 420px; } }

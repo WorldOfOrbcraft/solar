@@ -13,3 +13,9 @@ declare const __SOLAR_BUILD_INFO__: {
   environment: string
   datasetVersion: string | null
 }
+
+// A raw import with a query of its own, so that it is not shared with another chunk.
+declare module '*?raw&daylight' {
+  const text: string
+  export default text
+}

@@ -1,4 +1,4 @@
-// Focused interaction checks for the timeline, comparison, data downloads, search and
+// Focused interaction checks for the timeline, comparison, data downloads, search, the surface map and
 // reference panels. Runs against the local dist (default) or a deployed origin.
 // Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (npm run check:interactions)
 // Requires a local Chrome; set CHROME_PATH to override the default Windows location.
@@ -126,6 +126,55 @@ async function open(path, mobile = false) {
     check('inspector lists Mars IAU features', features >= 5, `${features} features`)
   } else check('inspector physical tab found', false)
   check('deck has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+// Surface map: the inspector's map of IAU features opens from a button, keeps its projection in
+// the URL, measures great-circle distances on the cited mean radius, loads extended projections on
+// demand, shows the day side, works from the keyboard and fits a phone.
+{
+  const { page, context, errors } = await open('/?page=explorer&lang=en&focused=mars&bodies=earth,mars')
+  await page.waitForSelector('.inspector-toggle', { timeout: 30000 })
+  await page.click('.inspector-toggle')
+  await page.locator('[role=tab]:has-text("Physical")').first().click()
+  await page.waitForSelector('.surface-map-toggle', { timeout: 20000 })
+  check('surface map is closed by default', await page.locator('.surface-map').count() === 0 && await page.getAttribute('.surface-map-toggle', 'aria-expanded') === 'false')
+  await page.focus('.surface-map-toggle'); await page.keyboard.press('Enter')
+  await page.waitForSelector('.surface-map-svg[data-ready=true]', { timeout: 20000 })
+  await page.waitForTimeout(700)
+  const dots = await page.locator('.surface-map-point').count()
+  check('surface map opens from the keyboard with every Mars feature', dots === 13 && /[?&]smap=equirectangular/.test(page.url()), `${dots} points, ${page.url().match(/smap=[^&]*/)?.[0]}`)
+  const scale = await page.locator('[data-testid=surface-map-scale] text').textContent()
+  check('surface map scale bar from the cited radius', /\d km/.test(scale ?? ''), scale)
+  await page.selectOption('.surface-map-distance select >> nth=0', 'gale-crater')
+  await page.selectOption('.surface-map-distance select >> nth=1', 'jezero-crater')
+  const km = Number(await page.getAttribute('[data-testid=surface-map-distance]', 'data-km'))
+  // Gale (137.81°E, 5.37°S) to Jezero (77.69°E, 18.41°N) on a 3389.5 km sphere, by haversine.
+  const rad = Math.PI / 180, h = Math.sin((18.41 + 5.37) * rad / 2) ** 2 + Math.cos(-5.37 * rad) * Math.cos(18.41 * rad) * Math.sin((77.69 - 137.81) * rad / 2) ** 2
+  const expected = 2 * 3389.5 * Math.asin(Math.sqrt(h))
+  check('surface map distance Gale to Jezero', Math.abs(km - expected) < 0.01, `${km.toFixed(3)} km, haversine ${expected.toFixed(3)}`)
+  check('surface map draws the route', await page.locator('.surface-map-route').count() === 1)
+  await page.selectOption('.surface-map-controls select', 'mollweide')
+  await page.waitForSelector('.surface-map-svg[data-view=mollweide][data-ready=true]', { timeout: 20000 })
+  await page.waitForTimeout(700)
+  check('extended projection loads on demand and enters the URL', /[?&]smap=mollweide/.test(page.url()) && await page.locator('.surface-map-point').count() === 13, page.url().match(/smap=[^&]*/)?.[0])
+  await page.check('.surface-map-night-toggle input')
+  await page.waitForSelector('[data-testid=surface-map-subsolar]', { timeout: 30000 }).catch(() => undefined)
+  const lat = Number(await page.getAttribute('[data-testid=surface-map-subsolar]', 'data-lat').catch(() => NaN))
+  check('surface map day side at the simulation time', Number.isFinite(lat) && Math.abs(lat) <= 25.2 && await page.locator('[data-testid=surface-map-night]').count() === 1, `subsolar latitude ${lat}`)
+  await page.locator('[role=tab]:has-text("Orbit")').first().click()
+  await page.waitForTimeout(700)
+  check('leaving the physical tab closes the map and its URL state', !/[?&]smap=/.test(page.url()))
+  check('surface map has no page errors', errors.length === 0, errors.join(' | '))
+  await context.close()
+}
+{
+  const { page, context, errors } = await open('/?page=explorer&lang=zh&focused=moon&bodies=earth,moon&smap=south-polar', true)
+  await page.waitForSelector('.surface-map-svg[data-view=south-polar][data-ready=true]', { timeout: 30000 })
+  await page.waitForTimeout(1500)
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
+  const points = await page.locator('.surface-map-point').count()
+  check('surface map link opens the inspector on a phone', points >= 3 && overflow <= 1, `${points} points on the southern hemisphere, ${overflow}px overflow`)
+  check('surface map on a phone has no page errors', errors.length === 0, errors.join(' | '))
   await context.close()
 }
 // Search: Ctrl+K finds a timeline event and a surface feature.

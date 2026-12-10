@@ -22,8 +22,12 @@ export const BUDGETS = {
   // orbcraft 0.15.2 (2026-12-10): 1194.3 → 1126.3 KiB. 0.15.0 registered its core projections in
   // the module of wrapAngle and wrapSigned, so nine workers carried d3-geo's projection code
   // (+7.0 KiB each); 0.15.2 moved the angle helpers out and every worker is byte for byte the
-  // 0.14.4 size again. The budget is the measured total plus 1.7%.
-  totalJsBrotli: 1145 * KiB,
+  // 0.14.4 size again (budget 1145 KiB). The surface map of IAU features (2026-12-10) adds
+  // 41.9 KiB of lazy JS, loaded only when a reader opens it: its own chunk (13.9 KiB, with its own
+  // copy of d3-geo's projections), the projection catalogue (5.8 KiB, on the first extended
+  // projection) and day and night (20.8 KiB, the pinned PCK text); all JS 1126.3 → 1168.2 KiB.
+  // The budget is the measured total plus 1.7%.
+  totalJsBrotli: 1188 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

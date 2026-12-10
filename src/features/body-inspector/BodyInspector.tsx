@@ -1,4 +1,4 @@
-import { lazy, Suspense, useMemo, useState } from 'react'
+import { lazy, Suspense, useCallback, useMemo, useState } from 'react'
 import { BODY_PROFILES, fallbackBodyProfile } from '../../content/bodyProfiles'
 import { BODY_PHYSICAL } from '../../data/physical'
 import { SPACECRAFT_IDENTITY_SOURCE } from '../../data/spacecraftIdentities'
@@ -20,7 +20,8 @@ import { formatDistanceAU, formatPeriodDays } from '../../lib/formatDistance'
 import { getOrbitalPeriodDays } from '../../lib/orbitalPeriod'
 import { encodeCurrentScene } from '../../lib/shareScene'
 import { catalogStore } from '../../state/catalog-store'
-import { uiActions } from '../../state/ui-store'
+import { uiActions, uiStore } from '../../state/ui-store'
+import { utcJulianDayToEt } from '../../engine/ephemeris/timeScales'
 import type { BodyId, CelestialBody } from '../../types'
 import type { CurrentPositions } from '../../lib/currentPositions'
 import type { BackendFrame } from '../../lib/backendFrames'
@@ -65,7 +66,12 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
       : `JPL Horizons record 90000703, SBDB solution K284/1 (2026-09-04; observation arc 2008-06-01 to 2025-06-21). Orbit-fit observations end ${sourceBoundary.trackingDataCutoff}; SPK interpolation precision does not encode orbital uncertainty or guarantee physical accuracy over the requested interval.`
     : sourceBoundary?.description
   const catalog = catalogStore.useStore()
-  const [tab, setTab] = useState<Tab>('overview')
+  // A shared link with a surface map (`smap`) opens on the physical tab, where the map is.
+  const surfaceMap = uiStore.useStore(state => state.surfaceMap)
+  const [tab, setTabState] = useState<Tab>(() => surfaceMap ? 'physical' : 'overview')
+  const [seenSurfaceMap, setSeenSurfaceMap] = useState(surfaceMap)
+  if (surfaceMap !== seenSurfaceMap) { setSeenSurfaceMap(surfaceMap); if (surfaceMap) setTabState('physical') }
+  const setTab = (next: Tab) => { setTabState(next); if (next !== 'physical') uiActions.setSurfaceMap(null) }
   const details = useMemo(() => {
     void ephemerisRevision // The external kernel pool can change while paused.
     if (!body || backendMode) return null
@@ -97,6 +103,16 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
     const moon = bodyPositionOrNull(resolve, 'moon')
     return sun && earth && moon ? computeMoonPhase(sun, earth, moon) : null
   }, [bodiesById, body?.id, clock.julianDay, backendMode, ephemerisRevision])
+  // Direction to the Sun for the surface map's day side: only from ephemeris states (SPK, or
+  // the segmented approximation of them), never from a schematic or catalog orbit.
+  const sunFromBodyAvailable = Boolean(body && !backendMode && (SEGMENTED_WEB ? segmentedBody : hasEphemeris))
+  const sunFromBody = useCallback(() => {
+    void ephemerisRevision
+    if (!body || !sunFromBodyAvailable) return null
+    const resolve = createBodyPositionResolver(bodiesById, clock.julianDay)
+    const sun = bodyPositionOrNull(resolve, 'sun'), target = bodyPositionOrNull(resolve, body.id)
+    return sun && target ? { sunFromBodyEcliptic: [sun.x - target.x, sun.y - target.y, sun.z - target.z] as const, etSeconds: utcJulianDayToEt(clock.julianDay) } : null
+  }, [body, bodiesById, clock.julianDay, sunFromBodyAvailable, ephemerisRevision])
   const positionIndex = currentPositions.indexOf(body?.id)
   const position = positionIndex >= 0 ? currentPositions.rowAt(positionIndex) : null
   const physical = body ? BODY_PHYSICAL[body.id] : null
@@ -202,7 +218,7 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
 
       {tab === 'orbit' && <section className="profile-section" {...panelProps('orbit')}>{details ? <div className="metric-grid compact"><Metric label={t('semiMajorAxis')} value={formatDistanceAU(details.semiMajorAxisAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('eccentricity')} value={details.eccentricity.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })} /><Metric label={t('inclination')} value={`${details.inclinationDeg.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })}°`} /><Metric label={body.parentId ? t('periapsis') : t('perihelion')} value={formatDistanceAU(details.perihelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={body.parentId ? t('apoapsis') : t('aphelion')} value={formatDistanceAU(details.aphelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('orbitalPeriod')} value={formatPeriodDays(details.periodDays, language === 'zh' ? 'zh-CN' : 'en-US')} /></div> : <p className="muted-copy">{backendMode ? (language === 'zh' ? '当前帧的瞬时诊断见上方；未构造未来传播轨道。' : 'Instantaneous snapshot diagnostics are above; no future propagation orbit is constructed.') : t('noPropagationModel')}</p>}<div className="model-note"><b>{t('model')}</b><p>{modelDescription}</p><small>{t('orbitParameterScope')}</small><small>{hasEphemeris ? `JD ${inspectedEpoch.toFixed(6)} UTC → TDB` : body.dataEpochLabel ?? (body.orbit?.model === 'keplerian' ? `JD ${body.orbit.epochJd}` : body.orbit?.model === 'planetaryApprox' ? t('j2000Approximation') : t('modelSpecificReference'))}</small></div></section>}
 
-      {tab === 'physical' && <section className="profile-section" {...panelProps('physical')}>{physical ? <div className="metric-grid compact"><Metric label={t('mass')} value={`${physical.massKg.toExponential(5)} kg`} /><Metric label={t('meanRadius')} value={`${physical.radiusKm.toLocaleString()} km`} /><Metric label={t('diameter')} value={`${(physical.radiusKm * 2).toLocaleString()} km`} /></div> : <p className="muted-copy">{t('physicalDataUnavailable')}</p>}{moonPhase && <div className="science-callout moon-callout"><span className="moon-disc">◐</span><div><strong>{t('moonPhase')}</strong><p>{(moonPhase.illuminatedFraction * 100).toFixed(1)}% {t('illuminated')} · {phaseNames[moonPhase.name]}</p></div></div>}{details?.influence && <div className="definition-list"><div><span>{t('hill')}</span><strong>{details.influence.hillRadiusAU.toExponential(3)} AU</strong></div><div><span>{t('soi')}</span><strong>{details.influence.laplaceSoiRadiusAU.toExponential(3)} AU</strong></div></div>}{body && <Suspense fallback={null}><ReferenceFacts bodyId={body.id} /></Suspense>}</section>}
+      {tab === 'physical' && <section className="profile-section" {...panelProps('physical')}>{physical ? <div className="metric-grid compact"><Metric label={t('mass')} value={`${physical.massKg.toExponential(5)} kg`} /><Metric label={t('meanRadius')} value={`${physical.radiusKm.toLocaleString()} km`} /><Metric label={t('diameter')} value={`${(physical.radiusKm * 2).toLocaleString()} km`} /></div> : <p className="muted-copy">{t('physicalDataUnavailable')}</p>}{moonPhase && <div className="science-callout moon-callout"><span className="moon-disc">◐</span><div><strong>{t('moonPhase')}</strong><p>{(moonPhase.illuminatedFraction * 100).toFixed(1)}% {t('illuminated')} · {phaseNames[moonPhase.name]}</p></div></div>}{details?.influence && <div className="definition-list"><div><span>{t('hill')}</span><strong>{details.influence.hillRadiusAU.toExponential(3)} AU</strong></div><div><span>{t('soi')}</span><strong>{details.influence.laplaceSoiRadiusAU.toExponential(3)} AU</strong></div></div>}{body && <Suspense fallback={null}><ReferenceFacts bodyId={body.id} bodyName={bodyDisplayName(body, language)} sunFromBody={sunFromBodyAvailable ? sunFromBody : null} /></Suspense>}</section>}
 
       {tab === 'context' && <section className="profile-section" {...panelProps('context')}><div className="definition-list"><div><span>{t('parentBody')}</span><strong>{body.parentId ? bodyDisplayName(bodiesById.get(body.parentId) ?? { ...body, id: body.parentId, name: body.parentId }, language) : body.kind === 'spacecraft' ? (backendRow?.centerId || (language === 'zh' ? '由所选 SPK 段确定' : 'Defined by the selected SPK segment')) : t('heliocentricOrigin')}</strong></div>{body.positionRepresents === 'earth-geocenter' && <div><span>{t('positionRepresents')}</span><strong>{hasEphemeris ? t('ephemerisEarthGeocenterPoint') : t('derivedEarthGeocenterPoint')}</strong></div>}{body.orbitRepresents === 'earth-moon-barycenter' && <div><span>{t('orbitRepresents')}</span><strong>{t('earthMoonBarycenterPoint')}</strong></div>}{satelliteEvidence && <><div><span>{t('satelliteSourceFrame')}</span><strong>{satelliteSourceFrame}</strong></div><div><span>{t('appliedFrame')}</span><strong>{t('sceneJ2000EclipticFrame')}</strong></div><div><span>{t('sourceCenter')}</span><strong>{satelliteSourceCenter}</strong></div><div><span>{t('appliedCenter')}</span><strong>{satelliteAppliedCenter}</strong></div><div><span>{t('centerHandling')}</span><strong>{satelliteCenterHandling}</strong></div><div><span>{t('satelliteEpoch')}</span><strong>{satelliteEvidence.epochLabel} · {satelliteEvidence.epochTimeScale === 'TDB' ? 'TDB' : t('unspecifiedTimeScale')}</strong></div><div><span>{t('phaseProvenance')}</span><strong>{satellitePhaseProvenance}</strong></div><div><span>{t('precisionBoundary')}</span><strong>{satellitePrecision}</strong></div></>}<div><span>{t('dataset')}</span><strong>{body.isCatalogBody ? catalog.datasetVersion : t('curatedBodies')}</strong></div>{body.orbitConditionCode && <div><span>{t('orbitConditionCode')}</span><strong>{body.orbitConditionCode}</strong></div>}</div>{body.orbitClassCode && ['APO', 'ATE', 'AMO', 'ATI'].includes(body.orbitClassCode) && <div className="error-banner">{t('orbitClassNotRisk')}</div>}<div className="profile-actions"><button onClick={() => uiActions.navigate('elements')}>{t('openElementContext')}</button><button onClick={() => uiActions.navigate('events')}>{t('openEventsContext')}</button><button onClick={() => uiActions.navigate('catalog')}>{t('openCatalogContext')}</button></div></section>}
 

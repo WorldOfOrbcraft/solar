@@ -3,8 +3,8 @@
     {
       "path": "packs/solar.json",
       "format": "orbcraft-content-pack+json",
-      "bytes": 1369720,
-      "sha256": "8799b46c436e35742ffa11df80d115feb561b4a2bb81b8bf3e751b5ce3230a38"
+      "bytes": 1374588,
+      "sha256": "776cefe111a18e2da9bc3328fc23250a325f764ea0066da01636a532a80bc0df"
     },
     {
       "path": "packs/solar-events.csv",
@@ -32,7 +32,7 @@
     "features": 48,
     "gaps": 123
   },
-  "contentPackDigest": "a833628bb50a082109a8bd34fd94022368fddd2aa974872e4a9930ac921a5e74",
+  "contentPackDigest": "0db10d74801817223837cfbe87bae3cdf65f7c3fe514e2766abad5cbb0e131a0",
   "entities": 853,
   "relations": 881,
   "events": 127,

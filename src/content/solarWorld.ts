@@ -14,6 +14,7 @@ const factAttributes: Record<string, AttributeDefinition> = Object.fromEntries(O
   ]
 }))
 factAttributes.semiMajorAxisUnit = { kind: 'enum', values: ['au', 'km'], label: label('Semi-major axis unit', '半长轴单位') }
+factAttributes.gazetteerLatitude = { kind: 'enum', values: ['planetocentric', 'planetographic'], label: label('Latitude kind of the gazetteer coordinates', '地名辞典坐标的纬度类型') }
 
 /**
  * What Solar adds to the library's `spaceProfile`, which supplies the body, spacecraft,

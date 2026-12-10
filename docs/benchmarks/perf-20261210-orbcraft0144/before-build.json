@@ -1,0 +1,31 @@
+{
+  "steps": [
+    {
+      "step": "solar-pack check",
+      "ms": 243
+    },
+    {
+      "step": "artifacts prepare",
+      "ms": 133
+    },
+    {
+      "step": "tsc -b",
+      "ms": 90
+    },
+    {
+      "step": "vite build",
+      "ms": 672
+    },
+    {
+      "step": "artifacts finalize-hosted",
+      "ms": 251
+    }
+  ],
+  "total": 1392,
+  "method": "median of three warm runs alternating with the other library version",
+  "runs": [
+    1392,
+    1375,
+    1398
+  ]
+}

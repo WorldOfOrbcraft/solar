@@ -1,0 +1,5 @@
+desktop dpr 1 {"windows":267,"checked":267,"differ":0,"maxDiff":0,"examples":[]}
+desktop dpr 1.25 {"windows":267,"checked":267,"differ":82,"maxDiff":1,"examples":[{"window":903,"css":390,"box":389.5,"left":478.5,"now":488,"frame":487,"frameRounded":488},{"window":915,"css":396,"box":395.5,"left":484.5,"now":495,"frame":494,"frameRounded":495},{"window":921,"css":399,"box":398.5,"left":487.5,"now":499,"frame":498,"frameRounded":499}]}
+desktop dpr 1.5 {"windows":267,"checked":267,"differ":42,"maxDiff":1,"examples":[{"window":903,"css":390,"box":389.5,"left":478.5,"now":585,"frame":584,"frameRounded":585},{"window":909,"css":393,"box":392.5,"left":481.5,"now":590,"frame":589,"frameRounded":590},{"window":915,"css":396,"box":395.5,"left":484.5,"now":594,"frame":593,"frameRounded":594}]}
+phone dpr 2 {"windows":161,"checked":161,"differ":0,"maxDiff":0,"examples":[]}
+phone dpr 3 {"windows":161,"checked":161,"differ":0,"maxDiff":0,"examples":[]}

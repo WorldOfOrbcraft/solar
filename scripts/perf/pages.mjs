@@ -90,12 +90,13 @@ async function measure(browser, route, profileName) {
   await page.waitForTimeout(3000)
   const vitals = await page.evaluate(() => globalThis.__perf)
   const tbt = vitals.longTasks.filter(([startTime]) => startTime >= vitals.fcp).reduce((total, [, duration]) => total + Math.max(0, duration - 50), 0)
+  const longestTask = vitals.longTasks.filter(([startTime]) => startTime >= vitals.fcp).reduce((longest, [, duration]) => Math.max(longest, duration), 0)
   const drag = route.drag ? await frameTimesDuringDrag(page, route.drag === true ? 'canvas' : route.drag) : null
   const metrics = Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(({ name, value }) => [name, value]))
   await context.close()
   return {
     route: route.name, profile: profileName, readyMs, fcp: Math.round(vitals.fcp), lcp: Math.round(vitals.lcp), cls: Number(vitals.cls.toFixed(4)),
-    tbt: Math.round(tbt), longTasks: vitals.longTasks.length, requests: requests.length,
+    tbt: Math.round(tbt), longestTask: Math.round(longestTask), longTasks: vitals.longTasks.length, requests: requests.length,
     transferKiB: Number((requests.reduce((a, b) => a + b, 0) / 1024).toFixed(1)), dataRequests: dataRequests.length,
     heapMiB: Number((metrics.JSHeapUsedSize / 1048576).toFixed(1)), drag,
   }
@@ -113,7 +114,7 @@ for (const profileName of Object.keys(profiles).filter(name => !onlyProfiles || 
     const drags = samples.map(sample => sample.drag).filter(Boolean)
     const row = {
       route: route.name, profile: profileName, runs,
-      readyMs: pick('readyMs'), fcp: pick('fcp'), lcp: pick('lcp'), cls: pick('cls'), tbt: pick('tbt'), longTasks: pick('longTasks'),
+      readyMs: pick('readyMs'), fcp: pick('fcp'), lcp: pick('lcp'), cls: pick('cls'), tbt: pick('tbt'), longestTask: pick('longestTask'), longTasks: pick('longTasks'),
       requests: pick('requests'), transferKiB: pick('transferKiB'), dataRequests: pick('dataRequests'), heapMiB: pick('heapMiB'),
       ...(drags.length ? { frameP50: median(drags.map(d => d.p50)), frameP95: median(drags.map(d => d.p95)), frameP99: median(drags.map(d => d.p99)) } : {}),
     }

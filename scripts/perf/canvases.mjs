@@ -4,7 +4,12 @@
 // both builds that every canvas's backing store follows its box after a window resize, a turn
 // of a phone, an inspector panel opening, the host hidden and shown again and a route left and
 // entered again. Exits non-zero on any difference or any canvas that does not follow.
+// With --sequence deck-3d (a comma-separated list of view names) those views' pictures are also
+// compared after every step of the size checks: mount, three window sizes, the inspector opened
+// and closed, the host hidden, resized and shown, and on a phone mount, landscape and portrait.
+// --only limits the run to the named views.
 // Usage: node scripts/perf/canvases.mjs --before <dist> [--after dist] [--ports 47641,47642] [--out dir]
+//   [--only deck-3d,elements] [--sequence deck-3d]
 import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -17,6 +22,8 @@ if (!before) throw new Error('--before <dist> is required')
 const after = option('--after', 'dist')
 const [portA, portB] = option('--ports', '47641,47642').split(',')
 const out = option('--out')
+const only = option('--only')?.split(',')
+const sequence = option('--sequence')?.split(',') ?? []
 const serve = (dist, port) => new Promise((resolve, reject) => {
   const child = spawn(process.execPath, ['scripts/perf/serve.mjs', '--dist', dist, '--port', port], { stdio: ['ignore', 'pipe', 'inherit'] })
   child.stdout.once('data', () => resolve(child))
@@ -34,7 +41,7 @@ const views = [
       for (let step = 0; step < 240 && !await button.count(); step++) { await page.evaluate(() => window.scrollBy(0, 600)); await page.waitForTimeout(250) }
       await button.scrollIntoViewIfNeeded({ timeout: 120000 }); await button.click(); await page.waitForTimeout(3000) } },
   { name: 'catalog', path: '/?page=catalog&lang=en' },
-]
+].filter(view => !only || only.includes(view.name))
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const servers = [await serve(before, portA), await serve(after, portB)]
 const settle = async page => { await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(1200) }
@@ -167,6 +174,53 @@ async function sizeChecks(port, view) {
   return problems
 }
 
+// The pictures of one view after each step of the size checks, each taken once the canvases
+// follow their boxes again.
+async function sequencePictures(port, view) {
+  const steps = []
+  const take = async (page, label) => { steps.push({ label, pictures: await canvasPictures(page) }) }
+  {
+    const { page, context } = await open(port, view)
+    let start = await canvases(page)
+    await take(page, 'mount 1280×860')
+    for (const size of [{ width: 1000, height: 700 }, { width: 1440, height: 900 }, { width: 1280, height: 860 }]) {
+      await page.setViewportSize(size)
+      start = (await settled(page, start, 'resize')).now; await settle(page)
+      await take(page, `resize ${size.width}×${size.height}`)
+    }
+    const toggle = page.locator('.inspector-toggle').first()
+    if (await toggle.count() && await toggle.isVisible()) {
+      await toggle.click()
+      start = (await settled(page, start, 'inspector')).now; await settle(page)
+      await take(page, 'inspector open')
+      await toggle.click().catch(() => {})
+      start = (await settled(page, start, 'inspector closed')).now; await settle(page)
+      await take(page, 'inspector closed')
+    }
+    await page.evaluate(() => { for (const canvas of document.querySelectorAll('canvas')) canvas.parentElement.style.display = 'none' })
+    await page.waitForTimeout(300)
+    await page.setViewportSize({ width: 1100, height: 760 })
+    await page.waitForTimeout(300)
+    await page.evaluate(() => { for (const canvas of document.querySelectorAll('canvas')) canvas.parentElement.style.display = '' })
+    start = (await settled(page, start, 'shown')).now; await settle(page)
+    await take(page, 'hidden, resized to 1100×760 and shown')
+    await context.close()
+  }
+  {
+    const { page, context } = await open(port, view, true)
+    let start = await canvases(page)
+    await take(page, 'phone portrait mount')
+    await page.setViewportSize({ width: 844, height: 390 })
+    start = (await settled(page, start, 'landscape')).now; await settle(page)
+    await take(page, 'phone landscape')
+    await page.setViewportSize({ width: 390, height: 844 })
+    start = (await settled(page, start, 'portrait')).now; await settle(page)
+    await take(page, 'phone portrait again')
+    await context.close()
+  }
+  return steps
+}
+
 let failed = 0
 if (out) await mkdir(out, { recursive: true })
 try {
@@ -182,6 +236,19 @@ try {
       if (out && diff.pixels) { await writeFile(join(out, `${view.name}-${index}-before.png`), picture); await writeFile(join(out, `${view.name}-${index}-after.png`), pb[index]) }
     }
     if (!pa.length) console.log(`none ${view.name.padEnd(10)} no canvas drawn`)
+  }
+  for (const view of views.filter(item => sequence.includes(item.name))) {
+    const [sa, sb] = [await sequencePictures(portA, view), await sequencePictures(portB, view)]
+    for (const [step, a] of sa.entries()) {
+      const b = sb[step]
+      if (!b || a.pictures.length !== b.pictures.length) { failed++; console.log(`DIFF ${view.name} ${a.label}: ${a.pictures.length} canvases vs ${b?.pictures.length}`); continue }
+      for (const [index, picture] of a.pictures.entries()) {
+        const diff = picture.equals(b.pictures[index]) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(picture, b.pictures[index])
+        if (diff.pixels) failed++
+        console.log(`${diff.pixels ? 'DIFF' : 'same'} ${view.name} ${a.label.padEnd(40)} canvas ${index} pixels ${diff.pixels}${diff.max ? ` (max ${diff.max}/255)` : ''} (${diff.size})`)
+        if (out && diff.pixels) { const name = `${view.name}-${a.label.replace(/[^a-z0-9]+/gi, '-')}-${index}`; await writeFile(join(out, `${name}-before.png`), picture); await writeFile(join(out, `${name}-after.png`), b.pictures[index]) }
+      }
+    }
   }
   for (const [label, port] of [['before', portA], ['after', portB]]) {
     for (const view of views) {

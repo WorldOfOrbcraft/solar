@@ -38,7 +38,13 @@ The later passes are recorded the same way:
   and [docs/benchmarks/perf-20261209-orbcraft0143](./docs/benchmarks/perf-20261209-orbcraft0143/),
   with the playback and streaming runs (`playback.jsonl`, from `npm run perf:playback`), the
   layout inside the mobile deck-3d load (`load-layout.txt`) and the focused runs
-  (`focused-runs.md`, `focused-pages.json`).
+  (`focused-runs.md`, `focused-pages.json`);
+- orbcraft 0.14.4, 2026-12-10: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0144-pass-2026-12-10)
+  and [docs/benchmarks/perf-20261210-orbcraft0144](./docs/benchmarks/perf-20261210-orbcraft0144/),
+  with the playback runs (`playback.jsonl`), the 3D deck measured without its mount read and not
+  adopted (`mount-pages.jsonl`, `mount-load-layout.txt`, the step-by-step pictures in
+  `canvases-deck3d-sequence.txt`), the Gaia plot's width rule (`gaia-width-sweep*.txt`,
+  `gaia-forced-layout.txt`) and the focused runs (`focused-runs.md`, `focused-*.jsonl`).
 
 ## Focused SPK Type 21 construction reference
 

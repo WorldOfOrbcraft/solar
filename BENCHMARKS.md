@@ -50,7 +50,17 @@ The later passes are recorded the same way:
   with the alternating page runs (`pages-runs.jsonl`), the focused mobile and timeline runs
   (`focused-pages.jsonl`, `focused-timeline.jsonl`), Solar's own copy of the wrap helpers measured
   and not adopted (`focused-variant.jsonl`) and the one-line reproduction of the workers' growth
-  (`repro-wrapSigned*`).
+  (`repro-wrapSigned*`);
+- orbcraft 0.15.2 and the surface map, 2026-12-10: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0152-and-the-surface-map-2026-12-10)
+  and [docs/benchmarks/perf-20261210-orbcraft0152](./docs/benchmarks/perf-20261210-orbcraft0152/),
+  with the alternating page runs (`pages-upgrade.jsonl`, `pages-feature.jsonl`) and the map's
+  opening times (`surface-map.json`);
+- orbcraft 0.15.3, 2026-12-10: [PERFORMANCE.md](./PERFORMANCE.md#orbcraft-0153-pass-2026-12-10)
+  and [docs/benchmarks/perf-20261210-orbcraft0153](./docs/benchmarks/perf-20261210-orbcraft0153/),
+  with the alternating page and surface map runs (`pages-runs.jsonl`, `surface-map-runs.jsonl`),
+  the bundle at each step (`upgrade-`, `split-`, `ids-bundle.json`), the surface map views compared
+  at each step (`surface-map-views-*.txt`) and the build with and without `splitModules()`
+  (`build-runs.jsonl`).
 
 ## Focused SPK Type 21 construction reference
 

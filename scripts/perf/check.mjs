@@ -26,8 +26,11 @@ export const BUDGETS = {
   // 41.9 KiB of lazy JS, loaded only when a reader opens it: its own chunk (13.9 KiB, with its own
   // copy of d3-geo's projections), the projection catalogue (5.8 KiB, on the first extended
   // projection) and day and night (20.8 KiB, the pinned PCK text); all JS 1126.3 → 1168.2 KiB.
-  // The budget is the measured total plus 1.7%.
-  totalJsBrotli: 1188 * KiB,
+  // orbcraft 0.15.3 (2026-12-10): splitModules() in place of the map's copy of d3-geo and one
+  // /projections/<id> entry per extended projection in place of the catalogue: 1168.1 → 1164.1 KiB
+  // (the d3-geo chunk solarPack loads 2.0 → 0.7 KiB, the map's d3 no longer a second copy, the
+  // first extended projection 1.1 instead of 5.8 KiB). The budget is the measured total plus 1.7%.
+  totalJsBrotli: 1184 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

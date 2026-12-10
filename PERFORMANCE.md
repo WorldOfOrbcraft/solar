@@ -9,6 +9,194 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.15.3 pass, 2026-12-10
+
+Ninth pass. "Before" is `30d6bbc` (orbcraft 0.15.2 with the surface map's own copy of d3-geo).
+`805ce71` vendors 0.15.3 alone, `867ebd5` replaces the copy with `splitModules()` and `75c72b1`
+loads the map's extended projections from `/projections/<id>` and names them from
+`projectionNames`. Page figures are medians of six separate `perf:pages` runs per build,
+alternated (0152, 0153, 0153, 0152, 0152, 0153, then 0153, 0152, 0152, 0153, 0153, 0152;
+`pages-runs.jsonl`); the surface map is six rounds per build in the first six of those slots
+(`surface-map-runs.jsonl`). Other sites' agents were measuring on the machine. Raw outputs:
+[docs/benchmarks/perf-20261210-orbcraft0153](docs/benchmarks/perf-20261210-orbcraft0153/);
+`npm run perf:compare` prints the tables below from them (the build steps against the 0.15.2
+pass's record, the data files unchanged).
+
+**The vendoring alone** (`upgrade-bundle.json`): 57 of 57 interaction checks, 17 of 17 views
+(a second run; the first had `search-feature` 5 pixels apart, the known 1/255 flicker of that
+view), the markup and pixels of 18 of 18 surface map views (Mars, the Moon and Mercury in all six
+projections, `surface-map-views-upgrade.txt`) and `packs/solar.json` with its chunks unchanged.
+All JS 1168.1 → 1174.2 KiB brotli: the shared `d3-geo` chunk went 2,045 → 7,921 bytes, because the
+resolver in `vite.config.ts` named 0.15.2's module paths and 0.15.3's new d3-geo importers
+(`projections/azimuthal.js`, on which stereographic and azimuthal equidistant are now written on
+d3's `geoProjection`, and `core/frames.js`) were not on its list.
+
+**What was removed.** The `solar-surface-map-d3` resolver and its importer pattern (17 lines of
+`vite.config.ts`); `splitModules()` is in `plugins`. No worker imports d3, so `worker.plugins` is
+unchanged (every worker is byte for byte the same), and no `d3-` module is in a code-splitting
+group. The `registerExtendedProjections` call on the whole catalogue is replaced by three
+`/projections/<id>` entries (Mollweide, stereographic, azimuthal equidistant; equirectangular and
+orthographic are core).
+
+**Sizes (brotli bytes).**
+
+| Chunk | 0.15.2 + copy | 0.15.3 + copy | `splitModules()` | + `/projections/<id>` |
+| --- | ---: | ---: | ---: | ---: |
+| shared `d3-geo` (solarPack, ReferenceFacts, the map, deck-3d) | 2,045 | 7,921 | 666 + 34 | 666 + 34 |
+| solarPack | 17,363 | 17,332 | 17,911 | 17,899 |
+| SurfaceMap | 14,162 | 13,678 | 13,408 | 14,529 |
+| projection catalogue | 5,963 | 6,925 | 7,597 | — |
+| Mollweide / stereographic / azimuthal equidistant | — | — | — | 566 / 229 / 226 |
+| shared definition / azimuthal parts | — | — | — | 535 / 421 |
+| all JS (KiB) | 1168.1 | 1174.2 | 1168.7 | 1164.1 |
+| first screen (requests / bytes) | 4 / 145,514 | 4 / 145,628 | 4 / 145,654 | 4 / 145,516 |
+
+- solarPack with its d3 is 19,408 → 18,577 bytes on every page that loads it. The map imports one
+  binding from solarPack, which ReferenceFacts, its only importer, has already loaded.
+- The first extended projection is 1,101 (Mollweide) or 1,185 bytes (a polar or azimuthal view)
+  in two requests instead of 7,597 in one; the map's chunk carries the name table (+1,121).
+- The 34-byte part (`Math.abs`) is one more request on routes that load the 3D deck or the
+  elements page's 3D view (desktop deck-3d 60 → 61, elements 54 → 55). It is not grouped back,
+  because a group would put d3 back into one chunk.
+- `perf:pages` serves brotli at quality 5 (`serve.mjs`), at which the entry is 1.1 KiB larger
+  (144,309 → 145,423) for 31 more raw bytes; at quality 11 it is 130,688 → 130,690. That is the
+  +1 KiB transfer on most routes in the tables below.
+
+**Names before loading.** `viewLabel` read names from the registered definition, so until an
+extended projection had loaded the choices read "mollweide (equal-area)" and
+"azimuthal-equidistant (centred on the start)", in Chinese as well. From `projectionNames` they
+read Mollweide / 摩尔威德 and Azimuthal equidistant / 方位等距 from the start
+(`surface-map-labels.txt`).
+
+**Pictures.** 17 of 17 views and 57 of 57 interaction checks at each step. The surface map's
+markup is the same in 18 of 18 views at each step; Mollweide's picture differed in 1–2 of the 18
+in some runs with the same markup, and repeated loads of either build give 0 pixels or 1 pixel by
+3/255 (`surface-map-mollweide-repeats.txt`).
+
+**Surface map** (`perf:surface-map`, medians of six rounds per build, ms / longest task):
+
+| Step | Desktop 0.15.2 | Desktop 0.15.3 | Phone 0.15.2 | Phone 0.15.3 |
+| --- | ---: | ---: | ---: | ---: |
+| open | 514 / 138 | 521 / 72 | 900 / 0 | 896 / 0 |
+| Mollweide the first time | 75 / 0 | 77 / 0 | 140 / 0 | 143 / 0 |
+| orthographic | 123 / 0 | 122 / 0 | 148 / 0 | 152 / 0 |
+| day and night | 113 / 0 | 115 / 0 | 200 / 0 | 192 / 0 |
+
+No step changed beyond its spread (desktop open 488–612 and 475–593 ms). The map draws with
+d3's `geoPath` on the library's own definitions and never through `viewGeometry` or
+`drawRegions`, so there is no frame to register, no second-frame cost and no 55% exception to
+remove; no worker makes a projection.
+
+**Pages.** First screen, requests and transfer as above. The mobile LCP rises in the table
+(catalog +104, events +58, about +64 ms) come from the first six runs; in the second six, with the
+order reversed, the same routes are 1688 → 1672, 1452 → 1444 and 1164 → 1160 ms. Desktop timeline
+LCP is bimodal (about 0.42 or 1.2–1.37 s) in both builds as in earlier passes, phone deck-3d TBT
+spreads 145–443 ms, and the elements improvement is the same spread the 0.15.2 pass showed.
+
+**Build.** `splitModules()` costs `vite build` 87 ms: 644.5 → 731 ms, medians of six alternating
+builds each (`build-runs.jsonl`, the plugin's line removed for the other build).
+
+**Budget.** `totalJsBrotli` 1188 → 1184 KiB (1164.1 measured, +1.7%).
+
+**For the library.** `/projections/<id>` entries share a 535-byte definition chunk and the
+azimuthal ones a 421-byte part, so the first extended projection is two requests; a site with one
+lazy projection cannot ask for one file. The 34-byte `Math.abs` part of d3-geo becomes a request
+of its own wherever the chunks that share it differ.
+
+#### Bundle (dist/)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| Files | 188 | 193 | +2.7% |
+| Total raw (KiB) | 12733.3 | 12722.9 | -0.1% |
+| Total gzip (KiB) | 5178.4 | 5174.3 | -0.1% |
+| Total brotli (KiB) | 4738.7 | 4735.3 | -0.1% |
+| JS files | 100 | 105 | +5.0% |
+| JS brotli (KiB) | 1168.1 | 1164.3 | -0.3% |
+| CSS brotli (KiB) | 14.9 | 14.9 | +0.0% |
+| First-screen requests | 4 | 4 | +0.0% |
+| First-screen raw (KiB) | 545.3 | 545.3 | +0.0% |
+| First-screen gzip (KiB) | 171.2 | 171.2 | +0.0% |
+| First-screen brotli (KiB) | 142.1 | 142.3 | +0.1% |
+
+20 largest files after the change (raw / brotli KiB):
+
+`packs/solar.json` 1337.6 / 85.8 · `ephemeris-manifest.json` 1135.2 / 88.0 · `packs/solar/moons-4f99ae6c684dfe8e.json` 669.7 / 32.4 · `assets/three-D6um94Yq.js` 537.5 / 109.0 · `assets/index-Dr91ZBG0.js` 466.3 / 127.8 · `assets/ephemeris-registry-BupFUOYn.js` 464.0 / 90.8 · `packs/solar.outline.json` 447.6 / 34.7 · `packs/solar/bodies-39c6d58948cfc2f5.json` 422.3 / 34.5 · `assets/porkchop.worker-CjO0nkFl.js` 291.3 / 63.3 · `assets/procedural-planets-C3xcUYNL.js` 290.5 / 75.5 · `readme-screenshot.png` 272.4 / 272.4 · `assets/PckOrientationPanel-BtQ91aBk.js` 265.7 / 23.6 · `assets/conjunction.worker-qOld7VHT.js` 263.2 / 56.4 · `packs/solar/timeline-3a825dbcbf1f5c99.json` 248.6 / 26.8 · `assets/trajectory.worker-BCE8FcWL.js` 236.9 / 48.9 · `assets/occultation.worker-DUct3VFP.js` 230.9 / 49.2 · `assets/ExplorerWorkspace-CIPWLSA3.js` 153.8 / 43.6 · `assets/daylight-CUZhXurv.js` 129.3 / 20.7 · `og/stories/geocentric-model-en.png` 122.3 / 122.3 · `og/stories/voyagers-en.png` 120.8 / 120.8
+
+#### Build steps (warm, ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| solar-pack check | 242 | 224 | -7.4% |
+| artifacts prepare | 190 | 111 | -41.6% |
+| tsc -b | 85 | 91 | +7.1% |
+| vite build | 725 | 739 | +1.9% |
+| artifacts finalize-hosted | 247 | 310 | +25.5% |
+| total | 1488 | 1475 | -0.9% |
+
+#### Data files (raw KiB · parse ms)
+
+| Metric | Before | After | Change |
+| --- | ---: | ---: | ---: |
+| src/data/ephemeris-manifest-vercel-wide.json raw KiB | 1805.6 | 1805.6 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json brotli KiB | 116.0 | 116.0 | +0.0% |
+| src/data/ephemeris-manifest-vercel-wide.json parse ms | 1.86 | 1.83 | -1.6% |
+| public/packs/solar.json raw KiB | 1337.6 | 1337.6 | +0.0% |
+| public/packs/solar.json brotli KiB | 85.8 | 85.8 | +0.0% |
+| public/packs/solar.json parse ms | 3.14 | 3.18 | +1.3% |
+| src/data/ephemeris-manifest.json raw KiB | 1135.6 | 1135.6 | +0.0% |
+| src/data/ephemeris-manifest.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest.json parse ms | 1.21 | 1.13 | -6.6% |
+| src/data/ephemeris-manifest-full.json raw KiB | 1135.2 | 1135.2 | +0.0% |
+| src/data/ephemeris-manifest-full.json brotli KiB | 88.0 | 88.0 | +0.0% |
+| src/data/ephemeris-manifest-full.json parse ms | 1.26 | 1.13 | -10.3% |
+| src/data/ephemerisBodies.json raw KiB | 471.4 | 471.4 | +0.0% |
+| src/data/ephemerisBodies.json brotli KiB | 58.8 | 58.8 | +0.0% |
+| src/data/ephemerisBodies.json parse ms | 0.65 | 0.64 | -1.5% |
+| public/packs/solar.outline.json raw KiB | 447.6 | 447.6 | +0.0% |
+| public/packs/solar.outline.json brotli KiB | 34.7 | 34.7 | +0.0% |
+| public/packs/solar.outline.json parse ms | 1.25 | 1.21 | -3.2% |
+| src/data/satelliteCatalog.json raw KiB | 362.4 | 362.4 | +0.0% |
+| src/data/satelliteCatalog.json brotli KiB | 10.6 | 10.6 | +0.0% |
+| src/data/satelliteCatalog.json parse ms | 0.44 | 0.43 | -2.3% |
+| src/data/borisovHorizonsUncertainty.json raw KiB | 89.7 | 89.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json brotli KiB | 12.7 | 12.7 | +0.0% |
+| src/data/borisovHorizonsUncertainty.json parse ms | 0.10 | 0.10 | +0.0% |
+| public/packs/solar.chunks.json raw KiB | 36.9 | 36.9 | +0.0% |
+| public/packs/solar.chunks.json brotli KiB | 3.8 | 3.8 | +0.0% |
+| public/packs/solar.chunks.json parse ms | 0.14 | 0.14 | +0.0% |
+| src/data/modelEvidence.json raw KiB | 13.6 | 13.6 | +0.0% |
+| src/data/modelEvidence.json brotli KiB | 2.6 | 2.6 | +0.0% |
+| src/data/modelEvidence.json parse ms | 0.03 | 0.02 | -33.3% |
+
+#### Pages — desktop
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 648 → 660 (+1.9%) | 0.00 → 0.00 | 0 → 0 (0%) | 40 → 40 (+0.0%) | 408 → 409 (+0.3%) | 19 → 19 (+0.0%) | 11.9 → 12.8 (+7.1%) | — → — |
+| deck-3d | 916 → 936 (+2.2%) | 0.00 → 0.00 | 423 → 441 (+4.1%) | 60 → 61 (+1.7%) | 606 → 607 (+0.2%) | 20 → 20 (+0.0%) | 15.3 → 16.0 (+4.2%) | 33/42/50 → 33/33/50 |
+| timeline | 430 → 834 (+94.0%) | 0.01 → 0.01 | 0 → 0 (0%) | 17 → 17 (+0.0%) | 309 → 309 (+0.1%) | 6 → 6 (+0.0%) | 10.0 → 10.0 (+0.0%) | 17/17/17 → 17/17/17 |
+| catalog | 644 → 642 (-0.3%) | 0.01 → 0.00 | 245 → 213 (-13.3%) | 25 → 25 (+0.0%) | 1353 → 1354 (+0.1%) | 7 → 7 (+0.0%) | 14.8 → 14.4 (-3.0%) | — → — |
+| elements | 996 → 714 (-28.3%) | 0.00 → 0.00 | 338 → 108 (-68.2%) | 54 → 55 (+1.9%) | 1875 → 1875 (+0.0%) | 23 → 23 (+0.0%) | 16.1 → 16.1 (+0.0%) | — → — |
+| events | 518 → 506 (-2.3%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 540 → 541 (+0.2%) | 19 → 19 (+0.0%) | 9.7 → 9.6 (-1.0%) | — → — |
+| mission | 556 → 544 (-2.2%) | 0.00 → 0.00 | 0 → 0 (0%) | 46 → 46 (+0.0%) | 551 → 552 (+0.2%) | 19 → 19 (+0.0%) | 10.0 → 10.0 (+0.0%) | — → — |
+| stories | 664 → 636 (-4.2%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 204 → 205 (+0.5%) | 3 → 3 (+0.0%) | 5.3 → 5.2 (-1.0%) | — → — |
+| about | 552 → 560 (+1.4%) | 0.00 → 0.00 | 0 → 0 (0%) | 43 → 43 (+0.0%) | 342 → 343 (+0.3%) | 4 → 4 (+0.0%) | 9.1 → 9.3 (+2.2%) | — → — |
+
+#### Pages — mobile (390×844, 4× CPU, 9 Mbps / 150 ms)
+
+| Route | LCP ms | CLS | TBT ms | Requests | Transfer KiB | Data requests | Heap MiB | Frame p50/p95/p99 ms |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| deck | 862 → 890 (+3.2%) | 0.00 → 0.00 | 69 → 70 (+0.7%) | 40 → 40 (+0.0%) | 359 → 358 (-0.3%) | 19 → 19 (+0.0%) | 10.8 → 10.4 (-3.7%) | — → — |
+| deck-3d | 2022 → 2036 (+0.7%) | 0.00 → 0.00 | 267 → 244 (-8.6%) | 60 → 59 (-2.5%) | 556 → 546 (-1.9%) | 35 → 33 (-7.1%) | 20.4 → 17.3 (-15.2%) | 17/33/583 → 17/33/500 |
+| timeline | 1066 → 1098 (+3.0%) | 0.01 → 0.01 | 0 → 8 (new) | 17 → 17 (+0.0%) | 309 → 309 (-0.1%) | 6 → 6 (+0.0%) | 10.3 → 10.2 (-0.5%) | 17/17/17 → 17/17/17 |
+| catalog | 1670 → 1774 (+6.2%) | 0.02 → 0.02 | 22 → 74 (+236.4%) | 26 → 26 (+0.0%) | 1319 → 1320 (+0.1%) | 7 → 7 (+0.0%) | 13.3 → 12.7 (-4.5%) | — → — |
+| elements | 1986 → 1828 (-8.0%) | 0.00 → 0.00 | 240 → 106 (-55.9%) | 55 → 56 (+1.8%) | 1871 → 1869 (-0.1%) | 23 → 23 (+0.0%) | 15.4 → 15.4 (+0.0%) | — → — |
+| events | 1450 → 1508 (+4.0%) | 0.00 → 0.00 | 1 → 0 (-100.0%) | 43 → 43 (+0.0%) | 530 → 531 (+0.2%) | 19 → 19 (+0.0%) | 9.7 → 9.3 (-4.1%) | — → — |
+| mission | 1650 → 1572 (-4.7%) | 0.01 → 0.01 | 2 → 1 (-75.0%) | 46 → 46 (+0.0%) | 548 → 540 (-1.6%) | 19 → 19 (+0.0%) | 10.9 → 10.6 (-2.3%) | — → — |
+| stories | 1192 → 1240 (+4.0%) | 0.00 → 0.00 | 0 → 0 (0%) | 11 → 11 (+0.0%) | 204 → 203 (-0.4%) | 3 → 3 (+0.0%) | 5.2 → 5.2 (+0.0%) | — → — |
+| about | 1196 → 1260 (+5.4%) | 0.00 → 0.00 | 0 → 1 (new) | 35 → 35 (+0.0%) | 333 → 334 (+0.3%) | 4 → 4 (+0.0%) | 8.4 → 8.4 (+0.6%) | — → — |
+
 ## orbcraft 0.15.2 and the surface map, 2026-12-10
 
 Eighth pass. "Before" is `399a397` (orbcraft 0.15.0); `84e6bf2` vendors 0.15.2 alone and `41779e2`

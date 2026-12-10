@@ -1,0 +1,4 @@
+.cache/dist-split en ["Equirectangular (simple cylindrical)","mollweide (equal-area)","Orthographic (centred on the start)","North polar stereographic (hemisphere)","South polar stereographic (hemisphere)","azimuthal-equidistant (centred on the start)"]
+.cache/dist-split zh ["等距圆柱（简单圆柱）","mollweide（等积）","正射（以起点为中心）","北极立体（半球）","南极立体（半球）","azimuthal-equidistant（以起点为中心）"]
+dist en ["Equirectangular (simple cylindrical)","Mollweide (equal-area)","Orthographic (centred on the start)","North polar stereographic (hemisphere)","South polar stereographic (hemisphere)","Azimuthal equidistant (centred on the start)"]
+dist zh ["等距圆柱（简单圆柱）","摩尔威德（等积）","正射（以起点为中心）","北极立体（半球）","南极立体（半球）","方位等距（以起点为中心）"]

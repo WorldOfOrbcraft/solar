@@ -171,8 +171,13 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     const d = (object: GeoPermissibleObjects) => path(object) ?? ''
     const lines = graticule({ step: [30, 30], precision: 2 })
     const cylindrical = view === 'equirectangular' || view === 'mollweide'
-    const gridLabels = graticuleLabels(lines, { meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0] })
-      .filter(label => cylindrical ? label.kind === 'parallel' || label.value % 60 === 0 : label.kind === 'parallel' ? label.value !== 0 : label.value % 60 === 0)
+    // The labels' boxes keep apart (the 9 px text starts 2 px right of its anchor with its baseline 2 px above it), so
+    // that 180° and the equator's 0° no longer print over each other at the left edge of a cylindrical map.
+    const labelled = lines.filter(({ properties: { kind, value } }) => cylindrical ? kind === 'parallel' || value % 60 === 0 : kind === 'parallel' ? value !== 0 : value % 60 === 0)
+    const gridLabels = graticuleLabels(labelled, {
+      meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0],
+      projection: visible, measure: text => { const w = labelWidth(text) * 9 / 11; return [w, 9, 2 + w / 2, -4.5] },
+    })
     const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
     // The scale bar sits bottom right; labels keep out of it.
     const bar = body ?? radiusM ? scaleBar(projection, center, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null

@@ -1,0 +1,283 @@
+{
+ "rounds": 6,
+ "results": [
+  {
+   "round": 0,
+   "profile": "desktop",
+   "open": {
+    "ms": 511,
+    "longestTask": 137
+   },
+   "extended": {
+    "ms": 68.19999998807907,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 135.2999999821186,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 109.5,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 0,
+   "profile": "mobile",
+   "open": {
+    "ms": 895.6999999880791,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 150.59999999403954,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 175.80000001192093,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 105.59999999403954,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 1,
+   "profile": "desktop",
+   "open": {
+    "ms": 601.8000000119209,
+    "longestTask": 157
+   },
+   "extended": {
+    "ms": 88.2000000178814,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 115.2999999821186,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 124.2999999821186,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 1,
+   "profile": "mobile",
+   "open": {
+    "ms": 892.9000000059605,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 132.5,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 177.2999999821186,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 235.7000000178814,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 2,
+   "profile": "desktop",
+   "open": {
+    "ms": 502.90000000596046,
+    "longestTask": 146
+   },
+   "extended": {
+    "ms": 79.69999998807907,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 110.80000001192093,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 117.89999997615814,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 2,
+   "profile": "mobile",
+   "open": {
+    "ms": 489.09999999403954,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 152.30000001192093,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 154.90000000596046,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 216.30000001192093,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 3,
+   "profile": "desktop",
+   "open": {
+    "ms": 483.80000001192093,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 71.59999999403954,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 113.80000001192093,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 123,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 3,
+   "profile": "mobile",
+   "open": {
+    "ms": 495.90000000596046,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 143.59999999403954,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 134.7000000178814,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 86.80000001192093,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 4,
+   "profile": "desktop",
+   "open": {
+    "ms": 488.60000002384186,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 72,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 107,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 108.59999999403954,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 4,
+   "profile": "mobile",
+   "open": {
+    "ms": 509.40000000596046,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 146.80000001192093,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 145.69999998807907,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 186,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 5,
+   "profile": "desktop",
+   "open": {
+    "ms": 615.9000000059605,
+    "longestTask": 161
+   },
+   "extended": {
+    "ms": 75,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 107.2999999821186,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 115,
+    "longestTask": 0
+   }
+  },
+  {
+   "round": 5,
+   "profile": "mobile",
+   "open": {
+    "ms": 880.3999999761581,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 133.90000000596046,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 171.5,
+    "longestTask": 52
+   },
+   "night": {
+    "ms": 273.2999999821186,
+    "longestTask": 0
+   }
+  }
+ ],
+ "summary": {
+  "desktop": {
+   "open": {
+    "ms": 511,
+    "longestTask": 146
+   },
+   "extended": {
+    "ms": 75,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 113.8,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 117.9,
+    "longestTask": 0
+   }
+  },
+  "mobile": {
+   "open": {
+    "ms": 880.4,
+    "longestTask": 0
+   },
+   "extended": {
+    "ms": 146.8,
+    "longestTask": 0
+   },
+   "core": {
+    "ms": 171.5,
+    "longestTask": 0
+   },
+   "night": {
+    "ms": 216.3,
+    "longestTask": 0
+   }
+  }
+ }
+}

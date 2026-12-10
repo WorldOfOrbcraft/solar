@@ -4,6 +4,18 @@ All notable changes to Solar Atlas are documented here. The project follows sema
 
 ## Unreleased
 
+### 2026-12-10 — orbcraft 0.14.4
+
+- Library: orbcraft 0.14.4 (vendored tarball). Pictures, interactions, `packs/solar.json` and
+  its chunks are unchanged; the first screen is still 4 requests (142.0 KiB brotli). Only the
+  entry, the workers (`PersistentByteStore`) and the `solarPack` chunk (`localeNumber`) changed.
+- No layout is forced while the deck plays or the catalog streams, in 72 alternating runs.
+- Measured and not adopted: the 3D deck taking its first size from the viewport instead of
+  reading the container at mount (same pictures, no measurable TBT gain), and the Gaia plot
+  sizing from `viewport.frame()` (a pixel's risk for 1–3 ms over a whole load).
+- `perf:pages` reports the longest task; `perf:canvases` takes `--only` and `--sequence`.
+  The tables are in PERFORMANCE.md.
+
 ### 2026-12-09 — orbcraft 0.14.3 and no layout forced while the deck plays
 
 - Library: orbcraft 0.14.3 (vendored tarball). The first screen is unchanged (4 requests,

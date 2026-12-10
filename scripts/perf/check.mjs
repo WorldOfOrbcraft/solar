@@ -36,7 +36,8 @@ export const PAGE_BUDGETS = {
 }
 
 // Since the orbcraft 0.14.3 pass no canvas reads its host's size while the deck plays or the
-// catalog streams: a frame forcing a layout again fails (0 in 36 runs of each after the pass).
+// catalog streams: a frame forcing a layout again fails (0 in 36 runs of each after the pass,
+// 0 in 72 runs of the 0.14.4 pass).
 export const PLAYBACK_BUDGETS = { forcedLayoutsPerSecond: 0.5 }
 
 const arg = (name, fallback) => { const index = process.argv.indexOf(name); return index >= 0 ? process.argv[index + 1] : fallback }

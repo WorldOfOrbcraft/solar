@@ -1,0 +1,4 @@
+{"profile":"desktop","forced":3,"ms":2.61,"by":{"viewport":{"n":1,"ms":1.35},"GaiaPlot":{"n":2,"ms":1.26}}}
+{"profile":"mobile","forced":1,"ms":1.41,"by":{"GaiaPlot":{"n":1,"ms":1.41}}}
+{"profile":"desktop","forced":3,"ms":5.95,"by":{"viewport":{"n":1,"ms":2.75},"GaiaPlot":{"n":2,"ms":3.21}}}
+{"profile":"mobile","forced":2,"ms":15.41,"by":{"GaiaPlot":{"n":1,"ms":2.25},"viewport":{"n":1,"ms":13.16}}}

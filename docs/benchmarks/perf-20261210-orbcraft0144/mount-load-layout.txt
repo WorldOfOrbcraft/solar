@@ -1,0 +1,8 @@
+1 hdist-0144 {"longTasks":12,"longTaskMs":2347,"longest":385,"layoutsInLongTasks":7,"layoutMs":654.4,"forced":1,"forcedMs":1,"forcedBy":["s viewport-DBJBXml6.js"]}
+1 hdist-mount {"longTasks":12,"longTaskMs":2053,"longest":265,"layoutsInLongTasks":8,"layoutMs":611.1,"forced":1,"forcedMs":1,"forcedBy":["s viewport-DBJBXml6.js"]}
+2 hdist-mount {"longTasks":15,"longTaskMs":2320,"longest":293,"layoutsInLongTasks":8,"layoutMs":576.8,"forced":1,"forcedMs":0.9,"forcedBy":["s viewport-DBJBXml6.js"]}
+2 hdist-0144 {"longTasks":13,"longTaskMs":2145,"longest":283,"layoutsInLongTasks":6,"layoutMs":658,"forced":1,"forcedMs":0.8,"forcedBy":["s viewport-DBJBXml6.js"]}
+3 hdist-0144 {"longTasks":14,"longTaskMs":2225,"longest":309,"layoutsInLongTasks":7,"layoutMs":653,"forced":1,"forcedMs":1.2,"forcedBy":["s viewport-DBJBXml6.js"]}
+3 hdist-mount {"longTasks":15,"longTaskMs":2380,"longest":475,"layoutsInLongTasks":8,"layoutMs":731.8,"forced":1,"forcedMs":0.4,"forcedBy":["s viewport-DBJBXml6.js"]}
+4 hdist-mount {"longTasks":12,"longTaskMs":2433,"longest":314,"layoutsInLongTasks":8,"layoutMs":684.1,"forced":1,"forcedMs":0.6,"forcedBy":["s viewport-DBJBXml6.js"]}
+4 hdist-0144 {"longTasks":13,"longTaskMs":2324,"longest":464,"layoutsInLongTasks":8,"layoutMs":652.8,"forced":2,"forcedMs":3.9,"forcedBy":[" TrajectoryCanvas3D-inSrNCzz.js","s viewport-DBJBXml6.js"]}

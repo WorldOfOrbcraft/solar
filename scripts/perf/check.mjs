@@ -36,6 +36,9 @@ export const BUDGETS = {
   // orbcraft 0.15.5 (2026-12-11): Mimas and Miranda drawn on their triaxial ellipsoids (the map's
   // chunk +1.4 KiB, the geodesic circles 1.1 KiB apart) and the map's grid labels kept apart by
   // their boxes: 1163.0 → 1166.1 KiB, so the budget is 1186 KiB (measured + 1.7%).
+  // orbcraft 0.15.6 (2026-12-11): copySharedChunks() copies 9 small shared chunks into their importers
+  // (JS files 103 → 94) and the triaxial body loads with its circles: 1166.1 → 1166.5 KiB, so the budget
+  // stays 1186 KiB (measured + 1.7%).
   totalJsBrotli: 1186 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,

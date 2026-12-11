@@ -1,0 +1,10 @@
+desktop deck-3d lcp 1176–1448 | 1216–1380  tbt 156–784 | 191–419
+desktop timeline lcp 400–1096 | 404–1284  tbt 0–0 | 0–0
+desktop elements lcp 1188–1416 | 1192–1480  tbt 539–623 | 506–643
+desktop events lcp 488–556 | 488–528  tbt 0–0 | 0–0
+desktop mission lcp 552–560 | 536–556  tbt 0–0 | 0–0
+mobile deck-3d lcp 1808–2108 | 1620–1948  tbt 166–362 | 150–436
+mobile timeline lcp 1036–1080 | 980–1160  tbt 0–0 | 0–25
+mobile elements lcp 1676–2008 | 1688–2052  tbt 59–284 | 136–493
+mobile events lcp 1360–1492 | 1188–1356  tbt 0–88 | 0–161
+mobile mission lcp 1544–1624 | 1392–1560  tbt 0–112 | 0–77

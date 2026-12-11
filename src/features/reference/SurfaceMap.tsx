@@ -175,9 +175,11 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     const lines = graticule({ step: [30, 30], precision: 2 })
     const cylindrical = view === 'equirectangular' || view === 'mollweide'
     // The labels' boxes keep apart (the 9 px text starts 2 px right of its anchor with its baseline 2 px above it), so
-    // that 180° and the equator's 0° no longer print over each other at the left edge of a cylindrical map.
-    const labelled = lines.filter(({ properties: { kind, value } }) => cylindrical ? kind === 'parallel' || value % 60 === 0 : kind === 'parallel' ? value !== 0 : value % 60 === 0)
+    // that 180° and the equator's 0° no longer print over each other at the left edge of a cylindrical map. Meridians are
+    // labelled every 60° (`step`); the azimuthal views leave the equator unlabelled.
+    const labelled = cylindrical ? lines : lines.filter(({ properties: { kind, value } }) => kind !== 'parallel' || value !== 0)
     const gridLabels = graticuleLabels(labelled, {
+      step: [60, 30],
       meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0],
       projection: visible, measure: text => { const w = labelWidth(text) * 9 / 11; return [w, 9, 2 + w / 2, -4.5] },
     })

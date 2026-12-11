@@ -2,6 +2,7 @@
 /public/data/approximation/
 /public/data/asteroids/
 /.cache/
+/.local/
 /dist/
 /dist-ssr/
 /test-results/

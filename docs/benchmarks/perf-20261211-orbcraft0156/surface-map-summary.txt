@@ -1,0 +1,8 @@
+desktop open     n 6 6 567 (487–595) → 496 (479–591)
+desktop extended n 6 6 69 (65–81) → 68 (62–77)
+desktop core     n 6 6 129 (117–134) → 127 (30–483)
+desktop night    n 6 6 115 (98–124) → 122 (106–194)
+mobile open     n 6 6 891 (495–908) → 894 (874–926)
+mobile extended n 6 6 131 (126–138) → 129 (118–136)
+mobile core     n 6 6 141 (138–144) → 145 (129–152)
+mobile night    n 6 6 195 (191–203) → 185 (84–199)

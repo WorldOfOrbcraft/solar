@@ -1,0 +1,17 @@
+same mimas 2461384.5 equirectangular shape triaxial/triaxial · markup 24406 chars · text same
+same mimas 2461384.5 mollweide shape triaxial/triaxial · markup 36775 chars · text same
+same mimas 2461384.5 orthographic shape triaxial/triaxial · markup 26218 chars · text same
+same mimas 2461384.5 north-polar shape triaxial/triaxial · markup 24243 chars · text same
+same mimas 2462000.5 equirectangular shape triaxial/triaxial · markup 24575 chars · text same
+same mimas 2462000.5 mollweide shape triaxial/triaxial · markup 37511 chars · text same
+same mimas 2462000.5 orthographic shape triaxial/triaxial · markup 26202 chars · text same
+same mimas 2462000.5 north-polar shape triaxial/triaxial · markup 24149 chars · text same
+same miranda 2461384.5 equirectangular shape triaxial/triaxial · markup 24537 chars · text same
+same miranda 2461384.5 mollweide shape triaxial/triaxial · markup 37137 chars · text same
+same miranda 2461384.5 orthographic shape triaxial/triaxial · markup 26316 chars · text same
+same miranda 2461384.5 north-polar shape triaxial/triaxial · markup 23575 chars · text same
+same miranda 2462000.5 equirectangular shape triaxial/triaxial · markup 24517 chars · text same
+same miranda 2462000.5 mollweide shape triaxial/triaxial · markup 37129 chars · text same
+same miranda 2462000.5 orthographic shape triaxial/triaxial · markup 26285 chars · text same
+same miranda 2462000.5 north-polar shape triaxial/triaxial · markup 23541 chars · text same
+16 of 16 triaxial views identical

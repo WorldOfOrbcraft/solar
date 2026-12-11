@@ -4,9 +4,38 @@
     "deploymentEnabled": false
   },
   "framework": "vite",
-  "buildCommand": "node scripts/build-hosted-app.mjs",
+  "buildCommand": "node scripts/build-hosted-app.mjs && node scripts/precompress-assets.mjs dist",
   "outputDirectory": "dist",
   "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept-Encoding"
+        }
+      ]
+    },
+    {
+      "source": "/assets/(.*)",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-encoding",
+          "value": "(?!.*\\bbr\\s*;\\s*q\\s*=\\s*0(?:\\.0*)?\\s*(?:,|$))(?:.*[\\s,])?br(?:[\\s,;].*)?"
+        }
+      ],
+      "headers": [
+        {
+          "key": "Content-Encoding",
+          "value": "br"
+        }
+      ]
+    },
     {
       "source": "/data/approximation/chunks/(.*)",
       "headers": [
@@ -81,6 +110,21 @@
     }
   ],
   "rewrites": [
+    {
+      "source": "/assets/:file*",
+      "has": [
+        {
+          "type": "header",
+          "key": "accept-encoding",
+          "value": "(?!.*\\bbr\\s*;\\s*q\\s*=\\s*0(?:\\.0*)?\\s*(?:,|$))(?:.*[\\s,])?br(?:[\\s,;].*)?"
+        }
+      ],
+      "destination": "/assets-br/:file*"
+    },
+    {
+      "source": "/assets/:file*",
+      "destination": "/assets-identity/:file*"
+    },
     {
       "source": "/data/:path*",
       "destination": "https://solar-atlas-data.vercel.app/data/:path*"

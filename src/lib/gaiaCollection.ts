@@ -1,4 +1,4 @@
-import { wrapAngle } from '@dajiaohuang/orbcraft'
+import { DEG, wrapAngle } from '@dajiaohuang/orbcraft'
 import capacity from '../data/gaiaCapacity.json'
 import { decodeGaiaManifest, type GaiaManifest } from './gaiaChunks'
 
@@ -11,7 +11,6 @@ export type GaiaCollectionPlan = {
   projection: GaiaTangentProjection
 }
 
-const radiansToDegrees = 180 / Math.PI
 
 /** Validate aggregate admission before any source chunks are requested. */
 export function planGaiaCollection(input: readonly GaiaManifest[]): GaiaCollectionPlan {
@@ -31,7 +30,7 @@ export function planGaiaCollection(input: readonly GaiaManifest[]): GaiaCollecti
     declaredRows += manifest.rows
     selectedBytes += manifest.chunks.reduce((sum, chunk) => sum + chunk.bytes, 0)
     chunkCount += manifest.chunks.length
-    const ra = manifest.settings.raDeg / radiansToDegrees, dec = manifest.settings.decDeg / radiansToDegrees
+    const ra = manifest.settings.raDeg / DEG, dec = manifest.settings.decDeg / DEG
     const cosDec = Math.cos(dec)
     x += cosDec * Math.cos(ra); y += cosDec * Math.sin(ra); z += Math.sin(dec)
   }
@@ -43,13 +42,13 @@ export function planGaiaCollection(input: readonly GaiaManifest[]): GaiaCollecti
     throw new Error('Combined Gaia regions do not define one stable tangent-plane center')
   }
   x /= centerLength; y /= centerLength; z /= centerLength
-  const centerRaDeg = Math.hypot(x, y) <= 1e-12 ? manifests[0].settings.raDeg : wrapAngle(Math.atan2(y, x) * radiansToDegrees)
-  const centerDecDeg = Math.asin(Math.max(-1, Math.min(1, z))) * radiansToDegrees
+  const centerRaDeg = Math.hypot(x, y) <= 1e-12 ? manifests[0].settings.raDeg : wrapAngle(Math.atan2(y, x) * DEG)
+  const centerDecDeg = Math.asin(Math.max(-1, Math.min(1, z))) * DEG
   let radiusDeg = 0
   for (const manifest of manifests) {
-    const ra = manifest.settings.raDeg / radiansToDegrees, dec = manifest.settings.decDeg / radiansToDegrees
+    const ra = manifest.settings.raDeg / DEG, dec = manifest.settings.decDeg / DEG
     const cosDec = Math.cos(dec), cx = cosDec * Math.cos(ra), cy = cosDec * Math.sin(ra), cz = Math.sin(dec)
-    const angularDistance = Math.atan2(Math.hypot(y * cz - z * cy, z * cx - x * cz, x * cy - y * cx), Math.max(-1, Math.min(1, x * cx + y * cy + z * cz))) * radiansToDegrees
+    const angularDistance = Math.atan2(Math.hypot(y * cz - z * cy, z * cx - x * cz, x * cy - y * cx), Math.max(-1, Math.min(1, x * cx + y * cy + z * cz))) * DEG
     // The triangle inequality makes this a conservative cap for every source
     // in the catalog cone, independent of its 5-degree storage bins.
     radiusDeg = Math.max(radiusDeg, angularDistance + manifest.settings.radiusDeg)

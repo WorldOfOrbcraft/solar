@@ -1,7 +1,7 @@
-import { wrapAngle } from '@dajiaohuang/orbcraft'
+import { RAD, wrapAngle } from '@dajiaohuang/orbcraft'
 import { PCK_RADII_SOURCE, readPinnedPckData } from './pckRadii.ts'
 
-const DAY = 86400, CENTURY = 36525, RAD = Math.PI / 180
+const DAY = 86400, CENTURY = 36525
 type Model = { id: number; epoch: number; ra: number[]; dec: number[]; pm: number[]; phases: number[][]; raTerms: number[]; decTerms: number[]; pmTerms: number[] }
 const polynomial = (coefficients: number[], time: number) => coefficients.reduceRight((value, coefficient) => value * time + coefficient, 0)
 const wrap = (angle: number) => wrapAngle(angle)

@@ -1,6 +1,5 @@
 import { solveEllipticKeplerRadians } from './kepler'
-
-const RAD = Math.PI / 180
+import { RAD } from '@dajiaohuang/orbcraft'
 export const CATALOG_ELEMENT_STRIDE = 8
 export type CatalogPointMode = '2d' | '3d'
 

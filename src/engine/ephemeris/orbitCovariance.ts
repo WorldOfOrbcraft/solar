@@ -2,11 +2,11 @@ import { sbdbCovarianceModelParameterIssue, type SbdbCovariance, type SbdbModelP
 import { solveEllipticKeplerRadians } from './kepler.ts'
 import { conicCovariancePlane } from './conicCovariancePlane.ts'
 import { compensatedMatrixProduct, COVARIANCE_MATRIX_ARITHMETIC } from '../numerics/compensatedMatrixProduct.ts'
+import { RAD } from '@dajiaohuang/orbcraft'
 
 export type AdoptedSolarGM = { au3PerDay2: number; source: string }
 const orbitalLabels = ['e', 'q', 'tp', 'node', 'peri', 'i']
 const orbitalUnits = [null, 'au', 'd', 'deg', 'deg', 'deg']
-const DEG = Math.PI / 180
 const transpose = (matrix: number[][]) => matrix[0].map((_, column) => matrix.map(row => row[column]))
 
 function hasValidModelParameterContract(source: SbdbCovariance) {
@@ -73,7 +73,7 @@ export function cartesianCovarianceAtSolutionEpoch(source: SbdbCovariance, gm: A
   const elapsedDays = source.solutionEpochTdb-tp
   const plane = (universal ? conicCovariancePlane : ellipticPlane)(e,q,elapsedDays,gm.au3PerDay2)
   const { x,y,vx,vy } = plane
-  const O = node * DEG, w = peri * DEG, i = inclination * DEG
+  const O = node * RAD, w = peri * RAD, i = inclination * RAD
   const cO = Math.cos(O), sO = Math.sin(O), cw = Math.cos(w), sw = Math.sin(w), ci = Math.cos(i), si = Math.sin(i)
   const p = [cO * cw - sO * sw * ci, sO * cw + cO * sw * ci, sw * si]
   const r = [-cO * sw - sO * cw * ci, -sO * sw + cO * cw * ci, cw * si]
@@ -85,8 +85,8 @@ export function cartesianCovarianceAtSolutionEpoch(source: SbdbCovariance, gm: A
   for (let axis = 0; axis < 6; axis++) {
     const [dx,dy,dvx,dvy] = axis < 3 ? plane.derivatives[axis] : [0,0,0,0]
     for (let k = 0; k < 3; k++) {
-      const dp = axis === 3 ? dNodeP[k] * DEG : axis === 4 ? r[k] * DEG : axis === 5 ? dInclinationP[k] * DEG : 0
-      const dr = axis === 3 ? dNodeR[k] * DEG : axis === 4 ? -p[k] * DEG : axis === 5 ? dInclinationR[k] * DEG : 0
+      const dp = axis === 3 ? dNodeP[k] * RAD : axis === 4 ? r[k] * RAD : axis === 5 ? dInclinationP[k] * RAD : 0
+      const dr = axis === 3 ? dNodeR[k] * RAD : axis === 4 ? -p[k] * RAD : axis === 5 ? dInclinationR[k] * RAD : 0
       jacobian[k][axes[axis]] = dx * p[k] + dy * r[k] + x * dp + y * dr
       jacobian[k + 3][axes[axis]] = dvx * p[k] + dvy * r[k] + vx * dp + vy * dr
     }

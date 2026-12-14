@@ -1,4 +1,4 @@
-import { wrapSigned } from '@dajiaohuang/orbcraft'
+import { DEG, RAD, wrapSigned } from '@dajiaohuang/orbcraft'
 import { memoLast,memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import { J2000_JULIAN_DAY } from './julianDate'
 import { partitionEarthMoonBarycenter } from '../engine/ephemeris/earthMoonSystem'
@@ -20,8 +20,6 @@ PlanetaryApproxOrbit,
 Vector3,
 } from '../types'
 
-const DEG_TO_RAD = Math.PI / 180
-const RAD_TO_DEG = 180 / Math.PI
 
 export class UnsupportedOrbitError extends RangeError {
   constructor(message: string) {
@@ -50,7 +48,7 @@ export function bodyPositionOrNull(resolve: (bodyId: BodyId) => Vector3, bodyId:
 }
 
 function toRadians(angleDeg: number) {
-  return angleDeg * DEG_TO_RAD
+  return angleDeg * RAD
 }
 
 export function solveKeplerEquation(meanAnomalyDeg: number, eccentricity: number) {
@@ -60,7 +58,7 @@ export function solveKeplerEquation(meanAnomalyDeg: number, eccentricity: number
     )
   }
 
-  return solveEllipticKeplerRadians(toRadians(meanAnomalyDeg), eccentricity) * RAD_TO_DEG
+  return solveEllipticKeplerRadians(toRadians(meanAnomalyDeg), eccentricity) * DEG
 }
 
 function getPlanetaryElementsAtJulianDay(orbit: PlanetaryApproxOrbit, julianDay: number) {

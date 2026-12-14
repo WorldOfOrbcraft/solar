@@ -1,4 +1,4 @@
-import { wrapAngle } from '@dajiaohuang/orbcraft'
+import { DEG, wrapAngle } from '@dajiaohuang/orbcraft'
 import type { Vector3 } from '../../types'
 
 export interface OsculatingElements {
@@ -12,7 +12,6 @@ export interface OsculatingElements {
 }
 
 const EPS = 1e-12
-const deg = 180 / Math.PI
 const dot = (a: Vector3, b: Vector3) => a.x * b.x + a.y * b.y + a.z * b.z
 const cross = (a: Vector3, b: Vector3): Vector3 => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x })
 const magnitude = (v: Vector3) => Math.hypot(v.x, v.y, v.z)
@@ -42,7 +41,7 @@ export function stateToConicDiagnostics(positionKm: Vector3, velocityKmPerSecond
   const period = elliptic ? 2*Math.PI*(Math.sqrt(axis)*(axis/Math.sqrt(mu))) : NaN
   const apoapsis = elliptic ? axis*(1+eccentricity) : NaN
   return { eccentricity, reciprocalSemiMajorAxisPerKm, nearParabolic, semiMajorAxisKm: !nearParabolic && Number.isFinite(axis) ? axis : null, periapsisKm,
-    inclinationDeg: definedPlane ? Math.atan2(Math.hypot(h.x, h.y), h.z)*deg : null,
+    inclinationDeg: definedPlane ? Math.atan2(Math.hypot(h.x, h.y), h.z)*DEG : null,
     apoapsisKm: Number.isFinite(apoapsis) && apoapsis > 0 ? apoapsis : null,
     orbitalPeriodSeconds: Number.isFinite(period) && period > 0 ? period : null,
     specificKeplerEnergyKm2PerSecond2 }
@@ -94,12 +93,12 @@ export function stateToOsculatingElements(positionAU: Vector3, velocityAUPerDay:
   // Equatorial degeneracy is angular, not an AU^2/day magnitude threshold.
   const node = { x: -hUnit.y, y: hUnit.x, z: 0 }
   const nodeMag = magnitude(node)
-  const ascendingNodeDeg = nodeMag > EPS ? angle(Math.atan2(node.y, node.x) * deg) : 0
+  const ascendingNodeDeg = nodeMag > EPS ? angle(Math.atan2(node.y, node.x) * DEG) : 0
   let argPeriapsisDeg = 0
   if (eccentricity > EPS) {
     argPeriapsisDeg = nodeMag > EPS
-      ? angle(Math.atan2(dot(cross(node, eVector), h) / hMag, dot(node, eVector)) * deg)
-      : angle(Math.atan2(h.z < 0 ? -eVector.y : eVector.y, eVector.x) * deg)
+      ? angle(Math.atan2(dot(cross(node, eVector), h) / hMag, dot(node, eVector)) * DEG)
+      : angle(Math.atan2(h.z < 0 ? -eVector.y : eVector.y, eVector.x) * DEG)
   }
   let trueAnomaly: number
   if (eccentricity > EPS) {
@@ -111,7 +110,7 @@ export function stateToOsculatingElements(positionAU: Vector3, velocityAUPerDay:
   }
   const eccentricAnomaly = 2 * Math.atan2(Math.sqrt(1 - eccentricity) * Math.sin(trueAnomaly / 2), Math.sqrt(1 + eccentricity) * Math.cos(trueAnomaly / 2))
   const meanAnomaly = eccentricity > EPS ? eccentricAnomaly - eccentricity * Math.sin(eccentricAnomaly) : trueAnomaly
-  const meanMotionDegPerDay = Math.sqrt(gmAU3PerDay2 / semiMajorAxisAU ** 3) * deg
+  const meanMotionDegPerDay = Math.sqrt(gmAU3PerDay2 / semiMajorAxisAU ** 3) * DEG
   if (!Number.isFinite(meanMotionDegPerDay) || meanMotionDegPerDay <= 0) return null
-  return { semiMajorAxisAU, eccentricity, inclinationDeg: inclination * deg, ascendingNodeDeg, argPeriapsisDeg, meanAnomalyDeg: angle(meanAnomaly * deg), meanMotionDegPerDay }
+  return { semiMajorAxisAU, eccentricity, inclinationDeg: inclination * DEG, ascendingNodeDeg, argPeriapsisDeg, meanAnomalyDeg: angle(meanAnomaly * DEG), meanMotionDegPerDay }
 }

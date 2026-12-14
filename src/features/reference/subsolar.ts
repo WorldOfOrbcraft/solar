@@ -1,3 +1,4 @@
+import { DEG } from '@dajiaohuang/orbcraft'
 // The subsolar point of a body: the direction from the body to the Sun, turned from the
 // ECLIPJ2000 frame of the position resolver into the J2000 equatorial frame and then into
 // the body-fixed frame of the pinned text PCK (IAU rotation model). Returns planetocentric
@@ -5,7 +6,6 @@
 // light time the direction from a planet to the Sun turns by far less than the 0.1° a map
 // can show.
 const OBLIQUITY = 84381.448 / 3600 * Math.PI / 180
-const DEG = 180 / Math.PI
 
 export type Vec3 = readonly [number, number, number]
 

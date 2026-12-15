@@ -12,6 +12,10 @@ import { AppRouteView } from './routes'
 import { PRODUCT_PROFILE, routeAvailability } from '../lib/productAvailability'
 import { availabilityActions } from '../state/availability-store'
 import { PreviewAvailability } from './PreviewAvailability'
+import { LanguageToggle, type LanguageOption } from '@dajiaohuang/orbcraft/react/shell'
+
+const LANGUAGES: readonly LanguageOption<'en' | 'zh'>[] = [{ id: 'en', label: 'EN', lang: 'en' }, { id: 'zh', label: '中文', lang: 'zh-CN' }]
+const LANGUAGE_LABELS = { switchTo: (next: LanguageOption<'en' | 'zh'>) => next.id === 'en' ? 'Switch to English' : '切换为中文' }
 
 type NavLabel = 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'compare' | 'data' | 'mission' | 'stories' | 'about'
 type NavItem = { route: AppRoute; icon: string; label: NavLabel }
@@ -178,7 +182,7 @@ export function AppShell() {
         {PRODUCT_PROFILE === 'preview' && <button className="preview-profile-button" onClick={availabilityActions.explain}>{t('previewVersion')}</button>}
         <button className="command-button" onPointerEnter={preloadCommandPalette} onFocus={preloadCommandPalette} onClick={event => { event.currentTarget.focus(); setCommandOpen(true) }} aria-label={t('globalSearch')}><span aria-hidden="true">⌕</span><kbd>{commandShortcut}</kbd></button>
         <button className="dataset-pill" onClick={() => navigate('about')} aria-label={`${t('dataset')}: ${manifest?.version ?? t('noDataset')}`}><i className={manifest ? 'online' : ''} /><span>{manifest?.version ?? t('noDataset').toUpperCase()}</span><b>{PRODUCT_PROFILE === 'preview' ? t('previewSample') : (manifest?.datasetMode ?? datasetMode).toUpperCase()}</b></button>
-        <button className="language-button" onClick={toggleLanguage} aria-label={language === 'zh' ? 'Switch to English' : '切换为中文'}>{language === 'zh' ? 'EN' : '中文'}</button>
+        <LanguageToggle className="language-button" languages={LANGUAGES} value={language} onChange={toggleLanguage} labels={LANGUAGE_LABELS} />
       </div>
     </header>
     <div className="route-container" ref={routeContainerRef} tabIndex={-1} role={ui.route === 'explorer' || ui.route === 'home' ? undefined : 'main'}><AppRouteView route={ui.route} /></div>

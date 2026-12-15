@@ -7,6 +7,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
 import { projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
 import { CameraView, type CameraView as MountedView } from '@dajiaohuang/orbcraft/react/camera'
+import { ZoomControls } from '@dajiaohuang/orbcraft/react/map-ui'
 import { azimuthalEquidistantLabel, equirectangularLabel, mollweideLabel, orthographicLabel, projectionDefinition, registeredProjections, stereographicLabel, visiblePointProjector, type ProjectionId, type ProjectionLabel } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
@@ -18,6 +19,9 @@ import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
 import type { TriaxialBody } from './triaxialBody'
 import './surface-map.css'
+
+const ZOOM_LABELS_EN = { group: 'Zoom', in: 'Zoom in', out: 'Zoom out' }
+const ZOOM_LABELS_ZH = { group: '缩放', in: '放大', out: '缩小' }
 
 export type SunFromBody = () => { sunFromBodyEcliptic: Vec3; etSeconds: number } | null
 export type CitedRadius = { km: number; source?: SourceRecord }
@@ -314,8 +318,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
       {frame => surface(draw(frame.projection, frame.camera.zoom))}
     </CameraView> : surface(null)}
     {model && <div className="surface-map-zoom">
-      <button type="button" onClick={() => mounted?.controller.zoomBy(1)} aria-label={zh ? '放大' : 'Zoom in'}>+</button>
-      <button type="button" onClick={() => mounted?.controller.zoomBy(-1)} aria-label={zh ? '缩小' : 'Zoom out'}>−</button>
+      <ZoomControls controller={mounted?.controller} step={1} labels={zh ? ZOOM_LABELS_ZH : ZOOM_LABELS_EN} />
       <button type="button" disabled={!moved} onClick={() => mounted?.controller.animateTo(model.fitted({ width, height }))}>{zh ? '复位' : 'Reset view'}</button>
     </div>}
     {!model && <p className="muted-copy" role="status">{zh ? '正在准备投影…' : 'Preparing the projection…'}</p>}

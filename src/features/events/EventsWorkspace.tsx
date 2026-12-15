@@ -19,6 +19,7 @@ import { saveTextExport } from '../../lib/platform'
 import { EPHEMERIS_MANIFEST, kernelsForWindow } from '../../engine/ephemeris/kernelStore'
 import { createAnalysisEphemeris, type AnalysisEphemerisPolicy } from '../../engine/ephemeris/analysisEphemeris'
 import { AnalysisPolicySelect, AnalysisSourceSummary } from '../../components/AnalysisSourceSummary'
+import { StateMessage } from '@dajiaohuang/orbcraft/react/ui'
 
 const ALL_KINDS: EventKind[] = ['close-approach', 'conjunction', 'opposition', 'perihelion', 'aphelion']
 const EVENT_ALGORITHM_VERSION = 'event-search-v7'
@@ -159,7 +160,7 @@ export function EventsWorkspace() {
       <section className="timeline-panel glass-panel">
         <div className="section-heading"><span>{t('eventTimeline').toUpperCase()}</span><strong>{analysis.events.length}</strong></div>
         {selectedEvent && analysis.lastRun && <EventDetailCurve event={selectedEvent} bodies={analysis.lastRun.resolutionBodies} referenceId={analysis.lastRun.referenceId} searchCenter={analysis.lastRun.centerJulianDay} searchWindow={analysis.lastRun.windowDays} label={t('localRefinementCurve')} onOpen={() => { simulationActions.seek(selectedEvent.julianDay); uiActions.navigate('explorer') }} />}
-        {!analysis.events.length && analysis.status !== 'running' && <div className="empty-state"><span>⌁</span><p>{t('noEvents')}</p></div>}
+        {!analysis.events.length && analysis.status !== 'running' && <StateMessage kind="empty" className="empty-state"><span aria-hidden="true">⌁</span><p>{t('noEvents')}</p></StateMessage>}
         <div className="event-timeline">{analysis.events.map((event, index) => <button className={index === activeEventIndex ? 'selected' : ''} key={`${event.kind}-${event.bodyAId}-${event.bodyBId}-${index}`} onClick={() => setSelectedEventIndex(index)}>
           <time>{formatJulianDayAsDate(event.julianDay)}</time><i className={`event-${event.kind}`} />
           <div><strong>{eventLabels[event.kind]}</strong><span>{event.bodyAName}{event.bodyBName ? ` ↔ ${event.bodyBName}` : event.centralBodyName ? ` · ${event.centralBodyName} ${t('centered')}` : ''}</span><small>{event.value.toFixed(event.unit === 'AU' ? 5 : 2)} {event.unit} · {t('numericalInterval')} ±{formatIntervalDays(event.numericalRefinementHalfWidthDays)} d · {t('physicalUncertaintyMissing')}</small></div>

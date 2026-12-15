@@ -38,6 +38,7 @@ import { CATALOG_ORBIT_CLASS_FILTERS } from '../../lib/catalogFilters'
 import { DatasetCard } from './DatasetCard'
 import { julianDayToDate } from '../../lib/julianDate'
 import { SourceIdentityBrowser } from './SourceIdentityBrowser'
+import { StateMessage } from '@dajiaohuang/orbcraft/react/ui'
 
 const EMPTY_RECORDS: AsteroidRecord[] = []
 
@@ -572,7 +573,7 @@ export function CatalogWorkspace() {
             ariaLabel={t('catalogPointAria')}
             unavailableLabel={t('catalogRenderUnavailable')}
             retryLabel={t('retry')}
-          /> : <div className="empty-state"><span>◎</span><p>{catalog.manifest && !pointCloud.error ? t('loading') : t('unavailable')}</p></div>}
+          /> : <StateMessage kind={catalog.manifest && !pointCloud.error ? 'loading' : 'error'} className="empty-state"><span aria-hidden="true">◎</span><p>{catalog.manifest && !pointCloud.error ? t('loading') : t('unavailable')}</p></StateMessage>}
           {pointCloud.progress > 0 && pointCloud.progress < 1 && <div className="compute-progress"><i style={{ width: `${pointCloud.progress * 100}%` }} /></div>}
           {pointCloud.error && <div className="error-banner" role="alert">{pointCloud.error} <button type="button" onClick={pointCloud.retry}>{t('retry')}</button></div>}
           {pointCloud.readyCount > 0 && <p className="catalog-point-epoch" data-testid="catalog-point-epoch" data-utc-jd={pointCloud.computedJulianDay}>

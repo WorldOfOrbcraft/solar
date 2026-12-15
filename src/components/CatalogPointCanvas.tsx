@@ -3,6 +3,7 @@ import { createViewportContext, mountViewport, observeContextLoss, resizeViewpor
 import { createCatalogPointRenderer, type CatalogPointFrame } from '../lib/catalogPointRenderer'
 import { catalogPointColor, catalogPointSize } from '../lib/catalogPointAppearance'
 import type { AsteroidRecord } from '../types'
+import { StateMessage } from '@dajiaohuang/orbcraft/react/ui'
 
 type Props = {
   records: AsteroidRecord[]
@@ -86,6 +87,6 @@ export function CatalogPointCanvas({ records, positions, viewRadiusAU, opacity =
 
   return <>
     <canvas ref={canvasRef} className="viz-canvas catalog-point-canvas" role="img" aria-hidden={unavailable || undefined} style={{ visibility: unavailable ? 'hidden' : undefined }} aria-label={`${ariaLabel}: ${records.length.toLocaleString()}`} />
-    {unavailable && <div className="empty-state catalog-render-status" role="status"><p>{unavailableLabel}</p><button type="button" onClick={() => retryRef.current?.()}>{retryLabel}</button></div>}
+    {unavailable && <StateMessage kind="error" className="empty-state catalog-render-status" action={<button type="button" onClick={() => retryRef.current?.()}>{retryLabel}</button>}><p>{unavailableLabel}</p></StateMessage>}
   </>
 }

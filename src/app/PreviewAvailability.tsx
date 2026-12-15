@@ -20,7 +20,7 @@ export function PreviewAvailability() {
   }, [state.open])
   if (PRODUCT_PROFILE !== 'preview') return null
   return <>
-    <span id="preview-restriction-description" className="sr-only">{t('previewRestriction')}</span>
+    <span id="preview-restriction-description" className="oc-sr-only">{t('previewRestriction')}</span>
     <dialog ref={dialog} className="preview-availability" aria-labelledby="preview-title" aria-describedby="preview-description"
       onCancel={(event) => { event.preventDefault(); availabilityActions.dismiss() }}>
       <h2 id="preview-title">{state.denial ? t('fullVersion') : t('previewVersion')}</h2>

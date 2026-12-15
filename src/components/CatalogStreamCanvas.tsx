@@ -27,6 +27,7 @@ import { checkCatalogReadEvidence } from '../lib/catalogReadEvidence'
 import { CATALOG_CLIP_RELATIVE_MARGIN } from '../lib/catalogProjection'
 import { CATALOG_SCREEN_COUNT_MAX_CELLS } from '../lib/catalogSpatialSelection'
 import { hasOnlyFiniteValues } from '../lib/finiteFloatArray'
+import { StateMessage } from '@dajiaohuang/orbcraft/react/ui'
 
 type Props = {
   manifest: AsteroidManifest
@@ -1290,8 +1291,8 @@ export function CatalogStreamCanvas({ manifest, filters, julianDay, requestedRow
       {' '}{language === 'zh' ? '计算日期保持不变；此界不含轨道物理误差、求解舍入或 GPU 精度。TT 间隔使用固定闰秒表，未知未来闰秒沿用末值，数值 UTC 不表示闰秒标签本身。更新或取消时不承诺请求历元已满足预算。' : 'The computed date is unchanged. This cap excludes physical orbit error, solver rounding and GPU precision. TT intervals use a frozen leap-second table with the last value held for unknown future leaps; numeric UTC cannot encode the leap-second label itself. Updating or cancellation does not certify the requested epoch is within budget.'}
     </p>}
     </div>
-    {unavailable && <div className="empty-state catalog-render-status" role="status"><p>{language === "zh" ? "当前星表视图不可用，可重新加载；表格仍可使用。" : "This catalog view is unavailable. Reload the view; the table remains usable."}</p>
-      <button type="button" className="secondary-button" onClick={() => { onRestarted?.(); setRetryGeneration(value => value+1) }}>{language === 'zh' ? '重新加载当前星表视图' : 'Reload this catalog view'}</button>
-    </div>}
+    {unavailable && <StateMessage kind="error" className="empty-state catalog-render-status" action={<button type="button" className="secondary-button" onClick={() => { onRestarted?.(); setRetryGeneration(value => value+1) }}>{language === 'zh' ? '重新加载当前星表视图' : 'Reload this catalog view'}</button>}>
+      <p>{language === "zh" ? "当前星表视图不可用，可重新加载；表格仍可使用。" : "This catalog view is unavailable. Reload the view; the table remains usable."}</p>
+    </StateMessage>}
   </>
 }

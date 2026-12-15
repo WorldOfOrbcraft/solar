@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createViewportContext, mountViewport, observeContextLoss, placeMapLabels, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
+import { createViewportContext, mountViewport, observeContextLoss, resizeViewportCanvas } from '@dajiaohuang/orbcraft/view'
+import { createMapLabels, mapLabelCandidates, MAP_LABEL_HEIGHT, MAP_LABEL_LAYOUT } from '@dajiaohuang/orbcraft/labels'
 import { anchorMapElement } from '@dajiaohuang/orbcraft/overlays'
 import { PREPARE_CANVAS_CAPTURE_EVENT } from '../lib/canvasCapture'
 import { SVG_PADDING, createProjection, projectPoint, unprojectPoint, type Projection } from '../lib/viewProjection'
@@ -409,12 +410,22 @@ export function TrajectoryCanvas({
     return [...majorBodies, ...asteroidBodies]
   }, [currentPositions])
 
+  // The names' four places beside their points (right/left, above/below) as `placeMapLabels` took them, in the one
+  // layout of `./labels`; each label's box is [left, top, right, bottom] and the element is pinned at its top left.
   const placedLabels = useMemo(() => {
     const entries = [{ body: referenceBody, planarPosition: { x: 0, y: 0 } }, ...labels.filter(item => item.body.id !== referenceBody.id)]
-    const byId = new Map(entries.map(item => [item.body.id, item.body]))
-    return placeMapLabels(entries.map(({ body, planarPosition }) => ({ id: body.id, ...projectPoint(planarPosition, projection),
-      width: Math.max(24, bodyDisplayName(body, language).length * 9) })), size.width, size.height)
-      .map(label => ({ ...label, body: byId.get(label.id)!, anchor: projectPoint(entries.find(item => item.body.id === label.id)!.planarPosition, projection) }))
+    const set = createMapLabels()
+    const anchors = new Map<string, { body: CelestialBody; anchor: Vector2 }>()
+    for (const { body, planarPosition } of entries) {
+      const anchor = projectPoint(planarPosition, projection)
+      const name = bodyDisplayName(body, language)
+      anchors.set(body.id, { body, anchor })
+      set.point(anchor.x, anchor.y, Math.max(24, name.length * 9), MAP_LABEL_HEIGHT, name, { id: body.id, candidates: mapLabelCandidates })
+    }
+    return set.layout({ ...MAP_LABEL_LAYOUT, width: size.width, height: size.height }).map(label => {
+      const { body, anchor } = anchors.get(label.request.data!.id!)!
+      return { body, anchor, x: label.box[0], y: label.box[1] }
+    })
   }, [labels, language, projection, referenceBody, size.width, size.height])
 
   const nearestPositionIndex = useCallback((screenPoint: Vector2, radiusAU: number) => {

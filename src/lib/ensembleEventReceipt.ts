@@ -1,3 +1,4 @@
+import { OBLIQUITY_J2000_ARCSECONDS, OBLIQUITY_J2000_RADIANS } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 import type { DynamicsRequest } from '../workers/dynamics.protocol'
 import { parseSbdbCovariance } from '../data/loaders/sbdbCovariance.ts'
 import { sampleSbdbCovariance } from '../engine/ephemeris/covarianceSampling.ts'
@@ -42,15 +43,15 @@ export async function checkEnsembleEventReceipt(receipt: Record<string,unknown>,
   requireValue(Array.isArray(force.masses))
   const solar = (force.masses as unknown[]).map(record).find(mass => mass.naifId === 10)
   requireValue(Boolean(solar))
-  const AU = 149597870.7, DAY = 86400, angle = 84381.448/3600*Math.PI/180
-  const c = Math.cos(angle), s = Math.sin(angle)
+  const AU = 149597870.7, DAY = 86400
+  const c = Math.cos(OBLIQUITY_J2000_RADIANS), s = Math.sin(OBLIQUITY_J2000_RADIANS)
   const gm = finite(solar!.gmKm3PerSecond2)
   requireValue(gm > 0)
   same(initial.adoptedSolarGM,{au3PerDay2:gm*DAY**2/AU**3,source:solar!.gmSource})
   requireValue(transform.method === 'fixed-eclipj2000-to-j2000-plus-prescribed-sun-v1' &&
     transform.sourceFrame === source.frame && transform.destinationFrame === 'J2000' && transform.destinationOrigin === 'SSB' &&
     transform.referenceEpochTdb === source.solutionEpochTdb && transform.elapsedTdbSeconds === 0 &&
-    transform.auKm === AU && transform.daySeconds === DAY && transform.obliquityArcseconds === 84381.448 &&
+    transform.auKm === AU && transform.daySeconds === DAY && transform.obliquityArcseconds === OBLIQUITY_J2000_ARCSECONDS.iau1976 &&
     transform.sunNaifId === 10 && transform.ephemerisSource === force.ephemerisSource &&
     typeof transform.limitation === 'string' && transform.limitation.trim().length > 0)
   requireValue(Array.isArray(transform.sunStateKmKmPerSecond) && transform.sunStateKmKmPerSecond.length === 6)

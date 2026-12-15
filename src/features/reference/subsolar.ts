@@ -1,22 +1,17 @@
 import { fromUnitVector } from '@dajiaohuang/orbcraft'
+import { eclipticToEquatorial } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 // The subsolar point of a body: the direction from the body to the Sun, turned from the
 // ECLIPJ2000 frame of the position resolver into the J2000 equatorial frame and then into
 // the body-fixed frame of the pinned text PCK (IAU rotation model). Returns planetocentric
 // east longitude and latitude in degrees. No light time or aberration: over the Sun's
 // light time the direction from a planet to the Sun turns by far less than the 0.1° a map
 // can show.
-const OBLIQUITY = 84381.448 / 3600 * Math.PI / 180
 
 export type Vec3 = readonly [number, number, number]
 
-/** ECLIPJ2000 → J2000 equatorial (the inverse of kernelPool's toEcliptic). */
-export function eclipticToEquatorial([x, y, z]: Vec3): Vec3 {
-  const c = Math.cos(OBLIQUITY), s = Math.sin(OBLIQUITY)
-  return [x, c * y - s * z, s * y + c * z]
-}
-
 /** `j2000ToBodyFixed` is row-major; body-fixed vector = matrix · J2000 vector. */
 export function subsolarPoint(sunFromBodyEcliptic: Vec3, j2000ToBodyFixed: readonly number[]): [number, number] | null {
+  // ECLIPJ2000 → J2000 equatorial, the inverse of kernelPool's toEcliptic (IAU 1976 obliquity).
   const [x, y, z] = eclipticToEquatorial(sunFromBodyEcliptic)
   const m = j2000ToBodyFixed
   const bx = m[0] * x + m[1] * y + m[2] * z

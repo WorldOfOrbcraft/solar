@@ -1,3 +1,4 @@
+import { OBLIQUITY_J2000_ARCSECONDS, OBLIQUITY_J2000_RADIANS } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 import { parseSbdbCovariance } from '../data/loaders/sbdbCovariance.ts'
 import { cartesianCovarianceAtSolutionEpoch } from '../engine/ephemeris/orbitCovariance.ts'
 import { factorSbdbCovariance } from '../engine/ephemeris/covarianceSampling.ts'
@@ -36,8 +37,8 @@ export function checkCovariancePushforward(payload: unknown, receipt: Record<str
   if (!Array.isArray(force.masses)) throw new Error('Covariance force masses missing')
   const solar = force.masses.map(record).find(mass => mass.naifId === 10)
   if (!solar || typeof solar.gmKm3PerSecond2 !== 'number' || !Number.isFinite(solar.gmKm3PerSecond2) || solar.gmKm3PerSecond2 <= 0 || typeof solar.gmSource !== 'string') throw new Error('Covariance solar GM missing')
-  const AU = 149597870.7, DAY = 86400, angle = 84381.448/3600*Math.PI/180
-  const c = Math.cos(angle), s = Math.sin(angle), rotation = [[1,0,0],[0,c,-s],[0,s,c]]
+  const AU = 149597870.7, DAY = 86400
+  const c = Math.cos(OBLIQUITY_J2000_RADIANS), s = Math.sin(OBLIQUITY_J2000_RADIANS), rotation = [[1,0,0],[0,c,-s],[0,s,c]]
   const initial = cartesianCovarianceAtSolutionEpoch(source, { au3PerDay2: solar.gmKm3PerSecond2*DAY**2/AU**3, source: solar.gmSource })
   const claimed = record(receipt.initialCoordinates)
   for (const key of ['adoptedSolarGM','nominal','jacobian','matrix','matrixArithmetic','marginalSigmas'] as const) same(claimed[key],initial[key])
@@ -55,7 +56,7 @@ export function checkCovariancePushforward(payload: unknown, receipt: Record<str
     method: 'fixed-eclipj2000-j2000-prescribed-sun-v1', sourceFrame: source.frame,
     integrationFrame: 'J2000', integrationOrigin: 'SSB', timeScale: 'TDB',
     referenceEpochTdb: source.solutionEpochTdb, finalElapsedTdbSeconds: epoch.elapsedTdbSeconds,
-    auKm: AU, daySeconds: DAY, obliquityArcseconds: 84381.448, sunNaifId: 10,
+    auKm: AU, daySeconds: DAY, obliquityArcseconds: OBLIQUITY_J2000_ARCSECONDS.iau1976, sunNaifId: 10,
     sunStateUnits: ['km','km','km','km/s','km/s','km/s'], ephemerisSource: force.ephemerisSource,
   }
   for (const [key, expected] of Object.entries(expectedFrame)) same(frame[key],expected)

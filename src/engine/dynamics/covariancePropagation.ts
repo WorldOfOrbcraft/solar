@@ -1,3 +1,4 @@
+import { OBLIQUITY_J2000_ARCSECONDS, OBLIQUITY_J2000_RADIANS } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 import type { SbdbCovariance } from '../../data/loaders/sbdbCovariance'
 import type { createDe440Dynamics } from './de440Dynamics'
 import { cartesianCovarianceAtSolutionEpoch } from '../ephemeris/orbitCovariance.ts'
@@ -6,8 +7,8 @@ import { integrateDynamicsExperiment } from './experiment.ts'
 import { orbitalPeriodUncertainty } from '../ephemeris/orbitalPeriodUncertainty.ts'
 import { compensatedMatrixProduct, COVARIANCE_MATRIX_ARITHMETIC } from '../numerics/compensatedMatrixProduct.ts'
 
-const AU = 149597870.7, DAY = 86400, obliquity = 84381.448/3600*Math.PI/180
-const c = Math.cos(obliquity), s = Math.sin(obliquity)
+const AU = 149597870.7, DAY = 86400
+const c = Math.cos(OBLIQUITY_J2000_RADIANS), s = Math.sin(OBLIQUITY_J2000_RADIANS)
 // Fixed NAIF ECLIPJ2000 -> J2000 rotation, applied independently to r and v.
 const rotation = [[1,0,0], [0,c,-s], [0,s,c]]
 const transpose = (a: number[][]) => a[0].map((_, j) => a.map(row => row[j]))
@@ -67,7 +68,7 @@ export async function propagateDynamicsCovariance(dynamics: Awaited<ReturnType<t
       method: 'fixed-eclipj2000-j2000-prescribed-sun-v1',
       sourceFrame: source.frame, integrationFrame: 'J2000', integrationOrigin: 'SSB', timeScale: 'TDB',
       referenceEpochTdb: source.solutionEpochTdb, finalElapsedTdbSeconds: durationSeconds,
-      auKm: AU, daySeconds: DAY, obliquityArcseconds: 84381.448, sunNaifId: 10,
+      auKm: AU, daySeconds: DAY, obliquityArcseconds: OBLIQUITY_J2000_ARCSECONDS.iau1976, sunNaifId: 10,
       sunStateUnits: ['km','km','km','km/s','km/s','km/s'],
       initialSunStateKmKmPerSecond: Array.from(sun), finalSunStateKmKmPerSecond: Array.from(finalSun),
       ephemerisSource: frozenDynamics.evidence.ephemerisSource,

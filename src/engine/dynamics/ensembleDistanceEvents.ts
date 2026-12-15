@@ -1,3 +1,4 @@
+import { OBLIQUITY_J2000_ARCSECONDS, OBLIQUITY_J2000_RADIANS } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 import type { SbdbCovariance } from '../../data/loaders/sbdbCovariance'
 import { sampleSbdbCovariance } from '../ephemeris/covarianceSampling.ts'
 import { cartesianStatesFromSourceOffsets } from '../ephemeris/covarianceStateSamples.ts'
@@ -49,7 +50,7 @@ export async function searchEnsembleDistanceEvents(
   const solar = evidence.masses.find(body => body.naifId === 10)
   if (!solar) throw new RangeError('Ensemble events require a sourced solar GM')
   const AU = 149597870.7, DAY = 86400
-  const angle = 84381.448/3600*Math.PI/180, c = Math.cos(angle), s = Math.sin(angle)
+  const c = Math.cos(OBLIQUITY_J2000_RADIANS), s = Math.sin(OBLIQUITY_J2000_RADIANS)
   const initial = await cartesianStatesFromSourceOffsets(source, {
     au3PerDay2: solar.gmKm3PerSecond2*DAY**2/AU**3, source: solar.gmSource,
   },sampling.offsets,signal)
@@ -59,7 +60,7 @@ export async function searchEnsembleDistanceEvents(
     method: 'fixed-eclipj2000-to-j2000-plus-prescribed-sun-v1' as const,
     sourceFrame: initial.frame, destinationFrame: 'J2000' as const, destinationOrigin: 'SSB' as const,
     referenceEpochTdb: source.solutionEpochTdb, elapsedTdbSeconds: 0,
-    auKm: AU, daySeconds: DAY, obliquityArcseconds: 84381.448,
+    auKm: AU, daySeconds: DAY, obliquityArcseconds: OBLIQUITY_J2000_ARCSECONDS.iau1976,
     sunNaifId: 10, sunStateKmKmPerSecond: Array.from(sun),
     ephemerisSource: evidence.ephemerisSource,
     limitation: 'Prescribed Sun translation is conditional on the pinned force source; its uncertainty is not propagated. Receipt checks do not independently reevaluate SPK states.',

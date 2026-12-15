@@ -3,8 +3,10 @@
 // mean radius, great-circle distances between features, and the day side at the
 // simulation time from the site's ephemerides and the pinned PCK rotation model.
 // Loaded only when a reader opens the map.
-import { useEffect, useId, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
+import { projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
+import { CameraView, type CameraView as MountedView } from '@dajiaohuang/orbcraft/react/camera'
 import { azimuthalEquidistantName, equirectangularName, mollweideName, orthographicName, projectionDefinition, registeredProjections, stereographicName, visiblePointProjector, type ProjectionId, type ProjectionName } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
@@ -42,6 +44,8 @@ const BASE: Record<SurfaceMapView, ProjectionId> = {
 }
 const SQUARE = new Set<SurfaceMapView>(['orthographic', 'north-polar', 'south-polar', 'azimuthal-equidistant'])
 const SPHERE = { type: 'Sphere' } as const
+const COARSE_LINES = graticule({ step: [30, 30], precision: 2 })
+const FINE_LINES = graticule({ step: [10, 10], precision: 1 })
 
 // Names from the library's constants, which need neither d3 nor the projection to be registered,
 // so that the choices read the same before an extended projection has loaded.
@@ -75,15 +79,32 @@ async function ensureProjection(id: ProjectionId) {
   entry.register()
 }
 
-function makeProjection(view: SurfaceMapView, center: [number, number], width: number, height: number): GeoProjection | null {
+function baseProjection(view: SurfaceMapView, center: [number, number]): GeoProjection | null {
   const definition = projectionDefinition(BASE[view])
   if (!definition) return null
   const projection = definition.create()
   if (view === 'north-polar') projection.rotate([0, -90, 0]).clipAngle(90)
   else if (view === 'south-polar') projection.rotate([0, 90, 0]).clipAngle(90)
   else if (view === 'orthographic' || view === 'azimuthal-equidistant') projection.rotate([-center[0], -center[1], 0])
-  projection.precision(0.3)
-  return projection.fitExtent([[6, 6], [width - 6, height - 6]], SPHERE)
+  return projection.precision(0.3)
+}
+const fitProjection = (projection: GeoProjection, width: number, height: number) => projection.fitExtent([[6, 6], [width - 6, height - 6]], SPHERE)
+
+// Pan and zoom over the page's own framing (orbcraft 0.25 `projectionCameras`): zoom 0 is the fitted view above, zoom
+// scales it about the pointer. The views centred on the start feature turn the sphere when dragged; the others (the
+// cylindrical maps and the polar hemispheres) slide, so a polar view stays centred on its pole's hemisphere. The fit
+// is measured once per viewport; the camera model gets a fresh projection with that scale and translation each call.
+const ZOOM_LIMITS = { min: 0, max: 5 }
+function surfaceCameras(view: SurfaceMapView, center: [number, number]) {
+  let fitted: { width: number; height: number; scale: number; translate: [number, number] } | null = null
+  return projectionCameras(viewport => {
+    const { width, height } = viewport
+    if (!fitted || fitted.width !== width || fitted.height !== height) {
+      const projection = fitProjection(baseProjection(view, center)!, width, height)
+      fitted = { width, height, scale: projection.scale(), translate: projection.translate() }
+    }
+    return baseProjection(view, center)!.scale(fitted.scale).translate(fitted.translate)
+  }, { pan: view === 'orthographic' || view === 'azimuthal-equidistant' ? 'rotate' : 'translate' })
 }
 
 // Label widths at 11 px: CJK and full-width characters are about a full em, Latin about 0.56 em.
@@ -165,18 +186,34 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   const shapePending = !!ellipsoid && !current
   const sunOverhead = useMemo(() => typeof daylight === 'object' && daylight ? shaped ? shaped.overhead(daylight.subsolar) : daylight.subsolar : null, [daylight, shaped])
 
-  const drawing = useMemo(() => {
-    if (ready !== BASE[view] || shapePending) return null
-    const projection = makeProjection(view, center, width, height)
-    if (!projection) return null
+  const drawable = ready === BASE[view] && !shapePending
+  // A new camera model (and so the fitted view) for another projection or another start of the centred views.
+  const centred = view === 'orthographic' || view === 'azimuthal-equidistant'
+  const modelKey = `${bodyId}/${view}${centred ? `/${center[0]},${center[1]}` : ''}`
+  const model = useMemo(() => drawable ? surfaceCameras(view, center) : null,
+    // modelKey stands for the view and the centre of the centred views.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [drawable, modelKey])
+  const [mounted, setMounted] = useState<MountedView | null>(null)
+  // Whether the camera has left the fitted view (zoomed, or moved at all), for the reset button and data-zoomed.
+  const [cameraState, setCameraState] = useState({ key: '', zoomed: false, moved: false })
+  const zoomed = cameraState.key === modelKey && cameraState.zoomed
+  const moved = cameraState.key === modelKey && cameraState.moved
+
+  const draw = useCallback((projection: GeoProjection, zoom: number) => {
     const path = geoPath(projection)
     const visible = visiblePointProjector(projection)
     const d = (object: GeoPermissibleObjects) => path(object) ?? ''
-    const lines = graticule({ step: [30, 30], precision: 2 })
+    // Zoomed in, the graticule is drawn every 10° and the labels, the scale bar's point and the parallels' meridian
+    // follow the middle of the view; at zoom 0 the map is drawn as before the camera (the start feature's values).
+    const close = zoom >= 1.5
+    const lines = close ? FINE_LINES : COARSE_LINES
     const cylindrical = view === 'equirectangular' || view === 'mollweide'
+    const middle = zoom > 0.01 ? projection.invert?.([width / 2, height / 2]) ?? null : null
+    const anchor: [number, number] = middle && Number.isFinite(middle[0]) && Number.isFinite(middle[1]) ? [middle[0], middle[1]] : center
     const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
     // The scale bar sits bottom right; labels keep out of it.
-    const bar = body ?? radiusM ? scaleBar(projection, center, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null
+    const bar = body ?? radiusM ? scaleBar(projection, anchor, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null
     const barText = bar ? `${formatScale(bar.metres, zh)}${bar.isotropic ? '' : zh ? '（东西向）' : ' (east–west)'}` : ''
     const barBox: LabelBox | null = bar ? [width - Math.max(bar.pixels, labelWidth(barText) * 10 / 11) - 18, height - 30, width - 4, height - 4] : null
     // One layout for the feature names (11 px, 14 px boxes, in the gazetteer's order) and then the graticule's values
@@ -192,8 +229,9 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
       return [{ kind: 'point', width: w, height: 14, candidates: pointLabelCandidates(xy[0], xy[1], w, 14), data: { id: feature.entity.id, text, grid: false } }]
     })
     for (const request of graticuleLabelRequests(labelled, projection, {
-      step: [60, 30], extent: [[0, 0], [width, height]],
-      meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0],
+      step: close ? [30, 10] : [60, 30], extent: [[0, 0], [width, height]],
+      meridianLatitude: middle ? anchor[1] : cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5,
+      parallelLongitude: middle ? cylindrical ? projection.invert?.([8, height / 2])?.[0] ?? anchor[0] : anchor[0] : cylindrical ? -179.9 : center[0],
       measure: text => [labelWidth(text) * 9 / 11, 9],
     })) requests.push({ ...request, data: { id: `${request.data!.kind}${request.data!.value}`, text: request.data!.text, grid: true } })
     const laidOut = layoutLabels(requests, { width, height, gap: 4, order: POINTS_FIRST, keepOut: barBox ? [barBox] : [] })
@@ -210,7 +248,8 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     return { sphere: d(SPHERE), lines: lines.map(line => d(line)).join(''), grid, points, placed, circles, bar, barText, barBox, night, subsolar, route }
     // center derives from start.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ready, shapePending, view, width, height, features, radiusM, body, triaxialCircles, daylight, sunOverhead, start, end, zh])
+  }, [view, width, height, features, radiusM, body, triaxialCircles, daylight, sunOverhead, start, end, zh])
+  type Drawing = ReturnType<typeof draw>
 
   const distance = start && end && start !== end && radiusM ? {
     km: sphereDistance([start.lon, start.lat], [end.lon, end.lat], radiusM) / 1000,
@@ -218,16 +257,10 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   } : null
   const name = (feature: SurfaceFeature) => zh && feature.entity.name.zh ? `${feature.entity.name.zh} · ${feature.entity.name.en}` : feature.entity.name.en
 
-  return <div className="surface-map" ref={host}>
-    <div className="surface-map-controls">
-      <label htmlFor={`${id}-view`}>{zh ? '投影' : 'Projection'}</label>
-      <select id={`${id}-view`} value={view} onChange={event => onView(event.target.value as SurfaceMapView)}>
-        {SURFACE_MAP_VIEWS.map(option => <option key={option} value={option}>{viewLabel(option, zh)}</option>)}
-      </select>
-    </div>
+  const surface = (drawing: Drawing | null) =>
     <svg className="surface-map-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
       aria-label={zh ? `${bodyName} 的 IAU 地名分布图，${viewLabel(view, zh)}` : `IAU surface features of ${bodyName}, ${viewLabel(view, zh)}`}
-      data-view={view} data-ready={drawing ? 'true' : 'false'} data-shape={body ? 'triaxial' : undefined}>
+      data-view={view} data-ready={drawing ? 'true' : 'false'} data-zoomed={zoomed ? 'true' : undefined} data-shape={body ? 'triaxial' : undefined}>
       {drawing && <>
         <path className="surface-map-sphere" d={drawing.sphere} />
         {drawing.night && <path className="surface-map-night" d={drawing.night} data-testid="surface-map-night" />}
@@ -247,7 +280,29 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         </g>}
       </>}
     </svg>
-    {!drawing && <p className="muted-copy" role="status">{zh ? '正在准备投影…' : 'Preparing the projection…'}</p>}
+
+  return <div className="surface-map" ref={host}>
+    <div className="surface-map-controls">
+      <label htmlFor={`${id}-view`}>{zh ? '投影' : 'Projection'}</label>
+      <select id={`${id}-view`} value={view} onChange={event => onView(event.target.value as SurfaceMapView)}>
+        {SURFACE_MAP_VIEWS.map(option => <option key={option} value={option}>{viewLabel(option, zh)}</option>)}
+      </select>
+    </div>
+    {model ? <CameraView key={modelKey} className="surface-map-view" style={{ width, height }} model={model} camera={model.fitted({ width, height })}
+      limits={ZOOM_LIMITS} onView={setMounted} onCameraChange={camera => {
+        const fitted = model.fitted({ width, height })
+        const next = { key: modelKey, zoomed: camera.zoom > 0.01, moved: camera.zoom > 0.01 || Math.abs(camera.longitude - fitted.longitude) > 1e-6 || Math.abs(camera.latitude - fitted.latitude) > 1e-6 }
+        if (next.zoomed !== zoomed || next.moved !== moved) setCameraState(next)
+      }}
+      aria-label={zh ? '拖动平移，滚轮或双指缩放' : 'Drag to pan, scroll or pinch to zoom'}>
+      {frame => surface(draw(frame.projection, frame.camera.zoom))}
+    </CameraView> : surface(null)}
+    {model && <div className="surface-map-zoom">
+      <button type="button" onClick={() => mounted?.controller.zoomBy(1)} aria-label={zh ? '放大' : 'Zoom in'}>+</button>
+      <button type="button" onClick={() => mounted?.controller.zoomBy(-1)} aria-label={zh ? '缩小' : 'Zoom out'}>−</button>
+      <button type="button" disabled={!moved} onClick={() => mounted?.controller.animateTo(model.fitted({ width, height }))}>{zh ? '复位' : 'Reset view'}</button>
+    </div>}
+    {!model && <p className="muted-copy" role="status">{zh ? '正在准备投影…' : 'Preparing the projection…'}</p>}
 
     {features.length > 1 && <fieldset className="surface-map-distance">
       <legend>{zh ? '两地之间的大圆距离' : 'Great-circle distance between two features'}</legend>

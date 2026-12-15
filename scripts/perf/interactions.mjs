@@ -153,6 +153,30 @@ async function open(path, mobile = false) {
   const expected = 2 * 3389.5 * Math.asin(Math.sqrt(h))
   check('surface map distance Gale to Jezero', Math.abs(km - expected) < 0.01, `${km.toFixed(3)} km, haversine ${expected.toFixed(3)}`)
   check('surface map draws the route', await page.locator('.surface-map-route').count() === 1)
+  // Pan and zoom (orbcraft 0.25 projectionCameras): the wheel zooms about the pointer, a tap on a point still selects it
+  // (the gestures capture only after 5 px of travel) and the reset button returns to the fitted view.
+  const sphereWidth = async () => (await page.locator('.surface-map-sphere').boundingBox())?.width ?? 0
+  const fittedWidth = await sphereWidth()
+  await page.locator('.surface-map-view').scrollIntoViewIfNeeded()
+  const box = await page.locator('.surface-map-view').boundingBox()
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.wheel(0, -600)
+  await page.waitForSelector('.surface-map-svg[data-zoomed=true]', { timeout: 10000 }).catch(() => undefined)
+  const zoomedWidth = await sphereWidth()
+  check('surface map zooms with the wheel', zoomedWidth > fittedWidth * 1.3, `${fittedWidth.toFixed(0)} → ${zoomedWidth.toFixed(0)} px`)
+  const startBefore = await page.inputValue('.surface-map-distance select >> nth=0')
+  const visiblePoint = await page.locator('.surface-map-point:not(.selected)').evaluateAll(nodes => {
+    const svg = nodes[0]?.ownerSVGElement?.getBoundingClientRect()
+    return nodes.map(node => node.getBoundingClientRect()).map(r => [r.x + r.width / 2, r.y + r.height / 2])
+      .find(([x, y]) => svg && x > svg.left + 4 && x < svg.right - 4 && y > svg.top + 4 && y < svg.bottom - 4) ?? null
+  })
+  if (visiblePoint) await page.mouse.click(visiblePoint[0], visiblePoint[1])
+  await page.waitForTimeout(300)
+  const startAfter = await page.inputValue('.surface-map-distance select >> nth=0')
+  check('a tap on a point of the zoomed map selects it as the start', !!visiblePoint && startAfter !== startBefore, `${startBefore} → ${startAfter}`)
+  await page.click('.surface-map-zoom button:has-text("Reset view")')
+  await page.waitForTimeout(800)
+  check('reset returns to the fitted map', Math.abs(await sphereWidth() - fittedWidth) < 1 && await page.locator('.surface-map-svg[data-zoomed=true]').count() === 0)
   await page.selectOption('.surface-map-controls select', 'mollweide')
   await page.waitForSelector('.surface-map-svg[data-view=mollweide][data-ready=true]', { timeout: 20000 })
   await page.waitForTimeout(700)

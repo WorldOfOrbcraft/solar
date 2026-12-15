@@ -2,6 +2,10 @@
 .surface-map-controls { display: flex; flex-wrap: wrap; gap: 0.35rem 0.6rem; align-items: center; }
 .surface-map-controls select, .surface-map-distance select { width: 100%; max-width: 100%; min-width: 0; }
 .surface-map-svg { display: block; max-width: 100%; height: auto; border-radius: 6px; background: rgb(0 0 0 / 20%); touch-action: manipulation; }
+.surface-map-view { position: relative; max-width: 100%; overflow: hidden; border-radius: 6px; touch-action: pan-y; cursor: grab; outline-offset: 2px; }
+.surface-map-view:active { cursor: grabbing; }
+.surface-map-zoom { display: flex; gap: 0.35rem; }
+.surface-map-zoom button { min-width: 2rem; }
 .surface-map-sphere { fill: #1d2633; }
 .surface-map-outline { fill: none; stroke: rgb(255 255 255 / 45%); stroke-width: 1; }
 .surface-map-night { fill: rgb(0 0 0 / 55%); }

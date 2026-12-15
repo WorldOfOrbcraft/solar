@@ -14,6 +14,18 @@
 
 - Resolved: unit vector → RA/Dec (`fromUnitVectorTo`, `fromUnitVector`); the surface map's labels, graticule values and scale-bar avoidance in one pass (`layoutLabels`, `graticuleLabelRequests`, `pointLabelCandidates` of `./labels`); a source for display radii (`bodyPresets` of `./geodesy/bodies`, checked equal to the pinned pck00011 in `scripts/checks/surface-map.mjs`; Solar's evidence chain keeps the kernel).
 - Still missing: an obliquity/arcsecond constant set (J2000 IAU 1976 ε = 84381.448″).
-- Still missing: the site kit's precompress layout (`assets-identity/`, `assets-br/` rewrites) and a no-immutable option; 0.24's `precompressed: [{path, cacheControl}]` covers only the must-revalidate header, so `scripts/precompress-assets.mjs` stays.
-- New: pan and zoom for a map whose d3 projection the page builds and fits itself. `mapCameras(kind)` drives `createProjection(kind, camera)`; the surface map's polar views are `stereographic` turned to a pole with `clipAngle(90)` and every view is `fitExtent`ed to its box, which those cameras do not reproduce. A camera model over a page's own projection factory (pan = rotate for azimuthal views, translate for cylindrical; zoom = scale about an anchor; a fitted camera at zoom 0) would let the map adopt `createCameraController` and `attachGestures` without changing its framing.
+- ~~Still missing: the site kit's precompress layout (`assets-identity/`, `assets-br/` rewrites) and a no-immutable option~~ — resolved in 0.25.0: `orbcraft-site precompress --dir dist/assets --extensions js,css --others error` writes the same layout byte for byte; `scripts/precompress-assets.mjs` is deleted.
+- ~~New: pan and zoom for a map whose d3 projection the page builds and fits itself.~~ — resolved in 0.25.0: `projectionCameras(make, {pan})` of `./view/interact` with `CameraView` of `./react/camera` (adopted, below). `mapCameras(kind)` drives `createProjection(kind, camera)`; the surface map's polar views are `stereographic` turned to a pole with `clipAngle(90)` and every view is `fitExtent`ed to its box, which those cameras do not reproduce. A camera model over a page's own projection factory (pan = rotate for azimuthal views, translate for cylindrical; zoom = scale about an anchor; a fitted camera at zoom 0) would let the map adopt `createCameraController` and `attachGestures` without changing its framing.
 - Not adopted: `xxxLabel` constants in place of `xxxName` for the projection choices (same text, +0.1 KiB); the extended projections keep the entries' own `register()`, which the library documents as lighter than `registerProjection(definition)`.
+
+## After the 0.25.0 upgrade (2026-12-15)
+
+- Resolved: the surface map pans and zooms over its own framing (`projectionCameras` + `CameraView`; zoom 0 draws the
+  same paths as the fitted projection); precompression without a configuration (`orbcraft-site precompress --dir`).
+- Closed (budgets do not block, owner 2026-12-15): `scripts/perf/check.mjs` prints the sizes and page metrics and fails
+  on none; no budget need remains.
+- Still missing: an obliquity/arcsecond constant set (J2000 IAU 1976 ε = 84381.448″); `kernelPool.ts` and
+  `subsolar.ts` keep theirs.
+- Not adopted: `./projections/catalog` (the surface map offers six fixed views with its own wording, not a picker of
+  the library's projections); the trajectory canvas's `placeMapLabels` (few labels, no overlap reported).
+- Open, site side: the surface map's camera is not in the URL (`smap` holds the projection only).

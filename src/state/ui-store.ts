@@ -1,7 +1,7 @@
 import { createStore } from './createStore'
 import { routeAvailability, storyAvailability } from '../lib/productAvailability'
 import { availabilityActions } from './availability-store'
-import type { SurfaceMapView } from '../features/reference/surfaceMapViews'
+import type { SurfaceCamera, SurfaceMapView } from '../features/reference/surfaceMapViews'
 
 export type AppRoute = 'home' | 'explorer' | 'catalog' | 'elements' | 'events' | 'timeline' | 'compare' | 'data' | 'mission' | 'stories' | 'about'
 export const APP_ROUTES: readonly AppRoute[] = ['home', 'explorer', 'catalog', 'elements', 'events', 'timeline', 'compare', 'data', 'mission', 'stories', 'about']
@@ -33,6 +33,8 @@ type UiState = {
   compareBodies: string[]
   /** Open surface-feature map in the body inspector, shared through the `smap` URL parameter. */
   surfaceMap: SurfaceMapView | null
+  /** Where the open surface map has been panned and zoomed to (null: its fitted view), shared through the `scam` URL parameter. */
+  surfaceCamera: SurfaceCamera | null
 }
 
 const initialUiState: UiState = {
@@ -47,6 +49,7 @@ const initialUiState: UiState = {
   timelineEvent: null,
   compareBodies: [],
   surfaceMap: null,
+  surfaceCamera: null,
 }
 
 export const uiStore = createStore(initialUiState)
@@ -82,7 +85,11 @@ export const uiActions = {
     uiStore.setState({ compareBodies: [...new Set(compareBodies)].slice(0, 6) })
   },
   setSurfaceMap(surfaceMap: SurfaceMapView | null) {
-    uiStore.setState({ surfaceMap })
+    // Another view, or none, is a map at its fitted framing.
+    uiStore.setState(state => ({ surfaceMap, surfaceCamera: surfaceMap === state.surfaceMap ? state.surfaceCamera : null }))
+  },
+  setSurfaceCamera(surfaceCamera: SurfaceCamera | null) {
+    uiStore.setState({ surfaceCamera })
   },
   stopStory() {
     uiStore.setState({ storyGuideOpen: false })

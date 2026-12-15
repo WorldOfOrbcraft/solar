@@ -164,6 +164,24 @@ async function open(path, mobile = false) {
   await page.waitForSelector('.surface-map-svg[data-zoomed=true]', { timeout: 10000 }).catch(() => undefined)
   const zoomedWidth = await sphereWidth()
   check('surface map zooms with the wheel', zoomedWidth > fittedWidth * 1.3, `${fittedWidth.toFixed(0)} → ${zoomedWidth.toFixed(0)} px`)
+  // The camera at rest is in the URL (`scam=longitude,latitude,zoom`); a link with it opens the map zoomed, and the reset button
+  // takes it out again.
+  await page.waitForFunction(() => /[?&]scam=/.test(location.search), null, { timeout: 5000 }).catch(() => undefined)
+  const scam = page.url().match(/[?&]scam=([^&]*)/)?.[1]
+  check('a zoomed surface map puts its camera in the URL', /^-?\d+(\.\d+)?%2C-?\d+(\.\d+)?%2C\d+(\.\d+)?$/.test(scam ?? '') && Number(decodeURIComponent(scam).split(',')[2]) > 0.3, scam)
+  if (scam) {
+    const linked = await open(`/?page=explorer&lang=en&focused=mars&bodies=earth,mars&smap=equirectangular&scam=${scam}`)
+    await linked.page.waitForSelector('.surface-map-svg[data-ready=true]', { timeout: 30000 })
+    check('a link with a camera opens the surface map zoomed', await linked.page.locator('.surface-map-svg[data-zoomed=true]').count() === 1 && await linked.page.locator('.surface-map-zoom button:has-text("Reset view")').isEnabled())
+    const wide = async p => (await p.locator('.surface-map-sphere').boundingBox())?.width ?? 0
+    check('the linked view is as wide as the one that made the link', Math.abs(await wide(linked.page) - zoomedWidth) < 2, `${(await wide(linked.page)).toFixed(0)} px against ${zoomedWidth.toFixed(0)} px`)
+    check('linked surface map has no page errors', linked.errors.length === 0, linked.errors.join(' | '))
+    await linked.context.close()
+  }
+  const badCamera = await open('/?page=explorer&lang=en&focused=mars&bodies=earth,mars&smap=equirectangular&scam=500,0,9')
+  await badCamera.page.waitForSelector('.surface-map-svg[data-ready=true]', { timeout: 30000 })
+  check('a camera outside the sphere and the zoom range opens the fitted map', await badCamera.page.locator('.surface-map-svg[data-zoomed=true]').count() === 0)
+  await badCamera.context.close()
   const startBefore = await page.inputValue('.surface-map-distance select >> nth=0')
   const visiblePoint = await page.locator('.surface-map-point:not(.selected)').evaluateAll(nodes => {
     const svg = nodes[0]?.ownerSVGElement?.getBoundingClientRect()
@@ -177,6 +195,8 @@ async function open(path, mobile = false) {
   await page.click('.surface-map-zoom button:has-text("Reset view")')
   await page.waitForTimeout(800)
   check('reset returns to the fitted map', Math.abs(await sphereWidth() - fittedWidth) < 1 && await page.locator('.surface-map-svg[data-zoomed=true]').count() === 0)
+  await page.waitForFunction(() => !/[?&]scam=/.test(location.search), null, { timeout: 5000 }).catch(() => undefined)
+  check('the fitted view leaves no camera in the URL', !/[?&]scam=/.test(page.url()), page.url().match(/scam=[^&]*/)?.[0])
   await page.selectOption('.surface-map-controls select', 'mollweide')
   await page.waitForSelector('.surface-map-svg[data-view=mollweide][data-ready=true]', { timeout: 20000 })
   await page.waitForTimeout(700)

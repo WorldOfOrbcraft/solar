@@ -16,6 +16,8 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
   const { language } = useI18n()
   const zh = language === 'zh'
   const surfaceMap = uiStore.useStore(state => state.surfaceMap)
+  // The map reads this camera once, when it opens (a shared link's); it reports every camera it comes to rest at.
+  const surfaceCamera = uiStore.useStore(state => state.surfaceCamera)
   // Values, sources and features are read from the full items of this body's chunks.
   const { pack, failed } = useSolarBodies([bodyId])
   if (failed) return <p className="muted-copy">{zh ? '无法读取参考数据。' : 'Reference data could not be loaded.'}</p>
@@ -51,7 +53,7 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
         {surfaceMap ? (zh ? '收起地图' : 'Hide the map') : (zh ? '在地图上查看与测距' : 'Show on a map and measure')}
       </button>
       {surfaceMap && <Suspense fallback={<p className="muted-copy" role="status">{zh ? '正在读取地图…' : 'Loading the map…'}</p>}>
-        <SurfaceMap bodyId={bodyId} bodyName={bodyName ?? index.entities.get(bodyId)?.name[language] ?? bodyId} features={features} view={surfaceMap} onView={uiActions.setSurfaceMap} sunFromBody={sunFromBody} zh={zh}
+        <SurfaceMap bodyId={bodyId} bodyName={bodyName ?? index.entities.get(bodyId)?.name[language] ?? bodyId} features={features} view={surfaceMap} onView={uiActions.setSurfaceMap} camera={surfaceCamera} onCamera={uiActions.setSurfaceCamera} sunFromBody={sunFromBody} zh={zh}
           radius={meanRadius ? { km: meanRadius.value, source: meanRadius.source } : null} ellipsoid={ellipsoid} />
       </Suspense>}
       <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>

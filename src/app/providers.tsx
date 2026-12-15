@@ -109,6 +109,7 @@ export function AppProviders({ children }: { children: ReactNode }) {
     uiActions.setTimelineEvent(initial.timelineEvent ?? null)
     uiActions.setCompareBodies(initial.compareBodies ?? [])
     uiActions.setSurfaceMap(initial.surfaceMap ?? null)
+    uiActions.setSurfaceCamera(initial.surfaceCamera ?? null)
     uiActions.selectStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     if (initial.guide) uiActions.startStory(initial.story ?? DEFAULT_STORY, initial.step ?? 0)
     else uiActions.stopStory()

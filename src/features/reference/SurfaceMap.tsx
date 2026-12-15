@@ -7,12 +7,12 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
 import { projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
 import { CameraView, type CameraView as MountedView } from '@dajiaohuang/orbcraft/react/camera'
-import { azimuthalEquidistantName, equirectangularName, mollweideName, orthographicName, projectionDefinition, registeredProjections, stereographicName, visiblePointProjector, type ProjectionId, type ProjectionName } from '@dajiaohuang/orbcraft'
+import { azimuthalEquidistantLabel, equirectangularLabel, mollweideLabel, orthographicLabel, projectionDefinition, registeredProjections, stereographicLabel, visiblePointProjector, type ProjectionId, type ProjectionLabel } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
 import { graticuleLabelRequests, layoutLabels, pointLabelCandidates, POINTS_FIRST, type LabelBox, type LabelRequest } from '@dajiaohuang/orbcraft/labels'
 import type { SourceRecord } from '@dajiaohuang/orbcraft/content'
-import { SURFACE_MAP_VIEWS, type SurfaceMapView } from './surfaceMapViews'
+import { SURFACE_MAP_VIEWS, SURFACE_ZOOM_LIMITS, type SurfaceCamera, type SurfaceMapView } from './surfaceMapViews'
 import type { SurfaceFeature } from './referenceData'
 import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
@@ -33,6 +33,10 @@ type Props = {
   ellipsoid: CitedEllipsoid | null
   view: SurfaceMapView
   onView: (view: SurfaceMapView) => void
+  /** Where the map opens (a shared link's camera), read once; null for the fitted view. Later values are not followed. */
+  camera: SurfaceCamera | null
+  /** Called with the camera each time the map comes to rest away from its fitted view, and with null at the fitted view. */
+  onCamera: (camera: SurfaceCamera | null) => void
   /** Present when the body's position at the simulation time comes from the site's ephemerides. */
   sunFromBody: SunFromBody | null
   zh: boolean
@@ -49,13 +53,13 @@ const FINE_LINES = graticule({ step: [10, 10], precision: 1 })
 
 // Names from the library's constants, which need neither d3 nor the projection to be registered,
 // so that the choices read the same before an extended projection has loaded.
-const NAME: Record<SurfaceMapView, ProjectionName> = {
-  equirectangular: equirectangularName, mollweide: mollweideName, orthographic: orthographicName,
-  'north-polar': stereographicName, 'south-polar': stereographicName, 'azimuthal-equidistant': azimuthalEquidistantName,
+const NAME: Record<SurfaceMapView, ProjectionLabel> = {
+  equirectangular: equirectangularLabel, mollweide: mollweideLabel, orthographic: orthographicLabel,
+  'north-polar': stereographicLabel, 'south-polar': stereographicLabel, 'azimuthal-equidistant': azimuthalEquidistantLabel,
 }
 
 function viewLabel(view: SurfaceMapView, zh: boolean) {
-  const name = NAME[view].name[zh ? 'zh' : 'en']
+  const name = NAME[view][zh ? 'zh' : 'en']
   if (view === 'north-polar') return zh ? '北极立体（半球）' : 'North polar stereographic (hemisphere)'
   if (view === 'south-polar') return zh ? '南极立体（半球）' : 'South polar stereographic (hemisphere)'
   if (view === 'azimuthal-equidistant') return zh ? `${name}（以起点为中心）` : `${name} (centred on the start)`
@@ -94,7 +98,7 @@ const fitProjection = (projection: GeoProjection, width: number, height: number)
 // scales it about the pointer. The views centred on the start feature turn the sphere when dragged; the others (the
 // cylindrical maps and the polar hemispheres) slide, so a polar view stays centred on its pole's hemisphere. The fit
 // is measured once per viewport; the camera model gets a fresh projection with that scale and translation each call.
-const ZOOM_LIMITS = { min: 0, max: 5 }
+const ZOOM_LIMITS = SURFACE_ZOOM_LIMITS
 function surfaceCameras(view: SurfaceMapView, center: [number, number]) {
   let fitted: { width: number; height: number; scale: number; translate: [number, number] } | null = null
   return projectionCameras(viewport => {
@@ -114,7 +118,7 @@ const labelWidth = (text: string) => Math.ceil([...text].reduce((sum, char) => s
 const formatKm = (km: number, zh: boolean) => `${km.toLocaleString(zh ? 'zh-CN' : 'en-US', { maximumFractionDigits: km < 100 ? 1 : 0 })} ${zh ? '千米' : 'km'}`
 const formatScale = (metres: number, zh: boolean) => metres >= 1000 ? formatKm(metres / 1000, zh) : `${metres} ${zh ? '米' : 'm'}`
 
-export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view, onView, sunFromBody, zh }: Props) {
+export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view, onView, camera: linkedCamera, onCamera, sunFromBody, zh }: Props) {
   const id = useId()
   const host = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(240)
@@ -194,9 +198,16 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     // modelKey stands for the view and the centre of the centred views.
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [drawable, modelKey])
+  // A link's camera belongs to the first model only (its body and view); another body or view opens fitted.
+  const [linked] = useState(linkedCamera)
+  const [seenKey, setSeenKey] = useState(modelKey)
+  const [leftLinked, setLeftLinked] = useState(false)
+  if (seenKey !== modelKey) { setSeenKey(modelKey); setLeftLinked(true) }
+  const opensOn = linked && !leftLinked ? linked : null
+  useEffect(() => { if (leftLinked) onCamera(null) }, [leftLinked, modelKey, onCamera])
   const [mounted, setMounted] = useState<MountedView | null>(null)
   // Whether the camera has left the fitted view (zoomed, or moved at all), for the reset button and data-zoomed.
-  const [cameraState, setCameraState] = useState({ key: '', zoomed: false, moved: false })
+  const [cameraState, setCameraState] = useState(() => ({ key: modelKey, zoomed: !!opensOn && opensOn.zoom > 0.01, moved: !!opensOn }))
   const zoomed = cameraState.key === modelKey && cameraState.zoomed
   const moved = cameraState.key === modelKey && cameraState.moved
 
@@ -288,8 +299,13 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         {SURFACE_MAP_VIEWS.map(option => <option key={option} value={option}>{viewLabel(option, zh)}</option>)}
       </select>
     </div>
-    {model ? <CameraView key={modelKey} className="surface-map-view" style={{ width, height }} model={model} camera={model.fitted({ width, height })}
-      limits={ZOOM_LIMITS} onView={setMounted} onCameraChange={camera => {
+    {model ? <CameraView key={modelKey} className="surface-map-view" style={{ width, height }} model={model} camera={opensOn ?? model.fitted({ width, height })}
+      limits={ZOOM_LIMITS} onView={setMounted}
+      onCameraCommit={camera => {
+        const fitted = model.fitted({ width, height })
+        const away = camera.zoom > 0.01 || Math.abs(camera.longitude - fitted.longitude) > 1e-6 || Math.abs(camera.latitude - fitted.latitude) > 1e-6
+        onCamera(away ? { longitude: camera.longitude, latitude: camera.latitude, zoom: camera.zoom } : null)
+      }} onCameraChange={camera => {
         const fitted = model.fitted({ width, height })
         const next = { key: modelKey, zoomed: camera.zoom > 0.01, moved: camera.zoom > 0.01 || Math.abs(camera.longitude - fitted.longitude) > 1e-6 || Math.abs(camera.latitude - fitted.latitude) > 1e-6 }
         if (next.zoomed !== zoomed || next.moved !== moved) setCameraState(next)

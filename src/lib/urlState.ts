@@ -2,7 +2,8 @@ import { APP_ROUTES, type AppRoute, type ElementPlotMode } from '../state/ui-sto
 import type { BodyId, DatasetMode, MagnitudeStatus, RenderQuality } from '../types'
 import { matchingMissionEpoch } from './missionEpoch'
 import type { AnalysisEphemerisPolicy } from '../engine/ephemeris/analysisEphemeris'
-import { isSurfaceMapView, type SurfaceMapView } from '../features/reference/surfaceMapViews'
+import { formatCamera, parseCamera } from '@dajiaohuang/orbcraft/view'
+import { isSurfaceMapView, SURFACE_ZOOM_LIMITS, type SurfaceCamera, type SurfaceMapView } from '../features/reference/surfaceMapViews'
 
 export const SCENE_URL_VERSION = 4 as const
 type SceneUrlVersion = typeof SCENE_URL_VERSION
@@ -59,6 +60,8 @@ export type AppUrlState = {
   compareBodies?: string[]
   /** Surface-feature map of the focused body in the inspector. */
   surfaceMap?: SurfaceMapView
+  /** Where that map was panned and zoomed to (`scam=longitude,latitude,zoom`); absent for the fitted view. */
+  surfaceCamera?: SurfaceCamera
 }
 
 function finite(value: string | null) {
@@ -146,6 +149,7 @@ export function encodeUrlState(state: AppUrlState) {
   if (state.route === 'timeline' && state.timelineEvent) params.set('event', state.timelineEvent)
   if (state.route === 'compare' && state.compareBodies?.length) params.set('cmp', state.compareBodies.join(','))
   if (state.surfaceMap && state.focused) params.set('smap', state.surfaceMap)
+  if (state.surfaceMap && state.focused && state.surfaceCamera) params.set('scam', formatCamera(state.surfaceCamera, { limits: SURFACE_ZOOM_LIMITS }))
   if (state.lang) params.set('lang', state.lang)
   return params.toString()
 }
@@ -246,7 +250,12 @@ export function decodeUrlState(search = typeof window === 'undefined' ? '' : win
     state.layers = (params.get('layers') ?? '').split(',').filter((layer): layer is ScientificLayer => knownLayers.includes(layer as ScientificLayer))
   }
   const surfaceMap = params.get('smap')
-  if (isSurfaceMapView(surfaceMap)) state.surfaceMap = surfaceMap
+  if (isSurfaceMapView(surfaceMap)) {
+    state.surfaceMap = surfaceMap
+    // A camera outside the sphere or the zoom range is no link to anything: the map opens fitted.
+    const camera = parseCamera(params.get('scam'), { limits: SURFACE_ZOOM_LIMITS })
+    if (camera) state.surfaceCamera = { longitude: camera.longitude, latitude: camera.latitude, zoom: camera.zoom }
+  }
   const lang = params.get('lang')
   if (lang === 'zh' || lang === 'en') state.lang = lang
   return state

@@ -89,6 +89,7 @@ export function encodeCurrentScene() {
     timelineEvent: ui.timelineEvent ?? undefined,
     compareBodies: ui.compareBodies,
     surfaceMap: ui.route === 'explorer' ? ui.surfaceMap ?? undefined : undefined,
+    surfaceCamera: ui.route === 'explorer' ? ui.surfaceCamera ?? undefined : undefined,
   })
   return `${sceneBaseUrl()}${query ? `?${query}` : ''}`
 }

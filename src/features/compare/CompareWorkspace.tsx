@@ -48,7 +48,7 @@ export function CompareWorkspace() {
           <button className="quiet-button" aria-label={zh ? `移除 ${localized(index.entities.get(id)?.name, language)}` : `Remove ${localized(index.entities.get(id)?.name, language)}`}
             disabled={bodies.length <= 1} onClick={() => setBodies(bodies.filter(item => item !== id))}>×</button>
         </span>)}
-        <label className="field"><span className="sr-only">{zh ? '添加天体' : 'Add a body'}</span>
+        <label className="field"><span className="oc-sr-only">{zh ? '添加天体' : 'Add a body'}</span>
           <select value={candidate} disabled={bodies.length >= MAX_BODIES} onChange={event => {
             const id = event.target.value
             setCandidate('')
@@ -62,7 +62,7 @@ export function CompareWorkspace() {
     </section>
     <section className="glass-panel compare-scroll" style={{ marginTop: 16, padding: 'clamp(12px, 2.2vw, 24px)' }}>
       <table className="reference-table">
-        <caption className="sr-only">{zh ? '参数对比表' : 'Parameter comparison'}</caption>
+        <caption className="oc-sr-only">{zh ? '参数对比表' : 'Parameter comparison'}</caption>
         <thead><tr><th scope="col">{zh ? '参数' : 'Parameter'}</th>{bodies.map(id => <th key={id} scope="col">{localized(index.entities.get(id)?.name, language) || id}</th>)}</tr></thead>
         <tbody>{rows.map(name => <tr key={name}>
           <th scope="row">{parameterLabel(name, language)}<br /><small>{FACT_PARAMETERS[name]?.group === 'orbit' ? (zh ? '轨道' : 'orbit') : (zh ? '物理' : 'physical')}</small></th>

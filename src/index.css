@@ -1,6 +1,8 @@
-html { color-scheme: dark; background: #05080c; }
+/* Page base: the library's (styles/base.css) with Solar's tokens (App.css). Solar is dark only. */
+html { color-scheme: dark; background: var(--oc-bg); }
 html, body, #root { min-width: 0; min-height: 100%; margin: 0; }
-body { min-height: 100vh; min-height: 100dvh; font-family: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif; background: #05080c; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+/* The app shell keeps clear of the safe areas itself (.atlas-app, .app-header). */
+body { min-height: 100vh; min-height: 100dvh; padding: 0; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 ::selection { background: rgba(98,208,181,.3); color: #fff; }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }

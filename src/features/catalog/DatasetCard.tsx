@@ -2,15 +2,16 @@ import { useI18n } from '../../i18n/context'
 import { datasetDisplayTimestamps } from '../../lib/datasetProvenance'
 import { catalogStore } from '../../state/catalog-store'
 import { PRODUCT_PROFILE } from '../../lib/productAvailability'
+import { StateMessage } from '@dajiaohuang/orbcraft/react/ui'
 
 export function DatasetCard({ compact = false }: { compact?: boolean }) {
   const catalog = catalogStore.useStore()
   const { t, language } = useI18n()
   // While the manifest loads, hold the card's place instead of briefly claiming the
   // dataset is unavailable; the loaded card then does not push the filters down (CLS).
-  if (!catalog.manifest && catalog.isLoading) return <div className={`dataset-card dataset-card-loading ${compact ? 'compact' : ''}`} role="status">
+  if (!catalog.manifest && catalog.isLoading) return <StateMessage kind="loading" className={`dataset-card dataset-card-loading${compact ? ' compact' : ''}`}>
     <strong>{t('loading')}</strong>
-  </div>
+  </StateMessage>
   if (!catalog.manifest) {
     const requestedVersion = catalog.requestedDatasetVersion
     const openCurrent = () => {

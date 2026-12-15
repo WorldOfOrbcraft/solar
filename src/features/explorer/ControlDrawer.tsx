@@ -24,6 +24,7 @@ import { uiActions } from '../../state/ui-store'
 import type { CelestialBody, RenderQuality } from '../../types'
 import type { BackendTrajectoryAudit } from '../../lib/backendTrajectories'
 import type { PlanetSurfaceMode } from '../../lib/planetSurface3d'
+import { Badge } from '@dajiaohuang/orbcraft/react/ui'
 
 type Props = {
   bodies: CelestialBody[]
@@ -157,7 +158,7 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
               key={preset.id}
               onClick={() => applySelectedPreset(preset)}
             >
-              <span><strong>{preset.name[language]}{!available && <small className="full-version-badge">{t('fullVersion')}</small>}</strong><small>{preset.description[language]}</small></span>
+              <span><strong>{preset.name[language]}{!available && <Badge className="full-version-badge">{t('fullVersion')}</Badge>}</strong><small>{preset.description[language]}</small></span>
               <em>{reference ? bodyDisplayName(reference, language) : preset.referenceId} · {preset.catalogSelection ? preset.catalogSelection.sampleCount.toLocaleString() : preset.selectedMajorBodyIds.length}</em>
             </button>
           })}
@@ -270,7 +271,7 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
             <div className="body-check-row" key={body.id}>
               <label className="body-check-toggle">
                 <input type="checkbox" {...availabilityAttributes(bodyAvailability(body.id))} checked={selection.selectedIds.includes(body.id)} onChange={() => selectionActions.toggle(body.id)} />
-                <span className="sr-only">{bodyDisplayName(body, language)} {body.orbitClassCode ?? t(BODY_KIND_TRANSLATION[body.kind])}</span>
+                <span className="oc-sr-only">{bodyDisplayName(body, language)} {body.orbitClassCode ?? t(BODY_KIND_TRANSLATION[body.kind])}</span>
               </label>
               <i aria-hidden="true" style={{ backgroundColor: body.color }} />
               <button type="button" {...availabilityAttributes(bodyAvailability(body.id))} className="body-focus-button" onClick={() => selectionActions.focus(body.id)}>{bodyDisplayName(body, language)}</button>
@@ -316,7 +317,7 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
         <div className="inline-actions scene-library-actions">
           <button disabled={!savedScenes.length} onClick={() => void saveTextExport(sceneLibraryDocument(savedScenes), 'solar-atlas-scenes.json', 'application/json').catch((error: unknown) => uiActions.toast(error instanceof Error ? error.message : String(error)))}>{t('exportScenes')}</button>
           <button onClick={() => sceneImportRef.current?.click()}>{t('importScenes')}</button>
-          <input className="sr-only" ref={sceneImportRef} type="file" accept="application/json,.json" onChange={async (event) => {
+          <input className="oc-sr-only" ref={sceneImportRef} type="file" accept="application/json,.json" onChange={async (event) => {
             const file = event.target.files?.[0]
             if (!file) return
             try { setSavedScenes(mergeSceneLibrary(parseSceneLibrary(await file.text()))); uiActions.toast(t('scenesImported')) }
@@ -344,7 +345,7 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
               setSbdbState('error')
               uiActions.toast(error instanceof Error ? error.message : String(error))
             }
-          }}>{sbdbState === 'loading' ? '…' : t('addSbdb')}{!catalogAvailability('sbdb').available && <small className="full-version-badge">{t('fullVersion')}</small>}</button>
+          }}>{sbdbState === 'loading' ? '…' : t('addSbdb')}{!catalogAvailability('sbdb').available && <Badge className="full-version-badge">{t('fullVersion')}</Badge>}</button>
         </div>
       </section>
 

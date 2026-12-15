@@ -1,3 +1,4 @@
+import { equatorialToEcliptic } from '@dajiaohuang/orbcraft/geodesy/obliquity'
 import { isSha256Hex } from '@dajiaohuang/orbcraft/data/verified'
 import { memoMap } from '@dajiaohuang/orbcraft/data/cache'
 import type { SpkKernel, SpkSegment } from './spk'
@@ -51,7 +52,6 @@ export function kernelsCoveringInterval(kernels: readonly LoadedKernel[], startE
   })
 }
 const ZERO = Object.freeze({ x: 0, y: 0, z: 0 })
-const OBLIQUITY = 84381.448 / 3600 * Math.PI / 180
 const add = (a: Vector3, b: Vector3): Vector3 => ({ x: a.x + b.x, y: a.y + b.y, z: a.z + b.z })
 const subtract = (a: Vector3, b: Vector3): Vector3 => ({ x: a.x - b.x, y: a.y - b.y, z: a.z - b.z })
 const coversTargetAt = (kernel: SpkKernel, target: number, et: number) =>
@@ -61,11 +61,8 @@ const coversTargetAt = (kernel: SpkKernel, target: number, et: number) =>
 export function toEcliptic(vector: Vector3, frame: number): Vector3 {
   if (frame === 17) return vector
   if (frame !== 1) throw new Error(`Unsupported SPK reference frame ${frame}`)
-  return {
-    x: vector.x,
-    y: Math.cos(OBLIQUITY) * vector.y + Math.sin(OBLIQUITY) * vector.z,
-    z: -Math.sin(OBLIQUITY) * vector.y + Math.cos(OBLIQUITY) * vector.z,
-  }
+  const [x, y, z] = equatorialToEcliptic([vector.x, vector.y, vector.z])
+  return { x, y, z }
 }
 
 /** One epoch, one pool snapshot. Units remain km and km/s until the app boundary. */

@@ -5,9 +5,14 @@
 //    body's cited mean radius, compared with an independent haversine;
 // 3. every body with IAU features in the content pack has a PCK rotation model (so day and night
 //    can be drawn) and every feature position is a valid east-positive longitude and latitude.
+// 4. triaxial bodies: the pack's a, b and c are the pinned PCK's radii, and the night's edge has the Sun on the horizon;
+// 5. orbcraft's body presets (./geodesy/bodies, from pck00011) name the kernel Solar pins and give the same radii as
+//    Solar's own reading of it, so a display default could come from either. Solar's evidence chain
+//    (EphemerisRef, the SHA-256 of the pinned bytes) keeps reading the kernel itself.
 // Usage: node scripts/checks/surface-map.mjs   (a step of npm run check)
 import { readFile } from 'node:fs/promises'
 import { sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
+import { bodyPresets, PCK00011 } from '@dajiaohuang/orbcraft/geodesy/bodies'
 import { nightHemisphere, triaxialEllipsoid } from '@dajiaohuang/orbcraft/guides'
 import { loadPckRadii } from '../../src/data/loaders/pckRadii.ts'
 import { loadPckOrientation } from '../../src/data/loaders/pckOrientation.ts'
@@ -90,6 +95,13 @@ for (const entity of pack.entities.filter(entity => typeof entity.attributes?.el
   }
   check(`${entity.id}: the triaxial night's edge has the Sun on the horizon`, worstAltitude < 1e-9, `largest |altitude| ${worstAltitude.toExponential(1)}° over 24 Sun directions`)
 }
+
+// 5. The library's presets against the pinned kernel.
+const pinned = JSON.parse(await readFile(new URL('../../src/data/pck00011.source.json', import.meta.url), 'utf8'))
+check('orbcraft presets name the pinned pck00011', PCK00011.sha256 === pinned.sha256 && PCK00011.url === pinned.url, PCK00011.sha256.slice(0, 12))
+const presets = bodyPresets()
+const differing = presets.filter(preset => { const own = radii.get(preset.naif)?.radiiKm; return !own || own.some((km, i) => Math.abs(km * 1000 - preset.radii[i]) > 1e-12 * preset.radii[i]) })
+check(`orbcraft presets: ${presets.length} bodies have the radii of the pinned kernel`, presets.length > 0 && differing.length === 0, differing.map(preset => `${preset.id} (NAIF ${preset.naif})`).join(', '))
 
 if (failures) { console.error(`${failures} surface map check(s) failed`); process.exit(1) }
 console.log('surface map checks OK')

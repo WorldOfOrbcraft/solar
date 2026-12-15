@@ -50,3 +50,21 @@
 - Still missing: a rotation matrix for the obliquity (`eclipticToEquatorialMatrix`), which the covariance code builds by
   hand from `cos`/`sin` of `OBLIQUITY_J2000_RADIANS`.
 
+
+## After the 0.27.0 upgrade (2026-12-15)
+
+- Adopted: `styles/tokens.css`, `base.css`, `components.css`, `ui.css`. Solar's dark mint-and-brass palette is now a `:root`
+  of `--oc-*` overrides (`App.css`); `--subtle` and `--accent-2` stay site tokens (no role in the frozen table). The site's
+  own `.sr-only`, focus rings, reduced-motion rule and the timeline's `.oc-evidence`/`.oc-relations` patches are gone; the
+  timeline's `max-height` on the relations stays. `--oc-line-height: normal` keeps the app's dense type (base.css's 1.5
+  made every panel 5–12 % taller).
+- Adopted: `StateMessage` for the route fallback, the workspace error boundary, the catalog's render-unavailable and
+  empty states and the dataset card while it loads; `Badge` for "full version"; `LanguageToggle` for the header switch;
+  `ZoomControls` for the surface map's + and −. The surface map's SVG colours read the `--oc-map-*` tokens.
+- Not adopted: `SiteShell` and the shell router. Solar's routes live in its scene URL (`?page=…&v=4…`, written by
+  `encodeUrlState` with the camera, time and selection), not in paths; `NavItem.to` and `Link` are path based. A shell whose
+  navigation takes an `onNavigate`/`isCurrent` pair (or a query-key router) would let the header move without changing the
+  published links.
+- Not adopted: `ScaleBar` and `drawScaleBar`: the surface map's bar is SVG inside the map and takes part in the label
+  layout (`layoutLabels` keeps names off it); an HTML bar over the map would leave that layout.
+- Still missing: a rotation matrix for the obliquity (`eclipticToEquatorialMatrix`).

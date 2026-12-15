@@ -39,7 +39,10 @@ export const BUDGETS = {
   // orbcraft 0.15.6 (2026-12-11): copySharedChunks() copies 9 small shared chunks into their importers
   // (JS files 103 → 94) and the triaxial body loads with its circles: 1166.1 → 1166.5 KiB, so the budget
   // stays 1186 KiB (measured + 1.7%).
-  totalJsBrotli: 1186 * KiB,
+  // orbcraft 0.24.0 (2026-12-15): the library from 0.15.6 to 0.24.0 brought it to 1185.5 KiB; the surface map's
+  // labels laid out in one pass by ./labels (layoutLabels, graticuleLabelRequests, pointLabelCandidates) add 3.5 KiB
+  // to the map's lazy chunk only: 1189.0 KiB, so the budget is 1209 KiB (measured + 1.7%).
+  totalJsBrotli: 1209 * KiB,
   largestJsChunkRaw: 545 * KiB,
   cssBrotli: 15 * KiB,
   contentPackBrotli: 88 * KiB,

@@ -9,6 +9,16 @@
 > `npm run check` runs the Web ones together with the `perf:check` report
 > (sizes printed, no budget fails since 2026-12-15), and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.25.0 pass, 2026-12-15
+
+No budget fails any more: `perf:check` (the last step of `npm run check`) prints the same sizes and, with `--pages`
+and `--playback`, the page metrics; `--out` writes them as JSON. The build command precompresses with
+`orbcraft-site precompress --dir dist/assets --extensions js,css --others error`, which writes the same `assets-br/`
+and `assets-identity/` as the deleted `scripts/precompress-assets.mjs` (97 files, byte for byte). The surface map pans
+and zooms (`projectionCameras` + `CameraView` in its lazy chunk; zoom 0 draws the same paths as before in all six
+views, checked in Node against the fitted projection); `check:interactions` adds three checks (wheel zoom, a tap on a
+point of the zoomed map, reset).
+
 ## orbcraft 0.24.0 pass, 2026-12-15
 
 The surface map lays out the IAU names, the graticule values and the scale bar's box in one `layoutLabels`

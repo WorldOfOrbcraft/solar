@@ -1,4 +1,4 @@
-import { DEG } from '@dajiaohuang/orbcraft'
+import { fromUnitVector } from '@dajiaohuang/orbcraft'
 // The subsolar point of a body: the direction from the body to the Sun, turned from the
 // ECLIPJ2000 frame of the position resolver into the J2000 equatorial frame and then into
 // the body-fixed frame of the pinned text PCK (IAU rotation model). Returns planetocentric
@@ -22,9 +22,9 @@ export function subsolarPoint(sunFromBodyEcliptic: Vec3, j2000ToBodyFixed: reado
   const bx = m[0] * x + m[1] * y + m[2] * z
   const by = m[3] * x + m[4] * y + m[5] * z
   const bz = m[6] * x + m[7] * y + m[8] * z
-  const length = Math.hypot(bx, by, bz)
-  if (!(length > 0)) return null
-  return [Math.atan2(by, bx) * DEG, Math.asin(Math.max(-1, Math.min(1, bz / length))) * DEG]
+  if (!(Math.hypot(bx, by, bz) > 0)) return null
+  // Planetocentric east longitude in (-180, 180] and latitude; the library's form takes any length.
+  return fromUnitVector([bx, by, bz])
 }
 
 /** NAIF ids of the body-fixed models in pck00011 for the bodies that have IAU features here. */

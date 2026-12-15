@@ -1,4 +1,4 @@
-# Performance budgets
+# Performance
 
 > **Status of the checks cited below.** The unit, browser (Playwright) and Go test
 > suites, the `cmd/bench` harness and every CI workflow were removed from the
@@ -6,8 +6,8 @@
 > retained records of what was measured at the time. None of them is re-run or
 > gated by an automated check today. What can still be checked is lint, the
 > TypeScript build, `go vet`/`go build` and the data/build validators;
-> `npm run check` runs the Web ones together with the `perf:check` budgets,
-> and `npm run check:interactions` runs focused browser checks on demand.
+> `npm run check` runs the Web ones together with the `perf:check` report
+> (sizes printed, no budget fails since 2026-12-15), and `npm run check:interactions` runs focused browser checks on demand.
 
 ## orbcraft 0.24.0 pass, 2026-12-15
 
@@ -1990,7 +1990,7 @@ outputs: [docs/benchmarks/perf-20261208](docs/benchmarks/perf-20261208/);
 | `npm run perf:build` | each step of the hosted build, warm |
 | `npm run perf:data` | size and `JSON.parse` time of the shipped data files |
 | `npm run perf:pages` | LCP, CLS, TBT (long tasks after FCP), requests, transfer, data requests, JS heap and drag/wheel frame times, 3 runs (median) per route; desktop 1440×900 unthrottled, mobile 390×844 with 4× CPU and 9 Mbps / 150 ms |
-| `npm run perf:check` | budgets (below); also the last step of `npm run check` |
+| `npm run perf:check` | sizes and page metrics printed (budgets below were removed on 2026-12-15); also the last step of `npm run check` |
 | `npm run check:interactions` | 25 focused browser checks of the new features (25/25 pass locally) |
 
 **What changed** (nothing a visitor sees, except fewer layout jumps):

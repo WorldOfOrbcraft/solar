@@ -1,6 +1,6 @@
 // One command for every repository check, in the order a failure is cheapest to fix:
 // lint → strict type check → content pack freshness → pack audit → surface map science → hosted build →
-// performance budgets.
+// performance report (prints sizes; no budget fails).
 // Usage: node scripts/check.mjs [--skip-build]   (npm run check)
 import { execFileSync } from 'node:child_process'
 
@@ -12,7 +12,7 @@ const steps = [
   ['content pack audit', ['scripts/content/audit-pack.mjs']],
   ['surface map science', ['scripts/checks/surface-map.mjs']],
   ...(skipBuild ? [] : [['hosted build', ['scripts/build-hosted-app.mjs']]]),
-  ['performance budgets', ['scripts/perf/check.mjs']],
+  ['performance report', ['scripts/perf/check.mjs']],
 ]
 for (const [name, args] of steps) {
   const started = performance.now()

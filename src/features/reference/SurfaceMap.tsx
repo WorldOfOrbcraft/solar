@@ -7,8 +7,8 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
 import { azimuthalEquidistantName, equirectangularName, mollweideName, orthographicName, projectionDefinition, registeredProjections, stereographicName, visiblePointProjector, type ProjectionId, type ProjectionName } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
-import { graticule, graticuleLabels, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
-import { placeMapLabels, type MapKeepOut } from '@dajiaohuang/orbcraft/view'
+import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
+import { graticuleLabelRequests, layoutLabels, pointLabelCandidates, POINTS_FIRST, type LabelBox, type LabelRequest } from '@dajiaohuang/orbcraft/labels'
 import type { SourceRecord } from '@dajiaohuang/orbcraft/content'
 import { SURFACE_MAP_VIEWS, type SurfaceMapView } from './surfaceMapViews'
 import type { SurfaceFeature } from './referenceData'
@@ -174,30 +174,32 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     const d = (object: GeoPermissibleObjects) => path(object) ?? ''
     const lines = graticule({ step: [30, 30], precision: 2 })
     const cylindrical = view === 'equirectangular' || view === 'mollweide'
-    // The labels' boxes keep apart (the 9 px text starts 2 px right of its anchor with its baseline 2 px above it), so
-    // that 180° and the equator's 0° no longer print over each other at the left edge of a cylindrical map. Meridians are
-    // labelled every 60° (`step`); the azimuthal views leave the equator unlabelled.
-    const labelled = cylindrical ? lines : lines.filter(({ properties: { kind, value } }) => kind !== 'parallel' || value !== 0)
-    const gridLabels = graticuleLabels(labelled, {
-      step: [60, 30],
-      meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0],
-      projection: visible, measure: text => { const w = labelWidth(text) * 9 / 11; return [w, 9, 2 + w / 2, -4.5] },
-    })
     const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
     // The scale bar sits bottom right; labels keep out of it.
     const bar = body ?? radiusM ? scaleBar(projection, center, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null
     const barText = bar ? `${formatScale(bar.metres, zh)}${bar.isotropic ? '' : zh ? '（东西向）' : ' (east–west)'}` : ''
-    const barBox: MapKeepOut | null = bar ? [width - Math.max(bar.pixels, labelWidth(barText) * 10 / 11) - 18, height - 30, width - 4, height - 4] : null
-    const outside = ([x, y]: [number, number]) => !barBox || x < barBox[0] - 40 || y < barBox[1] - 4
-    const placed = placeMapLabels(points.flatMap(({ feature, xy }) => {
+    const barBox: LabelBox | null = bar ? [width - Math.max(bar.pixels, labelWidth(barText) * 10 / 11) - 18, height - 30, width - 4, height - 4] : null
+    // One layout for the feature names (11 px, 14 px boxes, in the gazetteer's order) and then the graticule's values
+    // (9 px), so that neither prints over the other or the scale bar. Meridians are labelled every 60° (`step`); the
+    // azimuthal views leave the equator unlabelled. On the polar and globe views the library refuses meridian labels where
+    // the meridians converge and near the limb.
+    const labelled = cylindrical ? lines : lines.filter(({ properties: { kind, value } }) => kind !== 'parallel' || value !== 0)
+    type Label = { id: string; text: string; grid: boolean }
+    const requests: LabelRequest<Label>[] = points.flatMap(({ feature, xy }) => {
       if (!xy) return []
       const text = zh && feature.entity.name.zh ? feature.entity.name.zh : feature.entity.name.en
-      return [{ id: feature.entity.id, x: xy[0], y: xy[1], width: labelWidth(text), text }]
-    }), width, height, { keepOut: barBox ? [barBox] : [] })
-    const grid = gridLabels.flatMap(label => {
-      const xy = visible(label.position)
-      return xy && outside(xy) ? [{ ...label, xy }] : []
+      const w = labelWidth(text)
+      return [{ kind: 'point', width: w, height: 14, candidates: pointLabelCandidates(xy[0], xy[1], w, 14), data: { id: feature.entity.id, text, grid: false } }]
     })
+    for (const request of graticuleLabelRequests(labelled, projection, {
+      step: [60, 30], extent: [[0, 0], [width, height]],
+      meridianLatitude: cylindrical ? 0 : view === 'south-polar' ? -0.5 : 0.5, parallelLongitude: cylindrical ? -179.9 : center[0],
+      measure: text => [labelWidth(text) * 9 / 11, 9],
+    })) requests.push({ ...request, data: { id: `${request.data!.kind}${request.data!.value}`, text: request.data!.text, grid: true } })
+    const laidOut = layoutLabels(requests, { width, height, gap: 4, order: POINTS_FIRST, keepOut: barBox ? [barBox] : [] })
+    // Text starts at the box's left; the baseline is 3 px (names) or 2 px (graticule) above its bottom.
+    const placed = laidOut.filter(label => !label.request.data!.grid).map(label => ({ ...label.request.data!, x: label.box[0], y: label.box[3] - 3 }))
+    const grid = laidOut.filter(label => label.request.data!.grid).map(label => ({ ...label.request.data!, x: label.box[0], y: label.box[3] - 2 }))
     const circles = body ? [...triaxialCircles ?? []].map(([id, circle]) => ({ id, d: d(circle) }))
       : radiusM ? features.filter(feature => feature.diameterKm).map(feature => ({
         id: feature.entity.id, d: d(geodesicCircle([feature.lon, feature.lat], feature.diameterKm! * 500, radiusM, { steps: 72 })),
@@ -233,10 +235,10 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         {drawing.circles.map(circle => <path key={circle.id} className="surface-map-extent" d={circle.d} />)}
         {drawing.route && <path className="surface-map-route" d={drawing.route} />}
         <path className="surface-map-outline" d={drawing.sphere} />
-        {drawing.grid.map(label => <text key={`${label.kind}${label.value}`} className="surface-map-grid-label" x={label.xy[0] + 2} y={label.xy[1] - 2}>{label.text}</text>)}
+        {drawing.grid.map(label => <text key={label.id} className="surface-map-grid-label" x={label.x} y={label.y}>{label.text}</text>)}
         {drawing.points.map(({ feature, xy }) => xy && <circle key={feature.entity.id} className={`surface-map-point${feature === start || feature === end ? ' selected' : ''}`} cx={xy[0]} cy={xy[1]} r={feature === start || feature === end ? 4 : 3}
           onClick={() => setFrom(feature.entity.id)}><title>{name(feature)}</title></circle>)}
-        {drawing.placed.map(label => <text key={label.id} className="surface-map-label" x={label.x} y={label.y + 11}>{label.text}</text>)}
+        {drawing.placed.map(label => <text key={label.id} className="surface-map-label" x={label.x} y={label.y}>{label.text}</text>)}
         {drawing.subsolar && <g className="surface-map-subsolar" transform={`translate(${drawing.subsolar[0]},${drawing.subsolar[1]})`}><circle r={5} /><circle r={1.5} /></g>}
         {drawing.bar && drawing.barBox && <g className="surface-map-scale" data-testid="surface-map-scale">
           <rect x={drawing.barBox[0]} y={drawing.barBox[1]} width={drawing.barBox[2] - drawing.barBox[0]} height={drawing.barBox[3] - drawing.barBox[1]} rx={3} />

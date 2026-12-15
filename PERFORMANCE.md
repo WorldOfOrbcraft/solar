@@ -9,6 +9,19 @@
 > `npm run check` runs the Web ones together with the `perf:check` budgets,
 > and `npm run check:interactions` runs focused browser checks on demand.
 
+## orbcraft 0.24.0 pass, 2026-12-15
+
+The surface map lays out the IAU names, the graticule values and the scale bar's box in one `layoutLabels`
+pass of `./labels` (names first, 8 places round each point; graticule requests from the d3 projection, so the
+library refuses meridian labels where meridians converge and near a globe's limb). Over 42 views (Mars and the
+Moon, six projections, English and Chinese, desktop 1440×900 and phone 390×844) the overlapping label pairs go
+from 0–6 per view to 0, the labels past the map's edge (one in every globe and polar view, such as 180° at the
+top of the north polar view) to 0. Of the 39 views whose name counts were recorded both ways, 20 show more names
+(up to +3), 17 the same and 2 one fewer (Mars, azimuthal equidistant, desktop).
+
+**Budget.** All JS 1185.5 KiB with 0.24.0 alone, 1189.0 KiB with the labels (+3.5 KiB, in the lazy
+`SurfaceMap` chunk only; the first screen is unchanged): `totalJsBrotli` 1186 → 1209 KiB (measured +1.7%).
+
 ## orbcraft 0.15.6 pass, 2026-12-11
 
 Twelfth pass. `7f74c9b` vendors 0.15.6 alone. `694d441` adds `copySharedChunks()` and `firstScreenGuard()` and loads

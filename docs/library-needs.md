@@ -29,3 +29,24 @@
 - Not adopted: `./projections/catalog` (the surface map offers six fixed views with its own wording, not a picker of
   the library's projections); the trajectory canvas's `placeMapLabels` (few labels, no overlap reported).
 - Open, site side: the surface map's camera is not in the URL (`smap` holds the projection only).
+
+## After the 0.26.0 upgrade (2026-12-15)
+
+- Resolved: the obliquity constant set (`./geodesy/obliquity`: `OBLIQUITY_J2000_RADIANS`, `OBLIQUITY_J2000_ARCSECONDS.iau1976`,
+  `equatorialToEcliptic`, `eclipticToEquatorial`). The seven site copies of `84381.448 / 3600 * Math.PI / 180` and the
+  inline rotation of `kernelPool.ts` and `subsolar.ts` are gone; the covariance and ensemble code (which needs the rotation as
+  a 6×6 matrix) takes the constant only. The values are the same bit for bit (checked in Node), so no receipt, pack or digest
+  changed.
+- Resolved: the surface map's camera in the URL, with `formatCamera` / `parseCamera` (`scam=longitude,latitude,zoom`,
+  zoom limited to the map's 0–5). `createCameraUrl` / `mountCameraView({url})` write `history.replaceState` themselves,
+  which would race the app's own debounced scene URL (`encodeUrlState`); the functions without history are the part
+  that fit.
+- Resolved: the trajectory canvas's names through `createMapLabels().point(..., {candidates: mapLabelCandidates})` with
+  `MAP_LABEL_LAYOUT` (the same four places and gaps as `placeMapLabels`, held by the library's test); the element is
+  pinned at the label's `box`. `placeMapLabels` is no longer imported anywhere in the site.
+- Resolved: `xxxLabel` constants (`equirectangularLabel` …) in place of `xxxName` for the six views' wording.
+- Still not adopted: `./projections/catalog` (six fixed views of the site's own, not a picker), `registerProjection(definition)`
+  for the three extended maps (the entries' own `register()` is the lighter one).
+- Still missing: a rotation matrix for the obliquity (`eclipticToEquatorialMatrix`), which the covariance code builds by
+  hand from `cos`/`sin` of `OBLIQUITY_J2000_RADIANS`.
+

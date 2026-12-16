@@ -112,9 +112,14 @@ export function addReviewedContent({ ref, entities, addEntity, entityRef, cite, 
       `${feature.name.zh}：中心 ${feature.lat}°N，${feature.lonEast}°E（${feature.coordinateSystem}）。`,
     ), [sourceId]), sourceId, feature.source.quote)
     const entity = addEntity(feature.id, 'feature', feature.name, [sourceId], {
+      ...(feature.minimumMapZoom !== undefined ? { summary: label(
+        `${feature.featureType} on ${body.name.en}. IAU approval: ${feature.approvalYear}. Gazetteer centre: ${Math.abs(feature.lat)}? ${feature.lat < 0 ? 'S' : 'N'}, ${feature.lonEast}? E.`,
+        `${body.name.zh}地貌（IAU 类型：${feature.featureType}）。IAU 于 ${feature.approvalYear} 年批准此名。辞典中心：${Math.abs(feature.lat)}? ${feature.lat < 0 ? 'S' : 'N'}，${feature.lonEast}? E。`,
+      ) } : {}),
       places: [{ kind: 'place', frame: feature.body, position, label: feature.name, ref: featureRef, claims: [coordinateClaim] }],
       attributes: {
         featureType: feature.featureType,
+        ...(feature.minimumMapZoom !== undefined ? { minimumMapZoom: feature.minimumMapZoom } : {}),
         ...(typeof feature.diameterKm === 'number' && feature.diameterKm > 0 ? { diameterKm: feature.diameterKm } : {}),
         ...(typeof feature.approvalYear === 'number' ? { approvalYear: feature.approvalYear } : {}),
       },

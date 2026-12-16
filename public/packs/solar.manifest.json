@@ -3,8 +3,8 @@
     {
       "path": "packs/solar.json",
       "format": "orbcraft-content-pack+json",
-      "bytes": 1374588,
-      "sha256": "776cefe111a18e2da9bc3328fc23250a325f764ea0066da01636a532a80bc0df"
+      "bytes": 1396922,
+      "sha256": "f6c30ff4a121dad184942b2046309300c870e34afd93e26f076a6bf20cc78e6e"
     },
     {
       "path": "packs/solar-events.csv",
@@ -21,20 +21,20 @@
     {
       "path": "packs/solar-features.csv",
       "format": "text/csv",
-      "bytes": 11666,
-      "sha256": "6dab3128b60f0ef533961d66ec0b8aa0427101dcc2e32f360b43f3519bbe6cf0"
+      "bytes": 14907,
+      "sha256": "a8bd7f4109fda5734e013bf922aa621ef033f94fd9ebefbb65bb69c34283be11"
     }
   ],
   "reviewed": {
     "batch": "2026-12-08",
     "events": 108,
     "facts": 317,
-    "features": 48,
+    "features": 60,
     "gaps": 123
   },
-  "contentPackDigest": "0db10d74801817223837cfbe87bae3cdf65f7c3fe514e2766abad5cbb0e131a0",
-  "entities": 853,
-  "relations": 881,
+  "contentPackDigest": "8db16a4e225d2146ea51cc61c49b635f9fe5c9d2341c46d7f269d70cfc28efff",
+  "entities": 865,
+  "relations": 893,
   "events": 127,
   "frames": 672,
   "dispersals": 1,

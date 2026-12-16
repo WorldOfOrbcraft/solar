@@ -10035,6 +10035,330 @@
         "verdict": "pass",
         "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/15835"
       }
+    },
+    {
+      "id": "echus-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Echus Chasma",
+        "zh": "厄库斯深谷"
+      },
+      "featureType": "Chasma",
+      "lat": 2.4716,
+      "lonEast": 280.0382,
+      "diameterKm": 391.0952,
+      "approvalYear": 1976,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Echus Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1712",
+        "quote": "center_lat: 2.4716; center_lon: 280.0382; diameter: 391.0952 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1712"
+      }
+    },
+    {
+      "id": "ganges-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Ganges Chasma",
+        "zh": "恒河深谷"
+      },
+      "featureType": "Chasma",
+      "lat": -7.9552,
+      "lonEast": 312.1149,
+      "diameterKm": 574.0752,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Ganges Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2096",
+        "quote": "center_lat: -7.9552; center_lon: 312.1149; diameter: 574.0752 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2096"
+      }
+    },
+    {
+      "id": "melas-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Melas Chasma",
+        "zh": "梅拉斯深谷"
+      },
+      "featureType": "Chasma",
+      "lat": -10.5178,
+      "lonEast": 287.4613,
+      "diameterKm": 563.5219,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Melas Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3812",
+        "quote": "center_lat: -10.5178; center_lon: 287.4613; diameter: 563.5219 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3812"
+      }
+    },
+    {
+      "id": "louros-valles",
+      "body": "mars",
+      "name": {
+        "en": "Louros Valles",
+        "zh": "卢罗斯谷群"
+      },
+      "featureType": "Valles",
+      "lat": -8.41,
+      "lonEast": 278.2254,
+      "diameterKm": 516.1362,
+      "approvalYear": 1982,
+      "origin": "Modern river in Greece.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Louros Valles (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/3484",
+        "quote": "center_lat: -8.41; center_lon: 278.2254; diameter: 516.1362 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/3484"
+      }
+    },
+    {
+      "id": "aurorae-planum",
+      "body": "mars",
+      "name": {
+        "en": "Aurorae Planum",
+        "zh": "奥罗拉高原"
+      },
+      "featureType": "Planum",
+      "lat": -10.4129,
+      "lonEast": 311.3783,
+      "diameterKm": 564.4857,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Aurorae Planum (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/476",
+        "quote": "center_lat: -10.4129; center_lon: 311.3783; diameter: 564.4857 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/476"
+      }
+    },
+    {
+      "id": "capri-mensa",
+      "body": "mars",
+      "name": {
+        "en": "Capri Mensa",
+        "zh": "卡普里桌山"
+      },
+      "featureType": "Mensa",
+      "lat": -13.7304,
+      "lonEast": 312.812,
+      "diameterKm": 282.34982,
+      "approvalYear": 2003,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Capri Mensa (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1013",
+        "quote": "center_lat: -13.7304; center_lon: 312.812; diameter: 282.34982 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1013"
+      }
+    },
+    {
+      "id": "eos-chaos",
+      "body": "mars",
+      "name": {
+        "en": "Eos Chaos",
+        "zh": "厄奥斯混杂地形"
+      },
+      "featureType": "Chaos",
+      "lat": -16.8183,
+      "lonEast": 313.478,
+      "diameterKm": 497.84937,
+      "approvalYear": 1982,
+      "origin": "Greek name of Aurora; albedo feature.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Eos Chaos (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/1809",
+        "quote": "center_lat: -16.8183; center_lon: 313.478; diameter: 497.84937 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/1809"
+      }
+    },
+    {
+      "id": "hebes-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Hebes Chasma",
+        "zh": "赫贝斯深谷"
+      },
+      "featureType": "Chasma",
+      "lat": -1.0745,
+      "lonEast": 283.941,
+      "diameterKm": 316.7398,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Hebes Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2402",
+        "quote": "center_lat: -1.0745; center_lon: 283.941; diameter: 316.7398 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2402"
+      }
+    },
+    {
+      "id": "nectaris-fossae",
+      "body": "mars",
+      "name": {
+        "en": "Nectaris Fossae",
+        "zh": "内卡塔里斯沟槽群"
+      },
+      "featureType": "Fossae",
+      "lat": -23.085,
+      "lonEast": 302.8432,
+      "diameterKm": 623.0723,
+      "approvalYear": 1985,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Nectaris Fossae (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4184",
+        "quote": "center_lat: -23.085; center_lon: 302.8432; diameter: 623.0723 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4184"
+      }
+    },
+    {
+      "id": "juventae-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Juventae Chasma",
+        "zh": "朱文泰深谷"
+      },
+      "featureType": "Chasma",
+      "lat": -3.3662,
+      "lonEast": 298.613,
+      "diameterKm": 304.98666,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Juventae Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/2874",
+        "quote": "center_lat: -3.3662; center_lon: 298.613; diameter: 304.98666 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/2874"
+      }
+    },
+    {
+      "id": "ophir-chasma",
+      "body": "mars",
+      "name": {
+        "en": "Ophir Chasma",
+        "zh": "俄斐深谷"
+      },
+      "featureType": "Chasma",
+      "lat": -4.0031,
+      "lonEast": 287.6484,
+      "diameterKm": 314.711,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Ophir Chasma (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4476",
+        "quote": "center_lat: -4.0031; center_lon: 287.6484; diameter: 314.711 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4476"
+      }
+    },
+    {
+      "id": "ophir-planum",
+      "body": "mars",
+      "name": {
+        "en": "Ophir Planum",
+        "zh": "俄斐高原"
+      },
+      "featureType": "Planum",
+      "lat": -8.4548,
+      "lonEast": 302.1799,
+      "diameterKm": 642.2377,
+      "approvalYear": 1973,
+      "origin": "Classical albedo feature name.",
+      "source": {
+        "title": "IAU Gazetteer of Planetary Nomenclature - Ophir Planum (Mars centre-point snapshot, 2026-12-10)",
+        "url": "https://planetarynames.wr.usgs.gov/Feature/4478",
+        "quote": "center_lat: -8.4548; center_lon: 302.1799; diameter: 642.2377 km"
+      },
+      "coordinateSystem": "Planetocentric, +East, 0 - 360",
+      "minimumMapZoom": 0.85,
+      "controlNetwork": "MDIM 2.1",
+      "review": {
+        "package": "Mars-centres-2026-12-10",
+        "verdict": "pass",
+        "checkedUrl": "https://planetarynames.wr.usgs.gov/Feature/4478"
+      }
     }
   ],
   "gaps": [

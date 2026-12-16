@@ -226,7 +226,11 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     const cylindrical = view === 'equirectangular' || view === 'mollweide'
     const middle = zoom > 0.01 ? projection.invert?.([width / 2, height / 2]) ?? null : null
     const anchor: [number, number] = middle && Number.isFinite(middle[0]) && Number.isFinite(middle[1]) ? [middle[0], middle[1]] : center
-    const points = features.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
+    const mapFeatures = features.filter(feature => {
+      const minimumZoom = feature.entity.attributes?.minimumMapZoom
+      return typeof minimumZoom !== 'number' || zoom >= minimumZoom || feature === start || feature === end
+    })
+    const points = mapFeatures.map(feature => ({ feature, xy: visible([feature.lon, feature.lat]) }))
     // The scale bar sits bottom right; labels keep out of it.
     const bar = body ?? radiusM ? scaleBar(projection, anchor, body ?? radiusM!, { maxPixels: Math.min(110, width / 3) }) : null
     const barText = bar ? `${formatScale(bar.metres, zh)}${bar.isotropic ? '' : zh ? '（东西向）' : ' (east–west)'}` : ''
@@ -254,7 +258,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     const placed = laidOut.filter(label => !label.request.data!.grid).map(label => ({ ...label.request.data!, x: label.box[0], y: label.box[3] - 3 }))
     const grid = laidOut.filter(label => label.request.data!.grid).map(label => ({ ...label.request.data!, x: label.box[0], y: label.box[3] - 2 }))
     const circles = body ? [...triaxialCircles ?? []].map(([id, circle]) => ({ id, d: d(circle) }))
-      : radiusM ? features.filter(feature => feature.diameterKm).map(feature => ({
+      : radiusM ? mapFeatures.filter(feature => feature.diameterKm).map(feature => ({
         id: feature.entity.id, d: d(geodesicCircle([feature.lon, feature.lat], feature.diameterKm! * 500, radiusM, { steps: 72 })),
       })) : []
     const night = typeof daylight === 'object' && daylight ? d(nightHemisphere(daylight.subsolar, body ? { body } : {})) : ''

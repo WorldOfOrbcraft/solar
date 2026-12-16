@@ -32,6 +32,7 @@ export const solarProfile: ContentProfile = {
     { id: 'feature', extends: 'place', label: label('Surface feature or site', '地表地貌或地点'), attributes: {
       featureType: { kind: 'string', label: label('IAU descriptor', 'IAU 地貌类型') },
       diameterKm: { kind: 'number', unit: 'km', min: 0, label: label('Diameter', '直径') },
+      minimumMapZoom: { kind: 'number', min: 0, label: label('Minimum map zoom', '最低地图缩放级别') },
       approvalYear: { kind: 'number', label: label('IAU approval year', 'IAU 批准年份') },
     } },
   ],

@@ -115,29 +115,48 @@ stays on through every eclipse; with 0.28.0 it lit the April 2024 umbra centre t
 `observedShadow` had to suspend it while a shadow could fall on the globe. The browser check
 (`tests/observed-light-render.mjs`, NASA GSFC central line at 2024-04-08 18:54 UT, 92°17.6′ W 35°39.2′ N) now reads a
 centre ratio of 0 with the air on (limit 0.18); the October 2023 annular centre reads 0.335. Limitation (Orbcraft): the
-local visibility is applied per sample, light scattered into the umbra from outside the shadow cone is not modelled.
+local visibility is applied per sample, light scattered into the umbra from outside the shadow cone is not modelled
+(Orbcraft 0.30 models it for multiple scattering only; see "Options evaluated and not adopted").
 
-### Tone mapping (Orbcraft 0.29.0)
+### Tone mapping (Orbcraft 0.29.0, per object since 0.30.0)
 
-The renderer uses Orbcraft's shoulder curve (`useShoulderToneMapping`, Orbcraft `docs/render-0290.md` §2): a pixel
-whose largest linear channel is at most 0.76 leaves unchanged, brighter ones are compressed toward 1 with PBR Neutral's
+Sunlit globes and Saturn's rings use Orbcraft's shoulder curve (Orbcraft `docs/render-0290.md` §2): a pixel whose
+largest linear channel is at most 0.76 leaves unchanged, brighter ones are compressed toward 1 with PBR Neutral's
 shoulder (C¹ at the knee) instead of clipping. Three's own operators were rejected in 0.28: Khronos PBR Neutral's toe
 counted 19% of Titan's disc near-black and hid the marker colour in the Venus and Mercury polar gaps
-(`tests/observed-3d-render.mjs`); ACES darkens the dark end further. Only sunlit globes follow the curve: an evenly lit
-globe (`map` photometry: no Sun or no image) keeps its colours exactly (`observedLight` sets `toneMapped` with the
-photometry), and markers, trails, points, the ecliptic guides and the Sun's glow opt out (`toneMapped: false`), since
-their colours are symbols. Measured on an RTX 5070 Ti with the same frame drawn both ways (`.local/up0290/probe.mjs`,
-not committed): Titan at 5° phase and Mercury at 40° phase are identical pixel for pixel (Titan near-black 4.02% both
-ways); Earth at 30° and 90° phase changes on at most 0.014% of the disc; at 140° phase the forward-scattering limb that
-clipped on 0.063% of the disc no longer clips (0.089% of the disc changed, up to 63 levels). Before/after captures of
-both browser checks differ only in the eclipse frames (air now on) and on at most 0.03% of pixels by at most 6 levels.
+(`tests/observed-3d-render.mjs`); ACES darkens the dark end further. Since 0.30 the curve is set per object
+(Orbcraft `docs/render-0300.md` §4): the renderer has no tone mapping, `observedLight` calls
+`globe.setToneMapping(SHOULDER_TONE_MAPPING)` on a globe in solar photometry (surface and air shell) and `null` on an
+evenly lit one (`map` photometry: no Sun or no image), and the rings take `rings.setToneMapping(SHOULDER_TONE_MAPPING)`.
+Markers, trails, points, the ecliptic guides and the Sun's glow keep their colours exactly without opting out; 0.29 put
+the curve on the renderer and set `toneMapped: false` on each of them. Drawing the same frame both ways in one page
+(`.local/up0300/tone-ab.mjs`, not committed: Earth at 30° and 140° phase, Saturn with its rings at 40°, the inner
+system): SwiftShader is identical pixel for pixel; on an RTX 5070 Ti the rings are identical and at most 590 pixels
+(0.074%) differ by one level (one by four), all below the knee, from D3D compiling the two shader variants. Before/after
+captures of both browser checks are identical. In 0.29 the curve was measured as follows (`.local/up0290/probe.mjs`):
+Titan at 5° phase and Mercury at 40° phase are identical with and without it (Titan near-black 4.02% both ways); Earth
+at 30° and 90° phase changes on at most 0.014% of the disc; at 140° phase the forward-scattering limb that clipped on
+0.063% of the disc no longer clips (0.089% of the disc changed, up to 63 levels).
 
-Orbcraft 0.29's other light options were evaluated and not adopted. `EARTH_ATMOSPHERE_FULL` (multiple scattering and
-ozone) matters most for the twilight sky seen from the ground, which Solar does not draw; seen from space at 90° phase it
-changed 54% of the disc by up to 33 levels with a violet cast over the measured image, which no observation here
-validates yet, and its table costs about 120 ms on the main thread when Earth's globe is first lit (the eclipse centre
-still reads 0 with it). Impact fireball point lights, radiative cooling, log field display and tidal shapes have no
-Solar subject (no impacts, fields or fluid tidal figures; Solar's globes take measured PCK axes).
+### Options evaluated and not adopted
+
+`EARTH_ATMOSPHERE_FULL` (multiple scattering and ozone, Orbcraft 0.29) matters most for the twilight sky seen from the
+ground, which Solar does not draw; seen from space at 90° phase it changed 54% of the disc by up to 33 levels with a
+violet cast over the measured image, which no observation here validates yet. Since 0.30 its table can be built in a
+Worker (`setAtmosphere(air, {background: true})`): on an RTX 5070 Ti, with a fresh table drawn every frame, the
+longest frame interval is 184–187 ms when the table is built on the main thread and 17 ms (the idle frame) in the
+Worker, ready after 160–165 ms (`.local/up0300/probe.mjs`). Solar keeps single scattering, so it builds no such table.
+
+The 0.30 eclipse skylight (`eclipseTransport`: the umbra keeps the higher scattering orders from the lit air around
+it) only acts on multiple scattering. Switching multiple scattering on only while a caster is in the eclipse field
+was measured in the April 2024 frame of the browser check: the umbra brightens by at most 0.6 levels on average over
+multiple scattering without the skylight (blue 11.7 to 12.3, red and green unchanged within 0.4), while 98% of the lit
+disc changes by up to 30 levels against the single-scattering air, so Earth's whole disc would change colour whenever
+a shadow can fall on it; the draw takes 1.6 ms instead of 0.9 ms. The centre ratio is 0.004 with it (limit 0.18), so
+the check would pass. Not adopted until Solar adopts multiple scattering for every frame.
+Impact fireball point lights (now also on clouds, air and rings), radiative cooling, log field display, tidal shapes
+and two-ended tears have no Solar subject (no impacts, fields or fluid tidal figures; Solar's globes take measured PCK
+axes).
 
 Seen from space, the haze lowers the contrast of dark land and thin cloud (tropical islands and thin cirrus fade into
 blue), as single scattering predicts for the full air column. Before/after captures at 30°, 90° and 140° phase on an

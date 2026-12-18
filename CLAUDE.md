@@ -5,14 +5,14 @@ Solar Atlas has a React 19 + TypeScript 6 + Vite 8 Web frontend, a Go scientific
 ## Commands
 
 ```bash
-npm install
-npm run dev
-npm run lint
-npm run build
+bun install
+bun run dev
+bun run lint
+bun run build
 
-npm run data:lite
-npm run data:full
-npm run validate:data
+bun run data:lite
+bun run data:full
+bun run validate:data
 ```
 
 The Vite base path is `/solar/`. The asteroid commands download or consume MPCORB, validate it, and publish versioned artifacts under `public/data/asteroids/releases/` plus an atomic `dataset-version.json` pointer.
@@ -57,4 +57,4 @@ Useful pipeline environment variables are `MPCORB_SOURCE_FILE`, `MPCORB_SOURCE_U
 
 ## Verification
 
-Run `npm run lint` and build the Web profile affected by the change. For renderer and UI changes, inspect desktop and mobile layouts in a browser.
+Run `bun run lint` and build the Web profile affected by the change. For renderer and UI changes, inspect desktop and mobile layouts in a browser.

@@ -1,7 +1,7 @@
 // One command for every repository check, in the order a failure is cheapest to fix:
 // lint → strict type check → content pack freshness → pack audit → surface map science → hosted build →
 // performance report (prints sizes; no budget fails).
-// Usage: node scripts/check.mjs [--skip-build]   (npm run check)
+// Usage: bun scripts/check.mjs [--skip-build]   (bun run check)
 import { execFileSync } from 'node:child_process'
 
 const skipBuild = process.argv.includes('--skip-build')

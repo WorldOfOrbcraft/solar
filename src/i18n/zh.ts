@@ -328,7 +328,7 @@ export const zh: Record<TranslationKey, string> = {
   selectionPolicy: '筛选策略',
   objects: '个对象',
   unavailable: '本地尚未安装小行星数据集。',
-  buildHint: '运行 npm run data:lite，或下载已发布的不可变版本数据集。',
+  buildHint: '运行 bun run data:lite，或下载已发布的不可变版本数据集。',
   requestedDatasetUnavailable: '请求的不可变数据集版本当前不可用。',
   openCurrentDataset: '打开当前数据集',
   retry: '重试',

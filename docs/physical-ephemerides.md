@@ -134,7 +134,7 @@ The DE440 planetary solution and each satellite/asteroid solution have different
 
 ## Reproduce or expand a data pack
 
-`npm run data:ephemerides` regenerates the legacy baseline, not the expanded satellite profiles. Do not use it as a one-command full-pack refresh. The [satellite workflow](../scripts/reference/SATELLITE-SURVEY.md) surveys, verifies and splits source crops, then `node scripts/integrate-satellite-pack.mjs VERIFIED_PLAN.json` integrates explicit source selections and their planetary dependencies into both profiles. The plan must name retained local evidence paths and source-selection reasons. It is an explicit developer operation, never an app startup request.
+`bun run data:ephemerides` regenerates the legacy baseline, not the expanded satellite profiles. Do not use it as a one-command full-pack refresh. The [satellite workflow](../scripts/reference/SATELLITE-SURVEY.md) surveys, verifies and splits source crops, then `node scripts/integrate-satellite-pack.mjs VERIFIED_PLAN.json` integrates explicit source selections and their planetary dependencies into both profiles. The plan must name retained local evidence paths and source-selection reasons. It is an explicit developer operation, never an app startup request.
 
 `SOLAR_EPHEMERIS_FROM` and `SOLAR_EPHEMERIS_TO` control source-supported baseline crop bounds, interpreted as TDB dates; they do not extend the added satellite plan automatically. Source bounds and per-file limits remain authoritative. Wider dates do not authorize extrapolation. Normal builds copy only the selected manifest's files, never stale extra files in `public/data/ephemerides`.
 

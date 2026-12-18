@@ -9,7 +9,7 @@
 // 5. orbcraft's body presets (./geodesy/bodies, from pck00011) name the kernel Solar pins and give the same radii as
 //    Solar's own reading of it, so a display default could come from either. Solar's evidence chain
 //    (EphemerisRef, the SHA-256 of the pinned bytes) keeps reading the kernel itself.
-// Usage: node scripts/checks/surface-map.mjs   (a step of npm run check)
+// Usage: node scripts/checks/surface-map.mjs   (a step of bun run check)
 import { readFile } from 'node:fs/promises'
 import { sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { bodyPresets, PCK00011 } from '@dajiaohuang/orbcraft/geodesy/bodies'

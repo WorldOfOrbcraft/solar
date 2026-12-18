@@ -326,7 +326,7 @@ export const en = {
   selectionPolicy: 'Selection policy',
   objects: 'objects',
   unavailable: 'No local asteroid dataset is installed.',
-  buildHint: 'Run npm run data:lite or download a published immutable dataset.',
+  buildHint: 'Run bun run data:lite or download a published immutable dataset.',
   requestedDatasetUnavailable: 'The requested immutable dataset version is not available.',
   openCurrentDataset: 'Open current dataset',
   retry: 'Retry',

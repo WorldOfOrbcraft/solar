@@ -17,7 +17,7 @@ async function readJson(path, label) {
 
 const pointer = await readJson(
   resolve(root, 'dataset-version.json'),
-  'dataset-version pointer; run npm run data:lite or fetch a published release',
+  'dataset-version pointer; run bun run data:lite or fetch a published release',
 )
 if (typeof pointer.manifestPath !== 'string' || !pointer.manifestPath.endsWith('/manifest.json')) {
   throw new Error('Dataset pointer does not contain a valid manifestPath')

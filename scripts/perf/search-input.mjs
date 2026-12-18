@@ -3,7 +3,7 @@
 // API gives each keystroke's interaction duration (input delay + processing + presentation, as
 // INP counts it) and its processing time. Word mode (the default) and phrase mode
 // (localStorage solar-atlas-search = phrase) alternate round by round on the same build.
-// Usage: node scripts/perf/search-input.mjs [origin] [--rounds 6] [--out file.json]   (npm run perf:search-input)
+// Usage: node scripts/perf/search-input.mjs [origin] [--rounds 6] [--out file.json]   (bun run perf:search-input)
 import { chromium } from 'playwright-core'
 import { writeFileSync } from 'node:fs'
 import { startServer } from './serve.mjs'

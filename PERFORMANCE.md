@@ -6,12 +6,12 @@
 > retained records of what was measured at the time. None of them is re-run or
 > gated by an automated check today. What can still be checked is lint, the
 > TypeScript build, `go vet`/`go build` and the data/build validators;
-> `npm run check` runs the Web ones together with the `perf:check` report
-> (sizes printed, no budget fails since 2026-12-15), and `npm run check:interactions` runs focused browser checks on demand.
+> `bun run check` runs the Web ones together with the `perf:check` report
+> (sizes printed, no budget fails since 2026-12-15), and `bun run check:interactions` runs focused browser checks on demand.
 
 ## orbcraft 0.25.0 pass, 2026-12-15
 
-No budget fails any more: `perf:check` (the last step of `npm run check`) prints the same sizes and, with `--pages`
+No budget fails any more: `perf:check` (the last step of `bun run check`) prints the same sizes and, with `--pages`
 and `--playback`, the page metrics; `--out` writes them as JSON. The build command precompresses with
 `orbcraft-site precompress --dir dist/assets --extensions js,css --others error`, which writes the same `assets-br/`
 and `assets-identity/` as the deleted `scripts/precompress-assets.mjs` (97 files, byte for byte). The surface map pans
@@ -1996,12 +1996,12 @@ outputs: [docs/benchmarks/perf-20261208](docs/benchmarks/perf-20261208/);
 
 | Command | Measures |
 | --- | --- |
-| `npm run perf:bundle` | every `dist/` file raw/gzip/brotli; the first-screen set (entry HTML, its module preloads and CSS) |
-| `npm run perf:build` | each step of the hosted build, warm |
-| `npm run perf:data` | size and `JSON.parse` time of the shipped data files |
-| `npm run perf:pages` | LCP, CLS, TBT (long tasks after FCP), requests, transfer, data requests, JS heap and drag/wheel frame times, 3 runs (median) per route; desktop 1440×900 unthrottled, mobile 390×844 with 4× CPU and 9 Mbps / 150 ms |
-| `npm run perf:check` | sizes and page metrics printed (budgets below were removed on 2026-12-15); also the last step of `npm run check` |
-| `npm run check:interactions` | 25 focused browser checks of the new features (25/25 pass locally) |
+| `bun run perf:bundle` | every `dist/` file raw/gzip/brotli; the first-screen set (entry HTML, its module preloads and CSS) |
+| `bun run perf:build` | each step of the hosted build, warm |
+| `bun run perf:data` | size and `JSON.parse` time of the shipped data files |
+| `bun run perf:pages` | LCP, CLS, TBT (long tasks after FCP), requests, transfer, data requests, JS heap and drag/wheel frame times, 3 runs (median) per route; desktop 1440×900 unthrottled, mobile 390×844 with 4× CPU and 9 Mbps / 150 ms |
+| `bun run perf:check` | sizes and page metrics printed (budgets below were removed on 2026-12-15); also the last step of `bun run check` |
+| `bun run check:interactions` | 25 focused browser checks of the new features (25/25 pass locally) |
 
 **What changed** (nothing a visitor sees, except fewer layout jumps):
 
@@ -2410,9 +2410,9 @@ npm run benchmark:catalog
 
 When a current dataset was installed, the benchmark measured its compact index and reported actual sample sizes. Without one, it scanned a deterministic 1.55-million-row synthetic index. The `benchmark:catalog` script is no longer in `package.json`.
 
-Local timings, capacity reports, and benchmark measurements are diagnostic. Dataset validation (`npm run validate:data`) still covers data integrity; the automated accessibility, layout and cancellation checks were removed, so that behavior is no longer gated. Real-device profiling remains required before making hardware-specific smoothness claims.
+Local timings, capacity reports, and benchmark measurements are diagnostic. Dataset validation (`bun run validate:data`) still covers data integrity; the automated accessibility, layout and cancellation checks were removed, so that behavior is no longer gated. Real-device profiling remains required before making hardware-specific smoothness claims.
 
-`npm run build:deploy` packages the full data release. The builder excludes stale releases, copies only the audited active version, keeps binary numeric artifacts byte-identical, and deterministically gzip-compresses large search, lookup, metadata, legacy chunk, and sample JSON. The generated capacity report separates application shell, total dataset, cold-load, and typical Catalog-session bytes.
+`bun run build:deploy` packages the full data release. The builder excludes stale releases, copies only the audited active version, keeps binary numeric artifacts byte-identical, and deterministically gzip-compresses large search, lookup, metadata, legacy chunk, and sample JSON. The generated capacity report separates application shell, total dataset, cold-load, and typical Catalog-session bytes.
 
 ## Web state-tile evidence storage
 

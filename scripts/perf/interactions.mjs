@@ -1,6 +1,6 @@
 // Focused interaction checks for the timeline, comparison, data downloads, search, the surface map and
 // reference panels. Runs against the local dist (default) or a deployed origin.
-// Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (npm run check:interactions)
+// Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (bun run check:interactions)
 // Requires a local Chrome; set CHROME_PATH to override the default Windows location.
 import { chromium } from 'playwright-core'
 import { startServer } from './serve.mjs'

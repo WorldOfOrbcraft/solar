@@ -6,20 +6,20 @@ The preview is a build-time product profile of the same Web frontend, not a sepa
 
 GitHub Pages delivers static files and a fixed data snapshot. Positions and trajectories are computed in the browser. The preview build clears `VITE_SOLAR_API_BASE_URL`, including values inherited from `.env`; it cannot be turned into a backend-dependent client by deployment configuration. / GitHub Pages 交付静态文件和固定数据快照，位置与轨迹在浏览器内计算。预览构建会清除 `VITE_SOLAR_API_BASE_URL`（包括 `.env` 中的值），部署配置不会将它变成依赖后端的客户端。
 
-Install dependencies with `npm ci`. Install the exact immutable dataset archive referenced by `.github/asteroid-dataset.json`, verify its `assetSha256` before extraction into `public/data/asteroids`, and run `npm run validate:data`. Do not substitute a newly generated dataset with a different identity. / 先运行 `npm ci`。获取 `.github/asteroid-dataset.json` 指定的不可变数据归档，解压到 `public/data/asteroids` 前核对 `assetSha256`，然后运行 `npm run validate:data`。不要替换成身份不同的新生成数据。
+Install dependencies with `bun install --frozen-lockfile`. Install the exact immutable dataset archive referenced by `.github/asteroid-dataset.json`, verify its `assetSha256` before extraction into `public/data/asteroids`, and run `bun run validate:data`. Do not substitute a newly generated dataset with a different identity. / 先运行 `bun install --frozen-lockfile`。获取 `.github/asteroid-dataset.json` 指定的不可变数据归档，解压到 `public/data/asteroids` 前核对 `assetSha256`，然后运行 `bun run validate:data`。不要替换成身份不同的新生成数据。
 
 ```bash
-npm run build:preview
-npm run preview -- --host 127.0.0.1
+bun run build:preview
+bun run preview -- --host 127.0.0.1
 ```
 
 Open the displayed local `/solar/` URL. Do not run Web builds concurrently: all Web profiles currently write `dist`; native projects are independent. / 打开终端显示的本地 `/solar/` 地址。不要并行运行 Web 构建：当前 Web 配置共用 `dist`；原生项目独立构建。
 
 | Command / 命令 | Product / 产品 | Data boundary / 数据边界 |
 | --- | --- | --- |
-| `npm run build` | Full Web / 完整 Web | Default Pages-window SPKs; catalog omitted by default / 默认 Pages 时间窗口 SPK，默认不复制目录 |
-| `npm run build:deploy` | Full Web artifact / 完整 Web 产物 | Full catalog for full-product validation; not the Pages upload / 完整目录用于完整版验证，不作为 Pages 上传产物 |
-| `npm run build:preview` | Curated Web preview / 精选 Web 预览 | Allowed SPK dependency closure and mobile display sample only / 仅允许天体的 SPK 依赖闭包与手机展示样本 |
+| `bun run build` | Full Web / 完整 Web | Default Pages-window SPKs; catalog omitted by default / 默认 Pages 时间窗口 SPK，默认不复制目录 |
+| `bun run build:deploy` | Full Web artifact / 完整 Web 产物 | Full catalog for full-product validation; not the Pages upload / 完整目录用于完整版验证，不作为 Pages 上传产物 |
+| `bun run build:preview` | Curated Web preview / 精选 Web 预览 | Allowed SPK dependency closure and mobile display sample only / 仅允许天体的 SPK 依赖闭包与手机展示样本 |
 
 Product availability and scientific time coverage are different dimensions. A full product does not automatically mean full-window SPKs; a visible body does not imply a valid state at every epoch. / 产品可用性与科学时间覆盖是不同维度。完整产品不自动表示完整时间窗口 SPK；可见天体也不表示任意历元都有有效状态。
 

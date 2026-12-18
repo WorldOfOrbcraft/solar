@@ -30,7 +30,7 @@ if (env.SOLAR_ATLAS_APPROXIMATION_ARCHIVE_URL || env.SOLAR_ATLAS_APPROXIMATION_A
   await installApproximationArchive(archive, sha256, approximationRoot)
   env.SOLAR_ATLAS_APPROXIMATION_DIR = approximationRoot
 }
-if (!existsSync(`${approximationRoot}/manifest.json`)) throw new Error('Precompute the unified 2000–2051 archive locally with npm run precompute:vercel before packaging; raw wide sources are not shipped in a Git checkout.')
+if (!existsSync(`${approximationRoot}/manifest.json`)) throw new Error('Precompute the unified 2000–2051 archive locally with bun run precompute:vercel before packaging; raw wide sources are not shipped in a Git checkout.')
 const approximation = JSON.parse(readFileSync(`${approximationRoot}/manifest.json`, 'utf8'))
 if (approximation.sourceManifestPath !== 'src/data/ephemeris-manifest-vercel-wide.json'
   || approximation.forecastPolicy?.requestedStartEt !== -43200 || approximation.forecastPolicy?.requestedEndEt !== 1609416000) throw new Error('Vercel requires the unified wide-source archive with explicit forecast publication; older/partial archives are not eligible.')

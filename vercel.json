@@ -4,7 +4,8 @@
     "deploymentEnabled": false
   },
   "framework": "vite",
-  "buildCommand": "node scripts/build-hosted-app.mjs && npx --no orbcraft-site precompress --dir dist/assets --extensions js,css --others error",
+  "installCommand": "bun install --frozen-lockfile",
+  "buildCommand": "bun scripts/build-hosted-app.mjs && bunx --no-install orbcraft-site precompress --dir dist/assets --extensions js,css --others error",
   "outputDirectory": "dist",
   "headers": [
     {

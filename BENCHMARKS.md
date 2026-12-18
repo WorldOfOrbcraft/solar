@@ -17,9 +17,9 @@ machine and dataset rather than universal guarantees.
 ## Web front-end measurements (2026-12-08)
 
 Unlike the archived backend harness above, the front-end scripts in
-`scripts/perf/` run from the current checkout: `npm run perf:bundle`,
+`scripts/perf/` run from the current checkout: `bun run perf:bundle`,
 `perf:build`, `perf:data`, `perf:pages` and `perf:check` (budgets, also run by
-`npm run check`). The before/after record of the 2026-12-08 pass, its method
+`bun run check`). The before/after record of the 2026-12-08 pass, its method
 and its remaining regressions are in [PERFORMANCE.md](./PERFORMANCE.md#web-front-end-pass-2026-12-08);
 raw outputs are in [docs/benchmarks/perf-20261208](./docs/benchmarks/perf-20261208/).
 The later passes are recorded the same way:

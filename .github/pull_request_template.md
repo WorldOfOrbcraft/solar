@@ -4,8 +4,8 @@ Describe the user-visible or scientific outcome.
 
 ## Evidence
 
-- [ ] `npm run lint`
-- [ ] `npm run build`
+- [ ] `bun run lint`
+- [ ] `bun run build`
 - [ ] English and Chinese UI checked when copy changed
 - [ ] Primary source and model boundary included when science changed
 - [ ] URL replay, keyboard access, mobile layout, and reduced motion considered

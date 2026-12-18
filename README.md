@@ -37,7 +37,7 @@ resolver; heavy analyses and full native feature parity are still pending.
 | Explore immediately | [Open the Observation Deck](https://solar-five-woad.vercel.app/) and choose **Explore independently** |
 | Learn the controls | Open the same URL and choose **Start tutorial**; the four-tip guide can be reopened from the preset panel |
 | Try a reproducible lesson | [Explain Mars retrograde motion](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=en) or choose another link under [Reproducible scenes](#reproducible-scenes) |
-| Run the web app locally | Use `npm ci`, then `npm run dev`; no asteroid dataset is required for the curated core |
+| Run the web app locally | Use `bun install --frozen-lockfile`, then `bun run dev`; no asteroid dataset is required for the curated core |
 | Inspect native validation | Follow the platform commands in [MOBILE.md](./MOBILE.md); no native build result is claimed here |
 
 The root URL opens directly into the **Observation Deck**. There is no marketing page between the visitor and the visualization.
@@ -87,7 +87,7 @@ The [Solar System Timeline](https://solar-five-woad.vercel.app/?page=timeline) s
 
 Mission evidence links to public NASA/JPL SPK files for Voyager 1 and 2, Cassini, MESSENGER, Dawn, New Horizons and Juno. The pack pins each original file's SHA-256 and records a continuous TDB descriptor window for its spacecraft, center and J2000 axes. Each linked historical event keeps its own date and source. The timeline displays these references as evidence. Apollo 11 has an Earth-to-Moon `endpoints-only` leg. The Huygens landing links to ESA's reconstruction in a rotating Titan frame as evidence.
 
-The [digest manifest](./public/packs/solar.manifest.json) records the release counts and content digest. Regenerate with `npm run data:solar-world` and verify the published files with `npm run check:solar-world`.
+The [digest manifest](./public/packs/solar.manifest.json) records the release counts and content digest. Regenerate with `bun run data:solar-world` and verify the published files with `bun run check:solar-world`.
 
 The 2026-12-08 review batch added 108 sourced mission and discovery events, 317 body parameters with printed uncertainties, and 48 IAU surface features. Every value carries its source URL and quoted text; the procedure, per-package counts and remaining gaps are in [docs/content-review-20261208.md](./docs/content-review-20261208.md), and the data sources and licences in [docs/DATA_SOURCES.md](./docs/DATA_SOURCES.md).
 
@@ -228,33 +228,33 @@ The publisher refuses to overwrite an immutable version, verifies a reused Relea
 
 ## Local development
 
-Use Node.js 22.13 or newer in the 22.x series, or Node.js 24+, and npm 10+.
+Use Bun 1.4 to install dependencies and run scripts; Vite and the type checker still run on Node.js 22.13+ (22.x) or 24+.
 
 ```bash
-npm ci
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
 The application runs with curated bodies when no local asteroid release is installed. To generate Lite data from the current source snapshot:
 
 ```bash
-npm run data:lite
-npm run validate:data
+bun run data:lite
+bun run validate:data
 ```
 
-`MPCORB_LITE_MAX_NUMBER=30000` is a permanent-number cutoff, not a promise of exactly 30,000 output records. For a reproducible generation run, provide the exact pinned source archive with `MPCORB_SOURCE_FILE=/path/to/MPCORB.DAT.gz` and retain its SHA-256. `npm run data:full` parses all valid elliptic MPCORB records and requires several GB of available memory.
+`MPCORB_LITE_MAX_NUMBER=30000` is a permanent-number cutoff, not a promise of exactly 30,000 output records. For a reproducible generation run, provide the exact pinned source archive with `MPCORB_SOURCE_FILE=/path/to/MPCORB.DAT.gz` and retain its SHA-256. `bun run data:full` parses all valid elliptic MPCORB records and requires several GB of available memory.
 
 Local application builds omit generated catalog data by default. To reproduce the deployable Pages artifact containing only the audited active release:
 
 ```bash
-npm run build:deploy
+bun run build:deploy
 ```
 
 ### Curated preview build
 
 The public Vercel build uses segmented ephemerides in the browser. The backend-connected Web profile consumes exact current-state tiles when the deployer supplies `VITE_SOLAR_API_BASE_URL`. The Pages build profile produces a curated static preview. See [Vercel delivery and verification](./docs/vercel-delivery.md).
 
-`npm run build:preview` builds the **same Web frontend** with a curated product profile; it requires the audited dataset pinned in `.github/asteroid-dataset.json` to be installed locally. It retains the 3D Observation Deck, selected presets and lessons, source evidence and an 8,000-record display sample. Full-only entries remain visible with accessible explanations, and denied scene links retain their original intent. This is not full catalog/state coverage.
+`bun run build:preview` builds the **same Web frontend** with a curated product profile; it requires the audited dataset pinned in `.github/asteroid-dataset.json` to be installed locally. It retains the 3D Observation Deck, selected presets and lessons, source evidence and an 8,000-record display sample. Full-only entries remain visible with accessible explanations, and denied scene links retain their original intent. This is not full catalog/state coverage.
 
 The Pages workflow that built and tested the pinned curated preview before publication was removed; build and verify the preview locally. Full-Web deployments require an operator-managed backend URL; no public full-Web endpoint is claimed. Native source projects are independent first-slice prototypes using the state-tile protocol, not another Web product profile; Android has local real-SPK HTTPS emulator UI/cache evidence for its GLES point renderer (see MOBILE.md) and iOS has passed macOS CI protocol/build checks and real-SPK HTTPS simulator smoke tests (physical-device and full-feature validation remain pending; see MOBILE.md). See [preview delivery and verification](./docs/preview-delivery.md). Development now prioritizes maximum simultaneous scientifically valid computation/display across all frontends, the Go backend and storage, with measured performance and explicit precision boundaries.
 
@@ -311,29 +311,29 @@ The simulation clock is external to React and publishes throttled snapshots. Tra
 
 ## Build and deployment
 
-Run `npm run lint` for local linting and `npm run build` for the standard Web build. For the production segmented Web edition, follow the [Vercel build guide](./docs/vercel-delivery.md) to prepare the pinned scientific data and run `npm run build:vercel`. Production deployments are started manually.
+Run `bun run lint` for local linting and `bun run build` for the standard Web build. For the production segmented Web edition, follow the [Vercel build guide](./docs/vercel-delivery.md) to prepare the pinned scientific data and run `bun run build:vercel`. Production deployments are started manually.
 
 ### Scripts
 
 | Command | What it does |
 | --- | --- |
-| `npm run check` | Every repository check in one command: lint, strict type check, content-pack freshness, pack audit, hosted build and performance budgets. `npm run check:fast` skips the build and checks the existing `dist/`. |
-| `npm run check:interactions` | Focused browser checks of the timeline, comparison, data downloads, search and inspector panels against `dist/` (or a deployed origin given as an argument). Needs a local Chrome (`CHROME_PATH`). |
-| `npm run perf:check` | Fails when `dist/` exceeds a budget (first-screen requests and brotli bytes, entry chunk, total JS, largest chunk, CSS, content pack, content outline). |
-| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the before/after comparisons of each pass are in [PERFORMANCE.md](./PERFORMANCE.md). |
-| `npm run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
-| `npm run perf:compare` | Prints the before/after tables of the orbcraft 0.14.2 pass from `docs/benchmarks/perf-20261209-orbcraft0142/` (give another directory as an argument for an earlier pass). |
-| `npm run perf:screens -- --before <dist>` | Serves two builds and compares 17 fixed views by element screenshot (pixel by pixel) and markup; fails on any difference. |
-| `npm run perf:canvases -- --before <dist>` | Serves two builds, compares the deck (2D and 3D at a fixed epoch), element-space, Gaia and catalog canvases pixel by pixel, and checks on both builds that every canvas's bitmap follows its box after a window resize, a phone turned, the inspector opened and closed, the host hidden and shown and a route left and entered again. |
-| `npm run perf:playback -- --view 2d --profile mobile` | Script time, layouts forced by script and frame intervals per second while the deck plays (`--scenario catalog-stream`: while the catalog's expanded snapshot streams in). |
-| `npm run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
-| `npm run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode (`localStorage['solar-atlas-search'] = 'phrase'`) and in word mode, the default. |
-| `npm run perf:search-modes` | Where each search mode ranks the entry a reader is looking for in 76 representative English and Chinese queries, and the time a keystroke takes in each. |
-| `npm run perf:search-input` | Search input latency per keystroke on a phone profile (CPU slowed 4x), word and phrase mode alternated on one build (`dist/` or a deployed origin). |
-| `npm run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |
-| `npm run content:apply` | Rebuild `scripts/lib/solar-content.json` from the review batch (drafts, checker results and lead decisions). |
-| `npm run content:gazetteer` / `content:sbdb` | Lead machine re-reads of IAU Gazetteer pages and full-precision SBDB elements. |
-| `npm run content:spot-check` / `content:audit` | Re-fetch a ≥20% sample of every package; audit references, bilingual labels, quotes and duplicates. |
+| `bun run check` | Every repository check in one command: lint, strict type check, content-pack freshness, pack audit, hosted build and performance budgets. `bun run check:fast` skips the build and checks the existing `dist/`. |
+| `bun run check:interactions` | Focused browser checks of the timeline, comparison, data downloads, search and inspector panels against `dist/` (or a deployed origin given as an argument). Needs a local Chrome (`CHROME_PATH`). |
+| `bun run perf:check` | Fails when `dist/` exceeds a budget (first-screen requests and brotli bytes, entry chunk, total JS, largest chunk, CSS, content pack, content outline). |
+| `bun run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | Measure bundle sizes, data file sizes and parse times, build step times, and LCP/CLS/TBT/frame times/memory for desktop and throttled mobile. Results and the before/after comparisons of each pass are in [PERFORMANCE.md](./PERFORMANCE.md). |
+| `bun run perf:reproducible` | Builds twice and fails if any file in `dist/` differs. |
+| `bun run perf:compare` | Prints the before/after tables of the orbcraft 0.14.2 pass from `docs/benchmarks/perf-20261209-orbcraft0142/` (give another directory as an argument for an earlier pass). |
+| `bun run perf:screens -- --before <dist>` | Serves two builds and compares 17 fixed views by element screenshot (pixel by pixel) and markup; fails on any difference. |
+| `bun run perf:canvases -- --before <dist>` | Serves two builds, compares the deck (2D and 3D at a fixed epoch), element-space, Gaia and catalog canvases pixel by pixel, and checks on both builds that every canvas's bitmap follows its box after a window resize, a phone turned, the inspector opened and closed, the host hidden and shown and a route left and entered again. |
+| `bun run perf:playback -- --view 2d --profile mobile` | Script time, layouts forced by script and frame intervals per second while the deck plays (`--scenario catalog-stream`: while the catalog's expanded snapshot streams in). |
+| `bun run perf:profile -- --path '/?page=about'` | CPU self time per script and function for one page load (mobile profile by default). |
+| `bun run perf:search` | Compares the global search's results and order with the earlier substring filter on every English and Chinese query drawn from the entries, in phrase mode (`localStorage['solar-atlas-search'] = 'phrase'`) and in word mode, the default. |
+| `bun run perf:search-modes` | Where each search mode ranks the entry a reader is looking for in 76 representative English and Chinese queries, and the time a keystroke takes in each. |
+| `bun run perf:search-input` | Search input latency per keystroke on a phone profile (CPU slowed 4x), word and phrase mode alternated on one build (`dist/` or a deployed origin). |
+| `bun run data:solar-world` / `check:solar-world` | Export the content pack, CSV downloads and manifest / verify they are current. |
+| `bun run content:apply` | Rebuild `scripts/lib/solar-content.json` from the review batch (drafts, checker results and lead decisions). |
+| `bun run content:gazetteer` / `content:sbdb` | Lead machine re-reads of IAU Gazetteer pages and full-precision SBDB elements. |
+| `bun run content:spot-check` / `content:audit` | Re-fetch a ≥20% sample of every package; audit references, bilingual labels, quotes and duplicates. |
 
 The build is reproducible: the embedded build time is `SOURCE_DATE_EPOCH` when set, otherwise the commit time of `HEAD`. A Vercel upload has no Git metadata, so pass both values when deploying:
 
@@ -356,7 +356,7 @@ Focused scientific corrections, accessibility improvements, performance work, an
 
 Before a pull request:
 
-- start from `npm ci` and run the relevant checks above;
+- start from `bun install --frozen-lockfile` and run the relevant checks above;
 - accompany scientific changes with a primary source, model/validity statement, and deterministic regression fixture;
 - validate the current scene contract and its explicit unsupported-state errors;
 - keep English and Chinese copy in sync;

@@ -35,7 +35,7 @@ Solar Atlas 把空间工作台、轨道元素空间、事件分析、任务几�
 | 立即探索 | [打开综合观测台](https://solar-five-woad.vercel.app/)，选择“**直接探索**” |
 | 学习操作 | 打开同一网址，选择“**进入教程**”；四步教程之后可从预设面板再次打开 |
 | 体验可复现课程 | [解释火星逆行](https://solar-five-woad.vercel.app/?v=4&page=stories&story=retrograde-mars&step=2&view=3d&lang=zh)，或在[可复现场景](#可复现场景)中选择其他入口 |
-| 本地运行 Web 应用 | 依次运行 `npm ci` 与 `npm run dev`；内置核心不要求下载小行星数据集 |
+| 本地运行 Web 应用 | 依次运行 `bun install --frozen-lockfile` 与 `bun run dev`；内置核心不要求下载小行星数据集 |
 | 查看原生验证 | 查看 [MOBILE-CN.md](./MOBILE-CN.md) 的逐提交验证证据与平台复现命令 |
 
 根网址会直接进入**综合观测台**，访客无需先经过宣传首页。
@@ -215,31 +215,31 @@ catalog-sample-*.bin    catalog-sample-*.json    catalog-summary.json
 
 ## 本地开发
 
-使用 Node.js 22.x（22.13 或更新）或 Node.js 24+，以及 npm 10+。
+用 Bun 1.4 安装依赖和运行脚本；Vite 与类型检查仍在 Node.js 22.x（22.13 或更新）或 24+ 上运行。
 
 ```bash
-npm ci
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
 未安装本地小行星发布时，应用使用内置天体运行。要从当前源快照生成 Lite 数据：
 
 ```bash
-npm run data:lite
-npm run validate:data
+bun run data:lite
+bun run validate:data
 ```
 
-`MPCORB_LITE_MAX_NUMBER=30000` 是永久编号上限，不表示输出一定恰好有 30,000 条。要复现一次数据生成，应通过 `MPCORB_SOURCE_FILE=/path/to/MPCORB.DAT.gz` 提供准确固定的源归档，并保留其 SHA-256。`npm run data:full` 会解析 MPCORB 中全部有效椭圆记录，需要数 GB 可用内存。
+`MPCORB_LITE_MAX_NUMBER=30000` 是永久编号上限，不表示输出一定恰好有 30,000 条。要复现一次数据生成，应通过 `MPCORB_SOURCE_FILE=/path/to/MPCORB.DAT.gz` 提供准确固定的源归档，并保留其 SHA-256。`bun run data:full` 会解析 MPCORB 中全部有效椭圆记录，需要数 GB 可用内存。
 
 本地应用构建默认不复制生成的目录数据。要复现只包含已审计活动发布的 Pages 成品：
 
 ```bash
-npm run build:deploy
+bun run build:deploy
 ```
 
 ### 精选预览版构建
 
-`npm run build:preview` 使用**相同 Web 前端**构建精选产品配置；本地需先安装 `.github/asteroid-dataset.json` 固定的已审计数据集。它保留 3D 综合看板、精选预设与课程、来源证据和 8,000 条展示样本。完整版入口保持可见并提供无障碍说明，受限场景链接保留原始意图。这不代表全目录或全部天体状态覆盖。
+`bun run build:preview` 使用**相同 Web 前端**构建精选产品配置；本地需先安装 `.github/asteroid-dataset.json` 固定的已审计数据集。它保留 3D 综合看板、精选预设与课程、来源证据和 8,000 条展示样本。完整版入口保持可见并提供无障碍说明，受限场景链接保留原始意图。这不代表全目录或全部天体状态覆盖。
 
 原先验证完整 Web 并构建、测试、发布精选预览的 Pages 流程已移除；请在本地构建并验证预览。完整版 Web 部署需要运营方提供后端地址；目前没有官方公开的完整版 Web 端点。当前线上构建提交为 `2d2b99ca17b9a287024cb661a658c5922127e9fc`，报告 `productProfile=preview`、`ephemerisProfile=pages`、36 个 SPK 文件/90,800,128 字节 SPK，以及 93.2 MiB 总容量。原生源码项目是使用状态瓦片协议的独立第一竖切原型，不是另一套 Web 产品配置；Android 的 GLES 点渲染器已通过本地真实 SPK HTTPS 模拟器交互/缓存测试（见 MOBILE-CN.md），iOS 已通过 macOS CI 协议/构建及真实 SPK HTTPS 模拟器冒烟（真机与完整功能仍待验证，证据见 MOBILE-CN.md）。详见[预览交付与验证](./docs/preview-delivery.md)。开发优先级现为联合优化所有前端、Go 后端及存储，尽量同时精确计算并展示更多天体，以实测性能和明确精度边界验收。
 
@@ -297,26 +297,26 @@ scripts/               数据集与构建工具
 
 ## 构建与部署
 
-运行 `npm run lint` 检查代码，运行 `npm run build` 构建标准 Web 版。生产分段星历版请按 [Vercel 构建说明](./docs/vercel-delivery.md) 准备固定版本的科学数据，再运行 `npm run build:vercel`。生产部署由手动启动。
+运行 `bun run lint` 检查代码，运行 `bun run build` 构建标准 Web 版。生产分段星历版请按 [Vercel 构建说明](./docs/vercel-delivery.md) 准备固定版本的科学数据，再运行 `bun run build:vercel`。生产部署由手动启动。
 
 ### 脚本
 
 | 命令 | 作用 |
 | --- | --- |
-| `npm run check` | 一条命令跑完全部检查：lint、严格类型检查、内容包是否最新、内容包审计、托管构建与性能预算。`npm run check:fast` 跳过构建，检查现有 `dist/`。 |
-| `npm run check:interactions` | 在浏览器中聚焦检查时间线、对比、数据下载、搜索和天体详情面板（默认针对 `dist/`，也可传入已部署的地址）。需要本机 Chrome（`CHROME_PATH`）。 |
-| `npm run perf:check` | `dist/` 超出预算时失败（首屏请求数与 brotli 字节、入口 chunk、JS 总量、最大 chunk、CSS、内容包、内容大纲）。 |
-| `npm run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | 测量包体、数据文件大小与解析时间、构建各步耗时，以及桌面与节流移动端的 LCP/CLS/TBT、帧时间与内存。结果与 2026-12-08 前后对比见 [PERFORMANCE.md](./PERFORMANCE.md)。 |
-| `npm run perf:reproducible` | 构建两次，`dist/` 中任一文件不同即失败。 |
-| `npm run perf:compare` | 从 `docs/benchmarks/perf-20261208-orbcraft0140/` 输出 orbcraft 0.14.0 这一轮优化前后的对比表。 |
-| `npm run perf:screens -- --before <dist>` | 同时启动两个构建，对 17 个固定视图逐像素比较元素截图并比较标记；有任何差异即失败。 |
-| `npm run perf:canvases -- --before <dist>` | 同时启动两个构建，逐像素比较观测台（固定历元的 2D 与 3D）、轨道根数空间、Gaia 与星表画布，并在两个构建上核对窗口缩放、手机横竖屏切换、检查器开合、宿主隐藏后再显示、离开路由再回来之后每块画布的位图是否跟上它的尺寸。 |
-| `npm run perf:playback -- --view 2d --profile mobile` | 观测台播放时每秒的脚本时间、脚本强制的布局和帧间隔（`--scenario catalog-stream`：星表扩展快照流式载入时）。 |
-| `npm run perf:profile -- --path '/?page=about'` | 一次页面加载中各脚本、各函数的 CPU 自耗时（默认移动端配置）。 |
-| `npm run data:solar-world` / `check:solar-world` | 导出内容包、CSV 下载与清单 / 校验其为最新。 |
-| `npm run content:apply` | 由审定批次（草稿、核对结果与 lead 决定）重建 `scripts/lib/solar-content.json`。 |
-| `npm run content:gazetteer` / `content:sbdb` | lead 对 IAU 地名辞典页面与 SBDB 全精度根数的机器重读。 |
-| `npm run content:spot-check` / `content:audit` | 每个包重新抓取 ≥20% 样本；审计引用、双语标签、引文与重复项。 |
+| `bun run check` | 一条命令跑完全部检查：lint、严格类型检查、内容包是否最新、内容包审计、托管构建与性能预算。`bun run check:fast` 跳过构建，检查现有 `dist/`。 |
+| `bun run check:interactions` | 在浏览器中聚焦检查时间线、对比、数据下载、搜索和天体详情面板（默认针对 `dist/`，也可传入已部署的地址）。需要本机 Chrome（`CHROME_PATH`）。 |
+| `bun run perf:check` | `dist/` 超出预算时失败（首屏请求数与 brotli 字节、入口 chunk、JS 总量、最大 chunk、CSS、内容包、内容大纲）。 |
+| `bun run perf:bundle` / `perf:data` / `perf:build` / `perf:pages` | 测量包体、数据文件大小与解析时间、构建各步耗时，以及桌面与节流移动端的 LCP/CLS/TBT、帧时间与内存。结果与 2026-12-08 前后对比见 [PERFORMANCE.md](./PERFORMANCE.md)。 |
+| `bun run perf:reproducible` | 构建两次，`dist/` 中任一文件不同即失败。 |
+| `bun run perf:compare` | 从 `docs/benchmarks/perf-20261208-orbcraft0140/` 输出 orbcraft 0.14.0 这一轮优化前后的对比表。 |
+| `bun run perf:screens -- --before <dist>` | 同时启动两个构建，对 17 个固定视图逐像素比较元素截图并比较标记；有任何差异即失败。 |
+| `bun run perf:canvases -- --before <dist>` | 同时启动两个构建，逐像素比较观测台（固定历元的 2D 与 3D）、轨道根数空间、Gaia 与星表画布，并在两个构建上核对窗口缩放、手机横竖屏切换、检查器开合、宿主隐藏后再显示、离开路由再回来之后每块画布的位图是否跟上它的尺寸。 |
+| `bun run perf:playback -- --view 2d --profile mobile` | 观测台播放时每秒的脚本时间、脚本强制的布局和帧间隔（`--scenario catalog-stream`：星表扩展快照流式载入时）。 |
+| `bun run perf:profile -- --path '/?page=about'` | 一次页面加载中各脚本、各函数的 CPU 自耗时（默认移动端配置）。 |
+| `bun run data:solar-world` / `check:solar-world` | 导出内容包、CSV 下载与清单 / 校验其为最新。 |
+| `bun run content:apply` | 由审定批次（草稿、核对结果与 lead 决定）重建 `scripts/lib/solar-content.json`。 |
+| `bun run content:gazetteer` / `content:sbdb` | lead 对 IAU 地名辞典页面与 SBDB 全精度根数的机器重读。 |
+| `bun run content:spot-check` / `content:audit` | 每个包重新抓取 ≥20% 样本；审计引用、双语标签、引文与重复项。 |
 
 构建可复现：嵌入的构建时间在设置了 `SOURCE_DATE_EPOCH` 时取该值，否则取 `HEAD` 的提交时间。Vercel 上传不含 Git 信息，部署时请传入两者：
 
@@ -339,7 +339,7 @@ Android 与 iOS 工程拥有各自的原生生命周期和存储。状态瓦片�
 
 提交 PR 前：
 
-- 从 `npm ci` 开始，并运行上方相关检查；
+- 从 `bun install --frozen-lockfile` 开始，并运行上方相关检查；
 - 科学改动应附主要来源、模型/有效期说明与确定性回归 fixture；
 - 验证当前场景协议及其明确的不支持状态；
 - 同步维护中英文文案；

@@ -354,7 +354,7 @@ if (process.argv.includes('--check')) {
   const deliveryStale = await Promise.all([...deliveryFiles].map(async ([name, text]) => await readGenerated(new URL(name, output)).catch(() => '') !== text))
   const extraChunks = (await listChunks()).filter(name => !deliveryFiles.has(name))
   if (await readGenerated(packFile) !== json || await readGenerated(manifestFile) !== manifest || csvStale.some(Boolean) || deliveryStale.some(Boolean) || extraChunks.length) {
-    throw new Error('Solar world pack is stale. Run npm run data:solar-world.')
+    throw new Error('Solar world pack is stale. Run bun run data:solar-world.')
   }
 } else {
   await mkdir(chunkDirectory, { recursive: true })

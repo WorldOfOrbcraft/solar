@@ -4,18 +4,18 @@ Solar Atlas welcomes focused fixes, scientific corrections, accessibility improv
 
 ## Local setup
 
-Use Node.js 22.13 or newer in the 22.x series, or Node.js 24+, and npm 10+.
+Use Bun 1.4 to install dependencies and run scripts; Vite and the type checker still run on Node.js 22.13+ (22.x) or 24+.
 
 ```bash
-npm ci
-npm run dev
+bun install --frozen-lockfile
+bun run dev
 ```
 
-The application works with its curated major bodies when no local MPCORB release is present. Use `npm run data:lite` only when the change needs catalog data; generated releases are intentionally ignored by Git.
+The application works with its curated major bodies when no local MPCORB release is present. Use `bun run data:lite` only when the change needs catalog data; generated releases are intentionally ignored by Git.
 
 ## Local verification
 
-Run `npm run lint` and build the Web profile affected by the change. Use the [Vercel build guide](./docs/vercel-delivery.md) for the production profile.
+Run `bun run lint` and build the Web profile affected by the change. Use the [Vercel build guide](./docs/vercel-delivery.md) for the production profile.
 
 For scientific changes, cite a primary source, state the model and validity range, and distinguish numerical precision from physical uncertainty. Preserve English and Chinese coverage, keyboard access, mobile behavior, and reduced-motion preferences in UI changes.
 

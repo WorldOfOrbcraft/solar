@@ -344,7 +344,10 @@ const manifest = JSON.stringify({
   inertialFrames: inertiaById.size, ephemerides: ephemerides.length, eventsWithEphemerides: coveredEvents.size,
 }, null, 2) + '\n'
 const chunkDirectory = new URL('solar/', output)
-const listChunks = async () => (await readdir(chunkDirectory).catch(() => [])).map(name => `solar/${name}`)
+// Only direct files belong to the chunk writer. The independently verified surfaces/
+// tree has its own manifest and must survive a content refresh.
+const listChunks = async () => (await readdir(chunkDirectory, { withFileTypes: true }).catch(() => []))
+  .filter(entry => entry.isFile()).map(entry => `solar/${entry.name}`)
 if (process.argv.includes('--check')) {
   const readGenerated = async (path) => (await readFile(path, 'utf8')).replaceAll('\r\n', '\n')
   const csvStale = await Promise.all(Object.entries(csvFiles).map(async ([name, text]) => await readGenerated(new URL(name, output)).catch(() => '') !== text))

@@ -2,6 +2,7 @@
 import { lazy, Suspense } from 'react'
 import { factUnitLabel, formatFactValue } from '../../content/bodyFacts'
 import { useSolarBodies } from '../../content/solarPack'
+import { naifFromBodyId } from '../../lib/observedSurface'
 import { useI18n } from '../../i18n/context'
 import { uiActions, uiStore } from '../../state/ui-store'
 import type { SunFromBody } from './SurfaceMap'
@@ -32,7 +33,10 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
   const latitudeKind = attributes?.gazetteerLatitude
   const ellipsoid = axisA && axisB && axisC && (latitudeKind === 'planetocentric' || latitudeKind === 'planetographic')
     ? { a: axisA.value, b: axisB.value, c: axisC.value, latitude: latitudeKind, source: axisA.source } as const : null
-  if (!facts.length && !features.length) return null
+  // A cloud map may have no IAU landmarks. The manifest, not the gazetteer, determines coverage.
+  const available = typeof __SOLAR_SURFACE_IDS__ === 'undefined' ? [] as readonly (number | string)[] : __SOLAR_SURFACE_IDS__
+  const hasMap = features.length > 0 || available.includes(bodyId) || available.includes(naifFromBodyId(bodyId) ?? bodyId)
+  if (!facts.length && !hasMap) return null
   return <section className="reference-facts" aria-label={zh ? '带出处的参考数据' : 'Cited reference data'}>
     {facts.length > 0 && <>
       <h4>{zh ? '参考参数（带出处）' : 'Reference parameters (cited)'}</h4>
@@ -47,21 +51,21 @@ export function ReferenceFacts({ bodyId, bodyName, sunFromBody = null }: { bodyI
       <p className="fine-print">{zh ? '数值按出处原样记录；“±”为出处给出的不确定度，未给出时省略。不同出处的历元与参考面可能不同。' : 'Values are recorded as printed by the source; “±” is the source’s stated uncertainty and is omitted when none is printed. Epochs and reference planes differ between sources.'}</p>
       <button className="quiet-button" onClick={() => { uiActions.setCompareBodies([bodyId, ...(bodyId === 'earth' ? [] : ['earth'])]); uiActions.navigate('compare') }}>{zh ? '与其他天体对比' : 'Compare with other bodies'}</button>
     </>}
-    {features.length > 0 && <>
-      <h4>{zh ? 'IAU 地表地名' : 'IAU surface features'}</h4>
+    {hasMap && <>
+      <h4>{features.length ? (zh ? 'IAU 地表地名' : 'IAU surface features') : (zh ? '全球观测图' : 'Global observations')}</h4>
       <button className="quiet-button surface-map-toggle" aria-expanded={surfaceMap !== null} onClick={() => uiActions.setSurfaceMap(surfaceMap ? null : 'equirectangular')}>
-        {surfaceMap ? (zh ? '收起地图' : 'Hide the map') : (zh ? '在地图上查看与测距' : 'Show on a map and measure')}
+        {surfaceMap ? (zh ? '收起地图' : 'Hide the map') : features.length > 1 ? (zh ? '在地图上查看与测距' : 'Show on a map and measure') : (zh ? '查看地图' : 'Show map')}
       </button>
       {surfaceMap && <Suspense fallback={<p className="muted-copy" role="status">{zh ? '正在读取地图…' : 'Loading the map…'}</p>}>
         <SurfaceMap bodyId={bodyId} bodyName={bodyName ?? index.entities.get(bodyId)?.name[language] ?? bodyId} features={features} view={surfaceMap} onView={uiActions.setSurfaceMap} camera={surfaceCamera} onCamera={uiActions.setSurfaceCamera} sunFromBody={sunFromBody} zh={zh}
           radius={meanRadius ? { km: meanRadius.value, source: meanRadius.source } : null} ellipsoid={ellipsoid} />
       </Suspense>}
-      <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>
+      {features.length > 0 && <ul className="reference-features">{features.map(feature => <li key={feature.entity.id}>
         {/* The IAU name is authoritative; Chinese names are editorial translations. */}
         <strong lang="en">{feature.entity.name.en}</strong>{zh && feature.entity.name.zh && <span>{feature.entity.name.zh}（译名）</span>}
         <span>{feature.lat.toFixed(2)}°, {feature.lon.toFixed(2)}°E{feature.diameterKm ? ` · Ø ${feature.diameterKm} ${zh ? '千米' : 'km'}` : ''}{feature.approvalYear ? ` · IAU ${feature.approvalYear}` : ''}</span>
         {feature.source?.url && <a href={feature.source.url} target="_blank" rel="noreferrer">{zh ? '地名辞典' : 'Gazetteer'} ↗</a>}
-      </li>)}</ul>
+      </li>)}</ul>}
     </>}
   </section>
 }

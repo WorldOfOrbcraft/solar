@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 import type { CurrentPositions } from './currentPositions'
 import type { AsteroidRecord, Vector3 } from '../types'
 
@@ -11,9 +12,7 @@ export function updateCatalogPointGeometry(previous: THREE.BufferGeometry, sourc
   if (drawLimit !== undefined && (!Number.isSafeInteger(drawLimit) || drawLimit < 0)) throw new RangeError('Invalid catalog point draw limit')
   const count = Math.min(available, drawLimit ?? available)
   return updatePointGeometry(previous, count, appearance ?? records, (positions, index) => {
-    positions[index * 3] = source[index * 3] - origin.x
-    positions[index * 3 + 1] = source[index * 3 + 2] - origin.z
-    positions[index * 3 + 2] = source[index * 3 + 1] - origin.y
+    writeSceneFromEcliptic(positions, index * 3, source[index * 3] - origin.x, source[index * 3 + 1] - origin.y, source[index * 3 + 2] - origin.z)
   }, (colors, index) => {
     const record = records[index]
     const offset = index * 3
@@ -30,9 +29,7 @@ export function updateCurrentPointGeometry(previous: THREE.BufferGeometry, sourc
   return updatePointGeometry(previous, ordinals.length, colorKey,
     (values, index) => {
       const ordinal = ordinals[index]
-      values[index * 3] = source.coordinateAt(ordinal, 0)
-      values[index * 3 + 1] = source.coordinateAt(ordinal, 2)
-      values[index * 3 + 2] = source.coordinateAt(ordinal, 1)
+      writeSceneFromEcliptic(values, index * 3, source.coordinateAt(ordinal, 0), source.coordinateAt(ordinal, 1), source.coordinateAt(ordinal, 2))
     }, (values, index) => {
       color.set(source.bodyAt(ordinals[index]).color)
       values[index * 3] = Math.round(color.r * 255)

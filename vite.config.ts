@@ -112,6 +112,12 @@ export default defineConfig(({ command }) => {
       // full client's backend URL. Never carry that endpoint into this build.
       ...(delivery.product === 'preview' || segmented ? { 'import.meta.env.VITE_SOLAR_API_BASE_URL': JSON.stringify('') } : {}),
       __SOLAR_WEB_EXECUTION__: JSON.stringify(segmented ? 'segmented' : 'backend'),
+      // Only the small availability index belongs in the inspector. Imagery and the full
+      // manifest are fetched lazily by the reader shared with the 3D scene.
+      __SOLAR_SURFACE_IDS__: JSON.stringify(existsSync('public/packs/solar/surfaces/manifest.json')
+        ? (JSON.parse(readFileSync('public/packs/solar/surfaces/manifest.json', 'utf8')) as { bodies: { id: string; naif: number }[] })
+          .bodies.flatMap(body => [body.id, body.naif])
+        : []),
       __SOLAR_BUILD_INFO__: JSON.stringify(buildInfo),
       __SOLAR_PRODUCT_PROFILE__: JSON.stringify(productProfile(process.env.SOLAR_ATLAS_PRODUCT_PROFILE)),
       __SOLAR_EPHEMERIS_PROFILE__: JSON.stringify(ephemerisProfile(process.env.SOLAR_ATLAS_EPHEMERIS_PROFILE)),

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { createPlanetRings } from '@dajiaohuang/orbcraft/three/planet'
+import { saturnRingProfile } from '@dajiaohuang/orbcraft/solar/surface'
 import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
 import { memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
 import { frameLoop } from '@dajiaohuang/orbcraft/data/concurrency'
@@ -20,7 +22,18 @@ import { SEGMENTED_WEB } from '../lib/webExecution'
 import { updateBodyMarkerInstances } from '../lib/bodyMarkerInstances3d'
 import { updateTrailBatch } from '../lib/trailBatches3d'
 import { createGasRenderer, type GasPlanet, type GasRenderer } from '@dajiaohuang/orbcraft/procedural'
-import { createPlanetSurface, type PlanetSurfaceMode } from '../lib/planetSurface3d'
+import { createPlanetSurface, observedElevationDisplayWidth, observedSurfaceTarget, surfaceQualityBudget, wantsObservedGlobe, type PlanetSurfaceMode } from '../lib/planetSurface3d'
+import { createObservedShadow, type ShadowLightTime } from '../lib/observedShadow'
+import { shadowLightTimeOffsets } from '../lib/surfaceShadowSource'
+import { useBodyRegistry } from '../app/bodyRegistry'
+import { createGlobeLighting, type GlobeLighting } from '../lib/observedLight'
+import { sceneFromEcliptic, writeSceneFromEcliptic } from '../lib/sceneFrame3d'
+import { canCarryObservedSurface, loadObservedCatalog, observedCatalogFailure, observedGlobeRadius } from '../lib/observedBodies'
+import { apparentDiameterPixels, observedBudget } from '../lib/observedSurface'
+import { createObservedSurfaceManager, type ObservedState, type ObservedSurfaceManager } from '../lib/observedSurfaceLoader'
+import { observedPackLoader, observedPackUrl } from '../lib/observedSurfaceReader'
+import { selectionStore } from '../state/selection-store'
+import { ObservedSurfaceNotice } from './ObservedSurfaceNotice'
 import { createProgramGate } from '../lib/programGate3d'
 
 type Props = {
@@ -54,6 +67,8 @@ type Props = {
   continuous?: boolean
   pixelRatioLimit?: number
   planetSurface?: PlanetSurfaceMode
+  /** Bodies whose measured global image and elevation are read as they are zoomed into; the reference and the focused body by default. */
+  observedBodyIds?: readonly string[]
   renderQuality?: RenderQuality
   onFrameDuration?: (durationMs: number) => void
   zoomLevel?: number
@@ -70,9 +85,19 @@ type SceneResources = {
   bodyGeometry: THREE.SphereGeometry
   bodyMeshes: Map<string, THREE.Mesh>
   bodySurfaces: Map<string, NonNullable<ReturnType<typeof createPlanetSurface>>>
+  /** Measured-surface reader; recreated with the render quality that bounds it. Bound bodies by id. */
+  observed: ObservedSurfaceManager | null
+  observedQuality: RenderQuality | null
+  observedBound: Map<string, CelestialBody>
+  observedChanged: () => void
   gasRenderer: GasRenderer | null
   visibleGas: GasPlanet[]
   sunPosition: THREE.Vector3 | null
+  /** Sunlight, IAU turn and mesh resolution of the Orbcraft globes, updated each draw. */
+  globeLight: GlobeLighting
+  shadow: ReturnType<typeof createObservedShadow>
+  /** Light-time offsets of the Sun and the shadow candidates (the 2D map's states); replaced when ephemerides change. */
+  shadowLightTime: ShadowLightTime | undefined
   surfaceEpoch: number
   bodyInstances: THREE.InstancedMesh | null
   trajectoryLines: Map<string, THREE.LineSegments>
@@ -81,7 +106,10 @@ type SceneResources = {
   auxiliaryGroup: THREE.Group
   lagrangeGeometry: THREE.SphereGeometry
   lagrangeMeshes: Map<string, THREE.Mesh>
+  rings: ReturnType<typeof createPlanetRings>
+  ringScene: THREE.Scene
   saturnRing: THREE.Mesh
+  ringSun: THREE.Vector3
   eclipticGroup: THREE.Group
   glow: THREE.Sprite
   glowTexture: THREE.Texture
@@ -111,11 +139,114 @@ function radiusFor(body: CelestialBody) {
   return base * Math.max(0.65, Math.min(2.6, 1 + (15 - body.absoluteMagnitude) * 0.1))
 }
 
+// ECLIPJ2000 → scene through the one shared rotation (lib/sceneFrame3d); the buffer writers use the same function.
 function toThree(position: { x: number; y: number; z: number }) {
-  return new THREE.Vector3(position.x, position.z, position.y)
+  return new THREE.Vector3(...sceneFromEcliptic([position.x, position.y, position.z]))
+}
+const sceneScratch = new Float64Array(3)
+function setScene(target: THREE.Vector3, x: number, y: number, z: number) {
+  return target.fromArray(writeSceneFromEcliptic(sceneScratch, 0, x, y, z))
+}
+
+// The annulus is defined in the body's XY plane, with its normal toward IAU north.
+// Do not guess an inclination before the signed orientation model is available.
+function updateSaturnRing(resources: SceneResources) {
+  const ring = resources.saturnRing, saturn = resources.bodyMeshes.get('saturn')
+  const turn = ring.userData.wanted && saturn?.visible
+    ? resources.globeLight.bodyFixedTurn('saturn', saturn.userData.naifId as number | undefined ?? 699, resources.surfaceEpoch) : null
+  ring.visible = !!turn
+  const globe = turn ? observedSurfaceTarget(resources.bodySurfaces.get('saturn')) : undefined
+  resources.rings.castOn(globe)
+  if (!turn || !saturn) return
+  ring.position.copy(saturn.position)
+  ring.scale.copy(saturn.scale)
+  ring.quaternion.set(...turn)
+  resources.rings.setSun(resources.sunPosition ? resources.ringSun.subVectors(resources.sunPosition, ring.position) : null)
+}
+
+const MAX_OBSERVED_BODIES = 3
+
+function disposeObserved(resources: SceneResources) {
+  resources.observed?.dispose()
+  resources.observed = null
+  resources.observedQuality = null
+  resources.observedBound.clear()
+  resources.observedChanged()
+}
+
+function observedDevice(resources: SceneResources) {
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory
+  return { maxTextureSize: resources.renderer.capabilities.maxTextureSize, deviceMemoryGiB: typeof memory === 'number' ? memory : undefined }
+}
+
+// One manager for the whole watch. A quality change moves its limits (and its reader, for another cache budget) in place:
+// the levels shown are handed to the surfaces the new tier builds, so nothing is read again or falls back to 512.
+function ensureObserved(resources: SceneResources, quality: RenderQuality) {
+  if (resources.observed) {
+    if (resources.observedQuality !== quality) {
+      resources.observed.setBudget(observedBudget(quality, observedDevice(resources)), { elevationDisplayWidth: observedElevationDisplayWidth(quality) })
+      resources.observedQuality = quality
+    }
+    return resources.observed
+  }
+  const manager = createObservedSurfaceManager({
+    quality,
+    device: observedDevice(resources),
+    loadPack: observedPackLoader(observedPackUrl(import.meta.env.BASE_URL)),
+    pixelRatio: () => resources.renderer.getPixelRatio(),
+    elevationDisplayWidth: observedElevationDisplayWidth(quality),
+    onApplied: () => resources.invalidate(),
+  })
+  manager.subscribe(() => resources.observedChanged())
+  resources.observed = manager
+  resources.observedQuality = quality
+  return manager
+}
+
+const observedCenter = new THREE.Vector3()
+// The on-screen diameter of each watched body drives which level is read; a body off screen asks for nothing.
+function updateObservedViews(resources: SceneResources) {
+  const manager = resources.observed
+  if (!manager || resources.observedBound.size === 0) return
+  const height = resources.renderer.domElement.clientHeight
+  const { camera } = resources
+  camera.updateMatrixWorld()
+  for (const id of resources.observedBound.keys()) {
+    const mesh = resources.bodyMeshes.get(id)
+    let pixels = 0
+    if (mesh?.visible && height > 0) {
+      observedCenter.copy(mesh.position).project(camera)
+      if (observedCenter.z < 1 && Math.abs(observedCenter.x) < 1.5 && Math.abs(observedCenter.y) < 1.5) {
+        pixels = apparentDiameterPixels(mesh.scale.x, camera.position.distanceTo(mesh.position), camera.fov, height)
+      }
+    }
+    manager.setView(id, pixels)
+  }
+}
+
+// Every Orbcraft globe of a visible body: the real Sun direction (scene positions → ECLIPJ2000 → IAU body-fixed at the
+// displayed epoch) and segments for its size on screen. Cached per globe; a still scene recomputes nothing.
+function updateGlobeLight(resources: SceneResources) {
+  const height = resources.renderer.domElement.height
+  for (const [id, surface] of resources.bodySurfaces) {
+    const marker = resources.bodyMeshes.get(id)
+    if (!marker?.visible) continue
+    // An illustrative gas giant takes no light from here, but its bands follow its real IAU pole.
+    if (surface.kind === 'gas') resources.globeLight.orient(surface.object, id, marker.userData.naifId as number | undefined, resources.surfaceEpoch)
+    if (surface.kind !== 'surface') continue
+    const lighting = resources.globeLight.update({
+      id, naifId: marker.userData.naifId as number | undefined, globe: surface.object, marker,
+      quality: surface.quality, base: surfaceQualityBudget(surface.quality),
+    }, resources.sunPosition, resources.surfaceEpoch, resources.camera, height)
+    if (lighting.photometry === 'solar' || surface.object.userData.observedEclipse) {
+      resources.shadow(surface.object, marker, lighting.photometry === 'solar' ? resources.sunPosition : null, resources.bodyMeshes,
+        resources.surfaceEpoch, resources.shadowLightTime)
+    }
+  }
 }
 
 function removeSurface(resources: SceneResources, id: string) {
+  if (resources.observedBound.delete(id)) resources.observed?.unbind(id, { clear: false })
   const surface = resources.bodySurfaces.get(id)
   if (!surface) return
   if (surface.kind === 'gas') resources.gasRenderer?.release(surface.object)
@@ -130,7 +261,6 @@ function applySceneFraming(resources: SceneResources) {
   resources.bodyScale = framing.bodyScale
   for (const mesh of resources.bodyMeshes.values()) mesh.scale.setScalar(mesh.userData.markerRadius * framing.bodyScale)
   for (const mesh of resources.lagrangeMeshes.values()) mesh.scale.setScalar(framing.bodyScale)
-  resources.saturnRing.scale.setScalar(framing.bodyScale)
   resources.glow.scale.setScalar(0.9 * framing.bodyScale)
   resources.grid.scale.setScalar(framing.auxiliaryScale)
   resources.eclipticGroup.scale.setScalar(framing.auxiliaryScale)
@@ -205,6 +335,7 @@ export function TrajectoryCanvas3D({
   continuous = false,
   pixelRatioLimit = 1.75,
   planetSurface = 'marker',
+  observedBodyIds,
   renderQuality = 'auto',
   onFrameDuration,
   zoomLevel = 1,
@@ -259,6 +390,40 @@ export function TrajectoryCanvas3D({
   const onUnavailableRef = useRef(onUnavailable)
   const fallbackLabelRef = useRef(fallbackLabel)
   const [unavailable, setUnavailable] = useState<string | null>(null)
+  // Bodies that read their measured surface: the reference and the focused body unless the owner names them.
+  const focusedBodyId = selectionStore.useStore(state => state.focusedId)
+  const observedKey = (observedBodyIds ?? [focusedBodyId, referenceBody.id]).filter((id, index, ids): id is string => !!id && ids.indexOf(id) === index)
+    .slice(0, MAX_OBSERVED_BODIES).join('|')
+  const observedIdsRef = useRef<readonly string[]>([])
+  // Eclipse light time from the same resolver and candidates as the 2D surface map (src/lib/surfaceShadowSource.ts).
+  const { bodiesById, ephemerisRevision } = useBodyRegistry()
+  const shadowLightTime = useMemo<ShadowLightTime>(() => {
+    void ephemerisRevision
+    return (receiverId, epoch) => shadowLightTimeOffsets(receiverId, epoch, bodiesById)
+  }, [bodiesById, ephemerisRevision])
+  const shadowLightTimeRef = useRef(shadowLightTime)
+  useEffect(() => {
+    shadowLightTimeRef.current = shadowLightTime
+    const resources = resourcesRef.current
+    if (resources && resources.shadowLightTime !== shadowLightTime) { resources.shadowLightTime = shadowLightTime; resources.invalidate() }
+  }, [shadowLightTime])
+  useEffect(() => { observedIdsRef.current = observedKey ? observedKey.split('|') : [] }, [observedKey])
+  const [observed, setObserved] = useState<{ state: ObservedState; body: CelestialBody } | null>(null)
+  // Bumped when the shared catalog has loaded, so that a watched body Solar has no radius for gets its globe.
+  const [catalogRevision, setCatalogRevision] = useState(0)
+  // The notice describes the first watched body (focus first) that has something to say.
+  const publishObserved = useCallback(() => {
+    const resources = resourcesRef.current
+    let next: { state: ObservedState; body: CelestialBody } | null = null
+    if (resources?.observed) {
+      for (const id of observedIdsRef.current) {
+        const body = resources.observedBound.get(id)
+        const state = resources.observed.state(id)
+        if (body && state && state.status !== 'pending' && state.status !== 'unavailable') { next = { state, body }; break }
+      }
+    }
+    setObserved(previous => previous?.state === next?.state && previous?.body === next?.body ? previous : next)
+  }, [])
   useEffect(() => { onUnavailableRef.current = onUnavailable; fallbackLabelRef.current = fallbackLabel }, [fallbackLabel, onUnavailable])
   useEffect(() => { positionsRef.current = currentPositions }, [currentPositions])
 
@@ -278,12 +443,12 @@ export function TrajectoryCanvas3D({
         const ordinal = ordinals ? ordinals.get(id) ?? -1 : mesh.userData.positionOrdinal as number
         mesh.userData.positionOrdinal = ordinal
         mesh.visible = ordinal >= 0 || id === referenceBody.id && (next.length > 0 || id === 'sun')
-        if (ordinal >= 0) mesh.position.set(next.coordinateAt(ordinal, 0), next.coordinateAt(ordinal, 2), next.coordinateAt(ordinal, 1))
+        if (ordinal >= 0) setScene(mesh.position, next.coordinateAt(ordinal, 0), next.coordinateAt(ordinal, 1), next.coordinateAt(ordinal, 2))
       }
       resources.surfaceEpoch = epoch
       if (liveSunPosition) {
         const sun = liveSunPosition(epoch)
-        resources.sunPosition = sun ? (resources.sunPosition ?? new THREE.Vector3()).set(sun.x, sun.z, sun.y) : null
+        resources.sunPosition = sun ? setScene(resources.sunPosition ?? new THREE.Vector3(), sun.x, sun.y, sun.z) : null
       }
       let colorKey: unknown = resources.currentPoints.geometry.userData.colorKey
       if (ordinals) {
@@ -299,9 +464,7 @@ export function TrajectoryCanvas3D({
         resources.pointBodyOrdinals = resources.pointOrdinalStorage.subarray(0, count)
         colorKey = pointIds.join('\0')
       }
-      const saturn = resources.bodyMeshes.get('saturn')
-      resources.saturnRing.visible = Boolean(saturn?.visible && showSaturnRings)
-      if (saturn && resources.saturnRing.visible) resources.saturnRing.position.copy(saturn.position)
+      resources.saturnRing.userData.wanted = showSaturnRings
       resources.currentPoints.geometry = updateCurrentPointGeometry(resources.currentPoints.geometry, next, resources.pointBodyOrdinals,
         colorKey, epoch)
       resources.currentPoints.visible = resources.pointBodyOrdinals.length > 0
@@ -328,6 +491,8 @@ export function TrajectoryCanvas3D({
     renderer.setPixelRatio(1)
     renderer.setSize(container.clientWidth, container.clientHeight)
     renderer.outputColorSpace = THREE.SRGBColorSpace
+    // No tone mapping (docs/observed-light.md): three.js's operators darken the dark end of every measured globe (Neutral's
+    // toe, ACES's gain), which the radiometric browser checks catch; Earth's air and glint look the same without it.
     container.appendChild(renderer.domElement)
     const stopObservingContext = observeContextLoss(renderer.domElement, { lost: () => {
       setUnavailable(fallbackLabelRef.current)
@@ -343,36 +508,43 @@ export function TrajectoryCanvas3D({
     controls.maxDistance = 220
 
     const grid = new THREE.PolarGridHelper(8, 24, 12, 96, 0x33465a, 0x172431)
+    // Guides are annotations behind the bodies. A transparent plane in the
+    // primary pass paints over half of a globe even without depth writes.
+    const guides = new THREE.Scene()
+    guides.name = 'reference-guides'
+    guides.background = scene.background
+    scene.background = null
+    ;(grid.material as THREE.Material).depthWrite = false
     ;(grid.material as THREE.Material).transparent = true
     ;(grid.material as THREE.Material).opacity = 0.42
-    scene.add(grid)
+    guides.add(grid)
 
     const eclipticGroup = new THREE.Group()
     const plane = new THREE.Mesh(
       new THREE.CircleGeometry(8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x36506c, side: THREE.DoubleSide, transparent: true, opacity: 0.075 }),
+      new THREE.MeshBasicMaterial({ color: 0x36506c, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.075 }),
     )
     plane.rotation.x = -Math.PI / 2
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(8, 0.008, 6, 128),
-      new THREE.MeshBasicMaterial({ color: 0x5e87a5, transparent: true, opacity: 0.38 }),
+      new THREE.MeshBasicMaterial({ color: 0x5e87a5, transparent: true, depthWrite: false, opacity: 0.38 }),
     )
     ring.rotation.x = Math.PI / 2
     eclipticGroup.add(plane, ring)
-    scene.add(eclipticGroup)
+    guides.add(eclipticGroup)
 
     const auxiliaryGroup = new THREE.Group()
     scene.add(auxiliaryGroup)
     const lagrangeGeometry = new THREE.SphereGeometry(0.026, 8, 6)
-    const saturnRing = new THREE.Mesh(
-      new THREE.RingGeometry(0.12, 0.21, 48),
-      new THREE.MeshBasicMaterial({ color: 0xd9bf8b, side: THREE.DoubleSide, transparent: true, opacity: 0.48 }),
-    )
-    saturnRing.rotation.x = Math.PI / 2 + 0.47
+    const ringScene = new THREE.Scene()
+    ringScene.name = 'equatorial-rings'
+    const rings = createPlanetRings(saturnRingProfile())
+    const saturnRing = rings.mesh
     saturnRing.visible = false
-    auxiliaryGroup.add(saturnRing)
+    saturnRing.userData.wanted = false
+    ringScene.add(saturnRing)
     const glowTexture = createGlowTexture()
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, blending: THREE.AdditiveBlending }))
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
     glow.scale.setScalar(0.9)
     scene.add(glow)
     const catalogPoints = new THREE.Points(
@@ -397,10 +569,17 @@ export function TrajectoryCanvas3D({
       bodyGeometry: new THREE.SphereGeometry(1, 16, 12),
       bodyMeshes: new Map(),
       bodySurfaces: new Map(),
+      observed: null,
+      observedQuality: null,
+      observedBound: new Map(),
+      observedChanged: publishObserved,
       viewport: null,
       gasRenderer: null,
       visibleGas: [],
       sunPosition: null,
+      shadow: createObservedShadow(),
+      shadowLightTime: shadowLightTimeRef.current,
+      globeLight: createGlobeLighting({ invalidate: () => resources.invalidate() }),
       surfaceEpoch: 2_451_545,
       bodyInstances: null,
       trajectoryLines: new Map(),
@@ -409,7 +588,7 @@ export function TrajectoryCanvas3D({
       auxiliaryGroup,
       lagrangeGeometry,
       lagrangeMeshes: new Map(),
-      saturnRing,
+      saturnRing, ringScene, rings, ringSun: new THREE.Vector3(),
       eclipticGroup,
       glow,
       glowTexture,
@@ -445,13 +624,20 @@ export function TrajectoryCanvas3D({
     const programs = createProgramGate(renderer, scene, camera, () => resources.invalidate())
     let capturing = false
     const viewport = mountViewport(container, { render: () => {
+      updateObservedViews(resources)
+      camera.updateMatrixWorld()
+      updateGlobeLight(resources)
+      updateSaturnRing(resources)
       if (resources.bodyInstances) updateBodyMarkerInstances(resources.bodyInstances, resources.bodyMeshes, controls.target)
       if (resources.trailBatches) {
         updateTrailBatch(resources.trailBatches[0], resources.trailSources, false, controls.target)
         updateTrailBatch(resources.trailBatches[1], resources.trailSources, true, controls.target)
       }
       if (!capturing && programs.pending()) return
-      renderer.render(scene, camera)
+      renderer.render(guides, camera)
+      const clear = renderer.autoClear
+      renderer.autoClear = false
+      try { renderer.render(scene, camera) } finally { renderer.autoClear = clear }
       const gas = resources.visibleGas
       gas.length = 0
       // Shader time is illustrative and follows the displayed epoch, including
@@ -467,6 +653,13 @@ export function TrajectoryCanvas3D({
         resources.gasRenderer ??= createGasRenderer(renderer, { depthTest: true, depthWrite: true })
         resources.gasRenderer.render(gas, camera)
         if (resources.gasRenderer.pending) resources.invalidate()
+      }
+      // Composite against the depth of both kinds of planet. In particular the front
+      // of the C ring transmits the gas globe, while the far side is occulted by it.
+      if (saturnRing.visible) {
+        const previous = renderer.autoClear
+        renderer.autoClear = false
+        try { renderer.render(ringScene, camera) } finally { renderer.autoClear = previous }
       }
     }, pixelRatio: () => Math.min(window.devicePixelRatio || 1, pixelRatioLimitRef.current),
     onResize: ({ viewport: { width, height }, pixelRatio }) => {
@@ -506,6 +699,9 @@ export function TrajectoryCanvas3D({
       for (const line of resources.trajectoryLines.values()) disposeObject(line)
       for (const line of resources.trailBatches ?? []) disposeObject(line)
       for (const id of resources.bodySurfaces.keys()) removeSurface(resources, id)
+      resources.observedChanged = () => undefined
+      resources.globeLight.dispose()
+      disposeObserved(resources)
       resources.gasRenderer?.dispose()
       for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.bodyGeometry.dispose()
@@ -516,7 +712,7 @@ export function TrajectoryCanvas3D({
       }
       for (const mesh of resources.lagrangeMeshes.values()) (mesh.material as THREE.Material).dispose()
       resources.lagrangeGeometry.dispose()
-      disposeObject(resources.saturnRing)
+      resources.rings.dispose()
       for (const object of [...resources.eclipticGroup.children]) disposeObject(object)
       disposeObject(grid)
       ;(resources.glow.material as THREE.Material).dispose()
@@ -527,7 +723,7 @@ export function TrajectoryCanvas3D({
       container.removeChild(renderer.domElement)
       resourcesRef.current = null
     }
-  }, [])
+  }, [publishObserved])
 
   useEffect(() => {
     pixelRatioLimitRef.current = pixelRatioLimit
@@ -556,7 +752,7 @@ export function TrajectoryCanvas3D({
     if (!resources) return
     resources.catalogPoints.geometry = updateCatalogPointGeometry(resources.catalogPoints.geometry, catalogPositions3D, catalogRecords,
       { x: catalogOrigin.x, y: catalogOrigin.y, z: catalogOrigin.z }, catalogDrawCount, catalogPositionKey, catalogAppearance)
-  }, [catalogAppearance, catalogDrawCount, catalogPositions3D, catalogPositionKey, catalogRecords, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
+  }, [catalogAppearance, catalogDrawCount, catalogRevision, catalogPositions3D, catalogPositionKey, catalogRecords, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
 
   useEffect(() => {
     const resources = resourcesRef.current
@@ -567,7 +763,7 @@ export function TrajectoryCanvas3D({
     resources.catalogPoints.geometry.setDrawRange(0, Math.min(catalogDrawCount, available))
     resources.catalogPoints.visible = catalogDrawCount > 0 && available > 0
     resources.invalidate()
-  }, [catalogAppearance, catalogDrawCount, catalogPositions3D, catalogRecords, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
+  }, [catalogAppearance, catalogDrawCount, catalogRevision, catalogPositions3D, catalogRecords, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
 
   useEffect(() => {
     const resources = resourcesRef.current
@@ -653,6 +849,7 @@ export function TrajectoryCanvas3D({
       if (!mesh) {
         mesh = new THREE.Mesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: item.body.color }))
         mesh.userData.bodyId = id
+        mesh.userData.naifId = item.body.naifId
         resources.bodyMeshes.set(id, mesh)
         if (!resources.bodyInstances) resources.scene.add(mesh)
       }
@@ -662,12 +859,23 @@ export function TrajectoryCanvas3D({
       mesh.scale.setScalar(mesh.userData.markerRadius * resources.bodyScale)
       if (item.position3D) mesh.position.copy(toThree(item.position3D))
       let surface = resources.bodySurfaces.get(id)
-      if (planetSurface === 'marker' || surface?.quality !== renderQuality) {
+      // A watched body may need a globe it would not otherwise have: a gas giant's plain globe for its observed map, or a
+      // body Solar has no radius for, drawn from the catalog's radius (loaded on first need, never with the first screen).
+      const watched = planetSurface === 'orbcraft' && observedIdsRef.current.includes(id)
+      let supplementRadiusKm: number | undefined
+      if (watched && !item.body.radiusKm && canCarryObservedSurface(item.body)) {
+        const radius = observedGlobeRadius(item.body)
+        if (radius) supplementRadiusKm = radius.km
+        else if (!observedCatalogFailure()) void loadObservedCatalog().then(module => { if (module) setCatalogRevision(revision => revision + 1) })
+      }
+      mesh.userData.physicalRadiusKm = item.position3D ? observedGlobeRadius(item.body)?.km : undefined
+      const surfaceOptions = { observed: watched, supplementRadiusKm }
+      if (planetSurface === 'marker' || surface?.quality !== renderQuality || (surface && surface.observedGlobe !== wantsObservedGlobe(item.body, surfaceOptions))) {
         removeSurface(resources, id)
         surface = undefined
       }
       if (planetSurface === 'orbcraft' && !surface) {
-        surface = createPlanetSurface(item.body, renderQuality) ?? undefined
+        surface = createPlanetSurface(item.body, renderQuality, surfaceOptions) ?? undefined
         if (surface) {
           resources.bodySurfaces.set(id, surface)
           mesh.add(surface.object)
@@ -677,6 +885,14 @@ export function TrajectoryCanvas3D({
         const corona = surface.object.getObjectByName('corona')
         if (corona) corona.visible = showGlow
       }
+      // Watched bodies read their measured image and relief; every other body keeps what it has (the gas giants their
+      // illustration, the Sun its photosphere).
+      const observedTarget = observedSurfaceTarget(surface)
+      if (watched && observedTarget) {
+        const manager = ensureObserved(resources, renderQuality)
+        resources.observedBound.set(id, item.body)
+        manager.bind({ id, naifId: item.body.naifId }, observedTarget)
+      } else if (resources.observedBound.delete(id)) resources.observed?.unbind(id)
       ;(mesh.material as THREE.Material).visible = !surface
       if (resources.bodyInstances) {
         if (surface && !mesh.parent) resources.scene.add(mesh)
@@ -684,6 +900,9 @@ export function TrajectoryCanvas3D({
       }
     }
     resources.glow.visible = showGlow && referenceBody.id === 'sun' && !resources.bodySurfaces.has('sun')
+    if (planetSurface !== 'orbcraft' && resources.observed) disposeObserved(resources)
+    updateObservedViews(resources)
+    publishObserved()
     for (const [id, mesh] of resources.bodyMeshes) {
       if (!bodyPositions.has(id) || !detailedIds.has(id)) {
         resources.scene.remove(mesh)
@@ -747,7 +966,7 @@ export function TrajectoryCanvas3D({
           resources.lagrangeMeshes.set(markerId, marker)
           resources.auxiliaryGroup.add(marker)
         }
-        marker.position.set(point.position.x, 0, point.position.y)
+        setScene(marker.position, point.position.x, point.position.y, 0)
         marker.scale.setScalar(resources.bodyScale)
       }
     }
@@ -757,16 +976,9 @@ export function TrajectoryCanvas3D({
       ;(marker.material as THREE.Material).dispose()
       resources.lagrangeMeshes.delete(id)
     }
-    resources.saturnRing.visible = false
-    if (showSaturnRings) {
-      const saturn = bodyPositions.get('saturn')
-      if (saturn?.position3D) {
-        resources.saturnRing.position.copy(toThree(saturn.position3D))
-        resources.saturnRing.visible = true
-      }
-    }
+    resources.saturnRing.userData.wanted = showSaturnRings && !!bodyPositions.get('saturn')?.position3D
     resources.invalidate()
-  }, [catalogAppearance, catalogDrawCount, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, julianDay, lagrangePoints, livePositions, liveSunPosition, planetSurface, pointColorKey, pointPositionKey, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, sunPosition, trajectories, zoomLevel])
+  }, [catalogAppearance, catalogDrawCount, catalogRevision, catalogFitKey, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z, catalogPositions3D, catalogRecords.length, currentPositions, detailBodyIds, julianDay, lagrangePoints, livePositions, liveSunPosition, observedKey, planetSurface, pointColorKey, pointPositionKey, publishObserved, referenceBody, renderQuality, resetViewKey, showEcliptic, showGlow, showSaturnRings, stateFitToken, stateFitRadius, sunPosition, trajectories, zoomLevel])
 
   useEffect(() => {
     const resources = resourcesRef.current
@@ -806,13 +1018,25 @@ export function TrajectoryCanvas3D({
     )
     resources.camera.updateMatrixWorld()
     raycasterRef.current.setFromCamera(pointer, resources.camera)
-    const pickable = [...resources.bodyMeshes.values()].filter(mesh => mesh.visible)
-    // Batched marker proxies do not belong to the scene graph.
-    for (const mesh of pickable) mesh.updateMatrixWorld()
-    const hits = raycasterRef.current.intersectObjects(pickable, false)
-    if (hits[0]) return {
-      id: hits[0].object.userData.bodyId as string,
-      positionIndex: hits[0].object.userData.positionOrdinal as number,
+    const pickable: THREE.Mesh[] = []
+    const inverse = new THREE.Matrix4(), ray = new THREE.Ray(), point = new THREE.Vector3()
+    let best = Infinity, picked: THREE.Object3D | undefined
+    for (const [id, mesh] of resources.bodyMeshes) {
+      if (!mesh.visible) continue
+      // Batched marker proxies do not belong to the scene graph.
+      mesh.updateMatrixWorld()
+      const globe = observedSurfaceTarget(resources.bodySurfaces.get(id))
+      if (!globe) { pickable.push(mesh); continue }
+      ray.copy(raycasterRef.current.ray).applyMatrix4(inverse.copy(globe.matrixWorld).invert())
+      if (!globe.intersectReference(ray, point)) continue
+      const distance = point.applyMatrix4(globe.matrixWorld).distanceTo(raycasterRef.current.ray.origin)
+      if (distance < best) { best = distance; picked = mesh }
+    }
+    const hit = raycasterRef.current.intersectObjects(pickable, false)[0]
+    if (hit && hit.distance < best) picked = hit.object
+    if (picked) return {
+      id: picked.userData.bodyId as string,
+      positionIndex: picked.userData.positionOrdinal as number,
     }
     if (resources.pointBodyOrdinals.length === 0) return null
     // Pixel-distance picking matches the fixed-pixel points at every zoom.
@@ -827,6 +1051,7 @@ export function TrajectoryCanvas3D({
   }, [pickingIndex])
 
   return (
+    <>
     <div
       ref={containerRef}
       className="viz-canvas canvas-mode"
@@ -923,5 +1148,8 @@ export function TrajectoryCanvas3D({
       }}
       onMouseLeave={() => onHover?.(null, 0, 0, 0)}
     >{unavailable && <div className="webgl-fallback" role="status"><span>◌</span><p>{fallbackLabel}</p></div>}</div>
+    <ObservedSurfaceNotice state={observed?.state} body={observed?.body}
+      onClouds={enabled => { if (observed) resourcesRef.current?.observed?.setClouds(observed.state.bodyId, enabled) }} />
+    </>
   )
 }

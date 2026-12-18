@@ -1,6 +1,7 @@
 import * as THREE from 'three'
+import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 
-/** Derive only the active renderer's Float32 XZY buffer, reusing it on ticks. */
+/** Derive only the active renderer's Float32 scene-frame buffer (lib/sceneFrame3d), reusing it on ticks. */
 export function updateTrajectoryLineGeometry(geometry: THREE.BufferGeometry, coordinates: Float64Array, breakBefore?: Uint8Array) {
   if (geometry.userData.coordinates === coordinates && geometry.userData.breakBefore === breakBefore) return geometry
   let attribute = geometry.getAttribute('position') as THREE.BufferAttribute | undefined
@@ -12,9 +13,7 @@ export function updateTrajectoryLineGeometry(geometry: THREE.BufferGeometry, coo
   }
   const values = attribute.array as Float32Array
   for (let offset = 0; offset < coordinates.length; offset += 3) {
-    values[offset] = coordinates[offset]
-    values[offset + 1] = coordinates[offset + 2]
-    values[offset + 2] = coordinates[offset + 1]
+    writeSceneFromEcliptic(values, offset, coordinates[offset], coordinates[offset + 1], coordinates[offset + 2])
   }
   attribute.needsUpdate = true
   // Indexed independent edges retain one vertex buffer and never join across

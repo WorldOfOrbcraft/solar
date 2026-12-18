@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 import type { TrajectorySample } from '../types'
 
 type Source = { id: string; color: string; coordinates: Float64Array; breaks?: Uint8Array }
@@ -39,11 +40,14 @@ export function updateTrailBatch(line: THREE.LineSegments, trajectories: readonl
   const edges = geometry.getIndex()
   const color = new THREE.Color()
   let vertex = 0, edge = 0
+  const scene = new Float64Array(3)
   for (const source of sources) {
     color.set(source.body.color)
     const count = source.coordinates.length / 3
     for (let index = 0; index < count; index++, vertex++) {
-      positions!.setXYZ(vertex, source.coordinates[index * 3] - origin.x, source.coordinates[index * 3 + 2] - origin.y, source.coordinates[index * 3 + 1] - origin.z)
+      // ECLIPJ2000 → scene first, then subtract the camera target, which is already a scene vector.
+      writeSceneFromEcliptic(scene, 0, source.coordinates[index * 3], source.coordinates[index * 3 + 1], source.coordinates[index * 3 + 2])
+      positions!.setXYZ(vertex, scene[0] - origin.x, scene[1] - origin.y, scene[2] - origin.z)
       if (changed) colors!.setXYZ(vertex, color.r, color.g, color.b)
       if (changed && index > 0 && !source.breakBefore?.[index]) { edges!.setX(edge++, vertex - 1); edges!.setX(edge++, vertex) }
     }

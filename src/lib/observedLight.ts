@@ -5,7 +5,7 @@
 // are in observedAttitude.ts and docs/observed-light.md.
 import * as THREE from 'three'
 import type { QualityPreset } from '@dajiaohuang/orbcraft'
-import type { PlanetObject } from '@dajiaohuang/orbcraft/three/planet'
+import { SHOULDER_TONE_MAPPING, type PlanetObject } from '@dajiaohuang/orbcraft/three/planet'
 import { utcJulianDayToEt } from '../engine/ephemeris/timeScales'
 import { apparentDiameterPixels } from './observedSurface'
 import { bodyFixedOrientation, eclipticFromScene, globeAttitude, globeOrientation, globePhotometry, IDENTITY_QUATERNION, nextGlobeSegments,
@@ -87,9 +87,9 @@ export function createGlobeLighting(options: { invalidate: () => void; loadModel
     }
     if (entry.photometry !== photometry) {
       globe.setPhotometry?.(photometry)
-      // The renderer's shoulder curve is for sunlit radiance. An evenly lit globe shows its marker colour or image as
-      // a map, so it keeps those colours exactly (three switches the program on the next draw).
-      globe.surface.material.toneMapped = lit
+      // The shoulder curve is for sunlit radiance, on this globe's surface and air alone (Orbcraft 0.30). An evenly lit
+      // globe shows its marker colour or image as a map and follows the renderer, which keeps colours exactly.
+      globe.setToneMapping(lit ? SHOULDER_TONE_MAPPING : null)
       entry.photometry = photometry
     }
   }

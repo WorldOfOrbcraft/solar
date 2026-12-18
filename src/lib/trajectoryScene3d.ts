@@ -49,5 +49,6 @@ export function createCatalogPointMaterial() {
     vertexColors: true,
     transparent: true,
     opacity: 0.72,
+    toneMapped: false,
   })
 }

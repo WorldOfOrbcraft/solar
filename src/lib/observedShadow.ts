@@ -85,12 +85,7 @@ export function createObservedShadow() {
     }
     if (field || globe.userData.observedEclipse) globe.setEclipse(field)
     globe.userData.observedEclipse = state
-    // Orbcraft's single-scattering air (planetSurface3d) does not see a caster's shadow in the air column: in totality it
-    // would fill the umbra with daylight skylight. It is suspended while a shadow can fall here and restored after.
-    const air = globe.userData.observedAir as PlanetObject['atmosphere'] | undefined
-    if (air) {
-      const want = field ? null : air
-      if (globe.atmosphere !== want) globe.setAtmosphere(want)
-    }
+    // Since Orbcraft 0.29 the same field also dims Earth's air: every scattering sample is weighted by the visible
+    // fraction of the solar disc there, so the air stays on through the umbra and penumbra.
   }
 }

@@ -106,14 +106,38 @@ the pack's water mask of exactly the same width (NASA Blue Marble land/water; `o
 drives a GGX glint with the Cox–Munk width for 7 m/s wind; a mask of another level is removed at once, and nothing is
 attached when the measured first level has transparent pixels or the read fails.
 
-The air does not see a caster's shadow in its column: during the April 2024 totality it lit the umbra centre to 0.62 of
-the uneclipsed value (the browser check wants below 0.18). `observedShadow` therefore suspends the air whenever
-`createEclipseField` finds a possible shadow on the globe and restores it afterwards; the eclipse frames look as before.
+### Eclipses (Orbcraft 0.29.0)
 
-The renderer has no tone mapping, although Orbcraft's globe, air and ring materials would follow one. With Khronos PBR
-Neutral, Titan's disc counted 19% near-black pixels and the Venus and Mercury polar gaps no longer showed the marker
-colour (`tests/observed-3d-render.mjs`), because the operator's toe darkens the dark end of every measured globe; ACES
-darkens it further. Captures with and without tone mapping were nearly the same, so the air and glint clip in place.
+Since 0.29.0 the eclipse field that `observedShadow` passes to `setEclipse` also dims the air: each single-scattering
+sample is weighted by the fraction of the solar disc visible there (the same disc-overlap function as the ground), so
+the umbra and penumbra fall on the ground, the aerial perspective over it and the skylight outside the limb. The air
+stays on through every eclipse; with 0.28.0 it lit the April 2024 umbra centre to 0.62 of the uneclipsed value, and
+`observedShadow` had to suspend it while a shadow could fall on the globe. The browser check
+(`tests/observed-light-render.mjs`, NASA GSFC central line at 2024-04-08 18:54 UT, 92°17.6′ W 35°39.2′ N) now reads a
+centre ratio of 0 with the air on (limit 0.18); the October 2023 annular centre reads 0.335. Limitation (Orbcraft): the
+local visibility is applied per sample, light scattered into the umbra from outside the shadow cone is not modelled.
+
+### Tone mapping (Orbcraft 0.29.0)
+
+The renderer uses Orbcraft's shoulder curve (`useShoulderToneMapping`, Orbcraft `docs/render-0290.md` §2): a pixel
+whose largest linear channel is at most 0.76 leaves unchanged, brighter ones are compressed toward 1 with PBR Neutral's
+shoulder (C¹ at the knee) instead of clipping. Three's own operators were rejected in 0.28: Khronos PBR Neutral's toe
+counted 19% of Titan's disc near-black and hid the marker colour in the Venus and Mercury polar gaps
+(`tests/observed-3d-render.mjs`); ACES darkens the dark end further. Only sunlit globes follow the curve: an evenly lit
+globe (`map` photometry: no Sun or no image) keeps its colours exactly (`observedLight` sets `toneMapped` with the
+photometry), and markers, trails, points, the ecliptic guides and the Sun's glow opt out (`toneMapped: false`), since
+their colours are symbols. Measured on an RTX 5070 Ti with the same frame drawn both ways (`.local/up0290/probe.mjs`,
+not committed): Titan at 5° phase and Mercury at 40° phase are identical pixel for pixel (Titan near-black 4.02% both
+ways); Earth at 30° and 90° phase changes on at most 0.014% of the disc; at 140° phase the forward-scattering limb that
+clipped on 0.063% of the disc no longer clips (0.089% of the disc changed, up to 63 levels). Before/after captures of
+both browser checks differ only in the eclipse frames (air now on) and on at most 0.03% of pixels by at most 6 levels.
+
+Orbcraft 0.29's other light options were evaluated and not adopted. `EARTH_ATMOSPHERE_FULL` (multiple scattering and
+ozone) matters most for the twilight sky seen from the ground, which Solar does not draw; seen from space at 90° phase it
+changed 54% of the disc by up to 33 levels with a violet cast over the measured image, which no observation here
+validates yet, and its table costs about 120 ms on the main thread when Earth's globe is first lit (the eclipse centre
+still reads 0 with it). Impact fireball point lights, radiative cooling, log field display and tidal shapes have no
+Solar subject (no impacts, fields or fluid tidal figures; Solar's globes take measured PCK axes).
 
 Seen from space, the haze lowers the contrast of dark land and thin cloud (tropical islands and thin cirrus fade into
 blue), as single scattering predicts for the full air column. Before/after captures at 30°, 90° and 140° phase on an

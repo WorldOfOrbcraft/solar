@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
-import { createPlanetRings } from '@dajiaohuang/orbcraft/three/planet'
+import { createPlanetRings, useShoulderToneMapping as applyShoulderToneMapping } from '@dajiaohuang/orbcraft/three/planet'
 import { saturnRingProfile } from '@dajiaohuang/orbcraft/solar/surface'
 import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
 import { memoLastReuse } from '@dajiaohuang/orbcraft/data/cache'
@@ -491,8 +491,11 @@ export function TrajectoryCanvas3D({
     renderer.setPixelRatio(1)
     renderer.setSize(container.clientWidth, container.clientHeight)
     renderer.outputColorSpace = THREE.SRGBColorSpace
-    // No tone mapping (docs/observed-light.md): three.js's operators darken the dark end of every measured globe (Neutral's
-    // toe, ACES's gain), which the radiometric browser checks catch; Earth's air and glint look the same without it.
+    // Orbcraft's shoulder curve (docs/observed-light.md): identity up to a linear 0.76 in the largest channel, so measured
+    // albedo, no-data base colours and the night floor stay linear (three's Neutral toe and ACES darken them); only the
+    // glint, the lit limb of Earth's air and other highlights are compressed instead of clipped. Markers, trails, guides
+    // and the Sun's glow are symbols, not photometry, and opt out (toneMapped: false).
+    applyShoulderToneMapping(renderer)
     container.appendChild(renderer.domElement)
     const stopObservingContext = observeContextLoss(renderer.domElement, { lost: () => {
       setUnavailable(fallbackLabelRef.current)
@@ -522,12 +525,12 @@ export function TrajectoryCanvas3D({
     const eclipticGroup = new THREE.Group()
     const plane = new THREE.Mesh(
       new THREE.CircleGeometry(8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x36506c, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.075 }),
+      new THREE.MeshBasicMaterial({ color: 0x36506c, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.075, toneMapped: false }),
     )
     plane.rotation.x = -Math.PI / 2
     const ring = new THREE.Mesh(
       new THREE.TorusGeometry(8, 0.008, 6, 128),
-      new THREE.MeshBasicMaterial({ color: 0x5e87a5, transparent: true, depthWrite: false, opacity: 0.38 }),
+      new THREE.MeshBasicMaterial({ color: 0x5e87a5, transparent: true, depthWrite: false, opacity: 0.38, toneMapped: false }),
     )
     ring.rotation.x = Math.PI / 2
     eclipticGroup.add(plane, ring)
@@ -544,7 +547,7 @@ export function TrajectoryCanvas3D({
     saturnRing.userData.wanted = false
     ringScene.add(saturnRing)
     const glowTexture = createGlowTexture()
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false }))
     glow.scale.setScalar(0.9)
     scene.add(glow)
     const catalogPoints = new THREE.Points(
@@ -556,7 +559,7 @@ export function TrajectoryCanvas3D({
     // Unbudgeted valid state points use one draw call, not one mesh per body.
     // Fixed pixel size keeps distant points visible; no distance fade.
     const currentPoints = new THREE.Points(new THREE.BufferGeometry(),
-      new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true }))
+      new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true, toneMapped: false }))
     currentPoints.frustumCulled = false
     scene.add(currentPoints)
 
@@ -609,13 +612,13 @@ export function TrajectoryCanvas3D({
     }
     resourcesRef.current = resources
     if (SEGMENTED_WEB) {
-      resources.bodyInstances = new THREE.InstancedMesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: 0xffffff }), 161)
+      resources.bodyInstances = new THREE.InstancedMesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }), 161)
       resources.bodyInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
       resources.bodyInstances.frustumCulled = false
       resources.bodyInstances.count = 0
       scene.add(resources.bodyInstances)
       const trailBatch = (opacity: number) => new THREE.LineSegments(new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity }))
+        new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity, toneMapped: false }))
       resources.trailBatches = [trailBatch(0.68), trailBatch(0.3)]
       scene.add(...resources.trailBatches)
     }
@@ -793,6 +796,7 @@ export function TrajectoryCanvas3D({
           color: trajectory.body.color,
           transparent: true,
           opacity: trajectory.body.kind === 'asteroid' || trajectory.body.kind === 'comet' ? 0.3 : 0.68,
+          toneMapped: false,
         }))
         resources.trajectoryLines.set(trajectory.body.id, line)
         if (!resources.trailBatches) resources.scene.add(line)
@@ -847,7 +851,7 @@ export function TrajectoryCanvas3D({
       if (!detailedIds.has(id)) continue
       let mesh = resources.bodyMeshes.get(id)
       if (!mesh) {
-        mesh = new THREE.Mesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: item.body.color }))
+        mesh = new THREE.Mesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: item.body.color, toneMapped: false }))
         mesh.userData.bodyId = id
         mesh.userData.naifId = item.body.naifId
         resources.bodyMeshes.set(id, mesh)
@@ -962,7 +966,7 @@ export function TrajectoryCanvas3D({
         activeLagrangeIds.add(markerId)
         let marker = resources.lagrangeMeshes.get(markerId)
         if (!marker) {
-          marker = new THREE.Mesh(resources.lagrangeGeometry, new THREE.MeshBasicMaterial({ color: point.color }))
+          marker = new THREE.Mesh(resources.lagrangeGeometry, new THREE.MeshBasicMaterial({ color: point.color, toneMapped: false }))
           resources.lagrangeMeshes.set(markerId, marker)
           resources.auxiliaryGroup.add(marker)
         }

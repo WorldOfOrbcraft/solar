@@ -87,6 +87,9 @@ export function createGlobeLighting(options: { invalidate: () => void; loadModel
     }
     if (entry.photometry !== photometry) {
       globe.setPhotometry?.(photometry)
+      // The renderer's shoulder curve is for sunlit radiance. An evenly lit globe shows its marker colour or image as
+      // a map, so it keeps those colours exactly (three switches the program on the next draw).
+      globe.surface.material.toneMapped = lit
       entry.photometry = photometry
     }
   }

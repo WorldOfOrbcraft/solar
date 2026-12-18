@@ -92,12 +92,9 @@ export function createPlanetSurface(body: CelestialBody, quality: RenderQuality,
   surface.setQuality(budget)
   // Earth only: single-scattering Rayleigh/Mie air with Orbcraft's default clear-sky coefficients (Bruneton & Neyret
   // 2008). It acts in solar photometry alone, so an evenly lit marker globe is unchanged; other bodies wait for sourced
-  // coefficients. The sun glint's water mask arrives with each colour level (observedSurfaceLoader). The air ignores a
-  // moon's shadow, so observedShadow suspends it while a shadow can fall on the globe.
-  if (isEarth(body)) {
-    surface.setAtmosphere(EARTH_ATMOSPHERE)
-    surface.userData.observedAir = EARTH_ATMOSPHERE
-  }
+  // coefficients. The sun glint's water mask arrives with each colour level (observedSurfaceLoader). The eclipse field
+  // observedShadow sets darkens the air as well as the ground (Orbcraft 0.29).
+  if (isEarth(body)) surface.setAtmosphere(EARTH_ATMOSPHERE)
   return { kind: 'surface', object: surface, quality, observedGlobe }
 }
 

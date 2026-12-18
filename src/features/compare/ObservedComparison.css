@@ -1,0 +1,39 @@
+/* Observed spheres on the compare page. Dark panel (.glass-panel); sizes are CSS pixels, laid out by ObservedComparisonModel. */
+.observed-comparison { margin-top: 16px; padding: clamp(12px, 2.2vw, 24px); }
+.observed-comparison h2 { margin: 0 0 4px; font-size: 1rem; }
+.observed-comparison > .fine-print { margin: 0 0 12px; max-width: 70ch; }
+.observed-comparison .oc-compare-reserve { min-height: 220px; margin: 0; }
+
+.observed-comparison-body { display: grid; gap: 10px; min-width: 0; }
+.oc-compare-controls { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: end; }
+.oc-compare-slider { display: grid; gap: 2px; min-width: min(220px, 100%); flex: 1 1 200px; max-width: 320px; font-size: 11px; color: var(--oc-muted); }
+.oc-compare-slider output { color: var(--oc-text); font-variant-numeric: tabular-nums; margin-left: 4px; }
+.oc-compare-slider input[type="range"] { width: 100%; min-height: 44px; margin: 0; accent-color: #7fb4c8; touch-action: manipulation; }
+.oc-compare-controls .quiet-button { min-height: 44px; }
+
+/* The figure's height is set inline from the layout; the canvas, outlines and labels are laid on top of each other. */
+.oc-compare-figure { position: relative; width: 100%; min-height: 96px; overflow: hidden; }
+.oc-compare-canvas, .oc-compare-outlines { position: absolute; left: 0; top: 0; max-width: none; pointer-events: none; }
+.oc-ring { fill: none; stroke: rgb(180 210 224 / 26%); stroke-width: 1; }
+.oc-ring-outline { stroke: rgb(180 210 224 / 70%); stroke-dasharray: 4 3; }
+.oc-compare-labels { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.oc-compare-labels li { position: absolute; display: grid; gap: 1px; justify-items: center; text-align: center; font-size: 11px; line-height: 1.35; min-width: 0; padding: 0 2px; box-sizing: border-box; overflow-wrap: anywhere; }
+.oc-compare-labels li strong { font-size: 12px; }
+.oc-compare-labels li small { color: var(--oc-muted); font-size: 10px; }
+.oc-compare-labels li .oc-status { max-width: 100%; }
+.oc-compare-labels li[data-mode="sphere"] .oc-status { color: #a9cbd8; }
+.oc-compare-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--oc-muted); font-size: 12px; }
+
+.oc-compare-scale { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; font-size: 11px; color: var(--oc-muted); }
+.oc-scale-bar { display: inline-block; height: 6px; border: 1px solid rgb(180 210 224 / 70%); border-top: 0; flex: 0 0 auto; }
+.oc-compare-outside { display: grid; gap: 2px; margin: 0; padding-left: 1.1rem; }
+.oc-compare-radii summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; font-size: 11px; touch-action: manipulation; }
+.oc-compare-radii ul { margin: 0 0 6px; padding-left: 1.1rem; }
+.oc-compare-notices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 8px; align-items: start; }
+.oc-compare-notices:empty { display: none; }
+.oc-compare-notices .observed-surface-notice { border: 1px solid var(--oc-line-subtle); }
+
+@media (max-width: 520px) {
+  .oc-compare-slider { max-width: none; flex-basis: 100%; }
+  .oc-compare-labels li { font-size: 10.5px; }
+}

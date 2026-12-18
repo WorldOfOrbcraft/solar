@@ -5,6 +5,7 @@ import { useSolarBodies } from '../../content/solarPack'
 import { useI18n } from '../../i18n/context'
 import { uiActions, uiStore } from '../../state/ui-store'
 import { parameterLabel, referenceIndex } from '../reference/referenceData'
+import { ObservedComparisonSlot } from './ObservedComparisonSlot'
 import '../reference/reference.css'
 
 const DEFAULT_BODIES = ['earth', 'mars']
@@ -60,6 +61,7 @@ export function CompareWorkspace() {
         </label>
       </div>
     </section>
+    <ObservedComparisonSlot ids={bodies} index={index} />
     <section className="glass-panel compare-scroll" style={{ marginTop: 16, padding: 'clamp(12px, 2.2vw, 24px)' }}>
       <table className="reference-table">
         <caption className="oc-sr-only">{zh ? '参数对比表' : 'Parameter comparison'}</caption>

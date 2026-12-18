@@ -1,7 +1,11 @@
 // The IAU surface features of one body on a map of that body: a choice of projections,
 // a graticule, a scale bar and circles of the gazetteer's diameters from the body's cited
 // mean radius, great-circle distances between features, and the day side at the
-// simulation time from the site's ephemerides and the pinned PCK rotation model.
+// simulation time from the site's ephemerides and the pinned PCK rotation model. Under it, when the shared Orbcraft
+// surface pack has the body, its measured global image (drawn by this map's own projection) and a probe of the source
+// pixel and elevation cell (ObservedMapLayer.tsx, src/lib/observedMap.ts); the same reader serves the 3D globes.
+// With day and night shown, the eclipse shadows other bodies cast at that instant, from the same states, attitude and
+// eclipse model as the 3D globes, and a probe of the solar disc's uncovered fraction (SurfaceShadow.tsx).
 // Loaded only when a reader opens the map.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
@@ -18,6 +22,11 @@ import type { SurfaceFeature } from './referenceData'
 import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
 import type { TriaxialBody } from './triaxialBody'
+import { ObservedMapCanvas, ObservedProbeLine, type ObservedProbeHandle } from './ObservedMapLayer'
+import { useObservedMap } from '../../lib/observedMap'
+import { ObservedSurfaceNotice } from '../../components/ObservedSurfaceNotice'
+import { SurfaceShadowCanvas, SurfaceShadowNotice, SurfaceShadowProbe, type SurfaceShadowProbeHandle } from './SurfaceShadow'
+import { useSurfaceShadow } from '../../lib/surfaceShadowState'
 import './surface-map.css'
 
 const ZOOM_LABELS_EN = { group: 'Zoom', in: 'Zoom in', out: 'Zoom out' }
@@ -132,6 +141,21 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   const [from, setFrom] = useState(features[0]?.entity.id ?? '')
   const [to, setTo] = useState(features[1]?.entity.id ?? '')
   const [showNight, setShowNight] = useState(false)
+  // The measured global image under the map (and its elevation for the probe), from the shared surface pack.
+  const [showObserved, setShowObserved] = useState(true)
+  const observed = useObservedMap(bodyId, showObserved)
+  const observedShown = showObserved && !!observed.image
+  const probe = useRef<ObservedProbeHandle>(null)
+  const shadowProbe = useRef<SurfaceShadowProbeHandle>(null)
+  const projectionRef = useRef<GeoProjection | null>(null)
+  const probeAt = useCallback((pixel: readonly [number, number] | null) => {
+    const projection = projectionRef.current
+    const point = pixel && projection ? projection.invert?.([pixel[0], pixel[1]]) : null
+    // Only a pixel the map shows a point at (it projects back within half a pixel): not outside the outline or a clip.
+    const back = point && Number.isFinite(point[0]) && Number.isFinite(point[1]) ? visiblePointProjector(projection!)(point) : null
+    if (point && back && pixel && Math.hypot(back[0] - pixel[0], back[1] - pixel[1]) <= 0.5) { probe.current?.point(point[0], point[1]); shadowProbe.current?.point(point[0], point[1]) }
+    else if (!pixel) { probe.current?.clear(); shadowProbe.current?.clear() }
+  }, [])
   const [computed, setComputed] = useState<{ key: string; value: Daylight | 'unavailable' } | null>(null)
 
   useEffect(() => {
@@ -162,6 +186,11 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sunKey])
   const daylight: Daylight | 'unavailable' | null = !showNight ? null : !sun ? 'unavailable' : computed?.value ?? null
+  // Eclipse shadows with day and night, only where the ephemerides give the body's position (as for the night side).
+  const shadow = useSurfaceShadow({ bodyId, enabled: showNight && !!sunFromBody, ellipsoid, sphereKm: radius?.km ?? null, zh })
+  const shadowPrepared = shadow.status === 'ready' && shadow.prepared?.field ? shadow.prepared : null
+  // The SVG's background and sphere fill go transparent over a layer drawn under it (the image, the shadow).
+  const underlay = observedShown || !!shadowPrepared
 
   const start = features.find(feature => feature.entity.id === from)
   const end = features.find(feature => feature.entity.id === to)
@@ -278,10 +307,11 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
 
   const surface = (drawing: Drawing | null) =>
     <svg className="surface-map-svg" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img"
-      aria-label={zh ? `${bodyName} 的 IAU 地名分布图，${viewLabel(view, zh)}` : `IAU surface features of ${bodyName}, ${viewLabel(view, zh)}`}
+      style={underlay ? { position: 'relative', background: 'transparent' } : undefined} data-observed={observedShown ? 'true' : undefined} data-shadow={shadowPrepared ? 'true' : undefined}
+      aria-label={!features.length ? (zh ? `${bodyName} 的观测图，${viewLabel(view, zh)}` : `Observations of ${bodyName}, ${viewLabel(view, zh)}`) : zh ? `${bodyName} 的 IAU 地名分布图，${viewLabel(view, zh)}` : `IAU surface features of ${bodyName}, ${viewLabel(view, zh)}`}
       data-view={view} data-ready={drawing ? 'true' : 'false'} data-zoomed={zoomed ? 'true' : undefined} data-shape={body ? 'triaxial' : undefined}>
       {drawing && <>
-        <path className="surface-map-sphere" d={drawing.sphere} />
+        <path className="surface-map-sphere" d={drawing.sphere} style={underlay ? { fill: 'transparent' } : undefined} />
         {drawing.night && <path className="surface-map-night" d={drawing.night} data-testid="surface-map-night" />}
         <path className="surface-map-graticule" d={drawing.lines} />
         {drawing.circles.map(circle => <path key={circle.id} className="surface-map-extent" d={circle.d} />)}
@@ -309,6 +339,8 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     </div>
     {model ? <CameraView key={modelKey} className="surface-map-view" style={{ width, height }} model={model} camera={opensOn ?? model.fitted({ width, height })}
       limits={ZOOM_LIMITS} onView={setMounted}
+      render={frame => { projectionRef.current = frame.projection }}
+      onHover={pixel => probeAt(pixel)} onPick={pixel => probeAt(pixel)}
       onCameraCommit={camera => {
         const fitted = model.fitted({ width, height })
         const away = camera.zoom > 0.01 || Math.abs(camera.longitude - fitted.longitude) > 1e-6 || Math.abs(camera.latitude - fitted.latitude) > 1e-6
@@ -319,13 +351,30 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         if (next.zoomed !== zoomed || next.moved !== moved) setCameraState(next)
       }}
       aria-label={zh ? '拖动平移，滚轮或双指缩放' : 'Drag to pan, scroll or pinch to zoom'}>
-      {frame => surface(draw(frame.projection, frame.camera.zoom))}
+      {frame => {
+        const drawing = draw(frame.projection, frame.camera.zoom)
+        return <>
+          {showObserved && <ObservedMapCanvas map={observed} projection={frame.projection} view={BASE[view]} outline={drawing.sphere} width={width} height={height} moving={frame.interacting} />}
+          {shadowPrepared && <SurfaceShadowCanvas prepared={shadowPrepared} projection={frame.projection} outline={drawing.sphere} width={width} height={height} moving={frame.interacting} base={!observedShown} />}
+          {surface(drawing)}
+        </>
+      }}
     </CameraView> : surface(null)}
     {model && <div className="surface-map-zoom">
       <ZoomControls controller={mounted?.controller} step={1} labels={zh ? ZOOM_LABELS_ZH : ZOOM_LABELS_EN} />
       <button type="button" disabled={!moved} onClick={() => mounted?.controller.animateTo(model.fitted({ width, height }))}>{zh ? '复位' : 'Reset view'}</button>
     </div>}
     {!model && <p className="muted-copy" role="status">{zh ? '正在准备投影…' : 'Preparing the projection…'}</p>}
+
+    <label className="surface-map-night-toggle">
+      <input type="checkbox" checked={showObserved} onChange={event => setShowObserved(event.target.checked)} data-testid="surface-map-observed-toggle" />
+      {zh ? '显示实测全球影像（来自 Orbcraft 表面图包，关闭即释放）' : 'Show the measured global image (Orbcraft surface pack; turning it off releases it)'}
+    </label>
+    {showObserved && <>
+      <ObservedProbeLine map={observed} zh={zh} handle={probe} />
+      {observed.state?.status === 'unavailable' && <p className="fine-print" role="status" data-testid="surface-map-observed-missing">{zh ? '图包里没有这个天体的全球影像，地图只画地名与经纬网。' : 'The surface pack has no global image of this body; the map shows the features and graticule only.'}</p>}
+      <ObservedSurfaceNotice state={observed.state} bodyName={bodyName} placement="inline" />
+    </>}
 
     {features.length > 1 && <fieldset className="surface-map-distance">
       <legend>{zh ? '两地之间的大圆距离' : 'Great-circle distance between two features'}</legend>
@@ -339,7 +388,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
 
     <label className="surface-map-night-toggle">
       <input type="checkbox" checked={showNight} disabled={!sunFromBody} onChange={event => setShowNight(event.target.checked)} />
-      {zh ? '显示模拟时刻的昼夜' : 'Show day and night at the simulation time'}
+      {zh ? '显示模拟时刻的昼夜与食影' : 'Show day, night and eclipse shadows at the simulation time'}
     </label>
     {showNight && daylight === 'unavailable' && <p className="fine-print" role="status">{zh ? '此时刻没有这个天体的星历位置或自转模型，不显示昼夜。' : 'No ephemeris position or rotation model for this body at this time, so day and night are not shown.'}</p>}
     {showNight && typeof daylight === 'object' && daylight && sunOverhead && <p className="fine-print" data-testid="surface-map-subsolar" data-lon={sunOverhead[0].toFixed(3)} data-lat={sunOverhead[1].toFixed(3)}>
@@ -349,6 +398,10 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         : zh ? `太阳方向取自站点星历，天体朝向取自 pck00011 的 IAU 自转模型（NAIF ${daylight.pckId}）；阴影为几何半球（天体视为球体，太阳视为无穷远的点），不计大气折射、地形和光行时。`
         : `The Sun's direction comes from the site's ephemerides and the body's orientation from the IAU rotation model of pck00011 (NAIF ${daylight.pckId}); the shade is the geometric hemisphere (the body a sphere, the Sun a point at infinity), without refraction, terrain or light time.`}
     </p>}
+    {showNight && sunFromBody && <>
+      <SurfaceShadowNotice shadow={shadow} zh={zh} bodyName={bodyName} />
+      <SurfaceShadowProbe shadow={shadow} zh={zh} handle={shadowProbe} />
+    </>}
     {!sunFromBody && <p className="fine-print">{zh ? '只有在星历给出这个天体当前位置时才能显示昼夜。' : 'Day and night need the body\'s current position from the ephemerides.'}</p>}
 
     <p className="fine-print">

@@ -8,7 +8,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 export default defineConfig([
   // Generated artifacts are neither source nor stable directories while
   // Playwright/data-pipeline jobs atomically replace their output.
-  globalIgnores(['dist', 'dist-ssr', '.cache', 'build', 'android/**/build']),
+  globalIgnores(['dist', 'dist-ssr', '.cache', '.local', 'build', 'android/**/build']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

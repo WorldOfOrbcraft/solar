@@ -56,7 +56,7 @@ for (let round = 0; round < rounds; round++) for (const [name, profile] of Objec
   await page.waitForTimeout(500)
   const core = await timed(page, () => page.selectOption('.surface-map-controls select', 'orthographic'), '.surface-map-svg[data-view=orthographic][data-ready=true]')
   await page.waitForTimeout(500)
-  const night = await timed(page, () => page.check('.surface-map-night-toggle input'), '[data-testid=surface-map-night]')
+  const night = await timed(page, () => page.check('[data-testid=surface-map-night-toggle]'), '[data-testid=surface-map-night]')
   results.push({ round, profile: name, open, extended, core, night })
   console.log(round, name, JSON.stringify({ open, extended, core, night }))
   await context.close()

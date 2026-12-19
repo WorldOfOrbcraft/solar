@@ -12,6 +12,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 
 const solar = resolve(import.meta.dirname, '..')
 process.chdir(solar)
@@ -189,7 +190,8 @@ const notice = page => page.evaluate(() => {
   if (!el) return null
   return { status: el.dataset.status, text: el.textContent.replace(/\s+/g, ' ').trim(), alert: [...el.querySelectorAll('[role="alert"]')].map(a => a.textContent), snapshot: el.querySelector('[data-observed-snapshot]')?.getAttribute('data-observed-snapshot') ?? null, statedGaps: el.querySelector('[data-observed-stated-gaps]')?.getAttribute('data-observed-stated-gaps') ?? null }
 })
-const shot = async (page, name) => { await page.screenshot({ path: resolve(out, `${name}.png`) }); return `${name}.png` }
+// Fonts and images ready, then captures a few frames apart until two in a row are equal (in place of a fixed wait).
+const shot = async (page, name) => { const settled = await settledScreenshot(page, {}, { timeoutMs: 4000 }); writeFileSync(resolve(out, `${name}.png`), settled?.bytes ?? await page.screenshot()); return `${name}.png` }
 const settle = async (page, predicate, arg, timeout = 30_000) => {
   const started = Date.now()
   for (;;) {

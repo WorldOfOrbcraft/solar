@@ -3,6 +3,7 @@
 // Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (bun run check:interactions)
 // Requires a local Chrome; set CHROME_PATH to override the default Windows location.
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 import { startServer } from './serve.mjs'
 const args = process.argv.slice(2)
 const base = args.find(arg => /^https?:\/\//.test(arg)) ?? null
@@ -335,8 +336,13 @@ for (const stored of [null, 'phrase']) {
     await page.goto(`${origin}${path}`, { waitUntil: 'load' })
     await page.waitForSelector(mini, { timeout: 60000 })
     if (hold) for (let step = 0; step < 120 && !heldCount; step++) await page.waitForTimeout(250)
-    if (hold) await page.waitForTimeout(1000)
-    const early = hold ? (await page.locator(mini).screenshot()).toString('base64') : null
+    // Pictures wait for fonts, images and two equal captures in a row, in place of fixed waits.
+    const picture = async () => {
+      const element = page.locator(mini)
+      const result = await settledScreenshot({ evaluate: (fn, arg) => page.evaluate(fn, arg), screenshot: shot => element.screenshot(shot) }, {}, { timeoutMs: 4000 })
+      return Buffer.from(result?.bytes ?? await element.screenshot()).toString('base64')
+    }
+    const early = hold ? await picture() : null
     if (drag) {
       const box = await page.locator(mini).boundingBox()
       await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
@@ -346,10 +352,9 @@ for (const stored of [null, 'phrase']) {
     }
     release()
     await page.waitForLoadState('networkidle', { timeout: 120000 })
-    await page.waitForTimeout(2500)
-    const picture = (await page.locator(mini).screenshot()).toString('base64')
+    const settledPicture = await picture()
     await context.close()
-    return { picture, early, errors, heldCount }
+    return { picture: settledPicture, early, errors, heldCount }
   }
   const plain = await miniPicture()
   const late = await miniPicture({ hold: true })

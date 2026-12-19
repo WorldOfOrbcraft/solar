@@ -14,6 +14,7 @@ import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback }
@@ -98,7 +99,9 @@ async function canvasPictures(page) {
   for (const handle of handles) {
     const box = await handle.boundingBox()
     if (!box || box.width <= 4 || box.height <= 4) continue
-    pictures.push(await handle.screenshot({ animations: 'disabled' }))
+    // Fonts and images ready, then two equal captures in a row (in place of the fixed wait before each picture).
+    const result = await settledScreenshot({ evaluate: (fn, arg) => page.evaluate(fn, arg), screenshot: shot => handle.screenshot(shot) }, { animations: 'disabled' }, { timeoutMs: 4000 })
+    pictures.push(result?.bytes ? Buffer.from(result.bytes) : await handle.screenshot({ animations: 'disabled' }))
   }
   return pictures
 }
@@ -185,16 +188,16 @@ async function sequencePictures(port, view) {
     await take(page, 'mount 1280×860')
     for (const size of [{ width: 1000, height: 700 }, { width: 1440, height: 900 }, { width: 1280, height: 860 }]) {
       await page.setViewportSize(size)
-      start = (await settled(page, start, 'resize')).now; await settle(page)
+      start = (await settled(page, start, 'resize')).now
       await take(page, `resize ${size.width}×${size.height}`)
     }
     const toggle = page.locator('.inspector-toggle').first()
     if (await toggle.count() && await toggle.isVisible()) {
       await toggle.click()
-      start = (await settled(page, start, 'inspector')).now; await settle(page)
+      start = (await settled(page, start, 'inspector')).now
       await take(page, 'inspector open')
       await toggle.click().catch(() => {})
-      start = (await settled(page, start, 'inspector closed')).now; await settle(page)
+      start = (await settled(page, start, 'inspector closed')).now
       await take(page, 'inspector closed')
     }
     await page.evaluate(() => { for (const canvas of document.querySelectorAll('canvas')) canvas.parentElement.style.display = 'none' })
@@ -202,7 +205,7 @@ async function sequencePictures(port, view) {
     await page.setViewportSize({ width: 1100, height: 760 })
     await page.waitForTimeout(300)
     await page.evaluate(() => { for (const canvas of document.querySelectorAll('canvas')) canvas.parentElement.style.display = '' })
-    start = (await settled(page, start, 'shown')).now; await settle(page)
+    start = (await settled(page, start, 'shown')).now
     await take(page, 'hidden, resized to 1100×760 and shown')
     await context.close()
   }
@@ -211,10 +214,10 @@ async function sequencePictures(port, view) {
     let start = await canvases(page)
     await take(page, 'phone portrait mount')
     await page.setViewportSize({ width: 844, height: 390 })
-    start = (await settled(page, start, 'landscape')).now; await settle(page)
+    start = (await settled(page, start, 'landscape')).now
     await take(page, 'phone landscape')
     await page.setViewportSize({ width: 390, height: 844 })
-    start = (await settled(page, start, 'portrait')).now; await settle(page)
+    start = (await settled(page, start, 'portrait')).now
     await take(page, 'phone portrait again')
     await context.close()
   }

@@ -6,6 +6,7 @@ import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 
 const args = process.argv.slice(2)
 const option = (name, fallback) => { const index = args.indexOf(name); return index >= 0 ? args[index + 1] : fallback }
@@ -47,6 +48,10 @@ const views = [
     steps: async page => { await page.waitForSelector('.inspector-toggle', { timeout: 30000 }); await page.click('.inspector-toggle'); await page.waitForTimeout(1000); await page.locator('[role=tab]:has-text("Physical")').first().click() } },
 ]
 
+const settledOf = async (page, target, options = {}, timeoutMs = 4000) => {
+  const result = await settledScreenshot({ evaluate: (fn, arg) => page.evaluate(fn, arg), screenshot: shot => target.screenshot(shot) }, options, { timeoutMs })
+  return result?.bytes ?? await target.screenshot(options)
+}
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const servers = [await serve(before, portA), await serve(after, portB)]
 async function capture(port, view) {
@@ -57,8 +62,9 @@ async function capture(port, view) {
   await view.steps?.(page)
   await page.waitForSelector(view.settled, { timeout: 30000 })
   await page.waitForLoadState('networkidle')
-  await page.waitForTimeout(500)
   const element = page.locator(view.element).first()
+  // Fonts and images ready, then captures a few frames apart until two in a row are equal (in place of a fixed wait).
+  const png = await settledOf(page, element, { animations: 'disabled', caret: 'hide' })
   // Markup with attributes in name order: React may set the same attributes in another order
   // when an element was first rendered for a different state.
   const html = await element.evaluate(node => {
@@ -70,7 +76,6 @@ async function capture(port, view) {
     }
     return copy.outerHTML
   })
-  const png = await element.screenshot({ animations: 'disabled', caret: 'hide' })
   await context.close()
   return { html, png }
 }

@@ -3,7 +3,7 @@
 // to the reference body in Solar's ECLIPJ2000), turned into the globe's body-fixed frame through the pinned IAU text
 // PCK at the displayed epoch; its sphere gets more segments as it grows on screen. Frame conventions and their limits
 // are in observedAttitude.ts and docs/observed-light.md.
-import * as THREE from 'three'
+import { Object3D, PerspectiveCamera, Quaternion, Vector3 } from 'three'
 import type { QualityPreset } from '@dajiaohuang/orbcraft'
 import { SHOULDER_TONE_MAPPING, type PlanetObject } from '@dajiaohuang/orbcraft/three/planet'
 import { utcJulianDayToEt } from '../engine/ephemeris/timeScales'
@@ -38,7 +38,7 @@ export type GlobeInput = {
   naifId?: number
   globe: PlanetObject
   /** The marker the globe hangs under: its position is the body's in the scene, its scale the globe's radius. */
-  marker: THREE.Object3D
+  marker: Object3D
   quality: GlobeQuality
   base: { preset: QualityPreset; sphereSegments: number }
 }
@@ -64,10 +64,10 @@ export function createGlobeLighting(options: { invalidate: () => void; loadModel
   let models: AttitudeModels | null = null
   let modelStatus: 'idle' | 'loading' | 'ready' | 'failed' = 'idle'
   let disposed = false
-  const center = new THREE.Vector3()
-  const projected = new THREE.Vector3()
-  const quaternion = new THREE.Quaternion()
-  const light = new THREE.Vector3()
+  const center = new Vector3()
+  const projected = new Vector3()
+  const quaternion = new Quaternion()
+  const light = new Vector3()
 
   function requestModels() {
     if (modelStatus !== 'idle') return
@@ -98,7 +98,7 @@ export function createGlobeLighting(options: { invalidate: () => void; loadModel
    * Update one globe for this draw. `sunScene` is the Sun's scene position (null when unknown), `epochUtcJd` the
    * displayed UTC Julian day, `viewportHeight` the drawing buffer's height in device pixels.
    */
-  function update(input: GlobeInput, sunScene: THREE.Vector3 | null, epochUtcJd: number, camera: THREE.PerspectiveCamera, viewportHeight: number) {
+  function update(input: GlobeInput, sunScene: Vector3 | null, epochUtcJd: number, camera: PerspectiveCamera, viewportHeight: number) {
     const globe = input.globe as PhotometryGlobe
     let entry = entries.get(globe)
     if (!entry) {
@@ -200,7 +200,7 @@ export function createGlobeLighting(options: { invalidate: () => void; loadModel
    * Turn an illustrative globe (a procedural gas giant: it takes no light from here) by its IAU pole and prime
    * meridian, so that its bands lie on its real equator; untilted while the PCK loads or has no model.
    */
-  function orient(object: THREE.Object3D, id: string, naifId: number | undefined, epochUtcJd: number): 'iau' | 'pending' | 'none' {
+  function orient(object: Object3D, id: string, naifId: number | undefined, epochUtcJd: number): 'iau' | 'pending' | 'none' {
     const turn = turnsAt(id, naifId, epochUtcJd).local
     object.quaternion.copy(quaternion.set(...(turn ?? IDENTITY_QUATERNION)))
     return turn ? 'iau' : modelStatus === 'loading' ? 'pending' : 'none'

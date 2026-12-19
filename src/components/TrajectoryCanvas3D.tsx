@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import * as THREE from 'three'
+import { AdditiveBlending, BufferAttribute, BufferGeometry, Camera, CanvasTexture, CircleGeometry, DoubleSide, DynamicDrawUsage, Group, InstancedMesh, InterleavedBufferAttribute, Line, LineBasicMaterial, LineSegments, Material, Matrix4, Mesh, MeshBasicMaterial, Object3D, PerspectiveCamera, Points, PointsMaterial, PolarGridHelper, Ray, Raycaster, SRGBColorSpace, Scene, SphereGeometry, Sprite, SpriteMaterial, Texture, TorusGeometry, Vector2, WebGLRenderer, Vector3 as ThreeVector3 } from 'three'
 import { createPlanetRings, SHOULDER_TONE_MAPPING } from '@dajiaohuang/orbcraft/three/planet'
 import { saturnRingProfile } from '@dajiaohuang/orbcraft/solar/surface'
 import { mountViewport, observeContextLoss } from '@dajiaohuang/orbcraft/view'
@@ -77,13 +77,13 @@ type Props = {
 
 type SceneResources = {
   invalidate: () => void
-  scene: THREE.Scene
-  renderer: THREE.WebGLRenderer
-  camera: THREE.PerspectiveCamera
+  scene: Scene
+  renderer: WebGLRenderer
+  camera: PerspectiveCamera
   viewport: ReturnType<typeof mountViewport> | null
   controls: OrbitControls
-  bodyGeometry: THREE.SphereGeometry
-  bodyMeshes: Map<string, THREE.Mesh>
+  bodyGeometry: SphereGeometry
+  bodyMeshes: Map<string, Mesh>
   bodySurfaces: Map<string, NonNullable<ReturnType<typeof createPlanetSurface>>>
   /** Measured-surface reader; recreated with the render quality that bounds it. Bound bodies by id. */
   observed: ObservedSurfaceManager | null
@@ -92,29 +92,29 @@ type SceneResources = {
   observedChanged: () => void
   gasRenderer: GasRenderer | null
   visibleGas: GasPlanet[]
-  sunPosition: THREE.Vector3 | null
+  sunPosition: ThreeVector3 | null
   /** Sunlight, IAU turn and mesh resolution of the Orbcraft globes, updated each draw. */
   globeLight: GlobeLighting
   shadow: ReturnType<typeof createObservedShadow>
   /** Light-time offsets of the Sun and the shadow candidates (the 2D map's states); replaced when ephemerides change. */
   shadowLightTime: ShadowLightTime | undefined
   surfaceEpoch: number
-  bodyInstances: THREE.InstancedMesh | null
-  trajectoryLines: Map<string, THREE.LineSegments>
-  trailBatches: [THREE.LineSegments, THREE.LineSegments] | null
+  bodyInstances: InstancedMesh | null
+  trajectoryLines: Map<string, LineSegments>
+  trailBatches: [LineSegments, LineSegments] | null
   trailSources: TrajectorySample[]
-  auxiliaryGroup: THREE.Group
-  lagrangeGeometry: THREE.SphereGeometry
-  lagrangeMeshes: Map<string, THREE.Mesh>
+  auxiliaryGroup: Group
+  lagrangeGeometry: SphereGeometry
+  lagrangeMeshes: Map<string, Mesh>
   rings: ReturnType<typeof createPlanetRings>
-  ringScene: THREE.Scene
-  saturnRing: THREE.Mesh
-  ringSun: THREE.Vector3
-  eclipticGroup: THREE.Group
-  glow: THREE.Sprite
-  glowTexture: THREE.Texture
-  catalogPoints: THREE.Points
-  currentPoints: THREE.Points
+  ringScene: Scene
+  saturnRing: Mesh
+  ringSun: ThreeVector3
+  eclipticGroup: Group
+  glow: Sprite
+  glowTexture: Texture
+  catalogPoints: Points
+  currentPoints: Points
   pointOrdinalStorage: Uint32Array
   pointBodyOrdinals: Uint32Array
   pointBodies: CelestialBody[]
@@ -126,7 +126,7 @@ type SceneResources = {
   fitDistance: number
   contentRadius: number
   nearestRadius: number
-  grid: THREE.PolarGridHelper
+  grid: PolarGridHelper
 }
 
 const EMPTY_CATALOG_RECORDS: AsteroidRecord[] = []
@@ -141,10 +141,10 @@ function radiusFor(body: CelestialBody) {
 
 // ECLIPJ2000 → scene through the one shared rotation (lib/sceneFrame3d); the buffer writers use the same function.
 function toThree(position: { x: number; y: number; z: number }) {
-  return new THREE.Vector3(...sceneFromEcliptic([position.x, position.y, position.z]))
+  return new ThreeVector3(...sceneFromEcliptic([position.x, position.y, position.z]))
 }
 const sceneScratch = new Float64Array(3)
-function setScene(target: THREE.Vector3, x: number, y: number, z: number) {
+function setScene(target: ThreeVector3, x: number, y: number, z: number) {
   return target.fromArray(writeSceneFromEcliptic(sceneScratch, 0, x, y, z))
 }
 
@@ -203,7 +203,7 @@ function ensureObserved(resources: SceneResources, quality: RenderQuality) {
   return manager
 }
 
-const observedCenter = new THREE.Vector3()
+const observedCenter = new ThreeVector3()
 // The on-screen diameter of each watched body drives which level is read; a body off screen asks for nothing.
 function updateObservedViews(resources: SceneResources) {
   const manager = resources.observed
@@ -279,8 +279,8 @@ function resetCameraToFit(resources: SceneResources, zoom: number) {
   resources.controls.update()
 }
 
-function disposeObject(object: THREE.Object3D) {
-  if (object instanceof THREE.Mesh || object instanceof THREE.Line || object instanceof THREE.LineSegments || object instanceof THREE.Points) {
+function disposeObject(object: Object3D) {
+  if (object instanceof Mesh || object instanceof Line || object instanceof LineSegments || object instanceof Points) {
     object.geometry.dispose()
     const materials = Array.isArray(object.material) ? object.material : [object.material]
     for (const material of materials) material.dispose()
@@ -301,7 +301,7 @@ function createGlowTexture() {
     context.fillStyle = gradient
     context.fillRect(0, 0, 96, 96)
   }
-  return new THREE.CanvasTexture(canvas)
+  return new CanvasTexture(canvas)
 }
 
 export function TrajectoryCanvas3D({
@@ -352,17 +352,17 @@ export function TrajectoryCanvas3D({
     [currentPositions, pointColorKey])
   const catalogPositionKey = useMemo(() => ({ source: catalogPositions3D, x: catalogOrigin.x, y: catalogOrigin.y, z: catalogOrigin.z }),
     [catalogPositions3D, catalogOrigin.x, catalogOrigin.y, catalogOrigin.z])
-  const raycasterRef = useRef(new THREE.Raycaster())
+  const raycasterRef = useRef(new Raycaster())
   // Rebuilt when the drawn points, viewport or camera change; an index of the
   // same size and capacity is cleared and refilled instead of reallocated.
   const [pickingIndex] = useState(() => memoLastReuse((previous: ScreenPointIndex | undefined, _key: string,
-    positions: THREE.BufferAttribute | THREE.InterleavedBufferAttribute, width: number, height: number, count: number, camera: THREE.Camera) => {
+    positions: BufferAttribute | InterleavedBufferAttribute, width: number, height: number, count: number, camera: Camera) => {
     let index: ScreenPointIndex
     if (previous && previous.width === width && previous.height === height && previous.count === count) {
       index = previous
       index.clear()
     } else index = new ScreenPointIndex(width, height, count)
-    const projected = new THREE.Vector3()
+    const projected = new ThreeVector3()
     for (let ordinal = 0; ordinal < count; ordinal++) {
       projected.fromBufferAttribute(positions, ordinal).project(camera)
       if (projected.z < -1 || projected.z > 1) continue
@@ -448,7 +448,7 @@ export function TrajectoryCanvas3D({
       resources.surfaceEpoch = epoch
       if (liveSunPosition) {
         const sun = liveSunPosition(epoch)
-        resources.sunPosition = sun ? setScene(resources.sunPosition ?? new THREE.Vector3(), sun.x, sun.y, sun.z) : null
+        resources.sunPosition = sun ? setScene(resources.sunPosition ?? new ThreeVector3(), sun.x, sun.y, sun.z) : null
       }
       let colorKey: unknown = resources.currentPoints.geometry.userData.colorKey
       if (ordinals) {
@@ -476,11 +476,11 @@ export function TrajectoryCanvas3D({
     const container = containerRef.current
     if (!container) return
     const scene = createTrajectoryScene()
-    const camera = new THREE.PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.005, 500)
+    const camera = new PerspectiveCamera(42, container.clientWidth / Math.max(container.clientHeight, 1), 0.005, 500)
     camera.position.set(0, 4.2, 7.5)
-    let renderer: THREE.WebGLRenderer
+    let renderer: WebGLRenderer
     try {
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
+      renderer = new WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' })
     } catch (error) {
       const failureFrame = window.requestAnimationFrame(() => {
         setUnavailable(error instanceof Error ? error.message : fallbackLabelRef.current)
@@ -490,7 +490,7 @@ export function TrajectoryCanvas3D({
     }
     renderer.setPixelRatio(1)
     renderer.setSize(container.clientWidth, container.clientHeight)
-    renderer.outputColorSpace = THREE.SRGBColorSpace
+    renderer.outputColorSpace = SRGBColorSpace
     // No tone mapping on the renderer: markers, trails, points, guides and the Sun's glow are symbols and keep their
     // colours exactly. Sunlit globes (observedLight) and Saturn's rings carry Orbcraft's shoulder curve per object
     // (docs/observed-light.md): identity up to a linear 0.76 in the largest channel, highlights compressed, not clipped.
@@ -508,36 +508,36 @@ export function TrajectoryCanvas3D({
     controls.minDistance = 0.08
     controls.maxDistance = 220
 
-    const grid = new THREE.PolarGridHelper(8, 24, 12, 96, 0x33465a, 0x172431)
+    const grid = new PolarGridHelper(8, 24, 12, 96, 0x33465a, 0x172431)
     // Guides are annotations behind the bodies. A transparent plane in the
     // primary pass paints over half of a globe even without depth writes.
-    const guides = new THREE.Scene()
+    const guides = new Scene()
     guides.name = 'reference-guides'
     guides.background = scene.background
     scene.background = null
-    ;(grid.material as THREE.Material).depthWrite = false
-    ;(grid.material as THREE.Material).transparent = true
-    ;(grid.material as THREE.Material).opacity = 0.42
+    ;(grid.material as Material).depthWrite = false
+    ;(grid.material as Material).transparent = true
+    ;(grid.material as Material).opacity = 0.42
     guides.add(grid)
 
-    const eclipticGroup = new THREE.Group()
-    const plane = new THREE.Mesh(
-      new THREE.CircleGeometry(8, 96),
-      new THREE.MeshBasicMaterial({ color: 0x36506c, side: THREE.DoubleSide, transparent: true, depthWrite: false, opacity: 0.075 }),
+    const eclipticGroup = new Group()
+    const plane = new Mesh(
+      new CircleGeometry(8, 96),
+      new MeshBasicMaterial({ color: 0x36506c, side: DoubleSide, transparent: true, depthWrite: false, opacity: 0.075 }),
     )
     plane.rotation.x = -Math.PI / 2
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(8, 0.008, 6, 128),
-      new THREE.MeshBasicMaterial({ color: 0x5e87a5, transparent: true, depthWrite: false, opacity: 0.38 }),
+    const ring = new Mesh(
+      new TorusGeometry(8, 0.008, 6, 128),
+      new MeshBasicMaterial({ color: 0x5e87a5, transparent: true, depthWrite: false, opacity: 0.38 }),
     )
     ring.rotation.x = Math.PI / 2
     eclipticGroup.add(plane, ring)
     guides.add(eclipticGroup)
 
-    const auxiliaryGroup = new THREE.Group()
+    const auxiliaryGroup = new Group()
     scene.add(auxiliaryGroup)
-    const lagrangeGeometry = new THREE.SphereGeometry(0.026, 8, 6)
-    const ringScene = new THREE.Scene()
+    const lagrangeGeometry = new SphereGeometry(0.026, 8, 6)
+    const ringScene = new Scene()
     ringScene.name = 'equatorial-rings'
     const rings = createPlanetRings(saturnRingProfile())
     rings.setToneMapping(SHOULDER_TONE_MAPPING)
@@ -546,19 +546,19 @@ export function TrajectoryCanvas3D({
     saturnRing.userData.wanted = false
     ringScene.add(saturnRing)
     const glowTexture = createGlowTexture()
-    const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))
+    const glow = new Sprite(new SpriteMaterial({ map: glowTexture, transparent: true, depthWrite: false, blending: AdditiveBlending }))
     glow.scale.setScalar(0.9)
     scene.add(glow)
-    const catalogPoints = new THREE.Points(
-      new THREE.BufferGeometry(),
+    const catalogPoints = new Points(
+      new BufferGeometry(),
       createCatalogPointMaterial(),
     )
     catalogPoints.frustumCulled = false
     scene.add(catalogPoints)
     // Unbudgeted valid state points use one draw call, not one mesh per body.
     // Fixed pixel size keeps distant points visible; no distance fade.
-    const currentPoints = new THREE.Points(new THREE.BufferGeometry(),
-      new THREE.PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true }))
+    const currentPoints = new Points(new BufferGeometry(),
+      new PointsMaterial({ size: 4, sizeAttenuation: false, vertexColors: true }))
     currentPoints.frustumCulled = false
     scene.add(currentPoints)
 
@@ -568,7 +568,7 @@ export function TrajectoryCanvas3D({
       renderer,
       camera,
       controls,
-      bodyGeometry: new THREE.SphereGeometry(1, 16, 12),
+      bodyGeometry: new SphereGeometry(1, 16, 12),
       bodyMeshes: new Map(),
       bodySurfaces: new Map(),
       observed: null,
@@ -590,7 +590,7 @@ export function TrajectoryCanvas3D({
       auxiliaryGroup,
       lagrangeGeometry,
       lagrangeMeshes: new Map(),
-      saturnRing, ringScene, rings, ringSun: new THREE.Vector3(),
+      saturnRing, ringScene, rings, ringSun: new ThreeVector3(),
       eclipticGroup,
       glow,
       glowTexture,
@@ -611,13 +611,13 @@ export function TrajectoryCanvas3D({
     }
     resourcesRef.current = resources
     if (SEGMENTED_WEB) {
-      resources.bodyInstances = new THREE.InstancedMesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: 0xffffff }), 161)
-      resources.bodyInstances.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+      resources.bodyInstances = new InstancedMesh(resources.bodyGeometry, new MeshBasicMaterial({ color: 0xffffff }), 161)
+      resources.bodyInstances.instanceMatrix.setUsage(DynamicDrawUsage)
       resources.bodyInstances.frustumCulled = false
       resources.bodyInstances.count = 0
       scene.add(resources.bodyInstances)
-      const trailBatch = (opacity: number) => new THREE.LineSegments(new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity }))
+      const trailBatch = (opacity: number) => new LineSegments(new BufferGeometry(),
+        new LineBasicMaterial({ vertexColors: true, transparent: true, opacity }))
       resources.trailBatches = [trailBatch(0.68), trailBatch(0.3)]
       scene.add(...resources.trailBatches)
     }
@@ -705,19 +705,19 @@ export function TrajectoryCanvas3D({
       resources.globeLight.dispose()
       disposeObserved(resources)
       resources.gasRenderer?.dispose()
-      for (const mesh of resources.bodyMeshes.values()) (mesh.material as THREE.Material).dispose()
+      for (const mesh of resources.bodyMeshes.values()) (mesh.material as Material).dispose()
       resources.bodyGeometry.dispose()
       if (resources.bodyInstances) {
-        const material = resources.bodyInstances.material as THREE.Material
+        const material = resources.bodyInstances.material as Material
         resources.bodyInstances.dispose()
         material.dispose()
       }
-      for (const mesh of resources.lagrangeMeshes.values()) (mesh.material as THREE.Material).dispose()
+      for (const mesh of resources.lagrangeMeshes.values()) (mesh.material as Material).dispose()
       resources.lagrangeGeometry.dispose()
       resources.rings.dispose()
       for (const object of [...resources.eclipticGroup.children]) disposeObject(object)
       disposeObject(grid)
-      ;(resources.glow.material as THREE.Material).dispose()
+      ;(resources.glow.material as Material).dispose()
       resources.glowTexture.dispose()
       disposeObject(resources.catalogPoints)
       disposeObject(resources.currentPoints)
@@ -790,8 +790,8 @@ export function TrajectoryCanvas3D({
       activeLineIds.add(trajectory.body.id)
       let line = resources.trajectoryLines.get(trajectory.body.id)
       if (!line) {
-        const geometry = updateTrajectoryLineGeometry(new THREE.BufferGeometry(), source, trajectory.breakBefore)
-        line = new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({
+        const geometry = updateTrajectoryLineGeometry(new BufferGeometry(), source, trajectory.breakBefore)
+        line = new LineSegments(geometry, new LineBasicMaterial({
           color: trajectory.body.color,
           transparent: true,
           opacity: trajectory.body.kind === 'asteroid' || trajectory.body.kind === 'comet' ? 0.3 : 0.68,
@@ -849,7 +849,7 @@ export function TrajectoryCanvas3D({
       if (!detailedIds.has(id)) continue
       let mesh = resources.bodyMeshes.get(id)
       if (!mesh) {
-        mesh = new THREE.Mesh(resources.bodyGeometry, new THREE.MeshBasicMaterial({ color: item.body.color }))
+        mesh = new Mesh(resources.bodyGeometry, new MeshBasicMaterial({ color: item.body.color }))
         mesh.userData.bodyId = id
         mesh.userData.naifId = item.body.naifId
         resources.bodyMeshes.set(id, mesh)
@@ -895,7 +895,7 @@ export function TrajectoryCanvas3D({
         resources.observedBound.set(id, item.body)
         manager.bind({ id, naifId: item.body.naifId }, observedTarget)
       } else if (resources.observedBound.delete(id)) resources.observed?.unbind(id)
-      ;(mesh.material as THREE.Material).visible = !surface
+      ;(mesh.material as Material).visible = !surface
       if (resources.bodyInstances) {
         if (surface && !mesh.parent) resources.scene.add(mesh)
         if (!surface && mesh.parent) mesh.removeFromParent()
@@ -909,7 +909,7 @@ export function TrajectoryCanvas3D({
       if (!bodyPositions.has(id) || !detailedIds.has(id)) {
         resources.scene.remove(mesh)
         removeSurface(resources, id)
-        ;(mesh.material as THREE.Material).dispose()
+        ;(mesh.material as Material).dispose()
         resources.bodyMeshes.delete(id)
       }
     }
@@ -964,7 +964,7 @@ export function TrajectoryCanvas3D({
         activeLagrangeIds.add(markerId)
         let marker = resources.lagrangeMeshes.get(markerId)
         if (!marker) {
-          marker = new THREE.Mesh(resources.lagrangeGeometry, new THREE.MeshBasicMaterial({ color: point.color }))
+          marker = new Mesh(resources.lagrangeGeometry, new MeshBasicMaterial({ color: point.color }))
           resources.lagrangeMeshes.set(markerId, marker)
           resources.auxiliaryGroup.add(marker)
         }
@@ -975,7 +975,7 @@ export function TrajectoryCanvas3D({
     for (const [id, marker] of resources.lagrangeMeshes) {
       if (activeLagrangeIds.has(id)) continue
       resources.auxiliaryGroup.remove(marker)
-      ;(marker.material as THREE.Material).dispose()
+      ;(marker.material as Material).dispose()
       resources.lagrangeMeshes.delete(id)
     }
     resources.saturnRing.userData.wanted = showSaturnRings && !!bodyPositions.get('saturn')?.position3D
@@ -1014,15 +1014,15 @@ export function TrajectoryCanvas3D({
     const resources = resourcesRef.current
     if (!container || !resources) return null
     const rect = container.getBoundingClientRect()
-    const pointer = new THREE.Vector2(
+    const pointer = new Vector2(
       (event.clientX - rect.left) / rect.width * 2 - 1,
       -(event.clientY - rect.top) / rect.height * 2 + 1,
     )
     resources.camera.updateMatrixWorld()
     raycasterRef.current.setFromCamera(pointer, resources.camera)
-    const pickable: THREE.Mesh[] = []
-    const inverse = new THREE.Matrix4(), ray = new THREE.Ray(), point = new THREE.Vector3()
-    let best = Infinity, picked: THREE.Object3D | undefined
+    const pickable: Mesh[] = []
+    const inverse = new Matrix4(), ray = new Ray(), point = new ThreeVector3()
+    let best = Infinity, picked: Object3D | undefined
     for (const [id, mesh] of resources.bodyMeshes) {
       if (!mesh.visible) continue
       // Batched marker proxies do not belong to the scene graph.
@@ -1043,7 +1043,7 @@ export function TrajectoryCanvas3D({
     if (resources.pointBodyOrdinals.length === 0) return null
     // Pixel-distance picking matches the fixed-pixel points at every zoom.
     const positions = resources.currentPoints.geometry.getAttribute('position')
-    const version = positions instanceof THREE.BufferAttribute ? positions.version : positions.data.version
+    const version = positions instanceof BufferAttribute ? positions.version : positions.data.version
     const key = `${rect.width}:${rect.height}:${version}:${resources.pointBodyOrdinals.length}:${resources.camera.matrixWorld.elements.join(',')}:${resources.camera.projectionMatrix.elements.join(',')}`
     const index = pickingIndex(key, positions, rect.width, rect.height, resources.pointBodyOrdinals.length, resources.camera)
     const nearest = index.nearest(event.clientX - rect.left, event.clientY - rect.top)
@@ -1076,16 +1076,16 @@ export function TrajectoryCanvas3D({
         const count = resources.catalogPoints.geometry.drawRange.count
         const cameraKey = () => `${resources.camera.matrixWorld.elements.join(',')}:${resources.camera.projectionMatrix.elements.join(',')}`
         const matrixKey = cameraKey()
-        const version = positions instanceof THREE.BufferAttribute ? positions.version : positions.data.version
+        const version = positions instanceof BufferAttribute ? positions.version : positions.data.version
         const key = `${rect.width}:${rect.height}:${count}:${version}:${matrixKey}`
-        const projected = new THREE.Vector3(), camera = resources.camera.clone()
+        const projected = new ThreeVector3(), camera = resources.camera.clone()
         void catalogPicker.nearest(positions, key, rect.width, rect.height, count, row => {
           projected.fromBufferAttribute(positions, row).project(camera)
           return projected.z < -1 || projected.z > 1 ? null : { x: (projected.x + 1) * rect.width / 2, y: (1 - projected.y) * rect.height / 2 }
         }, () => {
           const currentRect = containerRef.current?.getBoundingClientRect()
           return resourcesRef.current === resources && resources.catalogPoints.visible && resources.catalogPoints.geometry.getAttribute('position') === positions
-            && resources.catalogPoints.geometry.drawRange.count === count && (positions instanceof THREE.BufferAttribute ? positions.version : positions.data.version) === version
+            && resources.catalogPoints.geometry.drawRange.count === count && (positions instanceof BufferAttribute ? positions.version : positions.data.version) === version
             && currentRect?.width === rect.width && currentRect.height === rect.height && cameraKey() === matrixKey
         }, event.clientX - rect.left, event.clientY - rect.top).then(nearest => { if (nearest >= 0) onCatalogSelect(nearest) })
       }}

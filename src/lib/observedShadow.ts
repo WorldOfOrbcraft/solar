@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import { Object3D, Quaternion, Vector3 } from 'three'
 import { createEclipseField, type EclipseBody, type PlanetObject } from '@dajiaohuang/orbcraft/three/planet'
 import { BODY_PHYSICAL } from '../data/physical.ts'
 import { AU_IN_KM } from '../engine/units.ts'
@@ -30,8 +30,8 @@ export type ObservedEclipseState = {
  * extra. A candidate without an ephemeris state there keeps its drawn position and is listed as instantaneous.
  */
 export function createObservedShadow() {
-  const local = new THREE.Quaternion()
-  const delta = new THREE.Vector3()
+  const local = new Quaternion()
+  const delta = new Vector3()
   const bodies: EclipseBody[] = []
   const offsets = new Map<string, { epoch: number; provider: ShadowLightTime; value: ShadowLightTimeOffsets | null }>()
 
@@ -44,11 +44,11 @@ export function createObservedShadow() {
     return value
   }
   // Scene = (x, z, −y) of ECLIPJ2000 (src/lib/sceneFrame3d.ts), applied to an AU offset.
-  const addOffset = (v: THREE.Vector3, o: readonly [number, number, number] | null | undefined) => o ? v.set(v.x + o[0], v.y + o[2], v.z - o[1]) : v
+  const addOffset = (v: Vector3, o: readonly [number, number, number] | null | undefined) => o ? v.set(v.x + o[0], v.y + o[2], v.z - o[1]) : v
 
   return function updateShadow(
-    globe: PlanetObject, target: THREE.Object3D, sun: THREE.Vector3 | null,
-    markers: ReadonlyMap<string, THREE.Object3D>, epochUtcJd = NaN, lightTime?: ShadowLightTime,
+    globe: PlanetObject, target: Object3D, sun: Vector3 | null,
+    markers: ReadonlyMap<string, Object3D>, epochUtcJd = NaN, lightTime?: ShadowLightTime,
   ) {
     let field
     let state: ObservedEclipseState | null = null
@@ -65,7 +65,7 @@ export function createObservedShadow() {
       if (delta.length() > star + radius) {
         const source = { x: delta.x, y: delta.y, z: delta.z, radius: star }
         bodies.length = 0
-        const add = (id: string, marker: THREE.Object3D | undefined) => {
+        const add = (id: string, marker: Object3D | undefined) => {
           if (!marker || target === marker || id === 'sun' || !marker.visible) return
           const km = marker.userData.physicalRadiusKm
           if (typeof km !== 'number' || !(km > 0)) return

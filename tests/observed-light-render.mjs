@@ -8,6 +8,7 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 
 const solar = resolve(import.meta.dirname, '..')
 process.chdir(solar)
@@ -145,7 +146,8 @@ const sideShot = async (page, id, name) => {
   delete p.png
   return p
 }
-const shot = (page, name) => page.screenshot({ path: resolve(out, `${name}.png`) })
+// Fonts and images ready, then captures a few frames apart until two in a row are equal (in place of a fixed wait).
+const shot = async (page, name) => { const settled = await settledScreenshot(page, {}, { timeoutMs: 4000 }); writeFileSync(resolve(out, `${name}.png`), settled?.bytes ?? await page.screenshot()) }
 const wheelIn = async (page, steps, delta = -400) => {
   const box = await page.locator('[data-testid="trajectory-canvas-3d"]').boundingBox()
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)

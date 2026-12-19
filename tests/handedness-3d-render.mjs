@@ -13,6 +13,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { createServer } from 'vite'
 import { chromium } from 'playwright-core'
+import { settledScreenshot } from '@dajiaohuang/orbcraft/site'
 
 const solar = resolve(import.meta.dirname, '..')
 process.chdir(solar)
@@ -62,7 +63,8 @@ const settle = async (page, fn, timeout = 40_000) => {
   const t = Date.now()
   for (;;) { const v = await fn(); if (v || Date.now() - t > timeout) return v; await page.waitForTimeout(250) }
 }
-const shot = (page, name) => page.screenshot({ path: resolve(out, `${name}.png`) })
+// Fonts and images ready, then captures a few frames apart until two in a row are equal (in place of a fixed wait).
+const shot = async (page, name) => { const settled = await settledScreenshot(page, {}, { timeoutMs: 4000 }); writeFileSync(resolve(out, `${name}.png`), settled?.bytes ?? await page.screenshot()) }
 
 // Scene state of the drawn frame: marker positions, screen positions, ring and gas-globe orientation.
 const SCENE = () => {
@@ -272,7 +274,6 @@ try {
   // ------------------------------------------------ Saturn close-up for the eye
   const sat = await openPage({ reference: 'saturn', others: '', observed: '', quality: 'balanced', jd: String(JD), zoom: '6' })
   await settle(sat, async () => (await sat.evaluate(SCENE)).ring?.visible)
-  await sat.waitForTimeout(1500)
   await shot(sat, 'saturn-1-ring')
   await sat.evaluate(() => window.__fx.set({observed: ['saturn']}))
   await settle(sat, async () => sat.evaluate(() => {

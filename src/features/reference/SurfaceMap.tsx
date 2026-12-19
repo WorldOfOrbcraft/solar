@@ -9,11 +9,11 @@
 // Loaded only when a reader opens the map.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
-import { projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
+import { polarCameras, projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
 import { CameraView, type CameraView as MountedView } from '@dajiaohuang/orbcraft/react/camera'
 import { ZoomControls } from '@dajiaohuang/orbcraft/react/map-ui'
-import { azimuthalEquidistantChoice, mollweideChoice, stereographicChoice, type ProjectionChoice } from '@dajiaohuang/orbcraft/projections/catalog'
-import { azimuthalEquidistantLabel, equirectangularLabel, mollweideLabel, orthographicLabel, projectionDefinition, registeredProjections, stereographicLabel, visiblePointProjector, type ProjectionId, type ProjectionLabel } from '@dajiaohuang/orbcraft'
+import { azimuthalEquidistantChoice, loadProjectionChoice, mollweideChoice, projectionReady, stereographicChoice } from '@dajiaohuang/orbcraft/projections/catalog'
+import { azimuthalEquidistantLabel, equirectangularLabel, mollweideLabel, orthographicLabel, projectionDefinition, stereographicLabel, visiblePointProjector, type ProjectionId, type ProjectionLabel } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
 import { graticuleLabelRequests, layoutLabels, pointLabelCandidates, POINTS_FIRST, type LabelBox, type LabelRequest } from '@dajiaohuang/orbcraft/labels'
@@ -83,45 +83,28 @@ function viewLabel(view: SurfaceMapView, zh: boolean) {
 }
 
 // Extended projections are registered on first use, each from its own entry and chunk (the catalogue's choices load them).
-const EXTENDED: Partial<Record<ProjectionId, ProjectionChoice>> = {
-  mollweide: mollweideChoice,
-  stereographic: stereographicChoice,
-  'azimuthal-equidistant': azimuthalEquidistantChoice,
-}
+const EXTENDED = [mollweideChoice, stereographicChoice, azimuthalEquidistantChoice]
+const ensureProjection = (id: ProjectionId) => loadProjectionChoice(EXTENDED, id)
 
-async function ensureProjection(id: ProjectionId) {
-  if (registeredProjections().includes(id)) return
-  const choice = EXTENDED[id]
-  if (!choice) throw new Error(`No entry for the projection ${id}`)
-  await choice.load()
-}
-
+// The projection of a view as the page frames it: the views centred on the start feature turn the sphere to it.
 function baseProjection(view: SurfaceMapView, center: [number, number]): GeoProjection | null {
   const definition = projectionDefinition(BASE[view])
   if (!definition) return null
   const projection = definition.create()
-  if (view === 'north-polar') projection.rotate([0, -90, 0]).clipAngle(90)
-  else if (view === 'south-polar') projection.rotate([0, 90, 0]).clipAngle(90)
-  else if (view === 'orthographic' || view === 'azimuthal-equidistant') projection.rotate([-center[0], -center[1], 0])
-  return projection.precision(0.3)
+  if (view === 'orthographic' || view === 'azimuthal-equidistant') projection.rotate([-center[0], -center[1], 0])
+  return projection
 }
-const fitProjection = (projection: GeoProjection, width: number, height: number) => projection.fitExtent([[6, 6], [width - 6, height - 6]], SPHERE)
 
-// Pan and zoom over the page's own framing (orbcraft 0.25 `projectionCameras`): zoom 0 is the fitted view above, zoom
-// scales it about the pointer. The views centred on the start feature turn the sphere when dragged; the others (the
-// cylindrical maps and the polar hemispheres) slide, so a polar view stays centred on its pole's hemisphere. The fit
-// is measured once per viewport; the camera model gets a fresh projection with that scale and translation each call.
+// Pan and zoom over the page's own framing (orbcraft 0.35 `projectionCameras` with `fitMargin`, and `polarCameras` for
+// the hemispheres): zoom 0 fits the whole sphere 6 px clear of the viewport (measured once per viewport size), zoom scales
+// it about the pointer. The views centred on the start feature turn the sphere when dragged; the others (the cylindrical
+// maps and the polar hemispheres) slide, so a polar view stays centred on its pole's hemisphere.
 const ZOOM_LIMITS = SURFACE_ZOOM_LIMITS
+const MARGIN = 6
+const PRECISION = 0.3
 function surfaceCameras(view: SurfaceMapView, center: [number, number]) {
-  let fitted: { width: number; height: number; scale: number; translate: [number, number] } | null = null
-  return projectionCameras(viewport => {
-    const { width, height } = viewport
-    if (!fitted || fitted.width !== width || fitted.height !== height) {
-      const projection = fitProjection(baseProjection(view, center)!, width, height)
-      fitted = { width, height, scale: projection.scale(), translate: projection.translate() }
-    }
-    return baseProjection(view, center)!.scale(fitted.scale).translate(fitted.translate)
-  }, { pan: view === 'orthographic' || view === 'azimuthal-equidistant' ? 'rotate' : 'translate' })
+  if (view === 'north-polar' || view === 'south-polar') return polarCameras(view === 'north-polar' ? 'north' : 'south', { projection: 'stereographic', margin: MARGIN, precision: PRECISION })
+  return projectionCameras(() => baseProjection(view, center)!, { fitMargin: MARGIN, precision: PRECISION, pan: view === 'orthographic' || view === 'azimuthal-equidistant' ? 'rotate' : 'translate' })
 }
 
 // Label widths at 11 px: CJK and full-width characters are about a full em, Latin about 0.56 em.
@@ -137,7 +120,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   const [width, setWidth] = useState(240)
   // Bumped when an extended projection has been registered, so that the map draws it.
   const [, setRegistrations] = useState(0)
-  const ready = registeredProjections().includes(BASE[view]) ? BASE[view] : null
+  const ready = projectionReady(BASE[view]) ? BASE[view] : null
   const [from, setFrom] = useState(features[0]?.entity.id ?? '')
   const [to, setTo] = useState(features[1]?.entity.id ?? '')
   const [showNight, setShowNight] = useState(false)

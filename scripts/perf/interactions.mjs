@@ -201,10 +201,22 @@ async function open(path, mobile = false) {
   await page.waitForSelector('.surface-map-svg[data-view=mollweide][data-ready=true]', { timeout: 20000 })
   await page.waitForTimeout(700)
   check('extended projection loads on demand and enters the URL', /[?&]smap=mollweide/.test(page.url()) && await page.locator('.surface-map-point').count() === 13, page.url().match(/smap=[^&]*/)?.[0])
-  await page.check('.surface-map-night-toggle input')
+  // The day-and-night checkbox by its own test id: the measured-image checkbox before it shares the label's class, and
+  // checking the first match only re-checked that one, so the subsolar line never appeared (read back as NaN).
+  const nightToggle = page.locator('[data-testid=surface-map-night-toggle]')
+  await nightToggle.check()
+  check('the day-and-night checkbox is one control and turns on', await nightToggle.count() === 1 && await nightToggle.isChecked() && await page.locator('[data-testid=surface-map-observed-toggle]').isChecked())
   await page.waitForSelector('[data-testid=surface-map-subsolar]', { timeout: 30000 }).catch(() => undefined)
   const lat = Number(await page.getAttribute('[data-testid=surface-map-subsolar]', 'data-lat').catch(() => NaN))
   check('surface map day side at the simulation time', Number.isFinite(lat) && Math.abs(lat) <= 25.2 && await page.locator('[data-testid=surface-map-night]').count() === 1, `subsolar latitude ${lat}`)
+  // Pan and zoom move the camera only: the subsolar point and the night side stay where the clock puts them.
+  const nightBox = await page.locator('.surface-map-view').boundingBox()
+  await page.mouse.move(nightBox.x + nightBox.width / 2, nightBox.y + nightBox.height / 2)
+  await page.mouse.wheel(0, -480)
+  await page.mouse.down(); await page.mouse.move(nightBox.x + nightBox.width / 2 + 60, nightBox.y + nightBox.height / 2 + 20, { steps: 6 }); await page.mouse.up()
+  await page.waitForTimeout(800)
+  const latAfter = Number(await page.getAttribute('[data-testid=surface-map-subsolar]', 'data-lat', { timeout: 5000 }).catch(() => NaN))
+  check('the subsolar point holds through pan and zoom', Number.isFinite(latAfter) && Math.abs(latAfter - lat) < 0.01 && await page.locator('[data-testid=surface-map-night]').count() === 1, `${lat} → ${latAfter}`)
   await page.locator('[role=tab]:has-text("Orbit")').first().click()
   await page.waitForTimeout(700)
   check('leaving the physical tab closes the map and its URL state', !/[?&]smap=/.test(page.url()))

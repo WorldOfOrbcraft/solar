@@ -387,7 +387,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
     </fieldset>}
 
     <label className="surface-map-night-toggle">
-      <input type="checkbox" checked={showNight} disabled={!sunFromBody} onChange={event => setShowNight(event.target.checked)} />
+      <input type="checkbox" checked={showNight} disabled={!sunFromBody} onChange={event => setShowNight(event.target.checked)} data-testid="surface-map-night-toggle" />
       {zh ? '显示模拟时刻的昼夜与食影' : 'Show day, night and eclipse shadows at the simulation time'}
     </label>
     {showNight && daylight === 'unavailable' && <p className="fine-print" role="status">{zh ? '此时刻没有这个天体的星历位置或自转模型，不显示昼夜。' : 'No ephemeris position or rotation model for this body at this time, so day and night are not shown.'}</p>}

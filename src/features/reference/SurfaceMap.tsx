@@ -12,6 +12,7 @@ import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
 import { projectionCameras } from '@dajiaohuang/orbcraft/view/interact'
 import { CameraView, type CameraView as MountedView } from '@dajiaohuang/orbcraft/react/camera'
 import { ZoomControls } from '@dajiaohuang/orbcraft/react/map-ui'
+import { azimuthalEquidistantChoice, mollweideChoice, stereographicChoice, type ProjectionChoice } from '@dajiaohuang/orbcraft/projections/catalog'
 import { azimuthalEquidistantLabel, equirectangularLabel, mollweideLabel, orthographicLabel, projectionDefinition, registeredProjections, stereographicLabel, visiblePointProjector, type ProjectionId, type ProjectionLabel } from '@dajiaohuang/orbcraft'
 import { geodesicCircle, initialBearing, sphereDistance } from '@dajiaohuang/orbcraft/geodesy'
 import { graticule, nightHemisphere, scaleBar } from '@dajiaohuang/orbcraft/guides'
@@ -81,19 +82,18 @@ function viewLabel(view: SurfaceMapView, zh: boolean) {
   return zh ? `${name}（等积）` : `${name} (equal-area)`
 }
 
-// Extended projections are registered on first use, each from its own entry and chunk.
-const EXTENDED: Partial<Record<ProjectionId, () => Promise<{ register: () => void }>>> = {
-  mollweide: () => import('@dajiaohuang/orbcraft/projections/mollweide'),
-  stereographic: () => import('@dajiaohuang/orbcraft/projections/stereographic'),
-  'azimuthal-equidistant': () => import('@dajiaohuang/orbcraft/projections/azimuthal-equidistant'),
+// Extended projections are registered on first use, each from its own entry and chunk (the catalogue's choices load them).
+const EXTENDED: Partial<Record<ProjectionId, ProjectionChoice>> = {
+  mollweide: mollweideChoice,
+  stereographic: stereographicChoice,
+  'azimuthal-equidistant': azimuthalEquidistantChoice,
 }
 
 async function ensureProjection(id: ProjectionId) {
   if (registeredProjections().includes(id)) return
-  const load = EXTENDED[id]
-  if (!load) throw new Error(`No entry for the projection ${id}`)
-  const entry = await load()
-  entry.register()
+  const choice = EXTENDED[id]
+  if (!choice) throw new Error(`No entry for the projection ${id}`)
+  await choice.load()
 }
 
 function baseProjection(view: SurfaceMapView, center: [number, number]): GeoProjection | null {

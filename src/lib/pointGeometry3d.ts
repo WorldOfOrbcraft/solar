@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage } from 'three'
 import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 import type { CurrentPositions } from './currentPositions'
 import type { AsteroidRecord, Vector3 } from '../types'
@@ -6,7 +6,7 @@ import type { AsteroidRecord, Vector3 } from '../types'
 /** Subtract the pane's heliocentric origin in Float64 before GPU rounding.
  * Only materialize the prefix that this pane will draw; later budget growth
  * extends that prefix without allocating or uploading the hidden catalog tail. */
-export function updateCatalogPointGeometry(previous: THREE.BufferGeometry, source: Float64Array, records: AsteroidRecord[], origin: Vector3,
+export function updateCatalogPointGeometry(previous: BufferGeometry, source: Float64Array, records: AsteroidRecord[], origin: Vector3,
   drawLimit?: number, positionKey?: unknown, appearance?: Uint8Array) {
   const available = Math.min(appearance ? appearance.length / 2 : records.length, Math.floor(source.length / 3))
   if (drawLimit !== undefined && (!Number.isSafeInteger(drawLimit) || drawLimit < 0)) throw new RangeError('Invalid catalog point draw limit')
@@ -24,8 +24,8 @@ export function updateCatalogPointGeometry(previous: THREE.BufferGeometry, sourc
 
 /** Bulk current-state layer reads scalar source storage directly. `positionKey`
  * must change whenever the frame or point membership changes. */
-export function updateCurrentPointGeometry(previous: THREE.BufferGeometry, source: CurrentPositions, ordinals: Uint32Array, colorKey: unknown = ordinals, positionKey?: unknown) {
-  const color = new THREE.Color()
+export function updateCurrentPointGeometry(previous: BufferGeometry, source: CurrentPositions, ordinals: Uint32Array, colorKey: unknown = ordinals, positionKey?: unknown) {
+  const color = new Color()
   return updatePointGeometry(previous, ordinals.length, colorKey,
     (values, index) => {
       const ordinal = ordinals[index]
@@ -43,7 +43,7 @@ export function updateCurrentPointGeometry(previous: THREE.BufferGeometry, sourc
  * the visible prefix writes only newly exposed rows; callers must change the key
  * whenever source coordinates or their relative origin changes. */
 export function updatePointGeometry(
-  previous: THREE.BufferGeometry,
+  previous: BufferGeometry,
   count: number,
   colorKey: unknown,
   writePosition: (values: Float32Array, index: number) => void,
@@ -54,14 +54,14 @@ export function updatePointGeometry(
   const capacity = previous.getAttribute('position')?.count ?? 0
   if (count > capacity || (capacity > 256 && count < capacity / 4)) {
     const nextCapacity = count ? Math.max(256, 2 ** Math.ceil(Math.log2(count))) : 0
-    geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nextCapacity * 3), 3).setUsage(THREE.DynamicDrawUsage))
+    geometry = new BufferGeometry()
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(nextCapacity * 3), 3).setUsage(DynamicDrawUsage))
     // Normalized RGB8 is display-only and cuts per-point color storage by 75%.
-    geometry.setAttribute('color', new THREE.BufferAttribute(new Uint8Array(nextCapacity * 3), 3, true))
+    geometry.setAttribute('color', new BufferAttribute(new Uint8Array(nextCapacity * 3), 3, true))
     previous.dispose()
   }
-  const positions = geometry.getAttribute('position') as THREE.BufferAttribute | undefined
-  const colors = geometry.getAttribute('color') as THREE.BufferAttribute | undefined
+  const positions = geometry.getAttribute('position') as BufferAttribute | undefined
+  const colors = geometry.getAttribute('color') as BufferAttribute | undefined
   const previousCount = Number.isSafeInteger(geometry.userData.pointCount) && geometry.userData.pointCount >= 0
     ? geometry.userData.pointCount as number : 0
   const rewritePositions = positionKey === undefined || geometry.userData.positionKey !== positionKey

@@ -1,14 +1,14 @@
-import * as THREE from 'three'
+import { BufferAttribute, BufferGeometry, Color, PointsMaterial, Scene } from 'three'
 import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 
 /** Derive only the active renderer's Float32 scene-frame buffer (lib/sceneFrame3d), reusing it on ticks. */
-export function updateTrajectoryLineGeometry(geometry: THREE.BufferGeometry, coordinates: Float64Array, breakBefore?: Uint8Array) {
+export function updateTrajectoryLineGeometry(geometry: BufferGeometry, coordinates: Float64Array, breakBefore?: Uint8Array) {
   if (geometry.userData.coordinates === coordinates && geometry.userData.breakBefore === breakBefore) return geometry
-  let attribute = geometry.getAttribute('position') as THREE.BufferAttribute | undefined
+  let attribute = geometry.getAttribute('position') as BufferAttribute | undefined
   if (!attribute || attribute.array.length !== coordinates.length) {
     geometry.dispose()
-    geometry = new THREE.BufferGeometry()
-    attribute = new THREE.BufferAttribute(new Float32Array(coordinates.length), 3)
+    geometry = new BufferGeometry()
+    attribute = new BufferAttribute(new Float32Array(coordinates.length), 3)
     geometry.setAttribute('position', attribute)
   }
   const values = attribute.array as Float32Array
@@ -21,7 +21,7 @@ export function updateTrajectoryLineGeometry(geometry: THREE.BufferGeometry, coo
   const capacity = Math.max(0, coordinates.length / 3 - 1) * 2
   let edges = geometry.getIndex()
   if (!edges || edges.array.length !== capacity) {
-    edges = new THREE.BufferAttribute(new Uint32Array(capacity), 1)
+    edges = new BufferAttribute(new Uint32Array(capacity), 1)
     geometry.setIndex(edges)
   }
   let edgeCount = 0
@@ -37,13 +37,13 @@ export function updateTrajectoryLineGeometry(geometry: THREE.BufferGeometry, coo
 }
 
 export function createTrajectoryScene() {
-  const scene = new THREE.Scene()
-  scene.background = new THREE.Color(0x05070b)
+  const scene = new Scene()
+  scene.background = new Color(0x05070b)
   return scene
 }
 
 export function createCatalogPointMaterial() {
-  return new THREE.PointsMaterial({
+  return new PointsMaterial({
     size: 2,
     sizeAttenuation: false,
     vertexColors: true,

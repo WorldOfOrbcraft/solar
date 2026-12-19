@@ -1,4 +1,4 @@
-import * as THREE from 'three'
+import { BufferAttribute, BufferGeometry, Color, DynamicDrawUsage, LineSegments, Vector3 } from 'three'
 import { writeSceneFromEcliptic } from './sceneFrame3d.ts'
 import type { TrajectorySample } from '../types'
 
@@ -7,8 +7,8 @@ type Receipt = { trajectories: readonly TrajectorySample[]; smallBodies: boolean
 
 /** Two opacity groups preserve per-body colors and disconnected source edges.
  * Coordinates remain Float64 until subtracting the camera target for the GPU. */
-export function updateTrailBatch(line: THREE.LineSegments, trajectories: readonly TrajectorySample[],
-  smallBodies: boolean, origin: THREE.Vector3) {
+export function updateTrailBatch(line: LineSegments, trajectories: readonly TrajectorySample[],
+  smallBodies: boolean, origin: Vector3) {
   const previous = line.userData.trailReceipt as Receipt | undefined
   const sameOrigin = previous?.x === origin.x && previous.y === origin.y && previous.z === origin.z
   // The renderer installs a new snapshot when its trajectory inputs change.
@@ -29,16 +29,16 @@ export function updateTrailBatch(line: THREE.LineSegments, trajectories: readonl
   if ((geometry.getAttribute('position')?.count ?? 0) < vertices) {
     const capacity = Math.max(256, 2 ** Math.ceil(Math.log2(vertices)))
     geometry.dispose()
-    geometry = new THREE.BufferGeometry()
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(THREE.DynamicDrawUsage))
-    geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(capacity * 3), 3))
-    geometry.setIndex(new THREE.BufferAttribute(new Uint32Array(capacity * 2), 1))
+    geometry = new BufferGeometry()
+    geometry.setAttribute('position', new BufferAttribute(new Float32Array(capacity * 3), 3).setUsage(DynamicDrawUsage))
+    geometry.setAttribute('color', new BufferAttribute(new Float32Array(capacity * 3), 3))
+    geometry.setIndex(new BufferAttribute(new Uint32Array(capacity * 2), 1))
     line.geometry = geometry
   }
-  const positions = geometry.getAttribute('position') as THREE.BufferAttribute | undefined
-  const colors = geometry.getAttribute('color') as THREE.BufferAttribute | undefined
+  const positions = geometry.getAttribute('position') as BufferAttribute | undefined
+  const colors = geometry.getAttribute('color') as BufferAttribute | undefined
   const edges = geometry.getIndex()
-  const color = new THREE.Color()
+  const color = new Color()
   let vertex = 0, edge = 0
   const scene = new Float64Array(3)
   for (const source of sources) {

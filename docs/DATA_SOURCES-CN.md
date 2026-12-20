@@ -15,6 +15,7 @@ Solar Atlas 源代码采用 MIT 许可（[LICENSE](../LICENSE)），数据沿用
 | NASA NSSDC 事实表与任务页 | 任务日期与天体参数 | 美国政府作品。 |
 | NASA Science 与 NASA History 页面 | 任务与发现日期，作为各事件证据中的引述 | 美国政府作品；不复制图片。 |
 | IAU 行星地名辞典（USGS Astrogeology 维护） | 地表地名、中心坐标（页面默认控制网与坐标系，统一换算为东经为正）与直径 | USGS 数据属公有领域，地名由 IAU 批准。本站中文地名为编辑译名，并非 IAU 数值。 |
+| Orbcraft 太阳系目录（`@dajiaohuang/orbcraft/solar/catalog`，由上列 JPL 内核、gm_de440 和 SBDB 构建） | 每个自然天体在 2026-01-01 TDB 的一个 SPK 状态及 GM，转为回退椭圆（[轨道回退](./orbit-fallbacks.md)） | 与其读取的 JPL 来源相同；目录代码为 MIT。 |
 | 小行星中心 MPCORB | 小行星目录（独立版本化数据集） | 注明 MPC 即可自由使用。 |
 | ESA Gaia DR3 | 星场与 Gaia 协方差实验 | ESA/Gaia/DPAC，CC BY-SA 3.0 IGO。 |
 | IERS 地球定向参数（finals2000A） | 地面观测与日食示例 | 引用 IERS 即可自由使用。 |

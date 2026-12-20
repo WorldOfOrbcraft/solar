@@ -10,6 +10,7 @@ import { bodyNaifId } from '../data/ephemerisTargets'
 import { SEGMENTED_WEB,isDynamicOrbitBody } from './webExecution'
 import { approximationForBody } from '../engine/ephemeris/segmentedStore'
 import { AU_IN_KM } from '../engine/units'
+import { keplerianSetAt } from './keplerianSet.ts'
 import type {
 BodyId,
 CelestialBody,
@@ -20,6 +21,8 @@ PlanetaryApproxOrbit,
 Vector3,
 } from '../types'
 
+
+export { keplerianSetAt }
 
 export class UnsupportedOrbitError extends RangeError {
   constructor(message: string) {
@@ -97,7 +100,8 @@ function getPlanetaryElementsAtJulianDay(orbit: PlanetaryApproxOrbit, julianDay:
   }
 }
 
-function getKeplerianElementsAtJulianDay(orbit: KeplerianOrbit, julianDay: number) {
+function getKeplerianElementsAtJulianDay(sourceOrbit: KeplerianOrbit, julianDay: number) {
+  const orbit = keplerianSetAt(sourceOrbit, julianDay)
   // Before the supported civil-time era this is deliberately only a fallback;
   // no historical leap-second conversion is fabricated.
   const epoch = julianDay < 2441317.5 ? julianDay

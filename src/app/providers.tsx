@@ -21,7 +21,7 @@ import { availabilityActions, availabilityStore } from '../state/availability-st
 
 const DEFAULT_STORY = 'geocentric-model'
 const missionBodyIds = (registry: NonNullable<ReturnType<typeof loadedBodyRegistry>>) =>
-  new Set(registry.majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId).map((body) => body.id))
+  new Set(registry.majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId && body.source !== 'jpl-satellite-inventory').map((body) => body.id))
 
 // Routes whose first screen loads the catalog sample.
 const SAMPLE_ROUTES = new Set(['catalog', 'elements'])

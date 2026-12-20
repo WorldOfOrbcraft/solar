@@ -131,7 +131,7 @@ function PorkchopCanvas({ points, columns, rows, ariaLabel, selectedIndex, onSel
 
 export function MissionWorkspace() {
   const ephemerisRevision = useEphemerisRevision()
-  const candidates = useMemo(() => majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId), [])
+  const candidates = useMemo(() => majorBodiesWithPhysicalData.filter((body) => body.orbit && !body.parentId && body.source !== 'jpl-satellite-inventory'), [])
   const { bodiesById } = useBodyRegistry()
   const { departureId, arrivalId, departureDate, arrivalDate, departureJulianDay, arrivalJulianDay, ephemerisPolicy } = missionStore.useStore()
   const [storedHohmann, setHohmann] = useState<HohmannResult | null>(null)

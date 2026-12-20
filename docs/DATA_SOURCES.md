@@ -18,6 +18,7 @@ to its origin without this page.
 | NASA NSSDC fact sheets and NSSDCA mission pages (`nssdc.gsfc.nasa.gov`) | Mission dates and body parameters | US Government work. |
 | NASA Science and NASA History pages (`science.nasa.gov`, `www.nasa.gov`, `ntrs.nasa.gov`) | Mission and discovery dates, quoted in the evidence of each event | US Government work. Images are not copied. |
 | IAU Gazetteer of Planetary Nomenclature, maintained by USGS Astrogeology (`planetarynames.wr.usgs.gov`) | Names, centre coordinates (page-default control network and coordinate system, converted to east-positive longitude) and diameters of surface features | USGS data is public domain; feature names are approved by the IAU. Chinese feature names on this site are editorial translations, not IAU values. |
+| Orbcraft Solar System catalog (`@dajiaohuang/orbcraft/solar/catalog`, built from the JPL kernels, gm_de440 and SBDB above) | One SPK state per natural body at 2026-01-01 TDB and GM, turned into fallback ellipses ([orbit fallbacks](./orbit-fallbacks.md)) | As the JPL sources it reads; the catalog code is MIT. |
 | Minor Planet Center MPCORB | Asteroid catalogue releases (separately versioned dataset) | Free to use with acknowledgement of the MPC. |
 | ESA Gaia DR3 (`gea.esac.esa.int`) | Star fields and Gaia covariance experiments | ESA/Gaia/DPAC, CC BY-SA 3.0 IGO. |
 | IERS Earth orientation (finals2000A) | Ground-observer and eclipse examples | IERS products are free to use with citation of the IERS. |

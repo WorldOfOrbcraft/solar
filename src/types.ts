@@ -96,6 +96,12 @@ export type KeplerianOrbit = {
   argPeriapsisDeg: number
   meanAnomalyDeg: number
   meanMotionDegPerDay: number
+  /** Set when the elements are not the body's own source: a two-body osculating ellipse fitted to one SPK state
+   * of Orbcraft's Solar catalog (src/engine/ephemeris/catalogOsculation.ts). */
+  derivation?: 'catalog-osculating'
+  /** Element sets of the same body at other epochs. Propagation uses the set whose epoch is nearest the date
+   * (src/lib/ephemeris.ts `keplerianSetAt`); this set's own fields stay those of the body's source. */
+  alternates?: readonly KeplerianOrbit[]
 }
 
 export type OrbitDefinition = PlanetaryApproxOrbit | KeplerianOrbit

@@ -1,0 +1,6263 @@
+{
+ "schemaVersion": 1,
+ "generator": "scripts/generate-catalog-osculation.mjs",
+ "method": "src/engine/ephemeris/catalogOsculation.ts",
+ "label": "Two-body osculating ellipse fitted to one SPK state (Orbcraft Solar catalog); exact at its epoch, drifts with perturbations; not an ephemeris",
+ "source": {
+  "package": "@dajiaohuang/orbcraft",
+  "version": "0.47.0",
+  "entry": "./solar/catalog",
+  "epochJd": 2461041.5,
+  "epochIso": "TDB 2026-01-01T00:00:00",
+  "timeScale": "TDB",
+  "frame": "J2000",
+  "centreNaif": 0,
+  "states": {
+   "path": "public/packs/solar/states/catalog.json",
+   "sha256": "b207bfcfebe01ccdbd667a2cac12d1c731af6e7031cf88ce25e828b64b8f47c8"
+  },
+  "gm": {
+   "gm_de440": {
+    "url": "https://naif.jpl.nasa.gov/pub/naif/generic_kernels/pck/gm_de440.tpc",
+    "sha256": "924ddf4fb9ead9fe8a1aa55780bcabde40b09d00065d58226e24b68d8092f140"
+   },
+   "sbdb": "https://ssd-api.jpl.nasa.gov/sbdb.api"
+  }
+ },
+ "sceneFrame": "J2000 ecliptic (orbcraft/geodesy/obliquity equatorialToEcliptic, the rotation the kernel resolver uses)",
+ "heliocentricCentre": "sun",
+ "counts": {
+  "fills": 315,
+  "alternates": 6,
+  "replacements": 5,
+  "skipped": 10
+ },
+ "fills": {
+  "quaoar": {
+   "catalogId": "quaoar",
+   "centre": "sun",
+   "gmKm3S2": 132712440136.92941,
+   "gmBasis": "sun-plus-system",
+   "systemMembers": [
+    "naif:120050000"
+   ],
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 43.14778874107592,
+    "eccentricity": 0.03570077519473841,
+    "inclinationDeg": 7.991404996135016,
+    "ascendingNodeDeg": 188.95445728595598,
+    "argPeriapsisDeg": 163.84120330621755,
+    "meanAnomalyDeg": 291.6982051128541,
+    "meanMotionDegPerDay": 0.003477492952512116,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "orcus": {
+   "catalogId": "orcus",
+   "centre": "sun",
+   "gmKm3S2": 132712440083.30942,
+   "gmBasis": "sun-plus-system",
+   "systemMembers": [
+    "naif:120090482"
+   ],
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 39.35161382009094,
+    "eccentricity": 0.22117967149149673,
+    "inclinationDeg": 20.570728276729906,
+    "ascendingNodeDeg": 268.60938594803565,
+    "argPeriapsisDeg": 73.58402773505043,
+    "meanAnomalyDeg": 188.15859461410614,
+    "meanMotionDegPerDay": 0.003992640911734372,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "salacia": {
+   "catalogId": "salacia",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 42.103122366070146,
+    "eccentricity": 0.10361099483942396,
+    "inclinationDeg": 23.92713260365409,
+    "ascendingNodeDeg": 280.26152320837235,
+    "argPeriapsisDeg": 309.3744267047324,
+    "meanAnomalyDeg": 133.7118072289743,
+    "meanMotionDegPerDay": 0.0036077182842307017,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "1998ww31": {
+   "catalogId": "1998ww31",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 44.938220307327654,
+    "eccentricity": 0.08025280213174368,
+    "inclinationDeg": 6.78032946993516,
+    "ascendingNodeDeg": 237.0221621036498,
+    "argPeriapsisDeg": 53.75356305926505,
+    "meanAnomalyDeg": 146.49366879433174,
+    "meanMotionDegPerDay": 0.003271751199974497,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "2001qw322": {
+   "catalogId": "2001qw322",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 43.938047434745556,
+    "eccentricity": 0.023477890153082014,
+    "inclinationDeg": 4.8163840292306785,
+    "ascendingNodeDeg": 124.74530355458661,
+    "argPeriapsisDeg": 68.78612965561861,
+    "meanAnomalyDeg": 140.48774183370796,
+    "meanMotionDegPerDay": 0.003384098097863384,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "kagara": {
+   "catalogId": "kagara",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 44.07261652505464,
+    "eccentricity": 0.09059343431319525,
+    "inclinationDeg": 2.8651224579768857,
+    "ascendingNodeDeg": 117.95260950986719,
+    "argPeriapsisDeg": 74.75694964405517,
+    "meanAnomalyDeg": 349.32539594146596,
+    "meanMotionDegPerDay": 0.0033686106849982835,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "1999oj4": {
+   "catalogId": "1999oj4",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 38.05991946458798,
+    "eccentricity": 0.028407218411234794,
+    "inclinationDeg": 4.001067530645596,
+    "ascendingNodeDeg": 127.53587713829104,
+    "argPeriapsisDeg": 293.387797538016,
+    "meanAnomalyDeg": 297.72803758898027,
+    "meanMotionDegPerDay": 0.004197611842361307,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "2003un284": {
+   "catalogId": "2003un284",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 42.917011515675775,
+    "eccentricity": 0.009206555963463628,
+    "inclinationDeg": 3.0680571088230977,
+    "ascendingNodeDeg": 35.98833530047626,
+    "argPeriapsisDeg": 32.64628840432693,
+    "meanAnomalyDeg": 14.064955377492065,
+    "meanMotionDegPerDay": 0.0035055798578963967,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:803": {
+   "catalogId": "naif:803",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.153992576,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00032282577197490674,
+    "eccentricity": 0.0014112299461489046,
+    "inclinationDeg": 31.49754580530848,
+    "ascendingNodeDeg": 41.645665224660924,
+    "argPeriapsisDeg": 99.28932757357751,
+    "meanAnomalyDeg": 6.163496074967528,
+    "meanMotionDegPerDay": 1219.4626301125334,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:804": {
+   "catalogId": "naif:804",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.169051026,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0003351629655124341,
+    "eccentricity": 0.0015080578299270036,
+    "inclinationDeg": 28.36535115674932,
+    "ascendingNodeDeg": 49.008627586837875,
+    "argPeriapsisDeg": 249.5500091704726,
+    "meanAnomalyDeg": 1.1761821452280974,
+    "meanMotionDegPerDay": 1152.754317073095,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:805": {
+   "catalogId": "naif:805",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.262194134,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.000351529478721307,
+    "eccentricity": 0.0010924363270332197,
+    "inclinationDeg": 28.485249113167878,
+    "ascendingNodeDeg": 49.0081905073988,
+    "argPeriapsisDeg": 93.46965422214663,
+    "meanAnomalyDeg": 343.8138707878963,
+    "meanMotionDegPerDay": 1073.193841088055,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:806": {
+   "catalogId": "naif:806",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.335360798,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0004144789014196152,
+    "eccentricity": 0.0009297853627563058,
+    "inclinationDeg": 28.538849502053235,
+    "ascendingNodeDeg": 49.01936438488528,
+    "argPeriapsisDeg": 274.43516102997563,
+    "meanAnomalyDeg": 348.8882364622328,
+    "meanMotionDegPerDay": 838.2376372062636,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:807": {
+   "catalogId": "naif:807",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.400306035,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0004919352058455141,
+    "eccentricity": 0.0008696137142534705,
+    "inclinationDeg": 28.3520412012132,
+    "ascendingNodeDeg": 49.15678735175923,
+    "argPeriapsisDeg": 270.11254047136,
+    "meanAnomalyDeg": 249.7384236183658,
+    "meanMotionDegPerDay": 648.2745086287737,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:808": {
+   "catalogId": "naif:808",
+   "centre": "neptune",
+   "gmKm3S2": 6835105.728884674,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0007866017605392628,
+    "eccentricity": 0.0005786014077648356,
+    "inclinationDeg": 29.059463304305822,
+    "ascendingNodeDeg": 48.71128046243715,
+    "argPeriapsisDeg": 28.647764286009764,
+    "meanAnomalyDeg": 52.24930793558643,
+    "meanMotionDegPerDay": 320.61844547509463,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:809": {
+   "catalogId": "naif:809",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11132517772102943,
+    "eccentricity": 0.25065281011223156,
+    "inclinationDeg": 112.77359018766182,
+    "ascendingNodeDeg": 218.12471524324042,
+    "argPeriapsisDeg": 154.90675096378735,
+    "meanAnomalyDeg": 252.93603647994138,
+    "meanMotionDegPerDay": 0.19042795233882956,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:810": {
+   "catalogId": "naif:810",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.32560395882695553,
+    "eccentricity": 0.1751651080139931,
+    "inclinationDeg": 122.63158942371162,
+    "ascendingNodeDeg": 321.6409150303564,
+    "argPeriapsisDeg": 142.3306779610754,
+    "meanAnomalyDeg": 174.64512680746955,
+    "meanMotionDegPerDay": 0.038070298173132476,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:811": {
+   "catalogId": "naif:811",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14836098061687455,
+    "eccentricity": 0.136280413400057,
+    "inclinationDeg": 53.02397240285021,
+    "ascendingNodeDeg": 59.65748323656262,
+    "argPeriapsisDeg": 64.75080784954642,
+    "meanAnomalyDeg": 106.78109674772438,
+    "meanMotionDegPerDay": 0.12377736991827429,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:812": {
+   "catalogId": "naif:812",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1582812104027373,
+    "eccentricity": 0.39954192739202915,
+    "inclinationDeg": 38.91400488555827,
+    "ascendingNodeDeg": 48.66088026102285,
+    "argPeriapsisDeg": 138.79552039303107,
+    "meanAnomalyDeg": 151.56417586305164,
+    "meanMotionDegPerDay": 0.11232508323205045,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:813": {
+   "catalogId": "naif:813",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.3332288322094983,
+    "eccentricity": 0.7172255657444,
+    "inclinationDeg": 143.0286631715526,
+    "ascendingNodeDeg": 72.40786596133323,
+    "argPeriapsisDeg": 108.71370388728405,
+    "meanAnomalyDeg": 186.46043681412752,
+    "meanMotionDegPerDay": 0.036771126632406725,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:814": {
+   "catalogId": "naif:814",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0007039821105723436,
+    "eccentricity": 0.0008672418787041437,
+    "inclinationDeg": 28.875480100289415,
+    "ascendingNodeDeg": 48.912179186926835,
+    "argPeriapsisDeg": 330.9970806213779,
+    "meanAnomalyDeg": 358.49744811555433,
+    "meanMotionDegPerDay": 378.68522304582996,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:85051": {
+   "catalogId": "naif:85051",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15659752031054475,
+    "eccentricity": 0.544412234703605,
+    "inclinationDeg": 41.699098022877266,
+    "ascendingNodeDeg": 273.35051874875666,
+    "argPeriapsisDeg": 63.593097822582386,
+    "meanAnomalyDeg": 178.47838564596728,
+    "meanMotionDegPerDay": 0.11414147276674821,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:85052": {
+   "catalogId": "naif:85052",
+   "centre": "neptune",
+   "gmKm3S2": 6835103.145462294,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.34229908829800326,
+    "eccentricity": 0.4392640065923298,
+    "inclinationDeg": 135.16933943839203,
+    "ascendingNodeDeg": 265.85044915344747,
+    "argPeriapsisDeg": 103.53302754296122,
+    "meanAnomalyDeg": 107.06318927240568,
+    "meanMotionDegPerDay": 0.0353193074759629,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:623": {
+   "catalogId": "naif:623",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12825805725492656,
+    "eccentricity": 0.1024959116200795,
+    "inclinationDeg": 173.8688120891421,
+    "ascendingNodeDeg": 268.02482940565517,
+    "argPeriapsisDeg": 70.4707635502126,
+    "meanAnomalyDeg": 89.02237418836455,
+    "meanMotionDegPerDay": 0.3627601708224515,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:624": {
+   "catalogId": "naif:624",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0755217203868677,
+    "eccentricity": 0.15023813529541308,
+    "inclinationDeg": 49.37812024748181,
+    "ascendingNodeDeg": 345.32471795461385,
+    "argPeriapsisDeg": 84.63477532090249,
+    "meanAnomalyDeg": 235.97839684722123,
+    "meanMotionDegPerDay": 0.8028580601003362,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:625": {
+   "catalogId": "naif:625",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12504053886854827,
+    "eccentricity": 0.20358973433978644,
+    "inclinationDeg": 168.91545633989176,
+    "ascendingNodeDeg": 102.00750328831082,
+    "argPeriapsisDeg": 342.75524577716135,
+    "meanAnomalyDeg": 72.08145369934368,
+    "meanMotionDegPerDay": 0.37685156984447393,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:626": {
+   "catalogId": "naif:626",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10820105809122865,
+    "eccentricity": 0.6278366552718816,
+    "inclinationDeg": 33.497292632255565,
+    "ascendingNodeDeg": 76.00773313133139,
+    "argPeriapsisDeg": 93.18969135032096,
+    "meanAnomalyDeg": 66.12162656874162,
+    "meanMotionDegPerDay": 0.46816540894855846,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:627": {
+   "catalogId": "naif:627",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10355427986131895,
+    "eccentricity": 0.29512059933359774,
+    "inclinationDeg": 148.53407381976393,
+    "ascendingNodeDeg": 295.8816869009586,
+    "argPeriapsisDeg": 222.8731601088699,
+    "meanAnomalyDeg": 122.29986297463064,
+    "meanMotionDegPerDay": 0.5000282075771573,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:628": {
+   "catalogId": "naif:628",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11680863473040476,
+    "eccentricity": 0.40692178180642824,
+    "inclinationDeg": 40.04815243206076,
+    "ascendingNodeDeg": 115.10431780324541,
+    "argPeriapsisDeg": 315.6817687394894,
+    "meanAnomalyDeg": 264.95724043936457,
+    "meanMotionDegPerDay": 0.41738242871757675,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:629": {
+   "catalogId": "naif:629",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1199332064141994,
+    "eccentricity": 0.4561989783128784,
+    "inclinationDeg": 44.52755408726068,
+    "ascendingNodeDeg": 31.735941466848796,
+    "argPeriapsisDeg": 89.9303191337952,
+    "meanAnomalyDeg": 49.94442379830535,
+    "meanMotionDegPerDay": 0.4011782842349107,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:630": {
+   "catalogId": "naif:630",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13430201993437701,
+    "eccentricity": 0.45641877853867685,
+    "inclinationDeg": 173.69710633385878,
+    "ascendingNodeDeg": 276.8779907945068,
+    "argPeriapsisDeg": 137.00657643726777,
+    "meanAnomalyDeg": 223.04153548289463,
+    "meanMotionDegPerDay": 0.33854995996286147,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:631": {
+   "catalogId": "naif:631",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1273746577413112,
+    "eccentricity": 0.27464705936111655,
+    "inclinationDeg": 139.91810373141786,
+    "ascendingNodeDeg": 196.90619460365957,
+    "argPeriapsisDeg": 209.41718677135,
+    "meanAnomalyDeg": 263.03381448138725,
+    "meanMotionDegPerDay": 0.3665405596401078,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:635": {
+   "catalogId": "naif:635",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.000918351696033753,
+    "eccentricity": 0.0056101139272000545,
+    "inclinationDeg": 28.047797683798166,
+    "ascendingNodeDeg": 169.5478112351829,
+    "argPeriapsisDeg": 188.40818453282333,
+    "meanAnomalyDeg": 3.1903670432447937,
+    "meanMotionDegPerDay": 598.7327787952249,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:636": {
+   "catalogId": "naif:636",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1359591039958898,
+    "eccentricity": 0.32755312722027685,
+    "inclinationDeg": 167.1506725963329,
+    "ascendingNodeDeg": 218.669394487087,
+    "argPeriapsisDeg": 294.8990790527803,
+    "meanAnomalyDeg": 186.4534004221856,
+    "meanMotionDegPerDay": 0.3323794332556455,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:637": {
+   "catalogId": "naif:637",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11214445775842449,
+    "eccentricity": 0.46187215156883216,
+    "inclinationDeg": 42.13326226233587,
+    "ascendingNodeDeg": 181.85003667808803,
+    "argPeriapsisDeg": 36.746767687119295,
+    "meanAnomalyDeg": 288.8824020363825,
+    "meanMotionDegPerDay": 0.4436902248027978,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:638": {
+   "catalogId": "naif:638",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12817250204821304,
+    "eccentricity": 0.15776121199751192,
+    "inclinationDeg": 157.46208247166226,
+    "ascendingNodeDeg": 232.04988709440215,
+    "argPeriapsisDeg": 156.46684381595364,
+    "meanAnomalyDeg": 113.22870602216466,
+    "meanMotionDegPerDay": 0.363123445309606,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:639": {
+   "catalogId": "naif:639",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13653116100537266,
+    "eccentricity": 0.590303633414278,
+    "inclinationDeg": 144.1156046822465,
+    "ascendingNodeDeg": 331.1514919912962,
+    "argPeriapsisDeg": 110.33711184092834,
+    "meanAnomalyDeg": 178.1957061867015,
+    "meanMotionDegPerDay": 0.3302926494557623,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:640": {
+   "catalogId": "naif:640",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1365962533541421,
+    "eccentricity": 0.19947973432906094,
+    "inclinationDeg": 157.3834969641334,
+    "ascendingNodeDeg": 159.90622134778707,
+    "argPeriapsisDeg": 27.962613282691027,
+    "meanAnomalyDeg": 162.73474002669786,
+    "meanMotionDegPerDay": 0.3300565855560696,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:641": {
+   "catalogId": "naif:641",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15050131099447162,
+    "eccentricity": 0.1410234675001312,
+    "inclinationDeg": 162.16700205793666,
+    "ascendingNodeDeg": 260.9136564118677,
+    "argPeriapsisDeg": 153.88610030195215,
+    "meanAnomalyDeg": 326.61092373489333,
+    "meanMotionDegPerDay": 0.28538829650897357,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:642": {
+   "catalogId": "naif:642",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1671621531482462,
+    "eccentricity": 0.2250793044849951,
+    "inclinationDeg": 166.95080314612315,
+    "ascendingNodeDeg": 291.5358389109085,
+    "argPeriapsisDeg": 4.585737639177465,
+    "meanAnomalyDeg": 333.84391337665977,
+    "meanMotionDegPerDay": 0.24380333887748892,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:643": {
+   "catalogId": "naif:643",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12970030951829953,
+    "eccentricity": 0.4427452329470124,
+    "inclinationDeg": 164.40277018991412,
+    "ascendingNodeDeg": 337.1842702539004,
+    "argPeriapsisDeg": 49.64384708070663,
+    "meanAnomalyDeg": 207.09969906049412,
+    "meanMotionDegPerDay": 0.3567262471378203,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:644": {
+   "catalogId": "naif:644",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12275795717500615,
+    "eccentricity": 0.3818548098992792,
+    "inclinationDeg": 152.53655820831466,
+    "ascendingNodeDeg": 73.74514729689758,
+    "argPeriapsisDeg": 300.14393949497475,
+    "meanAnomalyDeg": 0.034939375358841805,
+    "meanMotionDegPerDay": 0.38741113996494886,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:645": {
+   "catalogId": "naif:645",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14525385667583274,
+    "eccentricity": 0.5027986947265644,
+    "inclinationDeg": 145.9359184912502,
+    "ascendingNodeDeg": 303.1296548019049,
+    "argPeriapsisDeg": 201.56250488073178,
+    "meanAnomalyDeg": 164.181440022927,
+    "meanMotionDegPerDay": 0.3009920849165803,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:646": {
+   "catalogId": "naif:646",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15313581194968487,
+    "eccentricity": 0.18866080592774742,
+    "inclinationDeg": 167.83481059164413,
+    "ascendingNodeDeg": 1.975009412939045,
+    "argPeriapsisDeg": 68.13836280233367,
+    "meanAnomalyDeg": 48.33780990250533,
+    "meanMotionDegPerDay": 0.2780554650353324,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:647": {
+   "catalogId": "naif:647",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11906164609355366,
+    "eccentricity": 0.5126443934611915,
+    "inclinationDeg": 156.26541791677766,
+    "ascendingNodeDeg": 307.85884670689336,
+    "argPeriapsisDeg": 214.63278404293155,
+    "meanAnomalyDeg": 325.2665936391028,
+    "meanMotionDegPerDay": 0.4055914204941288,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:648": {
+   "catalogId": "naif:648",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1507767620730943,
+    "eccentricity": 0.5232133259457634,
+    "inclinationDeg": 163.63418802264758,
+    "ascendingNodeDeg": 277.05600811582667,
+    "argPeriapsisDeg": 356.83043107371475,
+    "meanAnomalyDeg": 255.57273749033675,
+    "meanMotionDegPerDay": 0.2846065984633082,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:650": {
+   "catalogId": "naif:650",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1296645822671874,
+    "eccentricity": 0.2367256295798959,
+    "inclinationDeg": 164.74742550687483,
+    "ascendingNodeDeg": 39.15335656396772,
+    "argPeriapsisDeg": 265.4832473616777,
+    "meanAnomalyDeg": 343.8849127582719,
+    "meanMotionDegPerDay": 0.3568736936401246,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:651": {
+   "catalogId": "naif:651",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12331645493752887,
+    "eccentricity": 0.27950971077677655,
+    "inclinationDeg": 173.3905535035242,
+    "ascendingNodeDeg": 352.9632015446803,
+    "argPeriapsisDeg": 163.76195043220807,
+    "meanAnomalyDeg": 356.0245080416187,
+    "meanMotionDegPerDay": 0.38478225615728684,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:652": {
+   "catalogId": "naif:652",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.118996333405971,
+    "eccentricity": 0.15265471727329502,
+    "inclinationDeg": 48.65325667982645,
+    "ascendingNodeDeg": 80.79542062279121,
+    "argPeriapsisDeg": 75.66196988319524,
+    "meanAnomalyDeg": 31.556742993076547,
+    "meanMotionDegPerDay": 0.4059253875104732,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:654": {
+   "catalogId": "naif:654",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12898146206723252,
+    "eccentricity": 0.16982312842746808,
+    "inclinationDeg": 163.56308470084633,
+    "ascendingNodeDeg": 353.8434965323469,
+    "argPeriapsisDeg": 298.3175223985995,
+    "meanAnomalyDeg": 294.62091498858507,
+    "meanMotionDegPerDay": 0.35971259155316704,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:655": {
+   "catalogId": "naif:655",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13560017252780546,
+    "eccentricity": 0.1850879432392081,
+    "inclinationDeg": 177.25833072672847,
+    "ascendingNodeDeg": 281.71814122521977,
+    "argPeriapsisDeg": 112.6367146530887,
+    "meanAnomalyDeg": 283.7539702499274,
+    "meanMotionDegPerDay": 0.33370001067267685,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:656": {
+   "catalogId": "naif:656",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14541470978914817,
+    "eccentricity": 0.49954555299784026,
+    "inclinationDeg": 176.77743746294828,
+    "ascendingNodeDeg": 232.11984093748498,
+    "argPeriapsisDeg": 142.3751379912897,
+    "meanAnomalyDeg": 48.07317448991105,
+    "meanMotionDegPerDay": 0.30049280128889283,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:657": {
+   "catalogId": "naif:657",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13967946075513785,
+    "eccentricity": 0.5711182097064422,
+    "inclinationDeg": 171.75866582281105,
+    "ascendingNodeDeg": 281.69930172176527,
+    "argPeriapsisDeg": 347.36768545437275,
+    "meanAnomalyDeg": 298.5810759976119,
+    "meanMotionDegPerDay": 0.3191888845802796,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:658": {
+   "catalogId": "naif:658",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17122044643611062,
+    "eccentricity": 0.1341917989810345,
+    "inclinationDeg": 172.3644490810755,
+    "ascendingNodeDeg": 0.060311060186851166,
+    "argPeriapsisDeg": 135.78883076486267,
+    "meanAnomalyDeg": 151.2272463010356,
+    "meanMotionDegPerDay": 0.23518690993819133,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:659": {
+   "catalogId": "naif:659",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13285677325303025,
+    "eccentricity": 0.1731769483855327,
+    "inclinationDeg": 166.72413627643192,
+    "ascendingNodeDeg": 107.43049067401031,
+    "argPeriapsisDeg": 175.08997565169508,
+    "meanAnomalyDeg": 268.1980342110367,
+    "meanMotionDegPerDay": 0.34408919336711896,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:660": {
+   "catalogId": "naif:660",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11460687484759649,
+    "eccentricity": 0.36851885304366083,
+    "inclinationDeg": 44.41976236314043,
+    "ascendingNodeDeg": 139.30350755329837,
+    "argPeriapsisDeg": 359.8605327775062,
+    "meanAnomalyDeg": 286.1142648950435,
+    "meanMotionDegPerDay": 0.4294677712841571,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:661": {
+   "catalogId": "naif:661",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14044791864702785,
+    "eccentricity": 0.06235228913504708,
+    "inclinationDeg": 156.1214806926004,
+    "ascendingNodeDeg": 278.20924219174304,
+    "argPeriapsisDeg": 282.7375333652454,
+    "meanAnomalyDeg": 158.43809464586968,
+    "meanMotionDegPerDay": 0.3165728180951573,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:662": {
+   "catalogId": "naif:662",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14199802000264894,
+    "eccentricity": 0.30926221571918827,
+    "inclinationDeg": 158.83944507857404,
+    "ascendingNodeDeg": 314.8786661891901,
+    "argPeriapsisDeg": 55.6826614744196,
+    "meanAnomalyDeg": 239.48933170078902,
+    "meanMotionDegPerDay": 0.31140325704331356,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:663": {
+   "catalogId": "naif:663",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16050161196280746,
+    "eccentricity": 0.5209120073673558,
+    "inclinationDeg": 156.5056528881351,
+    "ascendingNodeDeg": 104.3450374279406,
+    "argPeriapsisDeg": 356.54264157505986,
+    "meanAnomalyDeg": 77.96307951920083,
+    "meanMotionDegPerDay": 0.2591358419866148,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:664": {
+   "catalogId": "naif:664",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16066698772157628,
+    "eccentricity": 0.34682218077701726,
+    "inclinationDeg": 165.79215703361982,
+    "ascendingNodeDeg": 312.7769725555894,
+    "argPeriapsisDeg": 30.733409699146836,
+    "meanAnomalyDeg": 257.37187433737233,
+    "meanMotionDegPerDay": 0.25873584920479403,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:665": {
+   "catalogId": "naif:665",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14415727694560584,
+    "eccentricity": 0.29529051137406526,
+    "inclinationDeg": 177.11142219847872,
+    "ascendingNodeDeg": 335.9479027273295,
+    "argPeriapsisDeg": 225.95532515844877,
+    "meanAnomalyDeg": 192.69607277621918,
+    "meanMotionDegPerDay": 0.3044330007729624,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:666": {
+   "catalogId": "naif:666",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14755883005602155,
+    "eccentricity": 0.5594383378014345,
+    "inclinationDeg": 153.6810397468939,
+    "ascendingNodeDeg": 143.93138329048654,
+    "argPeriapsisDeg": 28.661600486951606,
+    "meanAnomalyDeg": 289.9044991256116,
+    "meanMotionDegPerDay": 0.2939671344026417,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65067": {
+   "catalogId": "naif:65067",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11781445927399076,
+    "eccentricity": 0.23887602234789507,
+    "inclinationDeg": 47.09909692286069,
+    "ascendingNodeDeg": 66.59797201827101,
+    "argPeriapsisDeg": 260.51348629075244,
+    "meanAnomalyDeg": 255.8530200090557,
+    "meanMotionDegPerDay": 0.4120488365219448,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65070": {
+   "catalogId": "naif:65070",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15657429893003827,
+    "eccentricity": 0.04842629434155604,
+    "inclinationDeg": 36.19109661626426,
+    "ascendingNodeDeg": 332.2140682195217,
+    "argPeriapsisDeg": 32.466208678309755,
+    "meanAnomalyDeg": 124.81650215549989,
+    "meanMotionDegPerDay": 0.2689464833597688,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65077": {
+   "catalogId": "naif:65077",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14421293695466886,
+    "eccentricity": 0.15561463387520588,
+    "inclinationDeg": 170.41632546303725,
+    "ascendingNodeDeg": 157.2986980406964,
+    "argPeriapsisDeg": 235.53749183771708,
+    "meanAnomalyDeg": 2.46368257731104,
+    "meanMotionDegPerDay": 0.3042567706560747,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65079": {
+   "catalogId": "naif:65079",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15210019387931853,
+    "eccentricity": 0.48181138464672374,
+    "inclinationDeg": 154.75143924724918,
+    "ascendingNodeDeg": 135.06419492922853,
+    "argPeriapsisDeg": 220.61191954946105,
+    "meanAnomalyDeg": 224.88569922736167,
+    "meanMotionDegPerDay": 0.28090012484888144,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65081": {
+   "catalogId": "naif:65081",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1618199794218105,
+    "eccentricity": 0.5453247741012168,
+    "inclinationDeg": 158.9825303071951,
+    "ascendingNodeDeg": 258.12489998988104,
+    "argPeriapsisDeg": 256.7862249619725,
+    "meanAnomalyDeg": 158.82034649952772,
+    "meanMotionDegPerDay": 0.2559754830795878,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65082": {
+   "catalogId": "naif:65082",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10685266912260546,
+    "eccentricity": 0.5021245835762579,
+    "inclinationDeg": 163.22632932252182,
+    "ascendingNodeDeg": 169.73319978664134,
+    "argPeriapsisDeg": 108.18250109850605,
+    "meanAnomalyDeg": 29.96620338730735,
+    "meanMotionDegPerDay": 0.4770550758291713,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65084": {
+   "catalogId": "naif:65084",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15887217155408054,
+    "eccentricity": 0.09459824764021783,
+    "inclinationDeg": 167.39055198089295,
+    "ascendingNodeDeg": 203.48203964992783,
+    "argPeriapsisDeg": 275.56998731180624,
+    "meanAnomalyDeg": 106.37525609599628,
+    "meanMotionDegPerDay": 0.26313270848466536,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65085": {
+   "catalogId": "naif:65085",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14009872051440372,
+    "eccentricity": 0.5960295418845515,
+    "inclinationDeg": 165.49851920036357,
+    "ascendingNodeDeg": 17.67037859406075,
+    "argPeriapsisDeg": 120.6161096398111,
+    "meanAnomalyDeg": 131.98798566645502,
+    "meanMotionDegPerDay": 0.317757148965968,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65086": {
+   "catalogId": "naif:65086",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13307943203882977,
+    "eccentricity": 0.33149007145263404,
+    "inclinationDeg": 163.68698470487746,
+    "ascendingNodeDeg": 331.2085333172134,
+    "argPeriapsisDeg": 110.31237495341655,
+    "meanAnomalyDeg": 34.288581689417015,
+    "meanMotionDegPerDay": 0.34322599731817505,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65087": {
+   "catalogId": "naif:65087",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12265698084559198,
+    "eccentricity": 0.24969544058704118,
+    "inclinationDeg": 167.2400107488954,
+    "ascendingNodeDeg": 238.85858733014882,
+    "argPeriapsisDeg": 19.743441391065222,
+    "meanAnomalyDeg": 75.71167734693901,
+    "meanMotionDegPerDay": 0.3878896378623025,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65088": {
+   "catalogId": "naif:65088",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13017944494495676,
+    "eccentricity": 0.13069091174077987,
+    "inclinationDeg": 168.78751103005723,
+    "ascendingNodeDeg": 39.79026899179353,
+    "argPeriapsisDeg": 209.91029843153592,
+    "meanAnomalyDeg": 275.2805646724005,
+    "meanMotionDegPerDay": 0.354758622968611,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65089": {
+   "catalogId": "naif:65089",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12554272511677372,
+    "eccentricity": 0.08207654613691358,
+    "inclinationDeg": 155.89193758148664,
+    "ascendingNodeDeg": 352.9184698981015,
+    "argPeriapsisDeg": 175.53210577508403,
+    "meanAnomalyDeg": 34.14783679044449,
+    "meanMotionDegPerDay": 0.37459265407697245,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65090": {
+   "catalogId": "naif:65090",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14463531099477034,
+    "eccentricity": 0.35388439088442714,
+    "inclinationDeg": 154.6509789740019,
+    "ascendingNodeDeg": 237.0342654977544,
+    "argPeriapsisDeg": 213.09387457240626,
+    "meanAnomalyDeg": 163.40397176841293,
+    "meanMotionDegPerDay": 0.3029249766378567,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65091": {
+   "catalogId": "naif:65091",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10723229662564315,
+    "eccentricity": 0.23508558337654928,
+    "inclinationDeg": 176.48724525764266,
+    "ascendingNodeDeg": 134.3588841770438,
+    "argPeriapsisDeg": 75.57203255876006,
+    "meanAnomalyDeg": 218.29187147143995,
+    "meanMotionDegPerDay": 0.4745239888629828,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65092": {
+   "catalogId": "naif:65092",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13097381096850413,
+    "eccentricity": 0.15037300896864786,
+    "inclinationDeg": 176.34820497240963,
+    "ascendingNodeDeg": 130.88394458602875,
+    "argPeriapsisDeg": 12.793016429678799,
+    "meanAnomalyDeg": 351.25397566736495,
+    "meanMotionDegPerDay": 0.3515360649854469,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65093": {
+   "catalogId": "naif:65093",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07495175093141379,
+    "eccentricity": 0.5983664141506037,
+    "inclinationDeg": 44.47789681416952,
+    "ascendingNodeDeg": 158.932788480605,
+    "argPeriapsisDeg": 103.21333106860094,
+    "meanAnomalyDeg": 155.7756592576107,
+    "meanMotionDegPerDay": 0.812033431480878,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65094": {
+   "catalogId": "naif:65094",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11187900513562404,
+    "eccentricity": 0.23487279698362942,
+    "inclinationDeg": 175.89276674740526,
+    "ascendingNodeDeg": 123.77901856586027,
+    "argPeriapsisDeg": 133.26868537557104,
+    "meanAnomalyDeg": 141.13479427475164,
+    "meanMotionDegPerDay": 0.4452702607822659,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65095": {
+   "catalogId": "naif:65095",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11431334345643743,
+    "eccentricity": 0.27666396306520386,
+    "inclinationDeg": 164.01858764490967,
+    "ascendingNodeDeg": 260.8181954303103,
+    "argPeriapsisDeg": 161.55612404757696,
+    "meanAnomalyDeg": 255.76165516686012,
+    "meanMotionDegPerDay": 0.431123000135313,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65096": {
+   "catalogId": "naif:65096",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07589468247736074,
+    "eccentricity": 0.48737972260648815,
+    "inclinationDeg": 46.70454461006356,
+    "ascendingNodeDeg": 148.16000059559585,
+    "argPeriapsisDeg": 74.99116460236294,
+    "meanAnomalyDeg": 32.74280051485566,
+    "meanMotionDegPerDay": 0.7969472221447994,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65097": {
+   "catalogId": "naif:65097",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11844128096728805,
+    "eccentricity": 0.16053336741921123,
+    "inclinationDeg": 172.7844896738314,
+    "ascendingNodeDeg": 119.14659881810586,
+    "argPeriapsisDeg": 171.7329681312421,
+    "meanAnomalyDeg": 208.66549457793855,
+    "meanMotionDegPerDay": 0.40878216561011715,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65098": {
+   "catalogId": "naif:65098",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10811053267363104,
+    "eccentricity": 0.31934223823518176,
+    "inclinationDeg": 170.01542819171138,
+    "ascendingNodeDeg": 58.739145123162835,
+    "argPeriapsisDeg": 161.20985435546413,
+    "meanAnomalyDeg": 70.06810515307593,
+    "meanMotionDegPerDay": 0.4687535533967978,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65100": {
+   "catalogId": "naif:65100",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09644123572711848,
+    "eccentricity": 0.23609442903230435,
+    "inclinationDeg": 174.32542042617865,
+    "ascendingNodeDeg": 53.26409719747739,
+    "argPeriapsisDeg": 5.22547287023985,
+    "meanAnomalyDeg": 295.61279209406723,
+    "meanMotionDegPerDay": 0.5563555618019476,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65101": {
+   "catalogId": "naif:65101",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10670412988633418,
+    "eccentricity": 0.11540989376170424,
+    "inclinationDeg": 159.9029931979377,
+    "ascendingNodeDeg": 144.46376488154553,
+    "argPeriapsisDeg": 58.92806720921688,
+    "meanAnomalyDeg": 281.20116878016523,
+    "meanMotionDegPerDay": 0.4780515609500743,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65102": {
+   "catalogId": "naif:65102",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.119434765174025,
+    "eccentricity": 0.04825680768808782,
+    "inclinationDeg": 48.40982205363331,
+    "ascendingNodeDeg": 202.6146503632709,
+    "argPeriapsisDeg": 45.25720819850857,
+    "meanAnomalyDeg": 229.40041166099172,
+    "meanMotionDegPerDay": 0.403692279452017,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65103": {
+   "catalogId": "naif:65103",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1199419476637047,
+    "eccentricity": 0.4157347707079898,
+    "inclinationDeg": 169.3516885297865,
+    "ascendingNodeDeg": 324.32079685953374,
+    "argPeriapsisDeg": 272.25142156627373,
+    "meanAnomalyDeg": 40.26525537530042,
+    "meanMotionDegPerDay": 0.40113442882419176,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65104": {
+   "catalogId": "naif:65104",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12185013124294511,
+    "eccentricity": 0.2657259151181246,
+    "inclinationDeg": 168.6484258098467,
+    "ascendingNodeDeg": 72.85697233386232,
+    "argPeriapsisDeg": 264.55947381929803,
+    "meanAnomalyDeg": 121.02295202463202,
+    "meanMotionDegPerDay": 0.39174871604952916,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65105": {
+   "catalogId": "naif:65105",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12029691928683585,
+    "eccentricity": 0.4013660699217024,
+    "inclinationDeg": 44.28754739975433,
+    "ascendingNodeDeg": 53.27245564206123,
+    "argPeriapsisDeg": 202.85131616993183,
+    "meanAnomalyDeg": 244.3622157262789,
+    "meanMotionDegPerDay": 0.3993602406760041,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65106": {
+   "catalogId": "naif:65106",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12262752853951482,
+    "eccentricity": 0.10635489481958645,
+    "inclinationDeg": 50.885431872947905,
+    "ascendingNodeDeg": 198.99144115712184,
+    "argPeriapsisDeg": 293.3205093296497,
+    "meanAnomalyDeg": 301.39109114942306,
+    "meanMotionDegPerDay": 0.38802938947933924,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65107": {
+   "catalogId": "naif:65107",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12399885227426508,
+    "eccentricity": 0.18101849109700743,
+    "inclinationDeg": 165.88016439401062,
+    "ascendingNodeDeg": 342.52862651986715,
+    "argPeriapsisDeg": 49.82650305965306,
+    "meanAnomalyDeg": 336.1894826772717,
+    "meanMotionDegPerDay": 0.3816102977498191,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65108": {
+   "catalogId": "naif:65108",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12323819645402133,
+    "eccentricity": 0.16968659398080044,
+    "inclinationDeg": 166.39953596563237,
+    "ascendingNodeDeg": 27.96769519168829,
+    "argPeriapsisDeg": 138.0462970301462,
+    "meanAnomalyDeg": 51.1245895258555,
+    "meanMotionDegPerDay": 0.3851488298742826,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65109": {
+   "catalogId": "naif:65109",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12772063371242873,
+    "eccentricity": 0.16454390620111592,
+    "inclinationDeg": 162.18073155904298,
+    "ascendingNodeDeg": 15.724426862451017,
+    "argPeriapsisDeg": 120.77006269977636,
+    "meanAnomalyDeg": 33.69663300201069,
+    "meanMotionDegPerDay": 0.36505221390358855,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65110": {
+   "catalogId": "naif:65110",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1269164063282828,
+    "eccentricity": 0.2160132802416192,
+    "inclinationDeg": 154.75876417293915,
+    "ascendingNodeDeg": 287.2512522219371,
+    "argPeriapsisDeg": 350.77003249912514,
+    "meanAnomalyDeg": 255.2385201833357,
+    "meanMotionDegPerDay": 0.3685275280100732,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65111": {
+   "catalogId": "naif:65111",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12483861968688326,
+    "eccentricity": 0.472287491100662,
+    "inclinationDeg": 171.96762293867909,
+    "ascendingNodeDeg": 232.7381016445578,
+    "argPeriapsisDeg": 290.95696825062123,
+    "meanAnomalyDeg": 244.14252430764668,
+    "meanMotionDegPerDay": 0.3777662425841707,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65112": {
+   "catalogId": "naif:65112",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13186589117879216,
+    "eccentricity": 0.13120890429647836,
+    "inclinationDeg": 169.20332208157558,
+    "ascendingNodeDeg": 65.61534395719207,
+    "argPeriapsisDeg": 198.6006877309568,
+    "meanAnomalyDeg": 28.91212795557807,
+    "meanMotionDegPerDay": 0.3479748629174398,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65113": {
+   "catalogId": "naif:65113",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13342068264034798,
+    "eccentricity": 0.553492130491042,
+    "inclinationDeg": 148.64162367103603,
+    "ascendingNodeDeg": 318.3192628267333,
+    "argPeriapsisDeg": 24.244322393993766,
+    "meanAnomalyDeg": 103.73951314251633,
+    "meanMotionDegPerDay": 0.34191003396476166,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65114": {
+   "catalogId": "naif:65114",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13138908862402499,
+    "eccentricity": 0.14690737023516479,
+    "inclinationDeg": 171.91710283631085,
+    "ascendingNodeDeg": 270.11130192860674,
+    "argPeriapsisDeg": 187.0922476781797,
+    "meanAnomalyDeg": 22.10948477807517,
+    "meanMotionDegPerDay": 0.3498707479385844,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65115": {
+   "catalogId": "naif:65115",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1303381790806482,
+    "eccentricity": 0.5401704053357326,
+    "inclinationDeg": 39.266782192268614,
+    "ascendingNodeDeg": 100.21346227605149,
+    "argPeriapsisDeg": 126.7077405337621,
+    "meanAnomalyDeg": 326.0862782886451,
+    "meanMotionDegPerDay": 0.35411074885604443,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65116": {
+   "catalogId": "naif:65116",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12244346603315666,
+    "eccentricity": 0.06347288870696875,
+    "inclinationDeg": 48.59956112932599,
+    "ascendingNodeDeg": 141.4620191951587,
+    "argPeriapsisDeg": 268.8304548139623,
+    "meanAnomalyDeg": 334.5212700357248,
+    "meanMotionDegPerDay": 0.38890467297084963,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65117": {
+   "catalogId": "naif:65117",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13205203088016143,
+    "eccentricity": 0.32150658713963076,
+    "inclinationDeg": 164.45951485138477,
+    "ascendingNodeDeg": 82.05130536235666,
+    "argPeriapsisDeg": 300.9251785183571,
+    "meanAnomalyDeg": 218.78905107313898,
+    "meanMotionDegPerDay": 0.34723936753266804,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65118": {
+   "catalogId": "naif:65118",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13635400396939268,
+    "eccentricity": 0.19835377507547974,
+    "inclinationDeg": 173.05002587200866,
+    "ascendingNodeDeg": 247.3903535607504,
+    "argPeriapsisDeg": 24.0868053296874,
+    "meanAnomalyDeg": 261.49090167740184,
+    "meanMotionDegPerDay": 0.3309365542936056,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65119": {
+   "catalogId": "naif:65119",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13457578334970216,
+    "eccentricity": 0.25291159203775326,
+    "inclinationDeg": 174.0321578509,
+    "ascendingNodeDeg": 200.31948355582196,
+    "argPeriapsisDeg": 181.73500901038827,
+    "meanAnomalyDeg": 284.36049326027415,
+    "meanMotionDegPerDay": 0.3375174327170063,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65120": {
+   "catalogId": "naif:65120",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13861930747530238,
+    "eccentricity": 0.35527733487091673,
+    "inclinationDeg": 160.60368591828558,
+    "ascendingNodeDeg": 138.32642859418814,
+    "argPeriapsisDeg": 349.8798318781242,
+    "meanAnomalyDeg": 122.0508325295481,
+    "meanMotionDegPerDay": 0.3228575868956148,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65121": {
+   "catalogId": "naif:65121",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13516085891197413,
+    "eccentricity": 0.2034488234299015,
+    "inclinationDeg": 175.9171769695241,
+    "ascendingNodeDeg": 290.24543802120195,
+    "argPeriapsisDeg": 303.38627506746514,
+    "meanAnomalyDeg": 62.90605007790205,
+    "meanMotionDegPerDay": 0.3353282707075392,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65122": {
+   "catalogId": "naif:65122",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13998427825046372,
+    "eccentricity": 0.2662708453902238,
+    "inclinationDeg": 160.6434384335233,
+    "ascendingNodeDeg": 292.31777825547675,
+    "argPeriapsisDeg": 27.747698423043857,
+    "meanAnomalyDeg": 296.6753584563764,
+    "meanMotionDegPerDay": 0.318146895722007,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65123": {
+   "catalogId": "naif:65123",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10852059301004735,
+    "eccentricity": 0.24619480823860673,
+    "inclinationDeg": 159.14933656200247,
+    "ascendingNodeDeg": 310.35310550800193,
+    "argPeriapsisDeg": 311.0837883030764,
+    "meanAnomalyDeg": 188.33684430361694,
+    "meanMotionDegPerDay": 0.46609918789825927,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65124": {
+   "catalogId": "naif:65124",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13819703356976146,
+    "eccentricity": 0.6669724576937206,
+    "inclinationDeg": 152.25835046132119,
+    "ascendingNodeDeg": 11.083629060738904,
+    "argPeriapsisDeg": 76.23956698745425,
+    "meanAnomalyDeg": 5.363624984904722,
+    "meanMotionDegPerDay": 0.3243384988574785,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65125": {
+   "catalogId": "naif:65125",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14220455758191514,
+    "eccentricity": 0.05844286037000666,
+    "inclinationDeg": 163.86179544688744,
+    "ascendingNodeDeg": 292.9002100401998,
+    "argPeriapsisDeg": 176.6217976443777,
+    "meanAnomalyDeg": 326.4027849890485,
+    "meanMotionDegPerDay": 0.31072508135351884,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65126": {
+   "catalogId": "naif:65126",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14076276222979045,
+    "eccentricity": 0.5113937035443192,
+    "inclinationDeg": 167.42037896998127,
+    "ascendingNodeDeg": 8.760816672559825,
+    "argPeriapsisDeg": 294.621753071464,
+    "meanAnomalyDeg": 331.2023337648018,
+    "meanMotionDegPerDay": 0.3155112962358042,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65127": {
+   "catalogId": "naif:65127",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13988006108468318,
+    "eccentricity": 0.4549482425099981,
+    "inclinationDeg": 170.0610848914398,
+    "ascendingNodeDeg": 53.17219493596858,
+    "argPeriapsisDeg": 83.4300723505566,
+    "meanAnomalyDeg": 307.45620392955516,
+    "meanMotionDegPerDay": 0.31850251334016594,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65128": {
+   "catalogId": "naif:65128",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14157420131435086,
+    "eccentricity": 0.34198675916838744,
+    "inclinationDeg": 178.59392653536773,
+    "ascendingNodeDeg": 279.58950130580547,
+    "argPeriapsisDeg": 209.1414218805794,
+    "meanAnomalyDeg": 232.2637352369597,
+    "meanMotionDegPerDay": 0.3128026353485444,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65129": {
+   "catalogId": "naif:65129",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07581756772643804,
+    "eccentricity": 0.1659022972669084,
+    "inclinationDeg": 52.45043794156316,
+    "ascendingNodeDeg": 162.02597862001448,
+    "argPeriapsisDeg": 103.30135705960424,
+    "meanAnomalyDeg": 292.9247885512779,
+    "meanMotionDegPerDay": 0.798163404871864,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65130": {
+   "catalogId": "naif:65130",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10639944066283129,
+    "eccentricity": 0.18770092329812688,
+    "inclinationDeg": 169.86348865128096,
+    "ascendingNodeDeg": 22.22654929195902,
+    "argPeriapsisDeg": 174.6396443412895,
+    "meanAnomalyDeg": 268.5330067982873,
+    "meanMotionDegPerDay": 0.4801064785163564,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65131": {
+   "catalogId": "naif:65131",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11265419276936374,
+    "eccentricity": 0.47448873764779215,
+    "inclinationDeg": 37.65297805937996,
+    "ascendingNodeDeg": 157.87377339965565,
+    "argPeriapsisDeg": 313.6635411078218,
+    "meanAnomalyDeg": 108.1242348913064,
+    "meanMotionDegPerDay": 0.4406822353941361,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65132": {
+   "catalogId": "naif:65132",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11736623046865473,
+    "eccentricity": 0.4913376031838986,
+    "inclinationDeg": 161.59245747729568,
+    "ascendingNodeDeg": 205.26204701826015,
+    "argPeriapsisDeg": 330.3499487659625,
+    "meanAnomalyDeg": 227.997639968843,
+    "meanMotionDegPerDay": 0.41441154829910587,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65133": {
+   "catalogId": "naif:65133",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11953770521552683,
+    "eccentricity": 0.060784856839684945,
+    "inclinationDeg": 48.86321429517307,
+    "ascendingNodeDeg": 137.27619650508063,
+    "argPeriapsisDeg": 345.3752729363669,
+    "meanAnomalyDeg": 78.23083650698808,
+    "meanMotionDegPerDay": 0.4031709315795643,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65134": {
+   "catalogId": "naif:65134",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14211011163530962,
+    "eccentricity": 0.22436289657145905,
+    "inclinationDeg": 158.6550427728444,
+    "ascendingNodeDeg": 50.939003730189484,
+    "argPeriapsisDeg": 41.16940619102239,
+    "meanAnomalyDeg": 11.858353969230668,
+    "meanMotionDegPerDay": 0.3110348932258129,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65135": {
+   "catalogId": "naif:65135",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14073214453727553,
+    "eccentricity": 0.5289237659060884,
+    "inclinationDeg": 171.40791763660982,
+    "ascendingNodeDeg": 134.30833355165186,
+    "argPeriapsisDeg": 345.21117712572703,
+    "meanAnomalyDeg": 23.169650104864377,
+    "meanMotionDegPerDay": 0.31561426581626956,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65136": {
+   "catalogId": "naif:65136",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14328395207928477,
+    "eccentricity": 0.15303892005704192,
+    "inclinationDeg": 162.12090851228396,
+    "ascendingNodeDeg": 44.44203013856802,
+    "argPeriapsisDeg": 279.25343575095667,
+    "meanAnomalyDeg": 229.36001471738481,
+    "meanMotionDegPerDay": 0.30722054554590034,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65137": {
+   "catalogId": "naif:65137",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14511261649138568,
+    "eccentricity": 0.1948354817649106,
+    "inclinationDeg": 165.63510455991363,
+    "ascendingNodeDeg": 198.85819109995924,
+    "argPeriapsisDeg": 326.31123985604125,
+    "meanAnomalyDeg": 5.2293591880124755,
+    "meanMotionDegPerDay": 0.30143163167725123,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65138": {
+   "catalogId": "naif:65138",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14932785447691468,
+    "eccentricity": 0.4566733382924958,
+    "inclinationDeg": 164.40843734798625,
+    "ascendingNodeDeg": 290.9767189327003,
+    "argPeriapsisDeg": 186.87031423514048,
+    "meanAnomalyDeg": 2.105913075854794,
+    "meanMotionDegPerDay": 0.2887588781020444,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65139": {
+   "catalogId": "naif:65139",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14999843244530922,
+    "eccentricity": 0.40745510387335215,
+    "inclinationDeg": 160.52123421503148,
+    "ascendingNodeDeg": 231.4632291633466,
+    "argPeriapsisDeg": 337.37076518253906,
+    "meanAnomalyDeg": 48.13222652440463,
+    "meanMotionDegPerDay": 0.2868246702349213,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65140": {
+   "catalogId": "naif:65140",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14524540396005575,
+    "eccentricity": 0.22082866445003171,
+    "inclinationDeg": 163.46140599703725,
+    "ascendingNodeDeg": 73.47139451642309,
+    "argPeriapsisDeg": 55.66870721407124,
+    "meanAnomalyDeg": 113.60323649356737,
+    "meanMotionDegPerDay": 0.3010183601462003,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65141": {
+   "catalogId": "naif:65141",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15421973462085797,
+    "eccentricity": 0.3683390605332601,
+    "inclinationDeg": 159.6409356277486,
+    "ascendingNodeDeg": 249.82799142263613,
+    "argPeriapsisDeg": 226.90675548252338,
+    "meanAnomalyDeg": 206.09512903034803,
+    "meanMotionDegPerDay": 0.27512918171569156,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65142": {
+   "catalogId": "naif:65142",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.146168074192764,
+    "eccentricity": 0.4219815210776841,
+    "inclinationDeg": 165.79672315160875,
+    "ascendingNodeDeg": 210.13913596092675,
+    "argPeriapsisDeg": 243.9457439793147,
+    "meanAnomalyDeg": 251.33971330797868,
+    "meanMotionDegPerDay": 0.29817264382596426,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65143": {
+   "catalogId": "naif:65143",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15450233818717723,
+    "eccentricity": 0.09030449494353103,
+    "inclinationDeg": 171.4087934816914,
+    "ascendingNodeDeg": 81.89326690011254,
+    "argPeriapsisDeg": 109.1372670790958,
+    "meanAnomalyDeg": 118.13038496781724,
+    "meanMotionDegPerDay": 0.27437465990720894,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65144": {
+   "catalogId": "naif:65144",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15388914539011683,
+    "eccentricity": 0.26454191280853195,
+    "inclinationDeg": 160.62826232196582,
+    "ascendingNodeDeg": 242.85906741147676,
+    "argPeriapsisDeg": 327.27175413366933,
+    "meanAnomalyDeg": 11.537112606598347,
+    "meanMotionDegPerDay": 0.2760162186936967,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65145": {
+   "catalogId": "naif:65145",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15642010230119113,
+    "eccentricity": 0.413108083487878,
+    "inclinationDeg": 155.18464882103234,
+    "ascendingNodeDeg": 156.9028974846156,
+    "argPeriapsisDeg": 355.5852930285653,
+    "meanAnomalyDeg": 163.36180422983927,
+    "meanMotionDegPerDay": 0.26934426656415317,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65146": {
+   "catalogId": "naif:65146",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15618113909023046,
+    "eccentricity": 0.5218169631308508,
+    "inclinationDeg": 147.1079491242081,
+    "ascendingNodeDeg": 260.40597627993304,
+    "argPeriapsisDeg": 351.74796308746437,
+    "meanAnomalyDeg": 18.11285466653066,
+    "meanMotionDegPerDay": 0.2699626637455321,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65147": {
+   "catalogId": "naif:65147",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15505579197108318,
+    "eccentricity": 0.4392282009923828,
+    "inclinationDeg": 144.36964190431365,
+    "ascendingNodeDeg": 274.15650357771267,
+    "argPeriapsisDeg": 350.1367272178068,
+    "meanAnomalyDeg": 29.1709799100496,
+    "meanMotionDegPerDay": 0.27290694846264957,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65148": {
+   "catalogId": "naif:65148",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15549603100662213,
+    "eccentricity": 0.3341497259108018,
+    "inclinationDeg": 157.92474822404907,
+    "ascendingNodeDeg": 213.10067018338123,
+    "argPeriapsisDeg": 248.59457701919564,
+    "meanAnomalyDeg": 226.82677340387883,
+    "meanMotionDegPerDay": 0.27174879143802844,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65149": {
+   "catalogId": "naif:65149",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1552763050156435,
+    "eccentricity": 0.536376892065696,
+    "inclinationDeg": 173.86923726383822,
+    "ascendingNodeDeg": 302.3978081515189,
+    "argPeriapsisDeg": 53.16380140564406,
+    "meanAnomalyDeg": 120.48220362483312,
+    "meanMotionDegPerDay": 0.2723258085590521,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65150": {
+   "catalogId": "naif:65150",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1694464453014914,
+    "eccentricity": 0.17404087648857283,
+    "inclinationDeg": 169.47767186392744,
+    "ascendingNodeDeg": 318.87311274776584,
+    "argPeriapsisDeg": 93.77241337489572,
+    "meanAnomalyDeg": 181.8359497218142,
+    "meanMotionDegPerDay": 0.23888995570884208,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65151": {
+   "catalogId": "naif:65151",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16881343081702574,
+    "eccentricity": 0.44286186155562973,
+    "inclinationDeg": 162.58027545078053,
+    "ascendingNodeDeg": 48.00507721719247,
+    "argPeriapsisDeg": 205.28167728263972,
+    "meanAnomalyDeg": 121.92320869826331,
+    "meanMotionDegPerDay": 0.24023489438836104,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65152": {
+   "catalogId": "naif:65152",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.18032226807709245,
+    "eccentricity": 0.3344886711668085,
+    "inclinationDeg": 163.11536730549926,
+    "ascendingNodeDeg": 246.06194533382836,
+    "argPeriapsisDeg": 337.5155252654239,
+    "meanAnomalyDeg": 266.72807625477674,
+    "meanMotionDegPerDay": 0.21760683973040157,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65153": {
+   "catalogId": "naif:65153",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13593630601376477,
+    "eccentricity": 0.3373747115194885,
+    "inclinationDeg": 155.3074209189533,
+    "ascendingNodeDeg": 291.0829436403434,
+    "argPeriapsisDeg": 160.09368904615118,
+    "meanAnomalyDeg": 151.74339847943787,
+    "meanMotionDegPerDay": 0.3324630521758062,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65154": {
+   "catalogId": "naif:65154",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15797426397437908,
+    "eccentricity": 0.2621168269202544,
+    "inclinationDeg": 160.84471721340032,
+    "ascendingNodeDeg": 249.44323158601986,
+    "argPeriapsisDeg": 332.04342916319746,
+    "meanAnomalyDeg": 50.95841942492277,
+    "meanMotionDegPerDay": 0.2653793174704153,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65155": {
+   "catalogId": "naif:65155",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1746942355705041,
+    "eccentricity": 0.23567073429781007,
+    "inclinationDeg": 163.94819515154208,
+    "ascendingNodeDeg": 274.71356201469933,
+    "argPeriapsisDeg": 229.59492811666647,
+    "meanAnomalyDeg": 253.632046837453,
+    "meanMotionDegPerDay": 0.22820687381005453,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65156": {
+   "catalogId": "naif:65156",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17375088568077895,
+    "eccentricity": 0.19455176829042992,
+    "inclinationDeg": 172.22512616303712,
+    "ascendingNodeDeg": 22.62397618815841,
+    "argPeriapsisDeg": 81.88540788523,
+    "meanAnomalyDeg": 253.52976508024278,
+    "meanMotionDegPerDay": 0.23006790780678982,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65157": {
+   "catalogId": "naif:65157",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.08783670520630876,
+    "eccentricity": 0.1898724000381569,
+    "inclinationDeg": 174.78921447985408,
+    "ascendingNodeDeg": 79.6281547357241,
+    "argPeriapsisDeg": 98.6427138672527,
+    "meanAnomalyDeg": 58.61260611035861,
+    "meanMotionDegPerDay": 0.6400774517933522,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65158": {
+   "catalogId": "naif:65158",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07557946757461594,
+    "eccentricity": 0.41121322293490725,
+    "inclinationDeg": 48.12440391706659,
+    "ascendingNodeDeg": 68.48640809408107,
+    "argPeriapsisDeg": 108.45526269987965,
+    "meanAnomalyDeg": 162.0405298060136,
+    "meanMotionDegPerDay": 0.8019380892502262,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65159": {
+   "catalogId": "naif:65159",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07555459302531718,
+    "eccentricity": 0.1845659346340369,
+    "inclinationDeg": 51.53199385072135,
+    "ascendingNodeDeg": 188.63835536491794,
+    "argPeriapsisDeg": 77.57549577023578,
+    "meanAnomalyDeg": 134.63338349173392,
+    "meanMotionDegPerDay": 0.8023341503529038,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65160": {
+   "catalogId": "naif:65160",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09099337748369553,
+    "eccentricity": 0.3626962302965202,
+    "inclinationDeg": 162.61384577747384,
+    "ascendingNodeDeg": 1.283356824643221,
+    "argPeriapsisDeg": 118.01721618935109,
+    "meanAnomalyDeg": 115.57602909605798,
+    "meanMotionDegPerDay": 0.6070604025316625,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65161": {
+   "catalogId": "naif:65161",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1212858991287126,
+    "eccentricity": 0.25335761761642844,
+    "inclinationDeg": 170.32919529355127,
+    "ascendingNodeDeg": 69.11713555410984,
+    "argPeriapsisDeg": 95.7256547546361,
+    "meanAnomalyDeg": 319.2474399090349,
+    "meanMotionDegPerDay": 0.3944855644358599,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65162": {
+   "catalogId": "naif:65162",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12198181895646149,
+    "eccentricity": 0.14368558675487836,
+    "inclinationDeg": 43.9688425182972,
+    "ascendingNodeDeg": 270.4827309188943,
+    "argPeriapsisDeg": 136.7524083427395,
+    "meanAnomalyDeg": 279.05363900537037,
+    "meanMotionDegPerDay": 0.3911145080097783,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65163": {
+   "catalogId": "naif:65163",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12799146310281959,
+    "eccentricity": 0.3113269187243744,
+    "inclinationDeg": 170.3187842271353,
+    "ascendingNodeDeg": 152.54813551972177,
+    "argPeriapsisDeg": 258.1147169784505,
+    "meanAnomalyDeg": 97.96576637209033,
+    "meanMotionDegPerDay": 0.3638941536639115,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65164": {
+   "catalogId": "naif:65164",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12934772426834507,
+    "eccentricity": 0.2949960655719818,
+    "inclinationDeg": 172.9029458929414,
+    "ascendingNodeDeg": 343.20026993141073,
+    "argPeriapsisDeg": 286.1579896036,
+    "meanAnomalyDeg": 87.40126698546362,
+    "meanMotionDegPerDay": 0.35818582542652955,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65165": {
+   "catalogId": "naif:65165",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13807683775783539,
+    "eccentricity": 0.524257671553019,
+    "inclinationDeg": 170.33991993246855,
+    "ascendingNodeDeg": 227.81201160679453,
+    "argPeriapsisDeg": 109.32425501385848,
+    "meanAnomalyDeg": 260.8973744181975,
+    "meanMotionDegPerDay": 0.3247620957386887,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65166": {
+   "catalogId": "naif:65166",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12167834153331501,
+    "eccentricity": 0.08893556212253466,
+    "inclinationDeg": 50.030958754073346,
+    "ascendingNodeDeg": 153.35540998840375,
+    "argPeriapsisDeg": 59.97428992460484,
+    "meanAnomalyDeg": 343.6922144302903,
+    "meanMotionDegPerDay": 0.3925786354743522,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65167": {
+   "catalogId": "naif:65167",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12358460824998603,
+    "eccentricity": 0.46044920079968155,
+    "inclinationDeg": 35.56851842602096,
+    "ascendingNodeDeg": 246.11583910766163,
+    "argPeriapsisDeg": 172.4349935171692,
+    "meanAnomalyDeg": 163.70709262675285,
+    "meanMotionDegPerDay": 0.3835305875933462,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65168": {
+   "catalogId": "naif:65168",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10046186976898192,
+    "eccentricity": 0.18880579486646445,
+    "inclinationDeg": 169.41754392469204,
+    "ascendingNodeDeg": 340.8355878478689,
+    "argPeriapsisDeg": 177.23048556558498,
+    "meanAnomalyDeg": 330.0119492359684,
+    "meanMotionDegPerDay": 0.5232927265883063,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65169": {
+   "catalogId": "naif:65169",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10161872506141058,
+    "eccentricity": 0.22548173883949243,
+    "inclinationDeg": 170.70368697429606,
+    "ascendingNodeDeg": 247.86117429648272,
+    "argPeriapsisDeg": 95.80422312466602,
+    "meanAnomalyDeg": 117.18069109425998,
+    "meanMotionDegPerDay": 0.5143822466369514,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65170": {
+   "catalogId": "naif:65170",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12265955301881894,
+    "eccentricity": 0.24825629678757122,
+    "inclinationDeg": 42.21780498058813,
+    "ascendingNodeDeg": 238.97553496576137,
+    "argPeriapsisDeg": 90.32727367567021,
+    "meanAnomalyDeg": 45.879818909527515,
+    "meanMotionDegPerDay": 0.3878774368463229,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65171": {
+   "catalogId": "naif:65171",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.122809485873886,
+    "eccentricity": 0.31025481764963425,
+    "inclinationDeg": 165.9630488780283,
+    "ascendingNodeDeg": 231.11850504445465,
+    "argPeriapsisDeg": 73.06180630819382,
+    "meanAnomalyDeg": 107.46112379009894,
+    "meanMotionDegPerDay": 0.3871673391989524,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65172": {
+   "catalogId": "naif:65172",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12503445459711562,
+    "eccentricity": 0.28175329306640073,
+    "inclinationDeg": 154.76130889359865,
+    "ascendingNodeDeg": 294.1851146156701,
+    "argPeriapsisDeg": 156.81361790078566,
+    "meanAnomalyDeg": 333.8945974629213,
+    "meanMotionDegPerDay": 0.3768790770040934,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65173": {
+   "catalogId": "naif:65173",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1249316215850379,
+    "eccentricity": 0.24510759975440055,
+    "inclinationDeg": 173.4992941234075,
+    "ascendingNodeDeg": 173.11181576286916,
+    "argPeriapsisDeg": 43.980514830192206,
+    "meanAnomalyDeg": 160.51244537814384,
+    "meanMotionDegPerDay": 0.3773444946161458,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65174": {
+   "catalogId": "naif:65174",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12680438727099982,
+    "eccentricity": 0.18042350123146533,
+    "inclinationDeg": 171.33067581516858,
+    "ascendingNodeDeg": 30.68938292394826,
+    "argPeriapsisDeg": 125.47453268894358,
+    "meanAnomalyDeg": 171.9809127429275,
+    "meanMotionDegPerDay": 0.36901597193905034,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65175": {
+   "catalogId": "naif:65175",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14483904009074725,
+    "eccentricity": 0.20769377058097596,
+    "inclinationDeg": 174.96201943682817,
+    "ascendingNodeDeg": 194.1153661016583,
+    "argPeriapsisDeg": 302.42554831783923,
+    "meanAnomalyDeg": 341.4274448411415,
+    "meanMotionDegPerDay": 0.30228606473206465,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65176": {
+   "catalogId": "naif:65176",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16726167443288517,
+    "eccentricity": 0.21314574651299298,
+    "inclinationDeg": 156.52773652671382,
+    "ascendingNodeDeg": 115.3655036446363,
+    "argPeriapsisDeg": 344.2802486346628,
+    "meanAnomalyDeg": 188.40947217926606,
+    "meanMotionDegPerDay": 0.24358577548192703,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65177": {
+   "catalogId": "naif:65177",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07594487706570839,
+    "eccentricity": 0.5375227661512529,
+    "inclinationDeg": 40.438613484688176,
+    "ascendingNodeDeg": 269.47806882711564,
+    "argPeriapsisDeg": 99.22360027435937,
+    "meanAnomalyDeg": 28.205173352138665,
+    "meanMotionDegPerDay": 0.7961572578545193,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65178": {
+   "catalogId": "naif:65178",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.115180432632133,
+    "eccentricity": 0.44767795211795924,
+    "inclinationDeg": 38.88564213947694,
+    "ascendingNodeDeg": 38.20164464817024,
+    "argPeriapsisDeg": 26.01792631641953,
+    "meanAnomalyDeg": 209.1166223619563,
+    "meanMotionDegPerDay": 0.4262638719257719,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65179": {
+   "catalogId": "naif:65179",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07588743294203562,
+    "eccentricity": 0.4085287505297761,
+    "inclinationDeg": 45.65646589250164,
+    "ascendingNodeDeg": 5.354983176003022,
+    "argPeriapsisDeg": 109.24741746396091,
+    "meanAnomalyDeg": 280.47220313521893,
+    "meanMotionDegPerDay": 0.797061423563814,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65180": {
+   "catalogId": "naif:65180",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0756786192692923,
+    "eccentricity": 0.1473947202798379,
+    "inclinationDeg": 49.77844573766543,
+    "ascendingNodeDeg": 348.86718239097615,
+    "argPeriapsisDeg": 76.52411224570436,
+    "meanAnomalyDeg": 63.31958373464756,
+    "meanMotionDegPerDay": 0.8003625953068064,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65181": {
+   "catalogId": "naif:65181",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07619420645749549,
+    "eccentricity": 0.47591364395179714,
+    "inclinationDeg": 44.6153051465362,
+    "ascendingNodeDeg": 187.9013896298129,
+    "argPeriapsisDeg": 83.9185844378894,
+    "meanAnomalyDeg": 81.70168144326398,
+    "meanMotionDegPerDay": 0.7922525727013037,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65182": {
+   "catalogId": "naif:65182",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0759420673505361,
+    "eccentricity": 0.22491453755699167,
+    "inclinationDeg": 49.956825362248125,
+    "ascendingNodeDeg": 204.99026949634762,
+    "argPeriapsisDeg": 75.13580585880193,
+    "meanAnomalyDeg": 36.578972988114266,
+    "meanMotionDegPerDay": 0.7962014427686747,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65183": {
+   "catalogId": "naif:65183",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07632510251128474,
+    "eccentricity": 0.3092676925728038,
+    "inclinationDeg": 50.629455711402265,
+    "ascendingNodeDeg": 110.9154653347428,
+    "argPeriapsisDeg": 109.60749687503224,
+    "meanAnomalyDeg": 140.5071870449855,
+    "meanMotionDegPerDay": 0.7902154003188703,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65184": {
+   "catalogId": "naif:65184",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1100280298953368,
+    "eccentricity": 0.382873578408296,
+    "inclinationDeg": 165.79059031943663,
+    "ascendingNodeDeg": 144.37599986593236,
+    "argPeriapsisDeg": 121.86598340839289,
+    "meanAnomalyDeg": 233.04918405204987,
+    "meanMotionDegPerDay": 0.45655339701215253,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65185": {
+   "catalogId": "naif:65185",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11594908820691238,
+    "eccentricity": 0.19223069896116998,
+    "inclinationDeg": 156.0480548087637,
+    "ascendingNodeDeg": 285.4152075715484,
+    "argPeriapsisDeg": 112.8001449635392,
+    "meanAnomalyDeg": 282.699706826313,
+    "meanMotionDegPerDay": 0.42203218947258786,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65186": {
+   "catalogId": "naif:65186",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11488015963865113,
+    "eccentricity": 0.39322516004923014,
+    "inclinationDeg": 36.73509791779779,
+    "ascendingNodeDeg": 292.0920869649003,
+    "argPeriapsisDeg": 31.34524965448436,
+    "meanAnomalyDeg": 111.143148390209,
+    "meanMotionDegPerDay": 0.4279362120143961,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65187": {
+   "catalogId": "naif:65187",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11755510217405352,
+    "eccentricity": 0.08750069227859247,
+    "inclinationDeg": 168.8771207486981,
+    "ascendingNodeDeg": 18.020370723998678,
+    "argPeriapsisDeg": 10.900304551688476,
+    "meanAnomalyDeg": 107.37645863580013,
+    "meanMotionDegPerDay": 0.4134132185713102,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65188": {
+   "catalogId": "naif:65188",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11653292379638232,
+    "eccentricity": 0.6223239674305191,
+    "inclinationDeg": 38.34105479074078,
+    "ascendingNodeDeg": 146.08271122030732,
+    "argPeriapsisDeg": 64.65707222783699,
+    "meanAnomalyDeg": 287.2638324726529,
+    "meanMotionDegPerDay": 0.4188645627172938,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65189": {
+   "catalogId": "naif:65189",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12138754674244716,
+    "eccentricity": 0.33544299567824626,
+    "inclinationDeg": 47.1980441013545,
+    "ascendingNodeDeg": 190.06793224489215,
+    "argPeriapsisDeg": 297.2739522308177,
+    "meanAnomalyDeg": 222.39617654465476,
+    "meanMotionDegPerDay": 0.3939901661629488,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65190": {
+   "catalogId": "naif:65190",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12421432702857108,
+    "eccentricity": 0.3152016766805243,
+    "inclinationDeg": 171.14984262345962,
+    "ascendingNodeDeg": 217.57877955115075,
+    "argPeriapsisDeg": 95.30007807125365,
+    "meanAnomalyDeg": 179.9828688070465,
+    "meanMotionDegPerDay": 0.38061775868274966,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65191": {
+   "catalogId": "naif:65191",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12544668013631713,
+    "eccentricity": 0.6532606480175999,
+    "inclinationDeg": 32.786030728638686,
+    "ascendingNodeDeg": 123.61292457690769,
+    "argPeriapsisDeg": 265.85245937251966,
+    "meanAnomalyDeg": 105.95392025430412,
+    "meanMotionDegPerDay": 0.375022932059354,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65192": {
+   "catalogId": "naif:65192",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1254668166281979,
+    "eccentricity": 0.5798446850177303,
+    "inclinationDeg": 159.16786024972262,
+    "ascendingNodeDeg": 81.77719476976802,
+    "argPeriapsisDeg": 206.52348928941234,
+    "meanAnomalyDeg": 257.9309474222269,
+    "meanMotionDegPerDay": 0.37493265309047324,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65193": {
+   "catalogId": "naif:65193",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1312231679343604,
+    "eccentricity": 0.18301907086986866,
+    "inclinationDeg": 167.0835048859705,
+    "ascendingNodeDeg": 20.70749105691392,
+    "argPeriapsisDeg": 314.573265706643,
+    "meanAnomalyDeg": 128.62102711120073,
+    "meanMotionDegPerDay": 0.3505345309762628,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65194": {
+   "catalogId": "naif:65194",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13390410955934987,
+    "eccentricity": 0.41353232905081827,
+    "inclinationDeg": 143.68127432300383,
+    "ascendingNodeDeg": 288.4386064054301,
+    "argPeriapsisDeg": 30.909201239416134,
+    "meanAnomalyDeg": 89.19443486925229,
+    "meanMotionDegPerDay": 0.34006013658081746,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65195": {
+   "catalogId": "naif:65195",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1475230388837669,
+    "eccentricity": 0.41637835759183456,
+    "inclinationDeg": 159.82941822213277,
+    "ascendingNodeDeg": 246.2845815939964,
+    "argPeriapsisDeg": 350.84905244633154,
+    "meanAnomalyDeg": 14.680096699715351,
+    "meanMotionDegPerDay": 0.2940741217575681,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65196": {
+   "catalogId": "naif:65196",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1558281190127915,
+    "eccentricity": 0.06793074390402701,
+    "inclinationDeg": 172.16167740507902,
+    "ascendingNodeDeg": 290.6183666813115,
+    "argPeriapsisDeg": 337.10238900136665,
+    "meanAnomalyDeg": 42.72449274630495,
+    "meanMotionDegPerDay": 0.2708805615826382,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65197": {
+   "catalogId": "naif:65197",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15781974485339406,
+    "eccentricity": 0.10575989473123865,
+    "inclinationDeg": 162.73341202287952,
+    "ascendingNodeDeg": 79.94850502376518,
+    "argPeriapsisDeg": 308.84428526554495,
+    "meanAnomalyDeg": 213.55615128948224,
+    "meanMotionDegPerDay": 0.26576915666077516,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65198": {
+   "catalogId": "naif:65198",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1681437762120489,
+    "eccentricity": 0.24163675106231947,
+    "inclinationDeg": 159.53087797219078,
+    "ascendingNodeDeg": 52.80799617143365,
+    "argPeriapsisDeg": 91.90476018334451,
+    "meanAnomalyDeg": 146.73325711755663,
+    "meanMotionDegPerDay": 0.24167147274362247,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65199": {
+   "catalogId": "naif:65199",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16497313421219006,
+    "eccentricity": 0.11932745878046835,
+    "inclinationDeg": 162.4561090456673,
+    "ascendingNodeDeg": 346.32633058703004,
+    "argPeriapsisDeg": 89.3140372655924,
+    "meanAnomalyDeg": 266.90046244039326,
+    "meanMotionDegPerDay": 0.24867191891663015,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65200": {
+   "catalogId": "naif:65200",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.18550004761887018,
+    "eccentricity": 0.17742385979719247,
+    "inclinationDeg": 167.91175109683624,
+    "ascendingNodeDeg": 160.04899737001872,
+    "argPeriapsisDeg": 130.7608755887334,
+    "meanAnomalyDeg": 232.00430714778383,
+    "meanMotionDegPerDay": 0.2085597730320231,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65201": {
+   "catalogId": "naif:65201",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1819202187030649,
+    "eccentricity": 0.5280679314943172,
+    "inclinationDeg": 169.51774639678356,
+    "ascendingNodeDeg": 251.00745665214563,
+    "argPeriapsisDeg": 5.815885962611294,
+    "meanAnomalyDeg": 228.60292133333724,
+    "meanMotionDegPerDay": 0.21474602293871817,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65202": {
+   "catalogId": "naif:65202",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07570555143930409,
+    "eccentricity": 0.3690066136457447,
+    "inclinationDeg": 49.29491348286848,
+    "ascendingNodeDeg": 84.09801113028509,
+    "argPeriapsisDeg": 108.92582634915007,
+    "meanAnomalyDeg": 169.38410485007222,
+    "meanMotionDegPerDay": 0.7999355410708018,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65203": {
+   "catalogId": "naif:65203",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07569146803608576,
+    "eccentricity": 0.18703398003153568,
+    "inclinationDeg": 51.32624043454048,
+    "ascendingNodeDeg": 63.3070015911261,
+    "argPeriapsisDeg": 76.94926550700225,
+    "meanAnomalyDeg": 46.813910350465754,
+    "meanMotionDegPerDay": 0.8001588094078074,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65204": {
+   "catalogId": "naif:65204",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07627829867714814,
+    "eccentricity": 0.4628830672982809,
+    "inclinationDeg": 45.4224401982756,
+    "ascendingNodeDeg": 24.07520961712428,
+    "argPeriapsisDeg": 105.25118854024954,
+    "meanAnomalyDeg": 179.01625108721157,
+    "meanMotionDegPerDay": 0.790942817894548,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65205": {
+   "catalogId": "naif:65205",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10859093930944044,
+    "eccentricity": 0.3659059488842324,
+    "inclinationDeg": 163.9221616587177,
+    "ascendingNodeDeg": 22.178825167853063,
+    "argPeriapsisDeg": 92.22017352760368,
+    "meanAnomalyDeg": 303.2680459559997,
+    "meanMotionDegPerDay": 0.4656463456653189,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65206": {
+   "catalogId": "naif:65206",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11211139903563973,
+    "eccentricity": 0.3759407292452372,
+    "inclinationDeg": 35.078241579410964,
+    "ascendingNodeDeg": 305.78399186767473,
+    "argPeriapsisDeg": 318.69340945448766,
+    "meanAnomalyDeg": 15.158634901268368,
+    "meanMotionDegPerDay": 0.4438864882538015,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65207": {
+   "catalogId": "naif:65207",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11330694497365625,
+    "eccentricity": 0.37574925934668546,
+    "inclinationDeg": 166.41198931122608,
+    "ascendingNodeDeg": 290.2429180089907,
+    "argPeriapsisDeg": 92.49936656956123,
+    "meanAnomalyDeg": 353.5947017729115,
+    "meanMotionDegPerDay": 0.4368796227992902,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65208": {
+   "catalogId": "naif:65208",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11437341315136144,
+    "eccentricity": 0.43196626552629136,
+    "inclinationDeg": 147.06468946480678,
+    "ascendingNodeDeg": 238.78365679324025,
+    "argPeriapsisDeg": 318.80895564766325,
+    "meanAnomalyDeg": 114.31612620383643,
+    "meanMotionDegPerDay": 0.4307834016345936,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65209": {
+   "catalogId": "naif:65209",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11761427578431623,
+    "eccentricity": 0.17546470920708587,
+    "inclinationDeg": 167.83597943154746,
+    "ascendingNodeDeg": 225.55433674273473,
+    "argPeriapsisDeg": 179.2851983783755,
+    "meanAnomalyDeg": 107.83738029174106,
+    "meanMotionDegPerDay": 0.41310126568163946,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65210": {
+   "catalogId": "naif:65210",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11762773526110343,
+    "eccentricity": 0.09154509376640879,
+    "inclinationDeg": 48.63179255425364,
+    "ascendingNodeDeg": 42.32978656747137,
+    "argPeriapsisDeg": 70.68973963841692,
+    "meanAnomalyDeg": 0.744388672287538,
+    "meanMotionDegPerDay": 0.41303036444613545,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65211": {
+   "catalogId": "naif:65211",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11926298631314713,
+    "eccentricity": 0.14369975375761856,
+    "inclinationDeg": 172.19931573693205,
+    "ascendingNodeDeg": 115.65898817358197,
+    "argPeriapsisDeg": 244.28889563076763,
+    "meanAnomalyDeg": 147.11861486727514,
+    "meanMotionDegPerDay": 0.40456477266708013,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65212": {
+   "catalogId": "naif:65212",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.126276095207859,
+    "eccentricity": 0.30930208275166493,
+    "inclinationDeg": 169.06257554494942,
+    "ascendingNodeDeg": 346.84543112244233,
+    "argPeriapsisDeg": 217.9247234731209,
+    "meanAnomalyDeg": 354.18976836689666,
+    "meanMotionDegPerDay": 0.37133412999403864,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65213": {
+   "catalogId": "naif:65213",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13133485608939305,
+    "eccentricity": 0.048801116196478644,
+    "inclinationDeg": 158.5563176919045,
+    "ascendingNodeDeg": 288.2417533754156,
+    "argPeriapsisDeg": 58.56303353704855,
+    "meanAnomalyDeg": 236.1385153402362,
+    "meanMotionDegPerDay": 0.3500874802289212,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65214": {
+   "catalogId": "naif:65214",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1338648564044527,
+    "eccentricity": 0.1091768399560916,
+    "inclinationDeg": 166.85329604529028,
+    "ascendingNodeDeg": 179.9875814895148,
+    "argPeriapsisDeg": 102.53667127160288,
+    "meanAnomalyDeg": 70.38671376242795,
+    "meanMotionDegPerDay": 0.3402097211551297,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65215": {
+   "catalogId": "naif:65215",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13821039046277048,
+    "eccentricity": 0.24623721793059156,
+    "inclinationDeg": 159.7860069351374,
+    "ascendingNodeDeg": 70.38470640895795,
+    "argPeriapsisDeg": 160.57419727485134,
+    "meanAnomalyDeg": 110.5496996655382,
+    "meanMotionDegPerDay": 0.3242914830367612,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65216": {
+   "catalogId": "naif:65216",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13887429583323926,
+    "eccentricity": 0.36603665165557087,
+    "inclinationDeg": 169.20444447474722,
+    "ascendingNodeDeg": 262.57799370996173,
+    "argPeriapsisDeg": 2.7433005261871934,
+    "meanAnomalyDeg": 95.06721008121824,
+    "meanMotionDegPerDay": 0.32196879256030203,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65217": {
+   "catalogId": "naif:65217",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13975160224660887,
+    "eccentricity": 0.31907457942570616,
+    "inclinationDeg": 158.84803286638882,
+    "ascendingNodeDeg": 272.8114135219329,
+    "argPeriapsisDeg": 183.7047925265895,
+    "meanAnomalyDeg": 162.40155870672183,
+    "meanMotionDegPerDay": 0.3189417626522179,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65218": {
+   "catalogId": "naif:65218",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1458165414446531,
+    "eccentricity": 0.143622546209348,
+    "inclinationDeg": 143.11234648469016,
+    "ascendingNodeDeg": 345.55242025670015,
+    "argPeriapsisDeg": 334.8374609652587,
+    "meanAnomalyDeg": 340.21712444717775,
+    "meanMotionDegPerDay": 0.2992515399064945,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65219": {
+   "catalogId": "naif:65219",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14777859756892342,
+    "eccentricity": 0.41802823656979216,
+    "inclinationDeg": 165.50473947167046,
+    "ascendingNodeDeg": 110.4324658926788,
+    "argPeriapsisDeg": 271.2765815123935,
+    "meanAnomalyDeg": 267.06333349569206,
+    "meanMotionDegPerDay": 0.2933116226897165,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65220": {
+   "catalogId": "naif:65220",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15120400406016798,
+    "eccentricity": 0.0549583050238931,
+    "inclinationDeg": 166.59796930844254,
+    "ascendingNodeDeg": 277.0070764177982,
+    "argPeriapsisDeg": 290.6609966487948,
+    "meanAnomalyDeg": 343.97736895375044,
+    "meanMotionDegPerDay": 0.28340117450383595,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65221": {
+   "catalogId": "naif:65221",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14659324923605835,
+    "eccentricity": 0.6079383696092341,
+    "inclinationDeg": 153.74903365999342,
+    "ascendingNodeDeg": 147.80438900814622,
+    "argPeriapsisDeg": 29.26485610128076,
+    "meanAnomalyDeg": 343.5399036477614,
+    "meanMotionDegPerDay": 0.296876367235852,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65222": {
+   "catalogId": "naif:65222",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15032007901179423,
+    "eccentricity": 0.275254231953527,
+    "inclinationDeg": 166.27238958061247,
+    "ascendingNodeDeg": 180.07554359186946,
+    "argPeriapsisDeg": 248.96729629592556,
+    "meanAnomalyDeg": 146.5737879749276,
+    "meanMotionDegPerDay": 0.2859045655935698,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65223": {
+   "catalogId": "naif:65223",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1453895904015199,
+    "eccentricity": 0.47406296363470607,
+    "inclinationDeg": 171.3643341497822,
+    "ascendingNodeDeg": 30.022708621717705,
+    "argPeriapsisDeg": 246.33237939069917,
+    "meanAnomalyDeg": 3.537621785851917,
+    "meanMotionDegPerDay": 0.3005706801915964,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65224": {
+   "catalogId": "naif:65224",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15025476397888476,
+    "eccentricity": 0.5311928870919229,
+    "inclinationDeg": 164.3391322480546,
+    "ascendingNodeDeg": 188.69597250250436,
+    "argPeriapsisDeg": 48.40409563083739,
+    "meanAnomalyDeg": 237.41818399177117,
+    "meanMotionDegPerDay": 0.2860910078882705,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65225": {
+   "catalogId": "naif:65225",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14748224572037597,
+    "eccentricity": 0.11045115763782976,
+    "inclinationDeg": 161.04110424765915,
+    "ascendingNodeDeg": 39.37789303309597,
+    "argPeriapsisDeg": 212.6838379690402,
+    "meanAnomalyDeg": 271.987464917656,
+    "meanMotionDegPerDay": 0.2941961402737351,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65226": {
+   "catalogId": "naif:65226",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1568422646394944,
+    "eccentricity": 0.20217329518820504,
+    "inclinationDeg": 175.25542516338035,
+    "ascendingNodeDeg": 13.839967784781992,
+    "argPeriapsisDeg": 62.1961274428844,
+    "meanAnomalyDeg": 149.81313475707117,
+    "meanMotionDegPerDay": 0.2682575334363881,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65227": {
+   "catalogId": "naif:65227",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15187833741507495,
+    "eccentricity": 0.3117778847723631,
+    "inclinationDeg": 169.16881219097874,
+    "ascendingNodeDeg": 59.94641708583175,
+    "argPeriapsisDeg": 181.120263513062,
+    "meanAnomalyDeg": 314.02138524025685,
+    "meanMotionDegPerDay": 0.28151583735619684,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65228": {
+   "catalogId": "naif:65228",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16241415831596356,
+    "eccentricity": 0.25198117403859505,
+    "inclinationDeg": 177.486520904859,
+    "ascendingNodeDeg": 77.89982704021038,
+    "argPeriapsisDeg": 257.51403326025365,
+    "meanAnomalyDeg": 146.5009529271912,
+    "meanMotionDegPerDay": 0.25457207060198356,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65229": {
+   "catalogId": "naif:65229",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15327848292397367,
+    "eccentricity": 0.5180938816008751,
+    "inclinationDeg": 161.27126584903866,
+    "ascendingNodeDeg": 331.5879011064848,
+    "argPeriapsisDeg": 285.71330227338836,
+    "meanAnomalyDeg": 85.43715760578294,
+    "meanMotionDegPerDay": 0.27766733608230515,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65230": {
+   "catalogId": "naif:65230",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16182744126775014,
+    "eccentricity": 0.3695462334516158,
+    "inclinationDeg": 161.1880274149483,
+    "ascendingNodeDeg": 356.5880061003746,
+    "argPeriapsisDeg": 81.90442842443902,
+    "meanAnomalyDeg": 18.52590153242,
+    "meanMotionDegPerDay": 0.2559577787806208,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65231": {
+   "catalogId": "naif:65231",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15800909848630434,
+    "eccentricity": 0.37317744304177336,
+    "inclinationDeg": 165.12684144840924,
+    "ascendingNodeDeg": 286.7258422506721,
+    "argPeriapsisDeg": 140.11845375290832,
+    "meanAnomalyDeg": 6.090651606724373,
+    "meanMotionDegPerDay": 0.2652915644590191,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65232": {
+   "catalogId": "naif:65232",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17110750463369329,
+    "eccentricity": 0.3352351528038171,
+    "inclinationDeg": 164.1392683969729,
+    "ascendingNodeDeg": 79.08872675278317,
+    "argPeriapsisDeg": 263.2007539026535,
+    "meanAnomalyDeg": 90.07009034485341,
+    "meanMotionDegPerDay": 0.23541980576860005,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65233": {
+   "catalogId": "naif:65233",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17047527878056407,
+    "eccentricity": 0.5456350679871329,
+    "inclinationDeg": 158.54230991642046,
+    "ascendingNodeDeg": 88.89086182824275,
+    "argPeriapsisDeg": 146.00123153673866,
+    "meanAnomalyDeg": 338.5208441152184,
+    "meanMotionDegPerDay": 0.23673063862929988,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65234": {
+   "catalogId": "naif:65234",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.18405113929005473,
+    "eccentricity": 0.13591804714847644,
+    "inclinationDeg": 167.2511742298453,
+    "ascendingNodeDeg": 109.16270245059577,
+    "argPeriapsisDeg": 263.24426164128863,
+    "meanAnomalyDeg": 194.47331095285648,
+    "meanMotionDegPerDay": 0.2110273855974494,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65235": {
+   "catalogId": "naif:65235",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17843216708107323,
+    "eccentricity": 0.27629493602841104,
+    "inclinationDeg": 168.8992169018948,
+    "ascendingNodeDeg": 76.2254863308806,
+    "argPeriapsisDeg": 345.51316255353834,
+    "meanAnomalyDeg": 138.963021098398,
+    "meanMotionDegPerDay": 0.22107358734986637,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65236": {
+   "catalogId": "naif:65236",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07497396157254073,
+    "eccentricity": 0.36717412518963227,
+    "inclinationDeg": 52.15720124297221,
+    "ascendingNodeDeg": 148.38268847692976,
+    "argPeriapsisDeg": 303.3907883227854,
+    "meanAnomalyDeg": 59.91551506722162,
+    "meanMotionDegPerDay": 0.8116726172675024,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65237": {
+   "catalogId": "naif:65237",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07562925597276728,
+    "eccentricity": 0.2303823047908349,
+    "inclinationDeg": 47.849396927641145,
+    "ascendingNodeDeg": 245.92465079185286,
+    "argPeriapsisDeg": 113.83409415953662,
+    "meanAnomalyDeg": 318.17607068590013,
+    "meanMotionDegPerDay": 0.8011463194435756,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65238": {
+   "catalogId": "naif:65238",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11898899424266576,
+    "eccentricity": 0.30724787685914884,
+    "inclinationDeg": 45.15152150179214,
+    "ascendingNodeDeg": 75.71794794839455,
+    "argPeriapsisDeg": 267.4761993702827,
+    "meanAnomalyDeg": 221.2854834095213,
+    "meanMotionDegPerDay": 0.4059629439080025,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65239": {
+   "catalogId": "naif:65239",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11811447535369257,
+    "eccentricity": 0.2773112796079505,
+    "inclinationDeg": 167.34270945610427,
+    "ascendingNodeDeg": 278.961572878033,
+    "argPeriapsisDeg": 37.27260102810502,
+    "meanAnomalyDeg": 351.71849997907464,
+    "meanMotionDegPerDay": 0.41047990000450135,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65240": {
+   "catalogId": "naif:65240",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.17244717760233466,
+    "eccentricity": 0.6348626146768559,
+    "inclinationDeg": 164.30143172760117,
+    "ascendingNodeDeg": 285.41679885570386,
+    "argPeriapsisDeg": 166.87503300775316,
+    "meanAnomalyDeg": 351.2679633930995,
+    "meanMotionDegPerDay": 0.23268181753576211,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65241": {
+   "catalogId": "naif:65241",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07995877363728365,
+    "eccentricity": 0.46351423997269736,
+    "inclinationDeg": 45.154239935013365,
+    "ascendingNodeDeg": 36.33647018267979,
+    "argPeriapsisDeg": 113.42016200107639,
+    "meanAnomalyDeg": 299.7902681904893,
+    "meanMotionDegPerDay": 0.7369659063096035,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65242": {
+   "catalogId": "naif:65242",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.08116975333593547,
+    "eccentricity": 0.18363320235027683,
+    "inclinationDeg": 44.99418451681028,
+    "ascendingNodeDeg": 281.71244311135445,
+    "argPeriapsisDeg": 96.45716420064208,
+    "meanAnomalyDeg": 121.83489098031487,
+    "meanMotionDegPerDay": 0.7205352701926387,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65243": {
+   "catalogId": "naif:65243",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09333331066495161,
+    "eccentricity": 0.13151160987481944,
+    "inclinationDeg": 165.07355300123487,
+    "ascendingNodeDeg": 253.37074913953847,
+    "argPeriapsisDeg": 302.3443240740524,
+    "meanAnomalyDeg": 239.88953485569903,
+    "meanMotionDegPerDay": 0.584374931049884,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65244": {
+   "catalogId": "naif:65244",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.08759862519247583,
+    "eccentricity": 0.16139457420069028,
+    "inclinationDeg": 172.21272930116075,
+    "ascendingNodeDeg": 334.53167177921677,
+    "argPeriapsisDeg": 233.86149190832862,
+    "meanAnomalyDeg": 195.616113738582,
+    "meanMotionDegPerDay": 0.642688676760837,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65245": {
+   "catalogId": "naif:65245",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10361575217693784,
+    "eccentricity": 0.26119054632941635,
+    "inclinationDeg": 161.5388448579513,
+    "ascendingNodeDeg": 322.52126852039294,
+    "argPeriapsisDeg": 138.00946627914357,
+    "meanAnomalyDeg": 118.80743333180851,
+    "meanMotionDegPerDay": 0.49958329454439965,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65246": {
+   "catalogId": "naif:65246",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09410716643548366,
+    "eccentricity": 0.32592653643070185,
+    "inclinationDeg": 171.0236853125573,
+    "ascendingNodeDeg": 214.8509726969353,
+    "argPeriapsisDeg": 110.95020881490142,
+    "meanAnomalyDeg": 44.183580598207705,
+    "meanMotionDegPerDay": 0.5771816802917464,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65247": {
+   "catalogId": "naif:65247",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.10486313829474642,
+    "eccentricity": 0.6608337784144764,
+    "inclinationDeg": 165.8299155795074,
+    "ascendingNodeDeg": 310.9040324770423,
+    "argPeriapsisDeg": 207.9165359546778,
+    "meanAnomalyDeg": 227.21742113973625,
+    "meanMotionDegPerDay": 0.49069576219188454,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65248": {
+   "catalogId": "naif:65248",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1017428026633214,
+    "eccentricity": 0.17072611761275894,
+    "inclinationDeg": 170.0636857769766,
+    "ascendingNodeDeg": 152.64635144662313,
+    "argPeriapsisDeg": 123.7118985323461,
+    "meanAnomalyDeg": 7.488507946777601,
+    "meanMotionDegPerDay": 0.5134415827543815,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65249": {
+   "catalogId": "naif:65249",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11191000274791724,
+    "eccentricity": 0.551091748847588,
+    "inclinationDeg": 167.93542817610455,
+    "ascendingNodeDeg": 300.68020649394646,
+    "argPeriapsisDeg": 16.78485926359072,
+    "meanAnomalyDeg": 247.47779023274367,
+    "meanMotionDegPerDay": 0.44508527250470714,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65250": {
+   "catalogId": "naif:65250",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12078687573480422,
+    "eccentricity": 0.5266111785663302,
+    "inclinationDeg": 157.6683725139761,
+    "ascendingNodeDeg": 300.3519125325295,
+    "argPeriapsisDeg": 157.84184583113398,
+    "meanAnomalyDeg": 240.56541440687465,
+    "meanMotionDegPerDay": 0.39693277623373163,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65251": {
+   "catalogId": "naif:65251",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11302830812268418,
+    "eccentricity": 0.25842659632450715,
+    "inclinationDeg": 159.86642573812756,
+    "ascendingNodeDeg": 287.89230037207403,
+    "argPeriapsisDeg": 140.76329562747452,
+    "meanAnomalyDeg": 220.47855106236807,
+    "meanMotionDegPerDay": 0.43849610838732156,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65252": {
+   "catalogId": "naif:65252",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11462464186645777,
+    "eccentricity": 0.557378795880536,
+    "inclinationDeg": 33.92731092886676,
+    "ascendingNodeDeg": 189.61453558174338,
+    "argPeriapsisDeg": 305.59279014343167,
+    "meanAnomalyDeg": 119.5166121882633,
+    "meanMotionDegPerDay": 0.4293679227762666,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65253": {
+   "catalogId": "naif:65253",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11799945889477435,
+    "eccentricity": 0.48348844529009743,
+    "inclinationDeg": 38.71918469703708,
+    "ascendingNodeDeg": 44.534963755379,
+    "argPeriapsisDeg": 310.53053948042697,
+    "meanAnomalyDeg": 181.13604826569338,
+    "meanMotionDegPerDay": 0.4110802008161186,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65254": {
+   "catalogId": "naif:65254",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11843611119310408,
+    "eccentricity": 0.04579598773826463,
+    "inclinationDeg": 48.32915320853727,
+    "ascendingNodeDeg": 36.520395919681704,
+    "argPeriapsisDeg": 223.0592936010633,
+    "meanAnomalyDeg": 279.4177501444507,
+    "meanMotionDegPerDay": 0.4088089311108609,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65255": {
+   "catalogId": "naif:65255",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1147535169028942,
+    "eccentricity": 0.28945707885020033,
+    "inclinationDeg": 132.97488720076694,
+    "ascendingNodeDeg": 123.9245904814784,
+    "argPeriapsisDeg": 343.6841053066091,
+    "meanAnomalyDeg": 257.0294785183693,
+    "meanMotionDegPerDay": 0.4286448172557773,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65256": {
+   "catalogId": "naif:65256",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11886392001091789,
+    "eccentricity": 0.07552818052902796,
+    "inclinationDeg": 159.01857962652704,
+    "ascendingNodeDeg": 141.58671951524127,
+    "argPeriapsisDeg": 12.284420908664247,
+    "meanAnomalyDeg": 275.68669796496226,
+    "meanMotionDegPerDay": 0.40660387251876556,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65257": {
+   "catalogId": "naif:65257",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12368676400178111,
+    "eccentricity": 0.35946594758595546,
+    "inclinationDeg": 46.714682376356556,
+    "ascendingNodeDeg": 103.0593192156631,
+    "argPeriapsisDeg": 262.6996383486114,
+    "meanAnomalyDeg": 30.109393430095604,
+    "meanMotionDegPerDay": 0.38305553557592664,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65258": {
+   "catalogId": "naif:65258",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12525902696635297,
+    "eccentricity": 0.3861979771675445,
+    "inclinationDeg": 165.10146048703152,
+    "ascendingNodeDeg": 221.66650844764823,
+    "argPeriapsisDeg": 138.4037291730398,
+    "meanAnomalyDeg": 1.329470870555416,
+    "meanMotionDegPerDay": 0.37586599216950023,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65259": {
+   "catalogId": "naif:65259",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1211464831485938,
+    "eccentricity": 0.34992684598690094,
+    "inclinationDeg": 169.02219873860383,
+    "ascendingNodeDeg": 24.4638168952795,
+    "argPeriapsisDeg": 344.26762557488075,
+    "meanAnomalyDeg": 113.23803434743192,
+    "meanMotionDegPerDay": 0.3951667242601641,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65260": {
+   "catalogId": "naif:65260",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12708293285171343,
+    "eccentricity": 0.29741940787346977,
+    "inclinationDeg": 164.73110780087245,
+    "ascendingNodeDeg": 242.27218211667392,
+    "argPeriapsisDeg": 335.8787013644239,
+    "meanAnomalyDeg": 359.28332647016384,
+    "meanMotionDegPerDay": 0.3678034004903752,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65261": {
+   "catalogId": "naif:65261",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1312440492476095,
+    "eccentricity": 0.3025095389843011,
+    "inclinationDeg": 166.14186795232794,
+    "ascendingNodeDeg": 179.2418721365841,
+    "argPeriapsisDeg": 132.9724105431557,
+    "meanAnomalyDeg": 138.2166757338885,
+    "meanMotionDegPerDay": 0.3504508776955593,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65262": {
+   "catalogId": "naif:65262",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13293197177728608,
+    "eccentricity": 0.5527572560566899,
+    "inclinationDeg": 148.77252851022112,
+    "ascendingNodeDeg": 341.4415397603363,
+    "argPeriapsisDeg": 149.09095479582942,
+    "meanAnomalyDeg": 123.02802498340041,
+    "meanMotionDegPerDay": 0.3437972620182048,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65263": {
+   "catalogId": "naif:65263",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1334450094355845,
+    "eccentricity": 0.5748356255324836,
+    "inclinationDeg": 172.03515258236578,
+    "ascendingNodeDeg": 86.25340534971652,
+    "argPeriapsisDeg": 34.81085284218479,
+    "meanAnomalyDeg": 190.95794016498303,
+    "meanMotionDegPerDay": 0.34181654381096,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65264": {
+   "catalogId": "naif:65264",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1339543142538924,
+    "eccentricity": 0.11436763845345484,
+    "inclinationDeg": 170.6837247719566,
+    "ascendingNodeDeg": 249.24667530456156,
+    "argPeriapsisDeg": 51.20064725168621,
+    "meanAnomalyDeg": 143.12500702639676,
+    "meanMotionDegPerDay": 0.33986897795014986,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65265": {
+   "catalogId": "naif:65265",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12084017466243305,
+    "eccentricity": 0.4708986693448498,
+    "inclinationDeg": 135.69070651004046,
+    "ascendingNodeDeg": 263.00619580455486,
+    "argPeriapsisDeg": 210.84109452394313,
+    "meanAnomalyDeg": 101.59531419629558,
+    "meanMotionDegPerDay": 0.3966701927215713,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65266": {
+   "catalogId": "naif:65266",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13662823734869126,
+    "eccentricity": 0.18464098289833114,
+    "inclinationDeg": 160.39674414779938,
+    "ascendingNodeDeg": 280.75894202485904,
+    "argPeriapsisDeg": 241.25749818697457,
+    "meanAnomalyDeg": 129.55650395099727,
+    "meanMotionDegPerDay": 0.32994069541791454,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65267": {
+   "catalogId": "naif:65267",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13739303685595844,
+    "eccentricity": 0.05320194175412078,
+    "inclinationDeg": 169.70247064165383,
+    "ascendingNodeDeg": 223.27011523722848,
+    "argPeriapsisDeg": 100.71671008834397,
+    "meanAnomalyDeg": 268.9839586851607,
+    "meanMotionDegPerDay": 0.3271896062852107,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65268": {
+   "catalogId": "naif:65268",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14477898203652106,
+    "eccentricity": 0.7109800623398538,
+    "inclinationDeg": 150.86623314129093,
+    "ascendingNodeDeg": 275.8958728539716,
+    "argPeriapsisDeg": 339.76583746741784,
+    "meanAnomalyDeg": 4.050773380147343,
+    "meanMotionDegPerDay": 0.30247417831639867,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65269": {
+   "catalogId": "naif:65269",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13630651005575348,
+    "eccentricity": 0.5241624970327392,
+    "inclinationDeg": 167.64521811971886,
+    "ascendingNodeDeg": 338.1641958484444,
+    "argPeriapsisDeg": 305.0750668419625,
+    "meanAnomalyDeg": 93.71697386573676,
+    "meanMotionDegPerDay": 0.33110953401231225,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65270": {
+   "catalogId": "naif:65270",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14678620169212378,
+    "eccentricity": 0.12846763411355,
+    "inclinationDeg": 168.16649307785246,
+    "ascendingNodeDeg": 9.022830336897982,
+    "argPeriapsisDeg": 203.8451590335541,
+    "meanAnomalyDeg": 286.09271758354623,
+    "meanMotionDegPerDay": 0.29629118762164613,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65271": {
+   "catalogId": "naif:65271",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1525424533487669,
+    "eccentricity": 0.2741979280386693,
+    "inclinationDeg": 164.35235054603632,
+    "ascendingNodeDeg": 347.7003770590148,
+    "argPeriapsisDeg": 190.51524437937871,
+    "meanAnomalyDeg": 151.86684037247133,
+    "meanMotionDegPerDay": 0.2796794090767889,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65272": {
+   "catalogId": "naif:65272",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13289874643357424,
+    "eccentricity": 0.1746726280866474,
+    "inclinationDeg": 174.98732440899317,
+    "ascendingNodeDeg": 98.52535079650451,
+    "argPeriapsisDeg": 272.7178904728081,
+    "meanAnomalyDeg": 242.9741181204705,
+    "meanMotionDegPerDay": 0.3439261965989954,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65273": {
+   "catalogId": "naif:65273",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.08082213777294472,
+    "eccentricity": 0.9212234884510829,
+    "inclinationDeg": 149.88622486987757,
+    "ascendingNodeDeg": 81.5609078653254,
+    "argPeriapsisDeg": 348.8043293946616,
+    "meanAnomalyDeg": 141.15056182361803,
+    "meanMotionDegPerDay": 0.7251887921948549,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65274": {
+   "catalogId": "naif:65274",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14116720041919587,
+    "eccentricity": 0.12764022803018285,
+    "inclinationDeg": 167.1600385200981,
+    "ascendingNodeDeg": 142.52927501190564,
+    "argPeriapsisDeg": 41.343369420335684,
+    "meanAnomalyDeg": 97.7966589940172,
+    "meanMotionDegPerDay": 0.3141563776248654,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65275": {
+   "catalogId": "naif:65275",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14334788316406696,
+    "eccentricity": 0.3797283193702417,
+    "inclinationDeg": 166.00519730559466,
+    "ascendingNodeDeg": 287.78280435967804,
+    "argPeriapsisDeg": 11.50872459999134,
+    "meanAnomalyDeg": 67.53627930639647,
+    "meanMotionDegPerDay": 0.3070150445759488,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65276": {
+   "catalogId": "naif:65276",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14122804032918648,
+    "eccentricity": 0.26738496752954266,
+    "inclinationDeg": 172.4577904360856,
+    "ascendingNodeDeg": 37.27808200200926,
+    "argPeriapsisDeg": 353.5867310777257,
+    "meanAnomalyDeg": 66.98064233501306,
+    "meanMotionDegPerDay": 0.3139533954080871,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65277": {
+   "catalogId": "naif:65277",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.14370925700236162,
+    "eccentricity": 0.09458127880731593,
+    "inclinationDeg": 167.07181017352178,
+    "ascendingNodeDeg": 25.208885037801217,
+    "argPeriapsisDeg": 96.96834564190685,
+    "meanAnomalyDeg": 211.4655031121131,
+    "meanMotionDegPerDay": 0.3058577346989552,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65278": {
+   "catalogId": "naif:65278",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15434256451961859,
+    "eccentricity": 0.20038364915809143,
+    "inclinationDeg": 168.5043516764266,
+    "ascendingNodeDeg": 272.5792527244935,
+    "argPeriapsisDeg": 242.1280179705342,
+    "meanAnomalyDeg": 238.9861798110864,
+    "meanMotionDegPerDay": 0.2748008144387364,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65279": {
+   "catalogId": "naif:65279",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12778046748831356,
+    "eccentricity": 0.3713299941461268,
+    "inclinationDeg": 167.4988463405136,
+    "ascendingNodeDeg": 203.2195201239347,
+    "argPeriapsisDeg": 185.8701778571507,
+    "meanAnomalyDeg": 33.91435666110334,
+    "meanMotionDegPerDay": 0.36479583792188164,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65280": {
+   "catalogId": "naif:65280",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1581483103358329,
+    "eccentricity": 0.6869112763286634,
+    "inclinationDeg": 153.05807360179142,
+    "ascendingNodeDeg": 115.77745719316299,
+    "argPeriapsisDeg": 13.639587941303859,
+    "meanAnomalyDeg": 310.4296656289275,
+    "meanMotionDegPerDay": 0.2649413526797619,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65281": {
+   "catalogId": "naif:65281",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16191531558515954,
+    "eccentricity": 0.46500169374214323,
+    "inclinationDeg": 145.48196591349324,
+    "ascendingNodeDeg": 346.56317448372243,
+    "argPeriapsisDeg": 103.4580739822078,
+    "meanAnomalyDeg": 92.86273856513125,
+    "meanMotionDegPerDay": 0.25574943780600984,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65282": {
+   "catalogId": "naif:65282",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16445601870595225,
+    "eccentricity": 0.12502926755989718,
+    "inclinationDeg": 161.30076731733735,
+    "ascendingNodeDeg": 245.28149520269156,
+    "argPeriapsisDeg": 300.12956007676297,
+    "meanAnomalyDeg": 199.62044474055662,
+    "meanMotionDegPerDay": 0.24984572641474637,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65283": {
+   "catalogId": "naif:65283",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13350658248411337,
+    "eccentricity": 0.014842795231281097,
+    "inclinationDeg": 169.58246241388545,
+    "ascendingNodeDeg": 1.9628107579141525,
+    "argPeriapsisDeg": 350.77224738784054,
+    "meanAnomalyDeg": 55.81320118162171,
+    "meanMotionDegPerDay": 0.34158010311208575,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65284": {
+   "catalogId": "naif:65284",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1443817086026552,
+    "eccentricity": 0.043332338253035695,
+    "inclinationDeg": 171.78232257123628,
+    "ascendingNodeDeg": 224.6843047728873,
+    "argPeriapsisDeg": 302.9880284493839,
+    "meanAnomalyDeg": 223.4292920188764,
+    "meanMotionDegPerDay": 0.3037234457485088,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65285": {
+   "catalogId": "naif:65285",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07764980786752627,
+    "eccentricity": 0.26031975321145534,
+    "inclinationDeg": 166.6890359612435,
+    "ascendingNodeDeg": 40.96461009314136,
+    "argPeriapsisDeg": 343.73401292240044,
+    "meanAnomalyDeg": 138.8462514876556,
+    "meanMotionDegPerDay": 0.7700802857452067,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65286": {
+   "catalogId": "naif:65286",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.16128110512091118,
+    "eccentricity": 0.12899388546520904,
+    "inclinationDeg": 173.6157233220414,
+    "ascendingNodeDeg": 218.82758205303887,
+    "argPeriapsisDeg": 227.33822142461133,
+    "meanAnomalyDeg": 187.96771823059038,
+    "meanMotionDegPerDay": 0.2572594564795731,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65287": {
+   "catalogId": "naif:65287",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12768101352692982,
+    "eccentricity": 0.1607003310052566,
+    "inclinationDeg": 165.96721051611618,
+    "ascendingNodeDeg": 341.4481507151784,
+    "argPeriapsisDeg": 359.86945873680776,
+    "meanAnomalyDeg": 190.47205294012593,
+    "meanMotionDegPerDay": 0.3652221439268185,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65288": {
+   "catalogId": "naif:65288",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1397052649899598,
+    "eccentricity": 0.5252949088648093,
+    "inclinationDeg": 147.41074429535718,
+    "ascendingNodeDeg": 14.260419338738107,
+    "argPeriapsisDeg": 39.809431975742584,
+    "meanAnomalyDeg": 282.5569987679088,
+    "meanMotionDegPerDay": 0.3191004550791547,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65289": {
+   "catalogId": "naif:65289",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07600080290620971,
+    "eccentricity": 0.3741958958443468,
+    "inclinationDeg": 46.13610823954472,
+    "ascendingNodeDeg": 242.3291942429963,
+    "argPeriapsisDeg": 114.71613743340025,
+    "meanAnomalyDeg": 182.98002112264976,
+    "meanMotionDegPerDay": 0.7952786308543384,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65290": {
+   "catalogId": "naif:65290",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1551929140318333,
+    "eccentricity": 0.18537538167848444,
+    "inclinationDeg": 161.5970603392951,
+    "ascendingNodeDeg": 245.3217203123432,
+    "argPeriapsisDeg": 344.6379745350131,
+    "meanAnomalyDeg": 10.823052309015845,
+    "meanMotionDegPerDay": 0.2725453343759721,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65291": {
+   "catalogId": "naif:65291",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.15159015925996405,
+    "eccentricity": 0.1328987097148481,
+    "inclinationDeg": 147.5116583994045,
+    "ascendingNodeDeg": 71.72874115274608,
+    "argPeriapsisDeg": 110.8521096324635,
+    "meanAnomalyDeg": 167.33137101653406,
+    "meanMotionDegPerDay": 0.2823189758218581,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65292": {
+   "catalogId": "naif:65292",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11389844120332758,
+    "eccentricity": 0.12489344161891068,
+    "inclinationDeg": 170.19835540740053,
+    "ascendingNodeDeg": 328.5009017608819,
+    "argPeriapsisDeg": 79.14297805682786,
+    "meanAnomalyDeg": 161.5827538387242,
+    "meanMotionDegPerDay": 0.43348084675536336,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65293": {
+   "catalogId": "naif:65293",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11725625273089188,
+    "eccentricity": 0.6314276230242427,
+    "inclinationDeg": 34.32149055655082,
+    "ascendingNodeDeg": 81.14673258575748,
+    "argPeriapsisDeg": 94.72950192748306,
+    "meanAnomalyDeg": 263.87492175685793,
+    "meanMotionDegPerDay": 0.4149947162999225,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65294": {
+   "catalogId": "naif:65294",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1122514497275767,
+    "eccentricity": 0.5150986494417767,
+    "inclinationDeg": 34.26524436309272,
+    "ascendingNodeDeg": 145.70121623016868,
+    "argPeriapsisDeg": 106.19633008691011,
+    "meanAnomalyDeg": 274.73277424838,
+    "meanMotionDegPerDay": 0.4430560239430253,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65295": {
+   "catalogId": "naif:65295",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07557314286204499,
+    "eccentricity": 0.5373012671949905,
+    "inclinationDeg": 40.139241438644355,
+    "ascendingNodeDeg": 252.3058617266973,
+    "argPeriapsisDeg": 97.28312516735677,
+    "meanAnomalyDeg": 242.8468896671232,
+    "meanMotionDegPerDay": 0.802038762594752,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65296": {
+   "catalogId": "naif:65296",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13699462696778222,
+    "eccentricity": 0.24745616549844363,
+    "inclinationDeg": 170.57236012232673,
+    "ascendingNodeDeg": 113.7396415200252,
+    "argPeriapsisDeg": 226.09717272635757,
+    "meanAnomalyDeg": 315.609785096955,
+    "meanMotionDegPerDay": 0.32861795030470187,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65297": {
+   "catalogId": "naif:65297",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.07558643934699287,
+    "eccentricity": 0.5054391825644441,
+    "inclinationDeg": 46.0868451383775,
+    "ascendingNodeDeg": 107.15826434420367,
+    "argPeriapsisDeg": 100.21329232595693,
+    "meanAnomalyDeg": 17.16748580941234,
+    "meanMotionDegPerDay": 0.8018271407597817,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65298": {
+   "catalogId": "naif:65298",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11618604694079185,
+    "eccentricity": 0.08229201451944364,
+    "inclinationDeg": 171.67572649327454,
+    "ascendingNodeDeg": 140.86529917092116,
+    "argPeriapsisDeg": 87.79048109149079,
+    "meanAnomalyDeg": 253.42033842007976,
+    "meanMotionDegPerDay": 0.42074176076584796,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65299": {
+   "catalogId": "naif:65299",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13268475011019776,
+    "eccentricity": 0.4524453611773128,
+    "inclinationDeg": 169.851800743968,
+    "ascendingNodeDeg": 3.0450068174952847,
+    "argPeriapsisDeg": 47.2375642055471,
+    "meanAnomalyDeg": 12.147848168063952,
+    "meanMotionDegPerDay": 0.3447585674137141,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65300": {
+   "catalogId": "naif:65300",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.11602730356961387,
+    "eccentricity": 0.1838899101707533,
+    "inclinationDeg": 173.28932795469865,
+    "ascendingNodeDeg": 107.56270712483956,
+    "argPeriapsisDeg": 278.62605150383763,
+    "meanAnomalyDeg": 72.65157744860768,
+    "meanMotionDegPerDay": 0.42160551614495356,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65301": {
+   "catalogId": "naif:65301",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12019246979101617,
+    "eccentricity": 0.6575534875073842,
+    "inclinationDeg": 161.60759140950853,
+    "ascendingNodeDeg": 342.93771729791104,
+    "argPeriapsisDeg": 84.82666753283361,
+    "meanAnomalyDeg": 214.17708947013307,
+    "meanMotionDegPerDay": 0.399880930993223,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65302": {
+   "catalogId": "naif:65302",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09388794628244237,
+    "eccentricity": 0.4812694035328278,
+    "inclinationDeg": 157.9925081481805,
+    "ascendingNodeDeg": 14.789452514727458,
+    "argPeriapsisDeg": 231.92683280202837,
+    "meanAnomalyDeg": 331.76931534842004,
+    "meanMotionDegPerDay": 0.57920436304745,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65303": {
+   "catalogId": "naif:65303",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.12256103629816703,
+    "eccentricity": 0.24007965339658405,
+    "inclinationDeg": 166.98211737920957,
+    "ascendingNodeDeg": 125.17064843285576,
+    "argPeriapsisDeg": 330.4329199385515,
+    "meanAnomalyDeg": 236.21916755252198,
+    "meanMotionDegPerDay": 0.38834520489282054,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:65304": {
+   "catalogId": "naif:65304",
+   "centre": "saturn",
+   "gmKm3S2": 37931206.23436167,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0007821606738070483,
+    "eccentricity": 0.00044367808328017174,
+    "inclinationDeg": 28.0514370406274,
+    "ascendingNodeDeg": 169.5260557941819,
+    "argPeriapsisDeg": 318.47659199781054,
+    "meanAnomalyDeg": 179.99999989312892,
+    "meanMotionDegPerDay": 761.7327344594008,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:706": {
+   "catalogId": "naif:706",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0003331280282900351,
+    "eccentricity": 0.0017621519102937193,
+    "inclinationDeg": 97.73219501607238,
+    "ascendingNodeDeg": 167.80021894886175,
+    "argPeriapsisDeg": 82.19312944911404,
+    "meanAnomalyDeg": 346.9935323670879,
+    "meanMotionDegPerDay": 1071.072611203082,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:707": {
+   "catalogId": "naif:707",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0003598988592326307,
+    "eccentricity": 0.01194446689946328,
+    "inclinationDeg": 97.91155973382027,
+    "ascendingNodeDeg": 167.7440176713031,
+    "argPeriapsisDeg": 285.8138212681556,
+    "meanAnomalyDeg": 358.9123257401424,
+    "meanMotionDegPerDay": 953.816806013046,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:708": {
+   "catalogId": "naif:708",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00039596503093553194,
+    "eccentricity": 0.006463461116541713,
+    "inclinationDeg": 98.32863905197685,
+    "ascendingNodeDeg": 165.35764648761895,
+    "argPeriapsisDeg": 226.71240102199042,
+    "meanAnomalyDeg": 70.49809188360939,
+    "meanMotionDegPerDay": 826.5144011888049,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:709": {
+   "catalogId": "naif:709",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.000413329058165959,
+    "eccentricity": 0.0033537095922405915,
+    "inclinationDeg": 99.48286457502712,
+    "ascendingNodeDeg": 167.91342456670236,
+    "argPeriapsisDeg": 322.19236378061015,
+    "meanAnomalyDeg": 194.1582613561788,
+    "meanMotionDegPerDay": 774.9822716292912,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:710": {
+   "catalogId": "naif:710",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00041927831067804,
+    "eccentricity": 0.005928225769130483,
+    "inclinationDeg": 100.85003670954202,
+    "ascendingNodeDeg": 167.58752816685143,
+    "argPeriapsisDeg": 337.63937198493136,
+    "meanAnomalyDeg": 161.41819079107023,
+    "meanMotionDegPerDay": 758.5462752260158,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:711": {
+   "catalogId": "naif:711",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00043063123643935145,
+    "eccentricity": 0.0055734467947391435,
+    "inclinationDeg": 96.25295609407614,
+    "ascendingNodeDeg": 164.98305879081758,
+    "argPeriapsisDeg": 308.7945492447849,
+    "meanAnomalyDeg": 149.44104842190043,
+    "meanMotionDegPerDay": 728.748010708385,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:712": {
+   "catalogId": "naif:712",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0004422430887882493,
+    "eccentricity": 0.0028197120467069927,
+    "inclinationDeg": 97.68713803352954,
+    "ascendingNodeDeg": 164.9470815250425,
+    "argPeriapsisDeg": 52.24387355154391,
+    "meanAnomalyDeg": 148.61913414191216,
+    "meanMotionDegPerDay": 700.2354499600904,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:713": {
+   "catalogId": "naif:713",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00046783010454000407,
+    "eccentricity": 0.0038434622163873336,
+    "inclinationDeg": 96.55630224729867,
+    "ascendingNodeDeg": 168.85976210827837,
+    "argPeriapsisDeg": 16.963399934557096,
+    "meanAnomalyDeg": 309.63367177650684,
+    "meanMotionDegPerDay": 643.5813168660876,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:714": {
+   "catalogId": "naif:714",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0005034208703567148,
+    "eccentricity": 0.0009926792931168268,
+    "inclinationDeg": 98.5115055205787,
+    "ascendingNodeDeg": 166.44269594752313,
+    "argPeriapsisDeg": 278.35563863505223,
+    "meanAnomalyDeg": 227.60601989518545,
+    "meanMotionDegPerDay": 576.5524887989081,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:715": {
+   "catalogId": "naif:715",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0005752197503863208,
+    "eccentricity": 0.008547239574543735,
+    "inclinationDeg": 98.75098325618461,
+    "ascendingNodeDeg": 167.89095237397194,
+    "argPeriapsisDeg": 174.53783328635475,
+    "meanAnomalyDeg": 206.62923751534603,
+    "meanMotionDegPerDay": 472.04672782391145,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:716": {
+   "catalogId": "naif:716",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.04796094216007238,
+    "eccentricity": 0.0777363202061765,
+    "inclinationDeg": 139.52566910436963,
+    "ascendingNodeDeg": 175.66698324961698,
+    "argPeriapsisDeg": 344.6890362217743,
+    "meanAnomalyDeg": 157.9198691779013,
+    "meanMotionDegPerDay": 0.6200177411400889,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:717": {
+   "catalogId": "naif:717",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.08123135736800587,
+    "eccentricity": 0.46480150725789215,
+    "inclinationDeg": 154.29543349810547,
+    "ascendingNodeDeg": 260.0013030237976,
+    "argPeriapsisDeg": 21.778991032071957,
+    "meanAnomalyDeg": 36.32087382202695,
+    "meanMotionDegPerDay": 0.2812872906544457,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:718": {
+   "catalogId": "naif:718",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1078214842538952,
+    "eccentricity": 0.39038114591013867,
+    "inclinationDeg": 143.73313416360935,
+    "ascendingNodeDeg": 323.85042141491715,
+    "argPeriapsisDeg": 179.22753395899886,
+    "meanAnomalyDeg": 172.3586455132988,
+    "meanMotionDegPerDay": 0.1839406498536768,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:719": {
+   "catalogId": "naif:719",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.1169249051252212,
+    "eccentricity": 0.47441158703241976,
+    "inclinationDeg": 149.95996991520687,
+    "ascendingNodeDeg": 254.715706767593,
+    "argPeriapsisDeg": 7.661383278261761,
+    "meanAnomalyDeg": 273.70050233872047,
+    "meanMotionDegPerDay": 0.1628827661694824,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:720": {
+   "catalogId": "naif:720",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.05313817422198479,
+    "eccentricity": 0.1565825468739186,
+    "inclinationDeg": 141.66272287499072,
+    "ascendingNodeDeg": 190.01611172947008,
+    "argPeriapsisDeg": 32.72702893317794,
+    "meanAnomalyDeg": 257.4358879325306,
+    "meanMotionDegPerDay": 0.5316498955296977,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:721": {
+   "catalogId": "naif:721",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.05680691082190452,
+    "eccentricity": 0.2072344634210889,
+    "inclinationDeg": 166.21541669162852,
+    "ascendingNodeDeg": 199.61942461161797,
+    "argPeriapsisDeg": 166.10177468112997,
+    "meanAnomalyDeg": 60.99570578537346,
+    "meanMotionDegPerDay": 0.48098763975038233,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:722": {
+   "catalogId": "naif:722",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.028577344494964255,
+    "eccentricity": 0.13945494158652755,
+    "inclinationDeg": 147.49330245397852,
+    "ascendingNodeDeg": 103.89380540494291,
+    "argPeriapsisDeg": 124.70372845018987,
+    "meanAnomalyDeg": 220.91172041630546,
+    "meanMotionDegPerDay": 1.3480402826602984,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:723": {
+   "catalogId": "naif:723",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.09614428221602458,
+    "eccentricity": 0.8636731488033418,
+    "inclinationDeg": 50.04860061813325,
+    "ascendingNodeDeg": 18.71613101342596,
+    "argPeriapsisDeg": 72.72868904110997,
+    "meanAnomalyDeg": 241.72613795019197,
+    "meanMotionDegPerDay": 0.21844921239748857,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:724": {
+   "catalogId": "naif:724",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.13878706781733735,
+    "eccentricity": 0.31723057249800246,
+    "inclinationDeg": 168.1115527513627,
+    "ascendingNodeDeg": 228.53007664284806,
+    "argPeriapsisDeg": 172.728556908098,
+    "meanAnomalyDeg": 159.81652984620735,
+    "meanMotionDegPerDay": 0.12595406107133977,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:725": {
+   "catalogId": "naif:725",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0005111692809700932,
+    "eccentricity": 0.005258984029250484,
+    "inclinationDeg": 96.79617167732411,
+    "ascendingNodeDeg": 168.96634264116176,
+    "argPeriapsisDeg": 348.63863824009445,
+    "meanAnomalyDeg": 50.29640560246153,
+    "meanMotionDegPerDay": 563.4930388472696,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:726": {
+   "catalogId": "naif:726",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0006536044990011603,
+    "eccentricity": 0.0061411143052553544,
+    "inclinationDeg": 96.8979763770027,
+    "ascendingNodeDeg": 165.99166277585033,
+    "argPeriapsisDeg": 320.31758954387493,
+    "meanAnomalyDeg": 357.1308592209454,
+    "meanMotionDegPerDay": 389.7293615396168,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:727": {
+   "catalogId": "naif:727",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0004976590194403914,
+    "eccentricity": 0.007680947242581656,
+    "inclinationDeg": 96.48232379506065,
+    "ascendingNodeDeg": 166.03162052214736,
+    "argPeriapsisDeg": 351.8753626346909,
+    "meanAnomalyDeg": 53.741587318273275,
+    "meanMotionDegPerDay": 586.5943237571602,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:75051": {
+   "catalogId": "naif:75051",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.053345167878311596,
+    "eccentricity": 0.18553852740230717,
+    "inclinationDeg": 141.9499090613991,
+    "ascendingNodeDeg": 265.8860077822774,
+    "argPeriapsisDeg": 142.00907071716873,
+    "meanAnomalyDeg": 3.239898804365841,
+    "meanMotionDegPerDay": 0.5285584815313707,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:75052": {
+   "catalogId": "naif:75052",
+   "centre": "uranus",
+   "gmKm3S2": 5793951.256527211,
+   "gmBasis": "parent-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0003870847517737883,
+    "eccentricity": 0.03923332535708579,
+    "inclinationDeg": 100.05827860465898,
+    "ascendingNodeDeg": 170.99465496595766,
+    "argPeriapsisDeg": 27.010453621155513,
+    "meanAnomalyDeg": 268.566448407427,
+    "meanMotionDegPerDay": 855.1190466079405,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:120136108": {
+   "catalogId": "naif:120136108",
+   "centre": "haumea",
+   "gmKm3S2": 265.564,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.000330646114843888,
+    "eccentricity": 0.061321429844793204,
+    "inclinationDeg": 126.11097945451938,
+    "ascendingNodeDeg": 206.51954980693813,
+    "argPeriapsisDeg": 146.2843497538206,
+    "meanAnomalyDeg": 184.5516508536049,
+    "meanMotionDegPerDay": 7.333101926667795,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:220136108": {
+   "catalogId": "naif:220136108",
+   "centre": "haumea",
+   "gmKm3S2": 264.449,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.0001708353549615482,
+    "eccentricity": 0.18653234433651308,
+    "inclinationDeg": 129.69922306095313,
+    "ascendingNodeDeg": 221.70627354914623,
+    "argPeriapsisDeg": 307.25158455890494,
+    "meanAnomalyDeg": 36.21321993954479,
+    "meanMotionDegPerDay": 19.70391792378067,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:120050000": {
+   "catalogId": "naif:120050000",
+   "centre": "quaoar",
+   "gmKm3S2": 95.64999999999996,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00009035994464446262,
+    "eccentricity": 0.2526777955472169,
+    "inclinationDeg": 154.3222917666015,
+    "ascendingNodeDeg": 330.99623794602655,
+    "argPeriapsisDeg": 36.29896809169113,
+    "meanAnomalyDeg": 41.76223893495031,
+    "meanMotionDegPerDay": 30.805396974310433,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "naif:120090482": {
+   "catalogId": "naif:120090482",
+   "centre": "orcus",
+   "gmKm3S2": 42.030000003,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00005999557813762151,
+    "eccentricity": 0.0014538665390982082,
+    "inclinationDeg": 89.7832653763749,
+    "ascendingNodeDeg": 51.04076684626267,
+    "argPeriapsisDeg": 248.8106760089682,
+    "meanAnomalyDeg": 288.07134010865457,
+    "meanMotionDegPerDay": 37.74410118373736,
+    "derivation": "catalog-osculating"
+   }
+  }
+ },
+ "alternates": {
+  "moon": {
+   "catalogId": "moon",
+   "centre": "earth",
+   "gmKm3S2": 403503.2356254802,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.002570015377286972,
+    "eccentricity": 0.06293561489111638,
+    "inclinationDeg": 5.059611621665331,
+    "ascendingNodeDeg": 340.5845982750298,
+    "argPeriapsisDeg": 101.03391027581218,
+    "meanAnomalyDeg": 346.5525011094178,
+    "meanMotionDegPerDay": 13.190710376869156,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "io": {
+   "catalogId": "io",
+   "centre": "jupiter",
+   "gmKm3S2": 126692491.81583658,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.002821089906157245,
+    "eccentricity": 0.003987940111981846,
+    "inclinationDeg": 2.2065243688508,
+    "ascendingNodeDeg": 338.4807022037881,
+    "argPeriapsisDeg": 255.08139412891225,
+    "meanAnomalyDeg": 97.50892856977838,
+    "meanMotionDegPerDay": 203.23490802072888,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "europa": {
+   "catalogId": "europa",
+   "centre": "jupiter",
+   "gmKm3S2": 126689734.61247002,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.00448742945750449,
+    "eccentricity": 0.009286177417298548,
+    "inclinationDeg": 2.1504280475843465,
+    "ascendingNodeDeg": 325.93532763004276,
+    "argPeriapsisDeg": 76.3038307882349,
+    "meanAnomalyDeg": 235.6424338293864,
+    "meanMotionDegPerDay": 101.30304931834503,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "ganymede": {
+   "catalogId": "ganymede",
+   "centre": "jupiter",
+   "gmKm3S2": 126696419.73312312,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.007158214178670115,
+    "eccentricity": 0.002185745104676559,
+    "inclinationDeg": 2.3390453649343708,
+    "ascendingNodeDeg": 339.23054550946085,
+    "argPeriapsisDeg": 338.52501645211555,
+    "meanAnomalyDeg": 23.37772315477687,
+    "meanMotionDegPerDay": 50.28325637549045,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "callisto": {
+   "catalogId": "callisto",
+   "centre": "jupiter",
+   "gmKm3S2": 126693711.18377298,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.01258466821146057,
+    "eccentricity": 0.007346750444379269,
+    "inclinationDeg": 1.9516177483103498,
+    "ascendingNodeDeg": 336.70283725360247,
+    "argPeriapsisDeg": 33.21224045147871,
+    "meanAnomalyDeg": 78.92851390011685,
+    "meanMotionDegPerDay": 21.57064496070124,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "titan": {
+   "catalogId": "titan",
+   "centre": "saturn",
+   "gmKm3S2": 37940184.37145719,
+   "gmBasis": "parent-plus-body",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 0.008168173125122448,
+    "eccentricity": 0.028812013830776646,
+    "inclinationDeg": 27.708961467687157,
+    "ascendingNodeDeg": 169.07740478082462,
+    "argPeriapsisDeg": 177.9433990771562,
+    "meanAnomalyDeg": 352.3105224011663,
+    "meanMotionDegPerDay": 22.574106738013572,
+    "derivation": "catalog-osculating"
+   }
+  }
+ },
+ "replacements": {
+  "ceres": {
+   "catalogId": "ceres",
+   "centre": "sun",
+   "gmKm3S2": 132712440103.90831,
+   "gmBasis": "sun-plus-system",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 2.76555732526545,
+    "eccentricity": 0.07960223179311214,
+    "inclinationDeg": 10.587946428092735,
+    "ascendingNodeDeg": 80.24910850495503,
+    "argPeriapsisDeg": 73.30682722778326,
+    "meanAnomalyDeg": 240.32122747723534,
+    "meanMotionDegPerDay": 0.21430390087716344,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "pluto": {
+   "catalogId": "pluto",
+   "centre": "sun",
+   "gmKm3S2": 132712441016.7806,
+   "gmBasis": "sun-plus-system",
+   "systemMembers": [
+    "naif:901",
+    "naif:902",
+    "naif:903",
+    "naif:904"
+   ],
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 39.33937835815636,
+    "eccentricity": 0.24718038258881694,
+    "inclinationDeg": 17.175696753082974,
+    "ascendingNodeDeg": 110.33611973531121,
+    "argPeriapsisDeg": 113.15447923282882,
+    "meanAnomalyDeg": 53.27723933624713,
+    "meanMotionDegPerDay": 0.003994503776935133,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "eris": {
+   "catalogId": "eris",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 67.9850995875347,
+    "eccentricity": 0.43721294045594833,
+    "inclinationDeg": 43.8801189692408,
+    "ascendingNodeDeg": 36.022730020189115,
+    "argPeriapsisDeg": 150.74235255828177,
+    "meanAnomalyDeg": 211.52104686948218,
+    "meanMotionDegPerDay": 0.0017582615007592653,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "haumea": {
+   "catalogId": "haumea",
+   "centre": "sun",
+   "gmKm3S2": 132712440306.87943,
+   "gmBasis": "sun-plus-system",
+   "systemMembers": [
+    "naif:120136108",
+    "naif:220136108"
+   ],
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 43.01634923316764,
+    "eccentricity": 0.195503369771617,
+    "inclinationDeg": 28.20842945742943,
+    "ascendingNodeDeg": 121.79434574359601,
+    "argPeriapsisDeg": 240.8526121291536,
+    "meanAnomalyDeg": 222.5032865409032,
+    "meanMotionDegPerDay": 0.003493443713694415,
+    "derivation": "catalog-osculating"
+   }
+  },
+  "makemake": {
+   "catalogId": "makemake",
+   "centre": "sun",
+   "gmKm3S2": 132712440041.27942,
+   "gmBasis": "sun-only",
+   "orbit": {
+    "model": "keplerian",
+    "epochJd": 2461041.5,
+    "epochTimeScale": "TDB",
+    "semiMajorAxisAU": 45.522987036697174,
+    "eccentricity": 0.16011304623236067,
+    "inclinationDeg": 29.03153686838722,
+    "ascendingNodeDeg": 79.27345189320832,
+    "argPeriapsisDeg": 297.0835691251079,
+    "meanAnomalyDeg": 169.44164499750016,
+    "meanMotionDegPerDay": 0.0032089130350083524,
+    "derivation": "catalog-osculating"
+   }
+  }
+ },
+ "skipped": {
+  "sat:planet:saturn:provisional:S/2009 S1": "no-catalog-state",
+  "naif:120136199": "parent-gm-unknown",
+  "naif:120120347": "parent-gm-unknown",
+  "naif:153031823": "parent-gm-unknown",
+  "naif:153092511": "parent-gm-unknown",
+  "naif:120469705": "parent-gm-unknown",
+  "naif:120612095": "parent-gm-unknown",
+  "naif:120612687": "parent-gm-unknown",
+  "naif:120000617": "no-catalog-state",
+  "naif:920000617": "no-catalog-state"
+ }
+}

@@ -1,6 +1,7 @@
 import type { CelestialBody, ElementSet } from '../types'
 import ephemerisBodies from './ephemerisBodies.json' with { type: 'json' }
 import { additionalSatelliteBodies } from './satelliteIdentities.ts'
+import { applyCatalogOsculation } from './catalogOsculation.ts'
 import {
   jplHorizonsGiantSatelliteEvidence,
   jplHorizonsGiantSatelliteOrbit,
@@ -388,5 +389,9 @@ majorBodies.push({
 })
 
 majorBodies.push(...additionalSatelliteBodies(majorBodies))
+
+/** The bodies as their sources give them, before the catalog fallbacks (scripts/generate-catalog-osculation.mjs reads these). */
+export const sourceMajorBodies: readonly CelestialBody[] = majorBodies.slice()
+majorBodies.splice(0, majorBodies.length, ...applyCatalogOsculation(sourceMajorBodies))
 
 export const majorBodiesById = new Map(majorBodies.map((body) => [body.id, body]))

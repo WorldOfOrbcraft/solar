@@ -1,5 +1,5 @@
 // One command for every repository check, in the order a failure is cheapest to fix:
-// lint → strict type check → content pack freshness → pack audit → surface map science → hosted build →
+// lint → strict type check → content pack freshness → catalog fallback orbits → pack audit → surface map science → hosted build →
 // performance report (prints sizes; no budget fails).
 // Usage: bun scripts/check.mjs [--skip-build]   (bun run check)
 import { execFileSync } from 'node:child_process'
@@ -9,6 +9,7 @@ const steps = [
   ['lint', ['node_modules/eslint/bin/eslint.js', '.']],
   ['type check (strict)', ['node_modules/typescript/bin/tsc', '-b']],
   ['content pack is current', ['scripts/export-solar-pack.mjs', '--check']],
+  ['catalog fallback orbits are current', ['scripts/generate-catalog-osculation.mjs', '--check']],
   ['content pack audit', ['scripts/content/audit-pack.mjs']],
   ['surface map science', ['scripts/checks/surface-map.mjs']],
   ...(skipBuild ? [] : [['hosted build', ['scripts/build-hosted-app.mjs']]]),

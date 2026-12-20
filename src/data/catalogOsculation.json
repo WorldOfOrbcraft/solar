@@ -5,7 +5,7 @@
  "label": "Two-body osculating ellipse fitted to one SPK state (Orbcraft Solar catalog); exact at its epoch, drifts with perturbations; not an ephemeris",
  "source": {
   "package": "@dajiaohuang/orbcraft",
-  "version": "0.47.0",
+  "version": "0.49.0",
   "entry": "./solar/catalog",
   "epochJd": 2461041.5,
   "epochIso": "TDB 2026-01-01T00:00:00",

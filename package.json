@@ -49,7 +49,7 @@
     "perf:surface-map": "bun ./scripts/perf/surface-map.mjs"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.44.0/dajiaohuang-orbcraft-0.44.0.tgz",
+    "@dajiaohuang/orbcraft": "https://github.com/WorldOfOrbcraft/orbcraft/releases/download/v0.45.0/dajiaohuang-orbcraft-0.45.0.tgz",
     "@types/d3-geo": "3.1.1",
     "@types/three": "^0.184.1",
     "d3-geo": "3.1.2",

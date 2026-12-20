@@ -68,3 +68,16 @@
 - Not adopted: `ScaleBar` and `drawScaleBar`: the surface map's bar is SVG inside the map and takes part in the label
   layout (`layoutLabels` keeps names off it); an HTML bar over the map would leave that layout.
 - Still missing: a rotation matrix for the obliquity (`eclipticToEquatorialMatrix`).
+
+## After the 0.47.0 round (2026-12-20): catalog fallbacks, relief, route profile
+
+- Adopted: `./solar/catalog` states and GM for fallback ellipses (`docs/orbit-fallbacks.md`); `./terrain/shade`
+  (`shadeElevationGrid`, `hillshadeLight`) for the 2D relief base; `./geodesy` `interpolateGreatCircle` for the route profile.
+- Still missing: a state → osculating elements function (the site keeps `src/engine/ephemeris/osculating.ts`, NAIF
+  OSCELT relations) and its inverse in the library.
+- Still missing: catalog states at more than one epoch (or short Chebyshev segments). A fixed ellipse from the single
+  2026-01-01 state loses inner moons' phase within months (fills: 0.8 % of the orbit radius at 180 days, 15 % at five years).
+- Catalog gaps that leave bodies without a fallback: no GM for Eris and six binary primaries (their seven moons are
+  skipped), no state for three inventory records.
+- `shadeElevationGrid` runs on the main thread (about 0.1 s for 2048 × 1024); an async or worker form with the same
+  output would keep a level change off the frame.

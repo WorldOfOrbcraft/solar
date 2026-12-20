@@ -317,7 +317,7 @@ export function ControlDrawer({ bodies, referenceOptions, onResetView, trajector
         <div className="inline-actions scene-library-actions">
           <button disabled={!savedScenes.length} onClick={() => void saveTextExport(sceneLibraryDocument(savedScenes), 'solar-atlas-scenes.json', 'application/json').catch((error: unknown) => uiActions.toast(error instanceof Error ? error.message : String(error)))}>{t('exportScenes')}</button>
           <button onClick={() => sceneImportRef.current?.click()}>{t('importScenes')}</button>
-          <input className="oc-sr-only" ref={sceneImportRef} type="file" accept="application/json,.json" onChange={async (event) => {
+          <input className="oc-sr-only" ref={sceneImportRef} type="file" aria-label={t('importScenes')} accept="application/json,.json" onChange={async (event) => {
             const file = event.target.files?.[0]
             if (!file) return
             try { setSavedScenes(mergeSceneLibrary(parseSceneLibrary(await file.text()))); uiActions.toast(t('scenesImported')) }

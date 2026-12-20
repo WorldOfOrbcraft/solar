@@ -15,9 +15,11 @@ import { SatelliteIdentityReadout } from './SatelliteIdentityReadout'
 import { simulationStore } from '../../state/simulation-store'
 import { useI18n } from '../../i18n/context'
 import { bodyDisplayName } from '../../lib/bodyNames'
-import { bodyPositionOrNull, createBodyPositionResolver, getInstantaneousElements } from '../../lib/ephemeris'
+import { bodyPositionOrNull, createBodyPositionResolver, getInstantaneousElements, keplerianSetAt } from '../../lib/ephemeris'
+import { CATALOG_OSCULATION_EPOCH_LABEL } from '../../data/catalogOsculation'
 import { formatDistanceAU, formatPeriodDays } from '../../lib/formatDistance'
 import { getOrbitalPeriodDays } from '../../lib/orbitalPeriod'
+import { elementEpochAge } from '../../lib/elementEpochAge'
 import { encodeCurrentScene } from '../../lib/shareScene'
 import { catalogStore } from '../../state/catalog-store'
 import { uiActions, uiStore } from '../../state/ui-store'
@@ -87,13 +89,17 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
       perihelionAU: elements.semiMajorAxisAU * (1 - elements.eccentricity),
       aphelionAU: elements.semiMajorAxisAU * (1 + elements.eccentricity),
       periodDays: osculating ? 360 / osculating.meanMotionDegPerDay : getOrbitalPeriodDays(
-        body.orbit!,
+        body.orbit!.model === 'keplerian' ? keplerianSetAt(body.orbit!, clock.julianDay) : body.orbit!,
         body.parentId ? 'parent' : 'sun',
         elements.semiMajorAxisAU,
       ),
       influence: physical && parentPhysical ? computeInfluenceRadii(elements.semiMajorAxisAU, elements.eccentricity, physical.massKg, parentPhysical.massKg) : null,
     }
   }, [body, bodiesById, clock.julianDay, ephemerisRevision, backendMode, segmentedBody])
+  // The element set the propagator uses at this date: the source set, or a catalog set nearer the date.
+  const keplerianSet = body?.orbit?.model === 'keplerian' ? keplerianSetAt(body.orbit, inspectedEpoch) : null
+  const catalogSet = keplerianSet?.derivation === 'catalog-osculating'
+  const epochAge = keplerianSet && details ? elementEpochAge(keplerianSet, inspectedEpoch, details.periodDays) : null
   const moonPhase = useMemo(() => {
     void ephemerisRevision
     if (body?.id !== 'moon' || backendMode) return null
@@ -120,6 +126,7 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
   const satelliteEvidence = body?.satelliteOrbitEvidence
   const fallbackDescription = !body?.orbit
     ? body?.kind === 'star' ? t('heliocentricOrigin') : body?.source === 'schematic' ? t('schematicTrajectoryModel') : t('noPropagationModel')
+    : catalogSet ? t('catalogOsculatingModel')
     : satelliteEvidence?.precision === 'fixed-osculating-ellipse-at-epoch-not-ephemeris' ? t('jplHorizonsEpochModel')
     : satelliteEvidence?.precision === 'fixed-mean-ellipse-not-ephemeris' ? t('jplSatelliteMeanModel')
     : satelliteEvidence ? t('illustrativeSatelliteModel')
@@ -216,7 +223,7 @@ export function BodyInspector({ body, currentPositions, bodiesById, backendFrame
 
       {tab === 'overview' && <section className="profile-section" {...panelProps('overview')}><p className="profile-lead">{profile.overview[language]}</p><div className="science-callout"><span aria-hidden="true">◎</span><div><strong>{t('whyItMatters')}</strong><p>{profile.significance[language]}</p></div></div><div className="metric-grid compact"><Metric label={t('source')} value={body.source.toUpperCase()} /><Metric label={t('orbitClass')} value={body.orbitClassCode ?? kindLabels[body.kind]} />{body.absoluteMagnitude !== undefined && <Metric label={t('absoluteMagnitude')} value={body.absoluteMagnitude.toFixed(2)} />}<Metric label={t('distance')} value={position ? formatDistanceAU(position.distance, language === 'zh' ? 'zh-CN' : 'en-US') : '—'} /></div></section>}
 
-      {tab === 'orbit' && <section className="profile-section" {...panelProps('orbit')}>{details ? <div className="metric-grid compact"><Metric label={t('semiMajorAxis')} value={formatDistanceAU(details.semiMajorAxisAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('eccentricity')} value={details.eccentricity.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })} /><Metric label={t('inclination')} value={`${details.inclinationDeg.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })}°`} /><Metric label={body.parentId ? t('periapsis') : t('perihelion')} value={formatDistanceAU(details.perihelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={body.parentId ? t('apoapsis') : t('aphelion')} value={formatDistanceAU(details.aphelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('orbitalPeriod')} value={formatPeriodDays(details.periodDays, language === 'zh' ? 'zh-CN' : 'en-US')} /></div> : <p className="muted-copy">{backendMode ? (language === 'zh' ? '当前帧的瞬时诊断见上方；未构造未来传播轨道。' : 'Instantaneous snapshot diagnostics are above; no future propagation orbit is constructed.') : t('noPropagationModel')}</p>}<div className="model-note"><b>{t('model')}</b><p>{modelDescription}</p><small>{t('orbitParameterScope')}</small><small>{hasEphemeris ? `JD ${inspectedEpoch.toFixed(6)} UTC → TDB` : body.dataEpochLabel ?? (body.orbit?.model === 'keplerian' ? `JD ${body.orbit.epochJd}` : body.orbit?.model === 'planetaryApprox' ? t('j2000Approximation') : t('modelSpecificReference'))}</small></div></section>}
+      {tab === 'orbit' && <section className="profile-section" {...panelProps('orbit')}>{details ? <div className="metric-grid compact"><Metric label={t('semiMajorAxis')} value={formatDistanceAU(details.semiMajorAxisAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('eccentricity')} value={details.eccentricity.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })} /><Metric label={t('inclination')} value={`${details.inclinationDeg.toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumSignificantDigits: 6 })}°`} /><Metric label={body.parentId ? t('periapsis') : t('perihelion')} value={formatDistanceAU(details.perihelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={body.parentId ? t('apoapsis') : t('aphelion')} value={formatDistanceAU(details.aphelionAU, language === 'zh' ? 'zh-CN' : 'en-US')} /><Metric label={t('orbitalPeriod')} value={formatPeriodDays(details.periodDays, language === 'zh' ? 'zh-CN' : 'en-US')} />{epochAge && <Metric label={t('elementEpochOffset')} value={`${epochAge.direction === 'at' ? '0' : `${epochAge.offsetDays > 0 ? '+' : '−'}${Math.abs(epochAge.offsetDays).toLocaleString(language === 'zh' ? 'zh-CN' : 'en-US', { maximumFractionDigits: Math.abs(epochAge.offsetDays) < 100 ? 1 : 0 })}`} ${language === 'zh' ? '天' : 'd'}${epochAge.direction !== 'at' && Math.abs(epochAge.offsetYears) >= 1 ? ` (${epochAge.offsetYears > 0 ? '+' : '−'}${Math.abs(epochAge.offsetYears).toFixed(1)} ${language === 'zh' ? '年' : 'yr'}${epochAge.revolutions !== null && Math.abs(epochAge.revolutions) >= 0.1 ? `, ${epochAge.revolutions > 0 ? '+' : '−'}${Math.abs(epochAge.revolutions).toFixed(2)} ${language === 'zh' ? '圈' : 'rev'}` : ''})` : ''}`} />}</div> : <p className="muted-copy">{backendMode ? (language === 'zh' ? '当前帧的瞬时诊断见上方；未构造未来传播轨道。' : 'Instantaneous snapshot diagnostics are above; no future propagation orbit is constructed.') : t('noPropagationModel')}</p>}<div className="model-note"><b>{t('model')}</b><p>{modelDescription}</p><small>{t('orbitParameterScope')}</small>{epochAge && <small data-testid="element-epoch-scope">{t('elementEpochScope')}</small>}<small>{hasEphemeris ? `JD ${inspectedEpoch.toFixed(6)} UTC → TDB` : catalogSet ? CATALOG_OSCULATION_EPOCH_LABEL : body.dataEpochLabel ?? (keplerianSet ? `JD ${keplerianSet.epochJd}` : body.orbit?.model === 'planetaryApprox' ? t('j2000Approximation') : t('modelSpecificReference'))}</small></div></section>}
 
       {tab === 'physical' && <section className="profile-section" {...panelProps('physical')}>{physical ? <div className="metric-grid compact"><Metric label={t('mass')} value={`${physical.massKg.toExponential(5)} kg`} /><Metric label={t('meanRadius')} value={`${physical.radiusKm.toLocaleString()} km`} /><Metric label={t('diameter')} value={`${(physical.radiusKm * 2).toLocaleString()} km`} /></div> : <p className="muted-copy">{t('physicalDataUnavailable')}</p>}{moonPhase && <div className="science-callout moon-callout"><span className="moon-disc">◐</span><div><strong>{t('moonPhase')}</strong><p>{(moonPhase.illuminatedFraction * 100).toFixed(1)}% {t('illuminated')} · {phaseNames[moonPhase.name]}</p></div></div>}{details?.influence && <div className="definition-list"><div><span>{t('hill')}</span><strong>{details.influence.hillRadiusAU.toExponential(3)} AU</strong></div><div><span>{t('soi')}</span><strong>{details.influence.laplaceSoiRadiusAU.toExponential(3)} AU</strong></div></div>}{body && <Suspense fallback={null}><ReferenceFacts bodyId={body.id} bodyName={bodyDisplayName(body, language)} sunFromBody={sunFromBodyAvailable ? sunFromBody : null} /></Suspense>}</section>}
 

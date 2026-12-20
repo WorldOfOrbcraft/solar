@@ -6,6 +6,8 @@
 // pixel and elevation cell (ObservedMapLayer.tsx, src/lib/observedMap.ts); the same reader serves the 3D globes.
 // With day and night shown, the eclipse shadows other bodies cast at that instant, from the same states, attitude and
 // eclipse model as the 3D globes, and a probe of the solar disc's uncovered fraction (SurfaceShadow.tsx).
+// The base can instead be a shaded relief of the pack's measured elevation layer (src/lib/reliefLayer.ts), and two
+// chosen features get an elevation profile along the route between them (ElevationProfile.tsx).
 // Loaded only when a reader opens the map.
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { geoPath, type GeoPermissibleObjects, type GeoProjection } from 'd3-geo'
@@ -23,6 +25,9 @@ import type { SurfaceFeature } from './referenceData'
 import type { Vec3 } from './subsolar'
 import type { Daylight } from './daylight'
 import type { TriaxialBody } from './triaxialBody'
+import { ElevationProfile } from './ElevationProfile'
+import { RELIEF_EXAGGERATIONS, reliefLayer, type ReliefExaggeration } from '../../lib/reliefLayer'
+import type { ObservedMap } from '../../lib/observedMap'
 import { ObservedMapCanvas, ObservedProbeLine, type ObservedProbeHandle } from './ObservedMapLayer'
 import { useObservedMap } from '../../lib/observedMap'
 import { ObservedSurfaceNotice } from '../../components/ObservedSurfaceNotice'
@@ -127,7 +132,21 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
   // The measured global image under the map (and its elevation for the probe), from the shared surface pack.
   const [showObserved, setShowObserved] = useState(true)
   const observed = useObservedMap(bodyId, showObserved)
-  const observedShown = showObserved && !!observed.image
+  // The base under the map: the measured image, or a shaded relief of the measured elevation (display light and colours).
+  const [base, setBase] = useState<'image' | 'relief'>('image')
+  const [exaggeration, setExaggeration] = useState<ReliefExaggeration>(1)
+  const relief = useMemo(() => base === 'relief' && showObserved && observed.elevation && radius
+    ? reliefLayer(observed.elevation, radius.km * 1000, exaggeration) : null, [base, showObserved, observed.elevation, radius, exaggeration])
+  const reliefMap = useMemo((): ObservedMap | null => {
+    if (!relief) return null
+    const canvas = document.createElement('canvas')
+    canvas.width = relief.width
+    canvas.height = relief.height
+    canvas.getContext('2d')?.putImageData(new ImageData(relief.data as Uint8ClampedArray<ArrayBuffer>, relief.width, relief.height), 0, 0)
+    return { ...observed, image: canvas, pixels: { width: relief.width, height: relief.height, data: relief.data } }
+  }, [relief, observed])
+  const baseMap = base === 'relief' ? reliefMap : observed
+  const observedShown = showObserved && !!baseMap?.image
   const probe = useRef<ObservedProbeHandle>(null)
   const shadowProbe = useRef<SurfaceShadowProbeHandle>(null)
   const projectionRef = useRef<GeoProjection | null>(null)
@@ -337,7 +356,7 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
       {frame => {
         const drawing = draw(frame.projection, frame.camera.zoom)
         return <>
-          {showObserved && <ObservedMapCanvas map={observed} projection={frame.projection} view={BASE[view]} outline={drawing.sphere} width={width} height={height} moving={frame.interacting} />}
+          {showObserved && baseMap && <ObservedMapCanvas map={baseMap} projection={frame.projection} view={BASE[view]} outline={drawing.sphere} width={width} height={height} moving={frame.interacting} />}
           {shadowPrepared && <SurfaceShadowCanvas prepared={shadowPrepared} projection={frame.projection} outline={drawing.sphere} width={width} height={height} moving={frame.interacting} base={!observedShown} />}
           {surface(drawing)}
         </>
@@ -354,6 +373,22 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
       {zh ? '显示实测全球影像（来自 Orbcraft 表面图包，关闭即释放）' : 'Show the measured global image (Orbcraft surface pack; turning it off releases it)'}
     </label>
     {showObserved && <>
+      <fieldset className="surface-map-base" data-testid="surface-map-base">
+        <legend>{zh ? '底图' : 'Base layer'}</legend>
+        <label><input type="radio" name={`${bodyId}-surface-base`} checked={base === 'image'} onChange={() => setBase('image')} />{zh ? '实测影像' : 'Measured image'}</label>
+        <label><input type="radio" name={`${bodyId}-surface-base`} checked={base === 'relief'} onChange={() => setBase('relief')} data-testid="surface-map-relief-toggle" />{zh ? '实测高程晕渲' : 'Relief from measured elevation'}</label>
+        {base === 'relief' && <label>{zh ? '垂直夸大' : 'Vertical exaggeration'}<select value={exaggeration} onChange={event => setExaggeration(Number(event.target.value) as ReliefExaggeration)}>
+          {RELIEF_EXAGGERATIONS.map(value => <option key={value} value={value}>×{value}</option>)}</select></label>}
+      </fieldset>
+      {base === 'relief' && (relief
+        ? <p className="fine-print" data-testid="surface-map-relief-note" data-low={relief.lowM} data-high={relief.highM}>{zh
+          ? `高程是图包实测值，未改动（基准：${observed.elevation?.datum}）；颜色从 ${relief.lowM.toLocaleString('zh-CN')} 米到 ${relief.highM.toLocaleString('zh-CN')} 米（该层第 2 至第 98 百分位），光从西北 45° 照来，垂直夸大 ×${relief.exaggeration}。颜色和光照只是显示设定，不是这个天体在任何时刻的真实光照；空缺透明。`
+          : `Heights are the pack's measured values, unchanged (datum: ${observed.elevation?.datum}). Colours span ${relief.lowM.toLocaleString('en-US')} m to ${relief.highM.toLocaleString('en-US')} m (the layer's 2nd to 98th percentile), lit from the north-west at 45°, vertical exaggeration ×${relief.exaggeration}. Colours and light are display settings, not the body's real illumination at any time; gaps are transparent.`}</p>
+        : <p className="fine-print" role="status" data-testid="surface-map-relief-missing">{observed.state?.status === 'error'
+          ? (zh ? '高程层读取失败，无法画晕渲。' : 'The elevation layer could not be read, so there is no relief to draw.')
+          : observed.state?.status === 'unavailable' || observed.state?.status === 'ready' && !observed.elevation && !observed.state.elevation?.loadingWidth
+          ? (zh ? '图包里没有这个天体的高程层，无法画晕渲。' : 'The surface pack has no elevation layer for this body, so there is no relief to draw.')
+          : (zh ? '正在读取高程层……' : 'Reading the elevation layer…')}</p>)}
       <ObservedProbeLine map={observed} zh={zh} handle={probe} />
       {observed.state?.status === 'unavailable' && <p className="fine-print" role="status" data-testid="surface-map-observed-missing">{zh ? '图包里没有这个天体的全球影像，地图只画地名与经纬网。' : 'The surface pack has no global image of this body; the map shows the features and graticule only.'}</p>}
       <ObservedSurfaceNotice state={observed.state} bodyName={bodyName} placement="inline" />
@@ -367,6 +402,8 @@ export function SurfaceMap({ bodyId, bodyName, features, radius, ellipsoid, view
         : distance ? <p className="surface-map-result" role="status" data-testid="surface-map-distance" data-km={distance.km.toFixed(3)}>
           <strong>{formatKm(distance.km, zh)}</strong> · {zh ? '起始方位' : 'initial bearing'} {distance.bearing.toFixed(1)}°
         </p> : <p className="fine-print">{zh ? '请选择两个不同的地名。' : 'Choose two different features.'}</p>}
+      {distance && start && end && radiusM && showObserved && observed.state?.status !== 'unavailable' && <ElevationProfile start={start} end={end} radiusM={radiusM}
+        elevation={observed.elevation} loading={observed.state?.status === 'pending' || observed.state?.status === 'loading' || !observed.state} zh={zh} />}
     </fieldset>}
 
     <label className="surface-map-night-toggle">

@@ -41,3 +41,18 @@
 /* With the map open, the inspector widens on desktop so that the map is legible. */
 @media (min-width: 1321px) { .explorer-workspace.inspector-open:has(.surface-map) { grid-template-columns: 286px minmax(0, 1fr) 440px; } }
 @media (min-width: 981px) and (max-width: 1320px) { .inspector-panel:has(.surface-map) { width: 420px; } }
+
+.surface-map-profile { display: grid; gap: 0.3rem; min-width: 0; }
+.surface-map-profile-title { margin: 0; }
+.surface-map-profile svg { display: block; background: rgb(255 255 255 / 3%); border-radius: 4px; cursor: crosshair; }
+.surface-map-profile svg:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+.surface-map-profile-line { fill: none; stroke: #7fb5ff; stroke-width: 1.6; vector-effect: non-scaling-stroke; }
+.surface-map-profile-dot { fill: #7fb5ff; }
+.surface-map-profile-axis { stroke: rgb(255 255 255 / 25%); stroke-width: 1; }
+.surface-map-profile-gap { stroke: rgb(255 180 90 / 45%); stroke-width: 1; stroke-dasharray: 2 2; }
+.surface-map-profile-cursor { stroke: #ffd479; stroke-width: 1; }
+.surface-map-profile-label { fill: rgb(255 255 255 / 70%); font-size: 10px; font-variant-numeric: tabular-nums; }
+
+.surface-map-base { display: flex; flex-wrap: wrap; gap: 0.3rem 0.9rem; align-items: center; margin: 0; padding: 0.4rem 0.5rem; border: 1px solid rgb(255 255 255 / 10%); border-radius: 6px; min-width: 0; }
+.surface-map-base label { display: inline-flex; gap: 0.3rem; align-items: center; min-width: 0; }
+.surface-map-base select { min-width: 4.5rem; }

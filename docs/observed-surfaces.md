@@ -50,8 +50,19 @@ ID its frame id spells out (`naif:601` → Mimas). Nothing is fixed to a list in
   description states them (Jupiter: 2025a, 2025-12-11 07:24 to 15:22 UT) and says that it is an archived observation, not
   live or current weather; belts and storms change over weeks to years. Colours are a stretched narrow-band composite.
 - **Elevation.** 3D: metres above the layer's own datum on the planet's mesh at true scale (exaggeration 1), shown only once
-  the colour image is on. 2D: the original samples are kept for the probe; no relief is drawn and no display grid is built.
-  Gaps stay `-32768` / no data.
+  the colour image is on. 2D: the original samples are kept for the probe, the relief base and the route profile; they are
+  never modified. Gaps stay `-32768` / no data.
+- **Relief base (2D).** "Base layer → Relief from measured elevation" draws the elevation level shown as shaded relief
+  (`src/lib/reliefLayer.ts`, `shadeElevationGrid` of `@dajiaohuang/orbcraft/terrain/shade`, pixel-is-area, wrapped across
+  the antimeridian) through the same projection path as the image. The heights are measured; the colours (a neutral ramp
+  over the layer's 2nd to 98th percentile, printed under the map) and the light (north-west, 45° up, shade 0.5–1.25) are
+  display settings and not the body's illumination at any date. Vertical exaggeration ×1, ×3 or ×10. Gaps are transparent.
+  A 2048 × 1024 level shades in about 0.1 s on the main thread, once per level and exaggeration.
+- **Route profile (2D).** With two features chosen, the elevation along the great-circle route between them
+  (`src/lib/elevationProfile.ts`, `ElevationProfile.tsx`): one sample per cell of the level shown (2 to 400), each the
+  unchanged cell value, gaps left as gaps, with lowest, highest, range and summed rises and falls (which depend on the
+  spacing). The pointer or the arrow keys read a sample. The route is the arc on the sphere of the cited mean radius, the
+  same as the distance printed, not an ellipsoid geodesic or a surveyed path.
 - **2D placement.** The image is drawn by the map's own projection, so labels, graticule, circles, route and night lie on
   it exactly. Plate carrée without rotation is one scaled image; every other view (Mollweide, orthographic, polar
   stereographic, azimuthal equidistant) is reprojected pixel by pixel with the projection's own inverse (nearest source

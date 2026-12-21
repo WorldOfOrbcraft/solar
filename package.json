@@ -53,7 +53,7 @@
     "perf:surface-map": "bun ./scripts/perf/surface-map.mjs"
   },
   "dependencies": {
-    "@dajiaohuang/orbcraft": "file:vendor/orbcraft-85c4c68b.tgz",
+    "@dajiaohuang/orbcraft": "file:vendor/orbcraft-3e0ee879.tgz",
     "@types/d3-geo": "3.1.1",
     "@types/three": "^0.184.1",
     "d3-geo": "3.1.2",

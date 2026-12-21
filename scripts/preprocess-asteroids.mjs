@@ -1,3 +1,4 @@
+import { idLookupBucket } from './lib/asteroid-id-bucket.mjs'
 import { createHash, randomUUID } from 'node:crypto'
 import { createReadStream, createWriteStream, existsSync } from 'node:fs'
 import { mkdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises'
@@ -33,14 +34,7 @@ export function findMissingFeatured(shortLabels) {
   return [...FEATURED_NAMES].filter((name) => !present.has(name))
 }
 
-export function idLookupBucket(id) {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < id.length; index += 1) {
-    hash ^= id.charCodeAt(index)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return (hash >>> 0).toString(16).slice(-2).padStart(2, '0')
-}
+export { idLookupBucket }
 
 function assertSafeOutputPath(path) {
   const pathRelativeToRoot = relative(ROOT_DIR, path)

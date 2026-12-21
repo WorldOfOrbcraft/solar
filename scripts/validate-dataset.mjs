@@ -1,3 +1,4 @@
+import { idLookupBucket } from './lib/asteroid-id-bucket.mjs'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { dirname, isAbsolute, relative, resolve } from 'node:path'
@@ -35,15 +36,6 @@ const checksums = await readJson(resolve(release, 'checksums.json'), 'dataset ch
 
 if (manifest.schemaVersion !== 3 || !/^3\.\d+\.\d+$/.test(manifest.parserVersion ?? '')) {
   throw new Error(`Dataset must use schema v3 and a compatible parser 3.x; received schema ${manifest.schemaVersion} / parser ${manifest.parserVersion}`)
-}
-
-function idLookupBucket(id) {
-  let hash = 0x811c9dc5
-  for (let index = 0; index < id.length; index += 1) {
-    hash ^= id.charCodeAt(index)
-    hash = Math.imul(hash, 0x01000193)
-  }
-  return (hash >>> 0).toString(16).slice(-2).padStart(2, '0')
 }
 
 function permanentNumberBucket(permanentNumber) {

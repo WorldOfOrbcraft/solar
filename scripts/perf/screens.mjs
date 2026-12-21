@@ -2,7 +2,8 @@
 // views once their content has settled, and compares element screenshots pixel by pixel and
 // the element's markup. Exits non-zero on any difference.
 // Usage: node scripts/perf/screens.mjs --before <dist> [--after dist] [--ports 47321,47322] [--out dir]
-import { spawn } from 'node:child_process'
+import { pixelDiff } from './pixel-diff.mjs'
+import { serve } from './serve-dist.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -16,11 +17,6 @@ const after = option('--after', 'dist')
 const [portA, portB] = option('--ports', '47321,47322').split(',')
 const out = option('--out')
 
-const serve = (dist, port) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, ['scripts/perf/serve.mjs', '--dist', dist, '--port', port], { stdio: ['ignore', 'pipe', 'inherit'] })
-  child.stdout.once('data', () => resolve(child))
-  child.once('error', reject)
-})
 
 // Each view: a path, steps after load, the element compared and what marks it as settled.
 const views = [
@@ -81,25 +77,13 @@ async function capture(port, view) {
 }
 // Pixel comparison in the browser: decodes both PNGs and counts differing pixels.
 const comparePage = await (await browser.newContext()).newPage()
-async function pixelDiff(a, b) {
-  return comparePage.evaluate(async ([a64, b64]) => {
-    const load = async (b64) => { const image = new Image(); image.src = `data:image/png;base64,${b64}`; await image.decode(); return image }
-    const [ia, ib] = await Promise.all([load(a64), load(b64)])
-    if (ia.width !== ib.width || ia.height !== ib.height) return { size: `${ia.width}×${ia.height} vs ${ib.width}×${ib.height}`, pixels: -1 }
-    const read = (image) => { const canvas = new OffscreenCanvas(image.width, image.height); const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0); return ctx.getImageData(0, 0, image.width, image.height).data }
-    const da = read(ia), db = read(ib)
-    let pixels = 0
-    for (let i = 0; i < da.length; i += 4) if (da[i] !== db[i] || da[i + 1] !== db[i + 1] || da[i + 2] !== db[i + 2] || da[i + 3] !== db[i + 3]) pixels++
-    return { size: `${ia.width}×${ia.height}`, pixels }
-  }, [a.toString('base64'), b.toString('base64')])
-}
 
 let failed = 0
 if (out) await mkdir(out, { recursive: true })
 try {
   for (const view of views) {
     const [a, b] = [await capture(portA, view), await capture(portB, view)]
-    const diff = a.png.equals(b.png) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(a.png, b.png)
+    const diff = a.png.equals(b.png) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(comparePage, a.png, b.png)
     const sameHtml = a.html === b.html
     const ok = diff.pixels === 0 && sameHtml
     if (!ok) failed++

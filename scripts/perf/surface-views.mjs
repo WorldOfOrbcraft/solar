@@ -1,3 +1,4 @@
+import { openInteractionPage } from './open-interaction-page.mjs'
 // Real-browser check of the surface map's measured views on the built site (dist/): the relief base drawn from the
 // measured elevation layer, the elevation profile between two features, and the inspector's element-set line.
 // Desktop (1280 × 860) and phone (390 × 844, touch). Screenshots and results go to .local/surface-views/<stamp>/.
@@ -21,15 +22,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok, detail }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`) }
 
-async function open(path, mobile) {
-  const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 860 } })
-  await context.addInitScript(() => localStorage.setItem('solar-atlas-first-run-v1', 'complete'))
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', error => errors.push(String(error)))
-  await page.goto(`${origin}${path}`, { waitUntil: 'load' })
-  return { page, context, errors }
-}
+const open = (path, mobile) => openInteractionPage(browser, origin, path, mobile)
 
 try {
   for (const mobile of [false, true]) {

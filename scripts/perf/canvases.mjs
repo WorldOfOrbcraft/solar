@@ -10,7 +10,8 @@
 // --only limits the run to the named views.
 // Usage: node scripts/perf/canvases.mjs --before <dist> [--after dist] [--ports 47641,47642] [--out dir]
 //   [--only deck-3d,elements] [--sequence deck-3d]
-import { spawn } from 'node:child_process'
+import { pixelDiff } from './pixel-diff.mjs'
+import { serve } from './serve-dist.mjs'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { chromium } from 'playwright-core'
@@ -25,11 +26,6 @@ const [portA, portB] = option('--ports', '47641,47642').split(',')
 const out = option('--out')
 const only = option('--only')?.split(',')
 const sequence = option('--sequence')?.split(',') ?? []
-const serve = (dist, port) => new Promise((resolve, reject) => {
-  const child = spawn(process.execPath, ['scripts/perf/serve.mjs', '--dist', dist, '--port', port], { stdio: ['ignore', 'pipe', 'inherit'] })
-  child.stdout.once('data', () => resolve(child))
-  child.once('error', reject)
-})
 const jd = '2461000.5'
 const views = [
   { name: 'deck-2d', path: `/?lang=en&view=2d&jd=${jd}` },
@@ -106,21 +102,6 @@ async function canvasPictures(page) {
   return pictures
 }
 const comparePage = await (await browser.newContext()).newPage()
-async function pixelDiff(a, b) {
-  return comparePage.evaluate(async ([a64, b64]) => {
-    const load = async (b64) => { const image = new Image(); image.src = `data:image/png;base64,${b64}`; await image.decode(); return image }
-    const [ia, ib] = await Promise.all([load(a64), load(b64)])
-    if (ia.width !== ib.width || ia.height !== ib.height) return { size: `${ia.width}×${ia.height} vs ${ib.width}×${ib.height}`, pixels: -1 }
-    const read = (image) => { const canvas = new OffscreenCanvas(image.width, image.height); const ctx = canvas.getContext('2d'); ctx.drawImage(image, 0, 0); return ctx.getImageData(0, 0, image.width, image.height).data }
-    const da = read(ia), db = read(ib)
-    let pixels = 0, max = 0
-    for (let i = 0; i < da.length; i += 4) {
-      const d = Math.max(Math.abs(da[i] - db[i]), Math.abs(da[i + 1] - db[i + 1]), Math.abs(da[i + 2] - db[i + 2]), Math.abs(da[i + 3] - db[i + 3]))
-      if (d) { pixels++; max = Math.max(max, d) }
-    }
-    return { size: `${ia.width}×${ia.height}`, pixels, max }
-  }, [a.toString('base64'), b.toString('base64')])
-}
 
 async function sizeChecks(port, view) {
   const problems = []
@@ -233,7 +214,7 @@ try {
     await a.context.close(); await b.context.close()
     if (pa.length !== pb.length) { failed++; console.log(`DIFF ${view.name.padEnd(10)} ${pa.length} canvases vs ${pb.length}`); continue }
     for (const [index, picture] of pa.entries()) {
-      const diff = picture.equals(pb[index]) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(picture, pb[index])
+      const diff = picture.equals(pb[index]) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(comparePage, picture, pb[index], true)
       if (diff.pixels) failed++
       console.log(`${diff.pixels ? 'DIFF' : 'same'} ${view.name.padEnd(10)} canvas ${index} pixels ${diff.pixels}${diff.max ? ` (max ${diff.max}/255)` : ''} (${diff.size})`)
       if (out && diff.pixels) { await writeFile(join(out, `${view.name}-${index}-before.png`), picture); await writeFile(join(out, `${view.name}-${index}-after.png`), pb[index]) }
@@ -246,7 +227,7 @@ try {
       const b = sb[step]
       if (!b || a.pictures.length !== b.pictures.length) { failed++; console.log(`DIFF ${view.name} ${a.label}: ${a.pictures.length} canvases vs ${b?.pictures.length}`); continue }
       for (const [index, picture] of a.pictures.entries()) {
-        const diff = picture.equals(b.pictures[index]) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(picture, b.pictures[index])
+        const diff = picture.equals(b.pictures[index]) ? { size: 'identical bytes', pixels: 0 } : await pixelDiff(comparePage, picture, b.pictures[index], true)
         if (diff.pixels) failed++
         console.log(`${diff.pixels ? 'DIFF' : 'same'} ${view.name} ${a.label.padEnd(40)} canvas ${index} pixels ${diff.pixels}${diff.max ? ` (max ${diff.max}/255)` : ''} (${diff.size})`)
         if (out && diff.pixels) { const name = `${view.name}-${a.label.replace(/[^a-z0-9]+/gi, '-')}-${index}`; await writeFile(join(out, `${name}-before.png`), picture); await writeFile(join(out, `${name}-after.png`), b.pictures[index]) }

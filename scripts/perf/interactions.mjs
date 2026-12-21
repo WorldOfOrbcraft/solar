@@ -1,3 +1,4 @@
+import { openInteractionPage } from './open-interaction-page.mjs'
 // Focused interaction checks for the timeline, comparison, data downloads, search, the surface map and
 // reference panels. Runs against the local dist (default) or a deployed origin.
 // Usage: node scripts/perf/interactions.mjs [https://deployed.example] [--port 4173] [--dist dist]   (bun run check:interactions)
@@ -13,15 +14,7 @@ const origin = base ?? `http://127.0.0.1:${port}`
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 const results = []
 const check = (name, ok, detail = '') => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'} ${name}${detail ? ` — ${detail}` : ''}`) }
-async function open(path, mobile = false) {
-  const context = await browser.newContext(mobile ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 } : { viewport: { width: 1280, height: 860 } })
-  await context.addInitScript(() => localStorage.setItem('solar-atlas-first-run-v1', 'complete'))
-  const page = await context.newPage()
-  const errors = []
-  page.on('pageerror', error => errors.push(String(error)))
-  await page.goto(`${origin}${path}`, { waitUntil: 'load' })
-  return { page, context, errors }
-}
+const open = (path, mobile) => openInteractionPage(browser, origin, path, mobile)
 
 // Timeline: deep link selects the event, filters narrow the list, the deck link carries jd and focus.
 {

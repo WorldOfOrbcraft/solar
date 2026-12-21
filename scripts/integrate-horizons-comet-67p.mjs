@@ -2,7 +2,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { cropSpk } from './crop-spk.mjs'
+import { cropHorizonsTarget, horizonsManifestFields, readProfileManifests, writeProfileManifests } from './integrate-horizons-shared.mjs'
 
 const cache = process.env.SOLAR_HORIZONS_COMET_67P_CACHE ?? '.cache/horizons-comet-67p-20260929'
 const output = 'public/data/ephemerides'
@@ -14,13 +14,7 @@ const profileWindows = {
   full: ['2020-01-01', '2031-01-01'],
 }
 const digest = (bytes) => createHash('sha256').update(bytes).digest('hex')
-const toEt = (date) => (Date.parse(`${date}T00:00:00Z`) / 86400000 + 2440587.5 - 2451545) * 86400
-const manifests = {}
-for (const profile of Object.keys(profileWindows)) {
-  const path = profile === 'pages' ? 'src/data/ephemeris-manifest.json' : 'src/data/ephemeris-manifest-full.json'
-  manifests[profile] = JSON.parse(await readFile(path, 'utf8'))
-  if (!manifests[profile].files.some(file => file.id === 'de440s-2000-01-01-2051-01-01')) throw new Error(`Missing DE440 core in ${profile} manifest`)
-}
+const manifests = await readProfileManifests(profileWindows, 'de440s-2000-01-01-2051-01-01')
 const bytes = await readFile(join(cache, '67p.bsp'))
 const evidence = JSON.parse(await readFile(join(cache, '67p.json'), 'utf8'))
 const source = evidence.source
@@ -56,8 +50,7 @@ await mkdir(output, { recursive: true })
 for (const [profile, [from, to]] of Object.entries(profileWindows)) {
   const manifest = manifests[profile]
   if (manifest.files.some(file => file.targets?.includes(target))) throw new Error(`NAIF target ${target} already exists in ${profile}`)
-  const result = await cropSpk({ size: bytes.length, identity: source, read: async (start, length) => bytes.subarray(start, start + length) },
-    { startEt: toEt(from), endEt: toEt(to), targets: [target] })
+  const result = await cropHorizonsTarget(bytes, source, target, from, to)
   if (!result.segments.length || result.segments.some(segment => segment.target !== target || segment.center !== 10 || segment.type !== 21)) {
     throw new Error(`67P ${profile} crop is not a heliocentric type-21 target-1000012 source`)
   }
@@ -65,11 +58,7 @@ for (const [profile, [from, to]] of Object.entries(profileWindows)) {
   const path = `${id}.bsp`
   await writeFile(join(output, path), result.buffer)
   manifest.files.push({
-    id, path, sha256: result.sha256, bytes: result.buffer.length,
-    targets: [...new Set(result.segments.map(segment => segment.target))],
-    startEt: Math.min(...result.segments.map(segment => segment.startEt)),
-    endEt: Math.max(...result.segments.map(segment => segment.endEt)),
-    source: source.source, sourceIdentity: source, core: false,
+    ...horizonsManifestFields(result, id, path, source),
     solution: `JPL Horizons type-21 heliocentric SPK; 67P K284/1 from record ${sourceRecord}`,
     integrationBatch: batch,
     sourceBoundary: {
@@ -87,8 +76,4 @@ for (const [profile, [from, to]] of Object.entries(profileWindows)) {
   })
   console.log(`${profile}: ${id} ${result.buffer.length} bytes ${result.sha256}; ${result.segments.length} original segments`)
 }
-for (const [profile, manifest] of Object.entries(manifests)) {
-  const path = profile === 'pages' ? 'src/data/ephemeris-manifest.json' : 'src/data/ephemeris-manifest-full.json'
-  await writeFile(path, `${JSON.stringify(manifest, null, 2)}\n`)
-  console.log(`${profile}: ${manifest.files.length} files, ${manifest.files.reduce((sum, file) => sum + file.bytes, 0)} bytes`)
-}
+await writeProfileManifests(manifests)
